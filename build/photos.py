@@ -18,23 +18,34 @@ from PIL import Image, ImageOps, ImageFilter, ImageEnhance
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, '..', 'Profile')
 # file name without extension: the first image in Profile/ with this name is used
-FILES = {'Anto': 'Anto', 'Jothi Sai': 'sai', 'John': 'John', 'Pawan': 'Pawan', 'Dinesh': 'Dinesh', 'Pratap': 'Prathap', 'Bhanu': 'Bhanu'}
+FILES = {'Anto': 'Anto', 'Jothi Sai': 'sai', 'John': 'John.png', 'Pawan': 'Pawan', 'Dinesh': 'Dinesh.png', 'Pratap': 'Prathap', 'Bhanu': 'Bhanu'}   # John and Dinesh pinned: older .jpg/.jpeg copies exist
 # face box: centre x, centre y (fractions of width/height) and box width (fraction of width)
 FACE_OVERRIDE = {'Anto': (0.485, 0.232, 0.321), 'Jothi Sai': (0.512, 0.270, 0.197), 'John': (0.477, 0.279, 0.222),
                  'Pawan': (0.410, 0.349, 0.160), 'Dinesh': (0.566, 0.237, 0.198), 'Pratap': (0.505, 0.368, 0.412),
                  'Bhanu': (0.520, 0.171, 0.196)}
 PORTRAIT_FACE = 0.30   # face box width / frame width
 PORTRAIT_EYE = 0.33    # face centre height / frame height
-AVATAR_SIDE = 2.3      # avatar side / face box width
+AVATAR_SIDE = 2.5      # avatar side / face box width
 RATIO = 3 / 4
 PW, PH = 540, 720
 
 
 def _path(p):
-    stem = FILES[p].lower()
-    for f in sorted(glob.glob(os.path.join(SRC, '*'))):
-        if os.path.splitext(os.path.basename(f))[0].lower() == stem and f.lower().endswith(('.png', '.jpg', '.jpeg', '.webp')):
-            return f
+    name = FILES[p]
+    exact = os.path.join(SRC, name)
+    if os.path.splitext(name)[1] and os.path.exists(exact):
+        return exact                      # a file named with its extension is used as given
+    stem = os.path.splitext(name)[0].lower()
+    found = [f for f in glob.glob(os.path.join(SRC, '*'))
+             if os.path.splitext(os.path.basename(f))[0].lower() == stem and f.lower().endswith(('.png', '.jpg', '.jpeg', '.webp'))]
+    if found:
+        # an old and a new copy under one name: newest file wins, then the larger picture
+        def rank(f):
+            try:
+                with Image.open(f) as im: px = im.width * im.height
+            except Exception: px = 0
+            return (round(os.path.getmtime(f)), px)
+        return max(found, key=rank)
     raise FileNotFoundError(f'No photo for {p} in Profile/ (looked for {FILES[p]}.png/.jpg/.jpeg/.webp)')
 
 
@@ -137,7 +148,7 @@ def crops(p):
     # the box is roughly brow to chin: widen it to take in hair, ears and a little of the shoulders,
     # with the face centre just above the middle of the square
     side = AVATAR_SIDE * fw
-    avatar = _square(im, cx, cy + 0.06 * side, side).resize((240, 240), Image.LANCZOS)
+    avatar = _square(im, cx, cy + 0.03 * side, side).resize((240, 240), Image.LANCZOS)
     return avatar, portrait(im, cx, cy, fw), how
 
 

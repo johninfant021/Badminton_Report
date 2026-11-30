@@ -15,6 +15,9 @@ from hud import HUD_CSS, HUD_JS
 from victory import VICTORY_CSS, victory_js
 from boost import BOOST_CSS, BOOST_JS
 from polish import POLISH_CSS, POLISH_JS
+from esports import ES_CSS, ES_JS
+from shuttle_reveal import SR_CSS, SR_JS
+from speed import SPEED_CSS
 from arena import NAV, icon
 
 D = 'dash'
@@ -227,7 +230,10 @@ html = f"""<!doctype html>
 {HUD_CSS}
 {VICTORY_CSS}
 {POLISH_CSS}
-{BOOST_CSS}</style>
+{BOOST_CSS}
+{ES_CSS}
+{SR_CSS}
+{SPEED_CSS}</style>
 </head>
 <body class="bx-web">
 {page}
@@ -243,6 +249,8 @@ html = f"""<!doctype html>
 <script>{POLISH_JS}</script>
 <script>{VERSUS_JS}</script>
 <script>{BOOST_JS}</script>
+<script>{ES_JS}</script>
+<script>{SR_JS}</script>
 <script>{photo_js(PHOTOS)}</script>
 <script>{victory_js()}</script>
 </body>

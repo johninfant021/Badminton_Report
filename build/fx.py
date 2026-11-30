@@ -170,7 +170,10 @@ const scrollsInside = (el, dy) => {
   }
   return false;
 };
-if (fine && !reduce) {
+// off: JS wheel smoothing made scrolling trail behind the wheel and stall whenever the page was busy;
+// the browser's own smooth scrolling runs off the main thread and is used instead
+const INERTIA = false;
+if (INERTIA && fine && !reduce) {
   addEventListener('wheel', (e) => {
     if (e.ctrlKey || e.metaKey || e.defaultPrevented || Math.abs(e.deltaX) > Math.abs(e.deltaY) || root.classList.contains('hud-modal-open')) return;
     if (scrollsInside(e.target, e.deltaY)) return;

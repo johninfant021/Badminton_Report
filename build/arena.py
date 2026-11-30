@@ -439,6 +439,7 @@ const pending = new Set();
 const reveal = (el) => {
   if (!pending.has(el)) return;
   pending.delete(el); io?.unobserve(el); el.classList.add('is-in');
+  el.dispatchEvent(new CustomEvent('ar:reveal', { bubbles: true }));
   if (el.classList.contains('bx-chart')) setTimeout(() => el.classList.add('ar-wiped'), 1500 + (parseInt(el.style.getPropertyValue('--d')) || 0));
   $$('[data-count]', el).forEach(count); if (el.dataset.count) count(el);
 };

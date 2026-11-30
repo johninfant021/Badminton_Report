@@ -132,7 +132,9 @@
   const measure = (svg, texts, cls) => {
     const g = svg.append('g').attr('class', cls || 'bx-tx').attr('visibility', 'hidden');
     let m = 0;
-    texts.forEach((t) => { const n = g.append('text').text(t).node(); m = Math.max(m, n.getComputedTextLength()); });
+    // add every label first, then read them all: reading right after each add made the browser lay the page out once per label
+    const nodes = texts.map((t) => g.append('text').text(t).node());
+    nodes.forEach((n) => { m = Math.max(m, n.getComputedTextLength()); });
     g.remove();
     return Math.ceil(m);
   };
@@ -282,6 +284,7 @@
     colText.forEach((l, j) => svg.append('text').attr('class', 'bx-tx').attr('x', ml + cw * j + cw / 2).attr('y', 14).attr('text-anchor', 'middle').text(l));
     rowsL.forEach((l, i) => svg.append('text').attr('class', 'bx-tx bx-lab').attr('x', ml - 8).attr('y', mt + ch * i + ch / 2).attr('dy', '0.35em').attr('text-anchor', 'end').text(l));
     const showT2 = ch >= 34 && cw >= 52;
+    const fit = [];   // cell labels are checked for overflow after all cells exist, in one read pass
     rowsL.forEach((rl, i) => colsL.forEach((cl, j) => {
       const d = cell(rl, cl, i, j);
       const gx = ml + cw * j; const gy = mt + ch * i;
@@ -293,15 +296,16 @@
         .style('fill', o.fill ? o.fill(d.v) : (d.v >= (o.mid || 0) ? pos : neg)).style('fill-opacity', op);
       const t1 = g.append('text').attr('class', 'bx-tx bx-cell').attr('x', gx + cw / 2).attr('y', gy + ch / 2).attr('text-anchor', 'middle')
         .attr('dy', showT2 && d.t2 ? '-0.2em' : '0.35em').text(d.t1);
-      if (t1.node().getComputedTextLength() > cw - 4) t1.remove();
+      fit.push(t1.node());
       if (showT2 && d.t2) {
         const t2 = g.append('text').attr('class', 'bx-tx bx-cell2').attr('x', gx + cw / 2).attr('y', gy + ch / 2).attr('dy', '1.05em').attr('text-anchor', 'middle').text(d.t2);
-        if (t2.node().getComputedTextLength() > cw - 4) t2.remove();
+        fit.push(t2.node());
       }
       g.append('rect').attr('class', 'bx-hit').attr('x', gx).attr('y', gy).attr('width', cw).attr('height', ch)
         .on('mousemove', (ev) => { const [px, py] = d3.pointer(ev, c.svg.node().parentNode); tip.show(d.tip, px, py); })
         .on('mouseleave', () => tip.hide());
     }));
+    fit.filter((n) => n.getComputedTextLength() > cw - 4).forEach((n) => n.remove());
   };
   const divOpacity = (max) => (v) => 0.08 + 0.5 * Math.min(1, Math.abs(v) / max);
 

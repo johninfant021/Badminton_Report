@@ -11,6 +11,7 @@ from versus import versus_html
 from scores import scores_html
 from boost import jump_html
 from victory import winner_html
+from matchday import nav_link as md_link
 from html import escape
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -157,9 +158,10 @@ def arena_page(page, photos):
     nav = (f'<header class="ar-nav" id="ar-nav"><div class="ar-nav-in">'
            f'<a class="ar-logo" href="#overview" data-view="overview">{icon("shuttle", "ar-logo-ic")}<span>BADMINTON<b>ARENA</b></span></a>'
            f'<nav class="ar-links" aria-label="Sections">{links}<span class="ar-ind" aria-hidden="true"></span></nav>'
+           f'{md_link()}'
            f'<span class="ar-live"><i></i>Through {escape(days[-1])}</span>'
            f'<button type="button" class="ar-burger" aria-expanded="false" aria-controls="ar-menu" aria-label="Open menu"><span></span><span></span><span></span></button>'
-           f'</div><nav class="ar-menu" id="ar-menu" aria-label="Sections" hidden>{links}</nav></header>')
+           f'</div><nav class="ar-menu" id="ar-menu" aria-label="Sections" hidden>{links}{md_link()}</nav></header>')
     e0 = E[top]; p0 = PL[top]
     hero = (f'<section class="ar-hero" id="overview" aria-label="Badminton Arena">'
             f'<div class="ar-hero-bg" aria-hidden="true"><div class="ar-glow g1"></div><div class="ar-glow g2"></div><div class="ar-grid"></div>{court_svg()}'

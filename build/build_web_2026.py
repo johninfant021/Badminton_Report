@@ -18,6 +18,7 @@ from polish import POLISH_CSS, POLISH_JS
 from esports import ES_CSS, ES_JS
 from shuttle_reveal import SR_CSS, SR_JS
 from speed import SPEED_CSS
+from matchday import matchday_html, MD_NAV_CSS, nav_js as md_nav_js
 from arena import NAV, icon
 
 D = 'dash'
@@ -233,7 +234,8 @@ html = f"""<!doctype html>
 {BOOST_CSS}
 {ES_CSS}
 {SR_CSS}
-{SPEED_CSS}</style>
+{SPEED_CSS}
+{MD_NAV_CSS}</style>
 </head>
 <body class="bx-web">
 {page}
@@ -253,9 +255,17 @@ html = f"""<!doctype html>
 <script>{SR_JS}</script>
 <script>{photo_js(PHOTOS)}</script>
 <script>{victory_js()}</script>
+<script>{md_nav_js()}</script>
 </body>
 </html>
 """
 out = os.environ.get('BX_OUT') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'badminton-season-report.html')
 open(out, 'w', encoding='utf-8').write(html)
 print(out, len(html.encode('utf-8')))
+
+# Match Day page (schedule, live scores, knockout, PDF) next to the report
+_md_out = os.path.join(os.path.dirname(os.path.abspath(out)), 'matchday.html')
+_last = json.load(open('tables.json', encoding='utf-8'))['matches'][-1]['day']
+_md = matchday_html(PHOTOS, json.load(open(f'{D}/data/estimates.json', encoding='utf-8')), _last, ICON_SVG)
+open(_md_out, 'w', encoding='utf-8').write(_md)
+print(_md_out, len(_md.encode('utf-8')))

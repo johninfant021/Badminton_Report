@@ -18,7 +18,7 @@
 5. When the final is in: a PDF of the whole day downloads from the page (no library: a small PDF
    writer is built in), plus the day's data in the extra-days.json format for the season report.
 """
-import json, re
+import json, re, os, secrets, base64
 from html import escape
 from urllib.parse import quote
 
@@ -52,40 +52,92 @@ def nav_link(menu=False):
     return f'<a class="ar-mdlink" href="matchday.html">{MD_ICON}<i class="ar-mddot" aria-hidden="true"></i><span>Match Day</span></a>'
 
 
+SITE_URL = 'https://johninfant021.github.io/Badminton_Report/'
+# the scorer link holds the private signing key, so it is kept OUTSIDE the repository folder
+# (the build folder gets uploaded to GitHub, which is public)
+SCORER_LINK_FILE = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'badminton-scorer-link.txt'))
+
+
+def _keypair():
+    """ECDSA P-256 key pair as base64url (JWK style): public x, y and private d."""
+    b = lambda i: base64.urlsafe_b64encode(i.to_bytes(32, 'big')).decode().rstrip('=')
+    try:
+        from cryptography.hazmat.primitives.asymmetric import ec
+        nums = ec.generate_private_key(ec.SECP256R1()).private_numbers()
+        return b(nums.public_numbers.x), b(nums.public_numbers.y), b(nums.private_value)
+    except ImportError:
+        import subprocess
+        out = subprocess.run(['node', '-e', "const {subtle}=require('crypto').webcrypto;subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']).then(k=>subtle.exportKey('jwk',k.privateKey)).then(j=>console.log(JSON.stringify(j)))"],
+                             capture_output=True, text=True, check=True).stdout
+        j = json.loads(out)
+        return j['x'], j['y'], j['d']
+
+
 def channel():
-    """The site's own live channel (relay topic + AES key). Made once and kept in build/live-channel.json,
-    so every build, and every phone with the site, uses the same one."""
-    import os, secrets, base64
+    """The site's own live channel: relay topic, AES key (scrambles updates; it is in the site, so it is not a
+    secret) and the PUBLIC half of the scorer's signing key. Kept in build/live-channel.json so every build and
+    every phone agrees. The private half only exists in the scorer link (see SCORER_LINK_FILE).
+    Delete "pub" from live-channel.json and rebuild to reset the scorer link: every old link stops working."""
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'live-channel.json')
-    if os.path.exists(path):
-        return json.load(open(path, encoding='utf-8'))
-    abc = 'abcdefghijkmnpqrstuvwxyz23456789'
-    ch = dict(t='bxa-' + ''.join(secrets.choice(abc) for _ in range(18)),
-              k=base64.urlsafe_b64encode(secrets.token_bytes(16)).decode().rstrip('='))
-    json.dump(ch, open(path, 'w', encoding='utf-8'), indent=1)
+    ch = json.load(open(path, encoding='utf-8')) if os.path.exists(path) else {}
+    changed = False
+    if not ch.get('t'):
+        abc = 'abcdefghijkmnpqrstuvwxyz23456789'
+        ch['t'] = 'bxa-' + ''.join(secrets.choice(abc) for _ in range(18))
+        ch['k'] = base64.urlsafe_b64encode(secrets.token_bytes(16)).decode().rstrip('=')
+        changed = True
+    if not ch.get('pub'):
+        x, y, d = _keypair()
+        ch['pub'] = dict(x=x, y=y)
+        link = f'{SITE_URL}matchday.html#scorer={d}'
+        open(SCORER_LINK_FILE, 'w', encoding='utf-8').write(
+            'Badminton Arena - SCORER LINK (keep it private)\n\n'
+            'Open this link once on a phone to let it enter scores on Match Day.\n'
+            'Anyone with it can change live scores, so send it only to the person keeping score.\n'
+            'To cancel every scorer link: delete "pub" from build/live-channel.json and rebuild.\n\n'
+            f'{link}\n')
+        print('==> new scorer link written to', SCORER_LINK_FILE)
+        changed = True
+    if changed:
+        json.dump(ch, open(path, 'w', encoding='utf-8'), indent=1)
     return ch
 
 
 def nav_js():
     """On the Arena page: the Match Day button turns into LIVE NOW while a day is being played
-    (or TODAY'S RESULT for a few hours after the final). The phone that is keeping score keeps Match Day."""
-    t = channel()['t']
-    return r"""(() => {
+    (or TODAY'S RESULT for a few hours after the final). Only updates signed with the scorer key count.
+    A phone that holds the scorer link keeps the Match Day button, which opens scoring."""
+    ch = channel()
+    cfg = json.dumps(dict(t=ch['t'], x=ch['pub']['x'], y=ch['pub']['y']))
+    return "(() => {\nconst CH = " + cfg + r""";
 const links = [...document.querySelectorAll('.ar-mdlink')]; if (!links.length) return;
-let mine = null; try { mine = JSON.parse(localStorage.getItem('bx-matchday-v1')); } catch (e) { /* none */ }
-if (mine && mine.stage === 'play') { links.forEach((a) => a.classList.toggle('is-mine', !!mine.live)); return; }
+let scorer = '', mine = null;
+try { scorer = localStorage.getItem('bx-md-scorer') || ''; mine = JSON.parse(localStorage.getItem('bx-matchday-v1')); } catch (e) { /* none */ }
+if (scorer) { links.forEach((a) => a.classList.toggle('is-mine', !!(mine && mine.stage === 'play' && mine.live))); return; }
+links.forEach((a) => { a.href = 'matchday.html?watch=1'; });
+if (!(window.crypto && crypto.subtle && window.isSecureContext)) return;
 const set = (st) => links.forEach((a) => {
   a.classList.toggle('is-live', st === 'live'); a.classList.toggle('is-done', st === 'done');
-  a.href = st ? 'matchday.html?watch=1' : 'matchday.html';
   a.querySelector('span').textContent = st === 'live' ? 'Live now' : st === 'done' ? "Today's result" : 'Match Day';
   a.setAttribute('aria-label', st === 'live' ? 'Live scores: watch the match day now' : st === 'done' ? "Today's match day result" : 'Match Day');
 });
+const dec = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
+let key = null;
+const ok = async (msg) => {
+  const i = String(msg).lastIndexOf('.'); if (i < 1) return false;
+  key = key || await crypto.subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x: CH.x, y: CH.y, ext: true }, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+  try { return await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, dec(msg.slice(i + 1)), new TextEncoder().encode(msg.slice(0, i))); } catch (e) { return false; }
+};
 const check = async () => {
   try {
-    const r = await fetch('https://ntfy.sh/""" + t + r"""/json?poll=1&since=latest');
-    const m = (await r.text()).trim().split('\n').filter(Boolean).map((l) => { try { return JSON.parse(l); } catch (e) { return null; } }).filter((x) => x && x.event === 'message').pop();
-    if (!m || Date.now() / 1000 - m.time > 5 * 3600) { set(''); return; }
-    set((m.tags || []).includes('done') ? 'done' : 'live');
+    const r = await fetch('https://ntfy.sh/' + CH.t + '/json?poll=1&since=12h');
+    const ms = (await r.text()).trim().split('\n').filter(Boolean).map((l) => { try { return JSON.parse(l); } catch (e) { return null; } }).filter((x) => x && x.event === 'message');
+    for (let i = ms.length - 1; i >= 0; i--) {
+      if (!(await ok(ms[i].message))) continue;
+      if (Date.now() / 1000 - ms[i].time > 5 * 3600) break;
+      set((ms[i].tags || []).includes('done') ? 'done' : 'live'); return;
+    }
+    set('');
   } catch (e) { /* offline: leave the button as it is */ }
 };
 check(); setInterval(() => { if (!document.hidden) check(); }, 60000);
@@ -301,14 +353,20 @@ const ICON = {
 const blank = () => ({ v: 1, stage: 'setup', week: CFG.next.week, dayNo: CFG.next.day, date: todayISO(), target: 21, per: 4, elims: 1, balance: true,
   avail: Object.fromEntries(ORDER.map((n) => [n, { on: true, from: 1 }])), draft: null, qual: [], ko: null });
 const load = () => { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) { for (const n of ORDER) s.avail[n] = s.avail[n] || { on: false, from: 1 }; return s; } } catch (e) { /* fresh */ } return blank(); };
-// a link like matchday.html?live=<topic>#<key> opens the read-only live view (nothing is saved on that phone)
 const LIVE_HOST = 'https://ntfy.sh';
 const QS = new URLSearchParams(location.search);
-// ?watch opens the site's own live channel (the one the LIVE button uses); ?live=<topic>#<key> any other channel
-const WATCH = QS.has('watch');
-const LIVE_T = WATCH ? CFG.live.t : (QS.get('live') || '').replace(/[^a-z0-9-]/gi, '');
-const LIVE_K = WATCH ? CFG.live.k : location.hash.replace(/^#/, '');
-const RO = !!(LIVE_T && LIVE_K);
+// Scoring rights. The scorer link (matchday.html#scorer=<key>) is opened once and remembered on that phone.
+// The key signs every live update; a phone without it can only watch, and every phone ignores
+// updates that are not signed with it. The key sits only in the link's #fragment, never sent to a server.
+const SKEY = 'bx-md-scorer';
+const SCORER = (() => {
+  const m = location.hash.match(/scorer=([A-Za-z0-9_-]{40,})/);
+  if (m) { try { localStorage.setItem(SKEY, m[1]); } catch (e) { /* private window: works for this visit */ } window.history.replaceState(null, '', location.pathname + location.search); window.__newScorer = true; }
+  try { return localStorage.getItem(SKEY) || (m ? m[1] : ''); } catch (e) { return m ? m[1] : ''; }
+})();
+const WATCH = QS.has('watch') || !SCORER;
+const LIVE_T = CFG.live.t, LIVE_K = CFG.live.k;
+const RO = WATCH;
 let S = RO ? Object.assign(blank(), { stage: 'wait' }) : load();
 // a random id for this phone, so a scorer can tell its own updates from another phone's
 const DEV = (() => { try { let d = localStorage.getItem('bx-md-dev'); if (!d) { d = Math.random().toString(36).slice(2, 10); localStorage.setItem('bx-md-dev', d); } return d; } catch (e) { return 'tmp' + Math.random().toString(36).slice(2, 8); } })();
@@ -360,12 +418,19 @@ function unpack(o) {
   return s;
 }
 
+
+async function liveMessages() {
+  const r = await fetch(`${LIVE_HOST}/${CFG.live.t}/json?poll=1&since=12h`);
+  return (await r.text()).trim().split('\n').filter(Boolean).map((l) => { try { return JSON.parse(l); } catch (e) { return null; } }).filter((x) => x && x.event === 'message');
+}
+// newest update that carries a valid scorer signature (anything else on the channel is ignored)
 async function latestLive() {
-  const r = await fetch(`${LIVE_HOST}/${CFG.live.t}/json?poll=1&since=latest`);
-  const m = (await r.text()).trim().split('\n').filter(Boolean).map((l) => { try { return JSON.parse(l); } catch (e) { return null; } }).filter((x) => x && x.event === 'message').pop();
-  if (!m) return null;
-  const o = await unseal(m.message, CFG.live.k);
-  return { o, time: m.time, done: (m.tags || []).includes('done') };
+  const ms = await liveMessages();
+  for (let i = ms.length - 1; i >= 0; i--) {
+    const o = await readMsg(ms[i].message);
+    if (o && o.v === 1) return { o, time: ms[i].time, done: (ms[i].tags || []).includes('done') };
+  }
+  return null;
 }
 const clock = (ms) => new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
@@ -392,7 +457,7 @@ async function publish() {
   pubBusy = true;
   if (S.live.t === CFG.live.t && !(await guard())) { pubBusy = false; return; }
   try {
-    const body = await seal(pack(S), S.live.k);
+    const body = await signed(await seal(pack(S), CFG.live.k));
     // the tag is the one thing the site's LIVE button can read without the key: playing, or finished
     const r = await fetch(`${LIVE_HOST}/${S.live.t}?tags=${champion() ? 'done' : 'playing'}`, { method: 'POST', body });
     if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -405,7 +470,14 @@ async function publish() {
     if (pubAgain) { pubAgain = false; schedulePublish(300); }
   }
 }
-const liveURL = () => (S.live.t === CFG.live.t ? `${location.origin}${location.pathname}?watch=1` : `${location.origin}${location.pathname}?live=${S.live.t}#${S.live.k}`);
+const liveURL = () => `${location.origin}${location.pathname}?watch=1`;
+const scorerURL = () => `${location.origin}${location.pathname}#scorer=${SCORER}`;
+async function giveScoring() {
+  if (!confirm('Send the scorer link? Whoever opens it can enter and change scores on the live day, from any phone, until you reset the scorer link. Send it only to the person keeping score.')) return;
+  const url = scorerURL();
+  if (navigator.share) { try { await navigator.share({ title: 'Badminton Arena · scorer link', text: 'Open this once to keep score on Match Day', url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(url); toast('Scorer link copied. Send it only to the person keeping score.'); } catch (e) { window.prompt('Scorer link (send it only to the person keeping score)', url); }
+}
 async function shareLive(copyOnly) {
   if (!S.live) return;
   const url = liveURL();
@@ -432,7 +504,7 @@ function liveUI() {
     : `<section class="md-card md-lc on"><h2>Live for everyone <small>${liveErr ? '' : when ? 'last update ' + when : 'connecting…'}</small></h2>
        <div class="md-liveline"><span class="md-dot"></span><b>LIVE</b><span>On the site now: anyone who taps <b style="color:inherit;letter-spacing:0;font:inherit;font-weight:700">LIVE</b> sees this day, updating as you enter scores.</span></div>
        ${liveErr ? `<div class="md-err">${esc(liveErr)}</div>` : ''}
-       <div class="md-btns"><button type="button" class="md-btn" data-act="share">Share link (optional)</button><button type="button" class="md-btn warn" data-act="stoplive">Stop live</button></div>
+       <div class="md-btns"><button type="button" class="md-btn" data-act="share">Share watch link</button><button type="button" class="md-btn" data-act="givescore">Give scoring to someone</button><button type="button" class="md-btn warn" data-act="stoplive">Stop live</button></div>
        <p class="md-note">Updates go through a free relay (ntfy.sh) in scrambled form and are kept there for 12 hours.</p></section>`;
 }
 
@@ -445,24 +517,38 @@ function badge() {
   const ago = seenAt ? Math.round((Date.now() - seenAt) / 1000) : null;
   b.querySelector('small').textContent = liveState !== 'live' ? 'reconnecting…' : ago == null ? 'waiting' : ago < 5 ? 'just now' : ago < 60 ? `${ago}s ago` : `${Math.round(ago / 60)}m ago`;
 }
+
+async function applyObj(o) {
+  if (!o || o.v !== 1 || o.ts < lastTs) return;
+  lastTs = o.ts; seenAt = Date.now();
+  const y = scrollY;
+  S = unpack(o); render(); scrollTo(0, y); badge();
+}
 async function applyMsg(msg) {
-  try {
-    const o = await unseal(msg, LIVE_K);
-    if (!o || o.v !== 1 || o.ts < lastTs) return;
-    lastTs = o.ts; seenAt = Date.now();
-    const y = scrollY;
-    S = unpack(o); render(); scrollTo(0, y); badge();
-  } catch (e) { /* not ours, or a broken link */ }
+  try { await applyObj(await readMsg(msg)); } catch (e) { /* not signed by the scorer, or not ours */ }
 }
 async function pollLatest() {
-  for (const since of ['latest', '12h']) {
-    try {
-      const r = await fetch(`${LIVE_HOST}/${LIVE_T}/json?poll=1&since=${since}`);
-      const ms = (await r.text()).trim().split('\n').filter(Boolean).map((l) => { try { return JSON.parse(l); } catch (e) { return null; } }).filter((m) => m && m.event === 'message');
-      if (ms.length) { await applyMsg(ms[ms.length - 1].message); return true; }
-    } catch (e) { /* offline */ }
-  }
+  try { const l = await latestLive(); if (l) { await applyObj(l.o); return true; } } catch (e) { /* offline */ }
   return false;
+}
+// ---- signatures (ECDSA P-256): the site holds only the public half
+const ECDSA = { name: 'ECDSA', namedCurve: 'P-256' }, SIG = { name: 'ECDSA', hash: 'SHA-256' };
+let pubP = null, privP = null;
+const pubKey = () => (pubP = pubP || crypto.subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x: CFG.live.pub.x, y: CFG.live.pub.y, ext: true }, ECDSA, false, ['verify']));
+const privKey = () => (privP = privP || crypto.subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x: CFG.live.pub.x, y: CFG.live.pub.y, d: SCORER, ext: true }, ECDSA, false, ['sign']));
+async function signed(body) {
+  const sig = new Uint8Array(await crypto.subtle.sign(SIG, await privKey(), new TextEncoder().encode(body)));
+  return body + '.' + b64u.enc(sig);
+}
+async function readMsg(msg) {
+  const i = String(msg).lastIndexOf('.'); if (i < 1) return null;
+  const body = msg.slice(0, i);
+  let ok = false;
+  try { ok = await crypto.subtle.verify(SIG, await pubKey(), b64u.dec(msg.slice(i + 1)), new TextEncoder().encode(body)); } catch (e) { ok = false; }
+  return ok ? unseal(body, CFG.live.k) : null;
+}
+async function scorerKeyWorks() {
+  try { const t = new TextEncoder().encode('scorer-check'); const sg = await crypto.subtle.sign(SIG, await privKey(), t); return await crypto.subtle.verify(SIG, await pubKey(), sg, t); } catch (e) { return false; }
 }
 function watch() {
   if (!canLive()) { app.innerHTML = '<section class="md-card"><h2>Live scores</h2><p class="md-note">Open this link in an up-to-date browser, from the site\'s https address.</p></section>'; return; }
@@ -485,7 +571,8 @@ function renderWait() {
   app.innerHTML = `<section class="md-hero"><div class="md-kick">Live scores</div><h1>Match <span>Day</span></h1>
     <p>${lastTs ? 'The scorer is setting up the day. The schedule appears here as soon as it starts.' : 'No match day is live right now. When the scorer starts one, it appears here by itself: no need to refresh.'}</p></section>
     <section class="md-card"><div class="md-liveline"><span class="md-dot"></span><b>WATCHING</b><span>Connected and waiting for the scorer.</span></div>
-    <div class="md-btns"><a class="md-btn" href="index.html">Back to the Arena</a><a class="md-btn" href="matchday.html">I'm keeping score</a></div></section>`;
+    <div class="md-btns"><a class="md-btn" href="index.html">Back to the Arena</a>${SCORER ? '<a class="md-btn" href="matchday.html">Open scoring</a>' : ''}</div>
+    ${SCORER ? '' : '<p class="md-note">Only the scorer can enter scores. If the organiser sends you the scorer link, open it once on this phone.</p>'}</section>`;
 }
 
 /* ------------------------------------------------------------------ rules */
@@ -717,17 +804,14 @@ function renderSetup() {
     <div class="md-btns"><button type="button" class="md-btn go" data-act="draw"${sh.err ? ' disabled' : ''}>${ICON.shuffle} Make the schedule</button></div>
   </section>
   ${S.draft ? renderDraft() : ''}
+  <section class="md-card"><h2>Scoring access</h2><p class="md-note" style="margin-top:0">This phone holds the scorer link, so it can run match days. Everyone else only watches.</p>
+    <div class="md-btns"><button type="button" class="md-btn" data-act="givescore">Give scoring to someone</button><button type="button" class="md-btn warn" data-act="dropscore">Remove scoring from this phone</button></div></section>
   ${hist.length ? `<section class="md-card"><h2>Past match days <small>on this phone</small></h2><div class="md-hist">${hist.map((h, i) => `<div class="md-hist-i"><b>${esc(dayLabel(h))}</b><span>${esc(h.date)} · ${esc(h.champ ? 'Champions ' + tname(h.champ) : 'not finished')}</span><button type="button" data-hpdf="${i}">PDF</button></div>`).join('')}</div></section>` : ''}`;
 }
 
 // is somebody else's day live right now? (reads only the relay's timestamp and tag, no key needed)
 async function liveNow() {
-  try {
-    const r = await fetch(`${LIVE_HOST}/${CFG.live.t}/json?poll=1&since=latest`);
-    const m = (await r.text()).trim().split('\n').filter(Boolean).map((l) => { try { return JSON.parse(l); } catch (e) { return null; } }).filter((x) => x && x.event === 'message').pop();
-    if (!m || Date.now() / 1000 - m.time > 5 * 3600) return null;
-    return { done: (m.tags || []).includes('done'), time: m.time };
-  } catch (e) { return null; }
+  try { const l = await latestLive(); return l && Date.now() / 1000 - l.time < 5 * 3600 ? { done: l.done, time: l.time } : null; } catch (e) { return null; }
 }
 function watchBanner() {
   if (RO || !canLive()) return;
@@ -792,7 +876,7 @@ function renderDay() {
     <div class="md-ms">${S.qual.map((m, i) => { const rest = restOf(i); return matchHTML(m, 'q' + i, `Round ${i + 1}`, rest.length ? `<span>Rest: ${esc(rest.join(', '))}</span>` : ''); }).join('')}</div></section>
   <section class="md-card"><h2>Standings <small>diff, then points for</small></h2><div id="md-table"></div></section>
   <section class="md-card"><h2>Knockout</h2><div id="md-ko"></div></section>
-  <div class="md-foot"><button type="button" class="md-btn" data-act="pdf">${ICON.pdf} PDF so far</button>${RO && WATCH && !champion() ? '<button type="button" class="md-btn cy" data-act="takeover">Continue scoring on this phone</button>' : ''}${RO ? '' : '<button type="button" class="md-btn" data-act="setup">Back to setup</button><button type="button" class="md-btn warn" data-act="reset">Clear the day</button>'}</div>`;
+  <div class="md-foot"><button type="button" class="md-btn" data-act="pdf">${ICON.pdf} PDF so far</button>${RO && SCORER && !champion() ? '<button type="button" class="md-btn cy" data-act="takeover">Continue scoring on this phone</button>' : ''}${RO ? '' : '<button type="button" class="md-btn" data-act="setup">Back to setup</button><button type="button" class="md-btn warn" data-act="reset">Clear the day</button>'}</div>`;
   refresh(true); liveUI();
 }
 
@@ -896,7 +980,7 @@ app.addEventListener('click', (e) => {
   if (b.dataset.el) { S.elims = +b.dataset.el; save(); renderSetup(); return; }
   if (b.dataset.hpdf) { const h = history()[+b.dataset.hpdf]; if (h) downloadPDF(h); return; }
   const act = b.dataset.act; if (!act) return;
-  if (RO && act !== 'pdf' && act !== 'takeover') return;
+  if (RO && act !== 'pdf' && !(act === 'takeover' && SCORER)) return;
   if (act === 'draw') {
     const sh = shape(); if (sh.err) return;
     const best = search(sh.ps, sh.R, sh.from, sh.base, sh.cap, sh.extra, S.balance);
@@ -947,6 +1031,12 @@ app.addEventListener('click', (e) => {
   }
   if (RO) return;
   if (act === 'golive') { goLive(); return; }
+  if (act === 'givescore') { giveScoring(); return; }
+  if (act === 'dropscore') {
+    if (!confirm('Remove scoring from this phone? It becomes watch-only. To score again, open the scorer link again.')) return;
+    try { localStorage.removeItem(SKEY); } catch (err) { /* nothing stored */ }
+    location.href = 'matchday.html'; return;
+  }
   if (act === 'share') { shareLive(false); return; }
   if (act === 'copy') { shareLive(true); return; }
   if (act === 'stoplive') { if (!confirm('Stop live scores? People watching keep the last scores they saw, but get no more updates.')) return; S.live = null; save(); liveUI(); return; }
@@ -1125,6 +1215,10 @@ window.matchDay = { dayPDF: (s) => dayPDF(s || S), state: () => S, search, shape
 
 render();
 if (RO) { document.title = 'Live · Match Day · Badminton Arena'; watch(); }
+if (SCORER && canLive()) scorerKeyWorks().then((ok) => {
+  if (!ok) { try { localStorage.removeItem(SKEY); } catch (e) { /* none */ } alert('This scorer link no longer works (it was reset). Ask the organiser for the new one. This phone can still watch.'); location.href = 'matchday.html?watch=1'; return; }
+  if (window.__newScorer) toast('This phone can keep score now.');
+});
 else {
   // after a reload, check nobody else has taken over before sending again
   if (S.live && S.stage === 'play') guard().then((ok) => { if (ok) publish(); });

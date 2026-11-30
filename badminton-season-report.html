@@ -4884,21 +4884,35 @@ if (seen !== wp.dataset.day) setTimeout(open, reduce ? 300 : 1100);
 })();
 </script>
 <script>(() => {
+const CH = {"t": "bxa-2ns96z7tjcc9kgmzx4", "x": "4Oy3GRSI7c_OjmMvwCAcft7vUauSvQrV_4yYBQa0WEM", "y": "Gn0RShNTO_aCUhUNMcFUjxjUejMDZ4_douucniaV6V8"};
 const links = [...document.querySelectorAll('.ar-mdlink')]; if (!links.length) return;
-let mine = null; try { mine = JSON.parse(localStorage.getItem('bx-matchday-v1')); } catch (e) { /* none */ }
-if (mine && mine.stage === 'play') { links.forEach((a) => a.classList.toggle('is-mine', !!mine.live)); return; }
+let scorer = '', mine = null;
+try { scorer = localStorage.getItem('bx-md-scorer') || ''; mine = JSON.parse(localStorage.getItem('bx-matchday-v1')); } catch (e) { /* none */ }
+if (scorer) { links.forEach((a) => a.classList.toggle('is-mine', !!(mine && mine.stage === 'play' && mine.live))); return; }
+links.forEach((a) => { a.href = 'matchday.html?watch=1'; });
+if (!(window.crypto && crypto.subtle && window.isSecureContext)) return;
 const set = (st) => links.forEach((a) => {
   a.classList.toggle('is-live', st === 'live'); a.classList.toggle('is-done', st === 'done');
-  a.href = st ? 'matchday.html?watch=1' : 'matchday.html';
   a.querySelector('span').textContent = st === 'live' ? 'Live now' : st === 'done' ? "Today's result" : 'Match Day';
   a.setAttribute('aria-label', st === 'live' ? 'Live scores: watch the match day now' : st === 'done' ? "Today's match day result" : 'Match Day');
 });
+const dec = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
+let key = null;
+const ok = async (msg) => {
+  const i = String(msg).lastIndexOf('.'); if (i < 1) return false;
+  key = key || await crypto.subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x: CH.x, y: CH.y, ext: true }, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+  try { return await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, dec(msg.slice(i + 1)), new TextEncoder().encode(msg.slice(0, i))); } catch (e) { return false; }
+};
 const check = async () => {
   try {
-    const r = await fetch('https://ntfy.sh/bxa-2ns96z7tjcc9kgmzx4/json?poll=1&since=latest');
-    const m = (await r.text()).trim().split('\n').filter(Boolean).map((l) => { try { return JSON.parse(l); } catch (e) { return null; } }).filter((x) => x && x.event === 'message').pop();
-    if (!m || Date.now() / 1000 - m.time > 5 * 3600) { set(''); return; }
-    set((m.tags || []).includes('done') ? 'done' : 'live');
+    const r = await fetch('https://ntfy.sh/' + CH.t + '/json?poll=1&since=12h');
+    const ms = (await r.text()).trim().split('\n').filter(Boolean).map((l) => { try { return JSON.parse(l); } catch (e) { return null; } }).filter((x) => x && x.event === 'message');
+    for (let i = ms.length - 1; i >= 0; i--) {
+      if (!(await ok(ms[i].message))) continue;
+      if (Date.now() / 1000 - ms[i].time > 5 * 3600) break;
+      set((ms[i].tags || []).includes('done') ? 'done' : 'live'); return;
+    }
+    set('');
   } catch (e) { /* offline: leave the button as it is */ }
 };
 check(); setInterval(() => { if (!document.hidden) check(); }, 60000);

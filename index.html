@@ -4915,7 +4915,7 @@ const check = async () => {
     for (let i = ms.length - 1; i >= 0; i--) {
       if (!(await ok(ms[i].message))) continue;
       if (Date.now() / 1000 - ms[i].time > 5 * 3600 || ms[i].time * 1000 < CH.hb) break;
-      set((ms[i].tags || []).includes('done') ? 'done' : 'live'); return;
+      const tg = ms[i].tags || []; set(tg.includes('off') ? '' : tg.includes('done') ? 'done' : 'live'); return;
     }
     set('');
   } catch (e) { /* offline: leave the button as it is */ }

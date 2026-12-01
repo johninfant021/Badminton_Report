@@ -16,7 +16,8 @@
                     changing partners; re-ranked, the top three join as above.
    Qualifier ranking: points difference, then points scored, then wins (as in the workbook).
 5. When the final is in: a PDF of the whole day downloads from the page (no library: a small PDF
-   writer is built in), plus the day's data in the extra-days.json format for the season report.
+   writer is built in). Match Day never changes the season report: the PDF is the day's record.
+6. Starting a day: 'Live on site' sends the day to watching phones; 'PDF only' keeps it on this phone.
 """
 import json, re, os, secrets, base64
 from html import escape
@@ -113,7 +114,7 @@ const check = async () => {
     for (let i = ms.length - 1; i >= 0; i--) {
       if (!(await ok(ms[i].message))) continue;
       if (Date.now() / 1000 - ms[i].time > 5 * 3600 || ms[i].time * 1000 < CH.hb) break;
-      set((ms[i].tags || []).includes('done') ? 'done' : 'live'); return;
+      const tg = ms[i].tags || []; set(tg.includes('off') ? '' : tg.includes('done') ? 'done' : 'live'); return;
     }
     set('');
   } catch (e) { /* offline: leave the button as it is */ }
@@ -467,7 +468,7 @@ async function latestLive() {
   if (!(await readMsg(ms[ms.length - 1].message))) ms = await liveMessages('12h');
   for (let i = ms.length - 1; i >= 0; i--) {
     const o = await readMsg(ms[i].message);
-    if (o && o.v === 1) return hidden(o) ? null : { o, time: ms[i].time, done: (ms[i].tags || []).includes('done') };
+    if (o && o.v === 1) return hidden(o) ? null : { o, time: ms[i].time, done: (ms[i].tags || []).includes('done'), off: !!o.off };
   }
   return null;
 }
@@ -520,6 +521,17 @@ async function publish() {
     if (pubAgain) { pubAgain = false; schedulePublish(300); }
   }
 }
+// tell every watcher the live day is over (signed like any update, tagged 'off' for the Arena button)
+async function publishOff() {
+  if (RO || !S.live || !canLive()) return true;
+  clearTimeout(pubT); const topic = S.live.t;   // read now: Clear the day replaces S straight after
+  try {
+    const body = await signed(await seal({ v: 1, ts: Date.now(), src: DEV, nm: PHONE, off: 1 }, CFG.live.k));
+    const r = await fetch(`${LIVE_HOST}/${topic}?tags=off`, { method: 'POST', body });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    countSent(); return true;
+  } catch (e) { toast('Could not reach the relay to end live for everyone (no connection?). Try Stop live again.'); return false; }
+}
 const liveURL = () => `${location.origin}${location.pathname}?watch=1`;
 async function shareLive(copyOnly) {
   if (!S.live) return;
@@ -542,7 +554,7 @@ function liveUI() {
       ? `<section class="md-card md-lc"><h2>Live for everyone</h2><div class="md-err" style="margin-top:0">${esc(takenMsg)}</div>
          <p class="md-note">If that was a mistake, take it back: this phone's scores become the live ones again.</p>
          <div class="md-btns"><button type="button" class="md-btn go" data-act="golive"><span class="md-dot"></span> Take it back</button></div></section>`
-      : `<section class="md-card md-lc"><h2>Live for everyone</h2><p class="md-note" style="margin-top:0">Live scores are off for this day. Turn them on and everyone who taps LIVE on the site follows the schedule and scores on their own phone.</p>
+      : `<section class="md-card md-lc"><h2>Live for everyone</h2><p class="md-note" style="margin-top:0">PDF only: this day's scores stay on this phone. Download the PDF when it ends. To let everyone follow it on the site instead, go live.</p>
        <div class="md-btns"><button type="button" class="md-btn go" data-act="golive"><span class="md-dot"></span> Go live</button></div></section>`)
     : `<section class="md-card md-lc on"><h2>Live for everyone <small>${liveErr ? '' : when ? 'last update ' + when : 'connecting…'}</small></h2>
        <div class="md-liveline"><span class="md-dot"></span><b>LIVE</b><span>On the site now: anyone who taps <b style="color:inherit;letter-spacing:0;font:inherit;font-weight:700">LIVE</b> sees this day, updating as you enter scores.</span></div>
@@ -553,7 +565,7 @@ function liveUI() {
 }
 
 // ---- viewer side
-let lastTs = 0, seenAt = 0, liveState = 'connecting', scorerName = '';
+let lastTs = 0, seenAt = 0, liveState = 'connecting', scorerName = '', endedAt = 0;
 function badge() {
   const b = document.querySelector('.md-live'); if (!b) return;
   b.hidden = false;
@@ -566,6 +578,8 @@ function badge() {
 const hidden = (o) => !!(CFG.live.hide_before && o.ts < CFG.live.hide_before);
 async function applyObj(o) {
   if (!o || o.v !== 1 || o.ts < lastTs || hidden(o)) return;
+  if (o.off) { lastTs = o.ts; seenAt = Date.now(); endedAt = o.ts; scorerName = o.nm || ''; S = Object.assign(blank(), { stage: 'wait' }); render(); badge(); return; }
+  endedAt = 0;
   const first = !lastTs; lastTs = o.ts; seenAt = Date.now();
   const before = first || S.stage !== 'play' ? null : doneIds();
   const y = scrollY; scorerName = o.nm || '';
@@ -656,7 +670,7 @@ app.addEventListener('submit', async (e) => {
 
 function renderWait() {
   app.innerHTML = `<section class="md-hero"><div class="md-kick">Live scores</div><h1>Match <span>Day</span></h1>
-    <p>${lastTs ? 'The scorer is setting up the day. The schedule appears here as soon as it starts.' : 'No match day is live right now. When the scorer starts one, it appears here by itself: no need to refresh.'}</p></section>
+    <p>${endedAt ? `The live day was ended at ${clock(endedAt)}${scorerName ? ` on ${esc(scorerName)}` : ''}. The next one appears here by itself when the organiser starts it.` : lastTs ? 'The scorer is setting up the day. The schedule appears here as soon as it starts.' : 'No match day is live right now. When the scorer starts one, it appears here by itself: no need to refresh.'}</p></section>
     <section class="md-card"><div class="md-liveline"><span class="md-dot"></span><b>WATCHING</b><span>Connected and waiting for the scorer.</span></div>
     <div class="md-btns"><a class="md-btn" href="index.html">Back to the Arena</a>${SCORER ? '<a class="md-btn" href="matchday.html">Open scoring</a>' : loginBtn()}</div>
     ${SCORER ? '' : '<p class="md-note">Only the organiser can schedule a day and keep score. Everyone else watches here.</p>'}</section>
@@ -905,7 +919,7 @@ function renderSetup() {
 
 // is somebody else's day live right now? (reads only the relay's timestamp and tag, no key needed)
 async function liveNow() {
-  try { const l = await latestLive(); return l && Date.now() / 1000 - l.time < 5 * 3600 ? { done: l.done, time: l.time } : null; } catch (e) { return null; }
+  try { const l = await latestLive(); return l && !l.off && Date.now() / 1000 - l.time < 5 * 3600 ? { done: l.done, time: l.time } : null; } catch (e) { return null; }
 }
 function watchBanner() {
   if (RO || !canLive()) return;
@@ -936,7 +950,8 @@ function renderDraft() {
     </div>
     <p class="md-note">Matches: ${counts}.${ev.maxRun > 2 ? ' Some three-in-a-rows could not be avoided with this many players: take a short break where needed.' : ''}</p>
     <div class="md-ms" style="margin-top:12px">${rows}</div>
-    <div class="md-btns"><button type="button" class="md-btn" data-act="draw">${ICON.shuffle} Shuffle again</button><button type="button" class="md-btn go" data-act="start">${ICON.play} Start the day</button></div></section>`;
+    <div class="md-btns"><button type="button" class="md-btn" data-act="draw">${ICON.shuffle} Shuffle again</button>${canLive() && CFG.live.pub ? `<button type="button" class="md-btn go" data-act="start" data-live="1">${ICON.play} Start · live on site</button><button type="button" class="md-btn cy" data-act="start" data-live="0">${ICON.play} Start · PDF only</button>` : `<button type="button" class="md-btn go" data-act="start" data-live="0">${ICON.play} Start the day</button>`}</div>
+    <p class="md-note">Live on site: everyone watching follows the scores. PDF only: nothing leaves this phone; download the PDF at the end. Either way the season report does not change.</p></section>`;
 }
 
 /* ------------------------------------------------------------------ rendering: the day */
@@ -1027,7 +1042,7 @@ function refresh(force) {
   const ch = champion(), box = $('#md-champ');
   if (box) box.innerHTML = ch ? `<section class="md-champ"><div class="md-kick">Champions · ${esc(dayLabel())}</div><div class="md-avs">${ch.map(av).join('')}</div><h2>${esc(tname(ch))}</h2>
     <p>Won the final ${Math.max(S.ko.final.sa, S.ko.final.sb)}-${Math.min(S.ko.final.sa, S.ko.final.sb)} over ${esc(tname(ch === S.ko.final.a ? S.ko.final.b : S.ko.final.a))}.</p>
-    <div class="md-btns"><button type="button" class="md-btn go" data-act="pdf">${ICON.pdf} Download PDF</button>${RO ? '' : '<button type="button" class="md-btn" data-act="json">Data for the site</button><button type="button" class="md-btn cy" data-act="new">New match day</button>'}</div></section>` : '';
+    <div class="md-btns"><button type="button" class="md-btn go" data-act="pdf">${ICON.pdf} Download PDF</button>${RO ? '' : '<button type="button" class="md-btn cy" data-act="new">New match day</button>'}</div></section>` : '';
 }
 
 /* ------------------------------------------------------------------ on court now */
@@ -1147,13 +1162,13 @@ app.addEventListener('click', (e) => {
   if (act === 'start') {
     if (!S.draft) return;
     (async () => {
-      let live = canLive();
+      let live = b.dataset.live === '1' && canLive();
       if (live) {
         b.disabled = true;
         let l = null; try { l = await latestLive(); } catch (err) { /* offline */ }
         b.disabled = false;
-        if (l && !l.done && l.o.src !== DEV && l.o.st === 'play' && Date.now() / 1000 - l.time < 5 * 3600) {
-          live = confirm(`W${l.o.w} Day ${l.o.d} is live right now from another phone (last update ${clock(l.o.ts)}).\n\nOK: start yours and make it the live one for everyone.\nCancel: start yours without live scores (theirs stays live).`);
+        if (l && !l.done && !l.off && l.o.src !== DEV && l.o.st === 'play' && Date.now() / 1000 - l.time < 5 * 3600) {
+          live = confirm(`W${l.o.w} Day ${l.o.d} is live right now from another phone (last update ${clock(l.o.ts)}).\n\nOK: start yours and make it the live one for everyone.\nCancel: start yours as PDF only (theirs stays live).`);
         }
       }
       S.qual = S.draft.rounds.map((r) => ({ a: r.a, b: r.b, sa: null, sb: null }));
@@ -1174,7 +1189,7 @@ app.addEventListener('click', (e) => {
     if (any && !confirm('Go back to setup? The scores entered so far stay until you make a new schedule and start it.')) return;
     S.stage = 'setup'; save(); render(); return;
   }
-  if (act === 'reset') { if (!confirm('Clear this match day? Its schedule and scores will be deleted from this phone.')) return; const keep = { week: S.week, dayNo: S.dayNo }; S = blank(); Object.assign(S, keep); save(); render(); return; }
+  if (act === 'reset') { if (!confirm(S.live ? 'Clear this match day? Its schedule and scores will be deleted from this phone, and live ends for everyone.' : 'Clear this match day? Its schedule and scores will be deleted from this phone.')) return; if (S.live) publishOff(); const keep = { week: S.week, dayNo: S.dayNo }; S = blank(); Object.assign(S, keep); save(); render(); return; }
   if (act === 'pdf') { downloadPDF(S); return; }
   if (act === 'takeover') {
     let mine = null; try { mine = JSON.parse(localStorage.getItem(KEY)); } catch (err) { /* none */ }
@@ -1198,8 +1213,12 @@ app.addEventListener('click', (e) => {
   }
   if (act === 'share') { shareLive(false); return; }
   if (act === 'copy') { shareLive(true); return; }
-  if (act === 'stoplive') { if (!confirm('Stop live scores? People watching keep the last scores they saw, but get no more updates.')) return; S.live = null; save(); liveUI(); return; }
-  if (act === 'json') { downloadJSON(S); return; }
+  if (act === 'stoplive') {
+    if (!confirm('End live for everyone? Watching phones clear this day straight away, and the site\'s button goes back to Match Day. The scores stay on this phone.')) return;
+    b.disabled = true;
+    publishOff().then((ok) => { b.disabled = false; if (!ok) return; S.live = null; save(); liveUI(); toast('Live ended for everyone.'); });
+    return;
+  }
   if (act === 'new') {
     const h = history(); h.unshift(JSON.parse(JSON.stringify({ ...S, champ: champion() }))); try { localStorage.setItem(HKEY, JSON.stringify(h.slice(0, 20))); } catch (err) { /* full */ }
     const next = { week: S.week, dayNo: (parseInt(S.dayNo, 10) || 0) + 1, avail: S.avail, per: S.per, elims: S.elims, target: S.target, balance: S.balance };
@@ -1213,13 +1232,6 @@ function save_(blob, name) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
 }
-function downloadJSON(s) {
-  const ms = allMatches(s).filter(scored).map((m) => ({ label: m.label, a: m.a, b: m.b, score: [m.sa, m.sb] }));
-  const day = { day: dayLabel(s), source: `Match Day page, ${s.date}`, ratings: {}, matches: ms };
-  save_(new Blob([JSON.stringify(day, null, 2)], { type: 'application/json' }), fileBase(s) + '.json');
-  toast('Saved. Add it to extra-days.json (or send it over) to put the day on the site.');
-}
-
 /* ---------- a small PDF writer: Helvetica, text, rectangles and lines, A4 pages ---------- */
 const HW = [278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
 const HB = [278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584];

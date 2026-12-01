@@ -42,7 +42,8 @@ def winner_html(T, P, col):
         if m['stage'] == 'Final':
             for q in m['winner'].split(' + '):
                 titles[q] = titles.get(q, 0) + 1
-    mvp = max(champs, key=lambda q: D[q]['adj'] if q in D else -99)
+    # MVP of the day = best adjusted score of everyone who played (same rule as the MVP count table and the recap)
+    mvp = max(D, key=lambda q: (D[q]['adj'], D[q]['diff'], D[q]['W'])) if D else None
     def pic(q):
         # a crop made for the card (faces line up across the pair); the shared portrait if there is no photo file
         try:
@@ -54,7 +55,7 @@ def winner_html(T, P, col):
     today = lambda q: f'{D[q]["W"]}–{D[q]["L"]}' if q in D else '–'
 
     def card(q, i):
-        badge = (f'<span class="vc-badge" title="Best adjusted score of the two champions on the day: {D[q]["adj"]:+.2f} per match">MVP</span>'
+        badge = (f'<span class="vc-badge" title="MVP of the day: best adjusted score of everyone who played, {D[q]["adj"]:+.2f} per match">MVP</span>'
                  if q == mvp and q in D else '')
         return (f'<div class="vc" style="--pc:{col(q)};--i:{i}"><div class="vc-fly"><div class="vc-tilt"><div class="vc-flip">'
                 f'<div class="vc-thick" aria-hidden="true"></div>'
@@ -87,6 +88,10 @@ def winner_html(T, P, col):
             f'<div class="wp-info">'
             f'<div class="wp-score" role="img" aria-label="Final score {ws} to {ls}"><b class="w">{ws}</b><i></i><b>{ls}</b></div>'
             f'<div class="wp-run"><small class="wp-rl">Runners-up</small><div class="wp-rs">{"".join(mini(q) for q in runners)}</div></div>'
+            + (f'<div class="wp-mvp" style="--pc:{col(mvp)}"><span class="vr-ph"><img data-ph-avatar="{escape(mvp)}" alt=""></span>'
+               f'<span class="wp-mvp-tx"><small>MVP of the day</small><b>{escape(mvp)}</b>'
+               f'<em>{D[mvp]["adj"]:+.2f} adjusted · {today(mvp)} today · best player of the day</em></span></div>'
+               if mvp and mvp not in champs else '') +
             f'<p class="wp-sub" id="wp-d"><b>{escape(" + ".join(champs))}</b> beat {escape(" + ".join(runners))} {ws}–{ls} to win {escape(day).replace(" ", "&nbsp;")}.</p>'
             f'<div class="wp-ctas"><a class="ar-cta" href="#latest" data-wp-go>Match report</a>'
             f'<button type="button" class="ar-cta ghost" data-wp-close>Continue</button></div>'
@@ -361,6 +366,14 @@ html.hud-modal-open .wp-fab { opacity: 0; pointer-events: none; }
 .vr-ph img { clip-path: none; border-radius: 50%; }
 .vr-tx b { font-weight: 600; letter-spacing: .08em; text-transform: uppercase; font-size: 13px; color: var(--ivory); }
 .vr-tx small { color: var(--mute); }
+.wp-mvp { display: flex; align-items: center; gap: 12px; max-width: 440px; padding: 9px 14px 9px 9px; border-radius: 16px; text-align: left;
+  background: linear-gradient(110deg, rgba(226, 194, 126, .12), rgba(226, 194, 126, .02)); border: 1px solid rgba(226, 194, 126, .3); }
+.wp-mvp .vr-ph { width: 46px; height: 46px; flex: none; }
+.wp-mvp-tx { display: grid; gap: 2px; min-width: 0; }
+.wp-mvp-tx small { font: 600 10.5px/1 var(--ar-h, var(--m-display)); letter-spacing: .3em; text-transform: uppercase; color: var(--gold2); }
+.wp-mvp-tx b { font: 700 15px/1.2 var(--ar-h, var(--m-display)); letter-spacing: .1em; text-transform: uppercase; color: var(--gold1); }
+.wp-mvp-tx em { font-style: normal; font-size: 12px; color: var(--mute); }
+.wp.open .wp-mvp { animation: wp-up .6s cubic-bezier(.16, 1, .3, 1) 2.85s backwards; }
 .wp-sub { color: #B9B1A2; }
 .wp-sub b { color: var(--gold1); font-weight: 600; }
 /* buttons: champagne and outline */
@@ -394,6 +407,7 @@ html.hud-modal-open .wp-fab { opacity: 0; pointer-events: none; }
   .wp-score { clip-path: none; padding: 2px 0; }
   .wp-x { right: 14px; top: 14px; }
   .wp-ctas .ar-cta { flex: 1 1 0; min-width: 0; padding: 13px 8px; font-size: 11.5px; letter-spacing: .1em; justify-content: center; }
+  .wp-mvp { width: 100%; max-width: 420px; }
 }
 @media (max-width: 480px) {
   .vc-edge, .vc-plate, .vc-thick { border-radius: 16px; } .vc-plate { border-radius: 14px; } .vc-name { border-radius: 0 0 14px 14px; padding: 30px 10px 13px; gap: 6px; }
@@ -531,16 +545,22 @@ function applyLive(r) {
     + `<div class="vc-thick" aria-hidden="true"></div>`
     + `<div class="vc-back" aria-hidden="true"><span class="vc-edge"></span><span class="vc-plate"><span class="vc-weave"></span><i class="vc-emb">${EMB}</i><b>CHAMPION</b></span></div>`
     + `<div class="vc-front"><span class="vc-edge"></span><span class="vc-plate"><img data-ph-portrait="${esc(q)}" alt="" decoding="async"><span class="vc-shade"></span><span class="vc-line"></span><span class="vc-foil"></span></span>`
-    + `${q === r.mvp ? '<span class="vc-badge" title="Best points difference of the two champions on the day">MVP</span>' : ''}<span class="vc-crown" aria-hidden="true">${CRW}</span>`
+    + `${q === r.mvp ? '<span class="vc-badge" title="MVP of the day: best points difference of everyone who played">MVP</span>' : ''}<span class="vc-crown" aria-hidden="true">${CRW}</span>`
     + `<span class="vc-name"><b>${esc(q)}</b><span class="vc-stats"><span><em>${rec(q)}</em>today</span><span><em>${T[q] || 1}</em>titles</span></span></span></div>`
     + `</div></div><span class="vc-burst" aria-hidden="true"></span></div><span class="vc-floor" aria-hidden="true"></span></div>`;
   const mini = (q) => `<span class="vr" style="--pc:${col(q)}"><span class="vr-ph"><img data-ph-avatar="${esc(q)}" alt=""></span><span class="vr-tx"><b>${esc(q)}</b><small>${rec(q)} today</small></span></span>`;
   const label = `Week ${r.w} · Day ${r.d}`, champs = r.champs.join(' + '), runners = r.runners.join(' + ');
+  const sgn = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v);
   wp.dataset.day = r.day; wp.classList.add('is-live');
   const k = $$('.wp-k span', wp); if (k[0]) k[0].textContent = label; if (k[1]) k[1].textContent = 'Live result';
   const stage = $('.wp-stage', wp); stage.innerHTML = '<span class="wp-ring" aria-hidden="true"></span>' + r.champs.map(card).join('');
   const sc = $('.wp-score', wp); sc.setAttribute('aria-label', `Final score ${r.ws} to ${r.ls}`); const b = $$('b', sc); if (b[0]) b[0].textContent = r.ws; if (b[1]) b[1].textContent = r.ls;
   $('.wp-rs', wp).innerHTML = r.runners.map(mini).join('');
+  $('.wp-mvp', wp)?.remove();
+  if (r.mvp && !r.champs.includes(r.mvp)) {
+    const m = r.rec[r.mvp] || { W: 0, L: 0, D: 0 };
+    $('.wp-run', wp).insertAdjacentHTML('afterend', `<div class="wp-mvp" style="--pc:${col(r.mvp)}"><span class="vr-ph"><img data-ph-avatar="${esc(r.mvp)}" alt=""></span><span class="wp-mvp-tx"><small>MVP of the day</small><b>${esc(r.mvp)}</b><em>${m.W}–${m.L} today · ${sgn(m.D)} points · best points difference of the day</em></span></div>`);
+  }
   $('#wp-d', wp).innerHTML = `<b>${esc(champs)}</b> beat ${esc(runners)} ${r.ws}–${r.ls} to win ${esc(label)}, live on Match Day.`;
   const go = $('[data-wp-go]', wp); if (go) { go.removeAttribute('data-wp-go'); go.href = 'matchday.html?watch=1'; go.textContent = 'See the whole day'; }
   if (fab) { const sm = $('small', fab), bb = $('b', fab); if (sm) sm.textContent = `${r.day} champions`; if (bb) bb.textContent = champs; fab.setAttribute('aria-label', `Show the ${r.day} champions`); }

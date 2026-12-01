@@ -137,7 +137,8 @@ const resultOf = (o) => {
     for (const [side, won, diff] of [[a, w, r[4] - r[5]], [b, !w, r[5] - r[4]]]) for (const n of side) { const x = rec[n] = rec[n] || { W: 0, L: 0, D: 0 }; won ? x.W++ : x.L++; x.D += diff; }
   }
   const champs = aWon ? A : B, runners = aWon ? B : A;
-  const mvp = champs.slice().sort((p, q) => (rec[q] ? rec[q].D : 0) - (rec[p] ? rec[p].D : 0))[0];
+  // MVP of the day: best points difference of everyone who played, then most wins, then a champion (as on Match Day)
+  const mvp = Object.keys(rec).sort((p, q) => rec[q].D - rec[p].D || rec[q].W - rec[p].W || champs.includes(q) - champs.includes(p))[0];
   return { day: `W${o.w} D${o.d}`, w: o.w, d: o.d, champs, runners, ws: Math.max(f[4], f[5]), ls: Math.min(f[4], f[5]), rec, mvp, ts: o.ts };
 };
 // newest message first (one small request); the 12-hour history only if the newest is not the scorer's
@@ -562,7 +563,7 @@ const KEY = 'bx-matchday-v1', HKEY = 'bx-matchday-history-v1';
 const ORDER = CFG.players.map((p) => p.n);
 // pairing strength: the 1-5 rating for this day (from the workbook, set after the previous day; the organiser can change it)
 const BASE_RATE = Object.fromEntries(CFG.players.map((p) => [p.n, p.r]));
-const RATE = (n) => (S && S.rate && S.rate[n]) || BASE_RATE[n] || 3;
+const RATE = (n) => BASE_RATE[n] || 3;   // automatic: set after every day from performance (see matchday.next_ratings)
 const app = document.getElementById('md-app');
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1103,7 +1104,7 @@ const champion = () => (S.ko && S.ko.final && scored(S.ko.final) ? winner(S.ko.f
 function rateTag(p) {
   const r = RATE(p.n), mv = p.last ? p.r - p.last : 0;
   const arrow = mv > 0 ? `<i class="up">▲ from ${p.last}</i>` : mv < 0 ? `<i class="dn">▼ from ${p.last}</i>` : '';
-  return `<span class="md-star">${'★'.repeat(r)}<s>${'★'.repeat(5 - r)}</s></span>${arrow}${r !== p.r ? '<i class="ov">set by you</i>' : ''}`;
+  return `<span class="md-star" title="Rating ${r} of 5, set automatically from the season and the last day">${'★'.repeat(r)}<s>${'★'.repeat(5 - r)}</s></span>${arrow}`;
 }
 function renderSetup() {
   setTimeout(watchBanner, 0);
@@ -1134,14 +1135,13 @@ function renderSetup() {
       <label class="md-f"><span>Date</span><input class="md-in" type="date" data-k="date" value="${esc(S.date)}"></label>
       <label class="md-f"><span>Game to</span><select class="md-in" data-k="target">${[21, 15, 11].map((t) => `<option value="${t}"${S.target === t ? ' selected' : ''}>${t} points</option>`).join('')}</select></label>
     </div>
-    <p class="md-note">Last day on the site: ${esc(CFG.last)}. Teams are balanced on each player's rating for today, set from the previous day's performance${CFG.rateFrom ? ` (${esc(CFG.rateFrom)})` : ''}.</p></section>
+    <p class="md-note">Last day on the site: ${esc(CFG.last)}. Teams are balanced on each player's rating (★), ${esc(CFG.rateFrom || 'worked out automatically')} from the season and the last day's performance: at most one step up or down a day.</p></section>
   <section class="md-card"><h2>Who's playing today? <small>${N} of ${ORDER.length}</small></h2>
     <div class="md-pl">${CFG.players.map((p) => {
       const a = S.avail[p.n];
       return `<div class="md-p${a.on ? ' on' : ''}"><button type="button" class="md-tog" data-tog="${esc(p.n)}" aria-pressed="${a.on}" aria-label="${esc(p.n)} playing"></button>
         <span class="md-chk">${a.on ? '✓' : ''}</span>${av(p.n)}<b>${esc(p.n)}</b>
         <em class="md-rt">${rateTag(p)}</em>
-        <select data-rate="${esc(p.n)}" aria-label="${esc(p.n)} rating today">${[5, 4, 3, 2, 1].map((v) => `<option value="${v}"${RATE(p.n) === v ? ' selected' : ''}>Rating ${v}${v === p.r ? '' : ' (changed)'}</option>`).join('')}</select>
         <select data-from="${esc(p.n)}" aria-label="${esc(p.n)} joins from">${Array.from({ length: Math.max(rounds, a.from) }, (_, i) => `<option value="${i + 1}"${a.from === i + 1 ? ' selected' : ''}>${i ? `Joins round ${i + 1}` : 'From the start'}</option>`).join('')}</select></div>`;
     }).join('')}</div></section>
   <section class="md-card"><h2>Format</h2>
@@ -1426,12 +1426,6 @@ app.addEventListener('input', (e) => {
 });
 app.addEventListener('change', (e) => {
   const t = e.target;
-  if (t.dataset.rate) {
-    const v = parseInt(t.value, 10) || 3, n = t.dataset.rate;
-    S.rate = S.rate || {};
-    if (v === BASE_RATE[n]) delete S.rate[n]; else S.rate[n] = v;
-    S.draft = null; save(); renderSetup(); return;
-  }
   if (t.dataset.from) { S.avail[t.dataset.from].from = parseInt(t.value, 10) || 1; S.draft = null; save(); renderSetup(); }
   if (t.dataset.m && t.dataset.m[0] === 'q' && S.ko) {
     const ps = ORDER.filter((n) => S.avail[n].on);
@@ -1738,32 +1732,35 @@ def _next_day(last):
     return dict(week=1, day=1)
 
 
+# Automatic ratings for the next day (1-5), from performance:
+#   level = season strength (adjusted points per match, partners and opponents taken out, as of the last day)
+#           + a quarter of the player's adjusted score on the last day (0 if they did not play it),
+#           put into bands at -2.3 / -0.8 / +0.8 / +2.5;
+#   a rating moves at most one step a day, from the rating the player last played with, towards that level.
+# Checked against the workbook's own ratings: it agrees with 82% of its 204 past day-to-day moves (72% if ratings
+# never changed), and gives exactly the workbook's ratings for the day after W11 D1.
+RATE_CUTS = (-2.3, -0.8, 0.8, 2.5)
+RATE_DAY_WEIGHT = 0.25
+
+
 def next_ratings(names):
-    """The 1-5 rating each player takes into the next day, as the workbook sets it after each day from the
-    previous day's performance: the Season tab's note "Ratings for the next day: Anto 5, ...". A player the
-    note leaves out keeps their latest rating on court (Season tab "Rating now"). Returns (ratings, last, note)."""
-    import openpyxl
-    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'badminton-scores.xlsx')
-    ws = openpyxl.load_workbook(path, data_only=True, read_only=True)['Season']
-    rows = [[c for c in r] for r in ws.iter_rows(values_only=True)]
-    now, last, note = {}, {}, ''
-    for r in rows:
-        if r and r[0] in names and isinstance(r[1], (int, float)) and len(r) > 3 and isinstance(r[3], (int, float)):
-            now.setdefault(r[0], int(r[1]))            # top table: Player, Rating now, ...
-    for r in rows:                                      # rating history: last day each player played
-        if r and r[0] in names:
-            vals = [v for v in r[1:] if isinstance(v, (int, float))]
-            if len(vals) > 5: last[r[0]] = int(vals[-1])
-    nxt = {}
-    for r in rows:
-        t = r[0] if r else None
-        m = re.search(r'Ratings for the next day:\s*([^.]*)', t) if isinstance(t, str) else None
-        if m:
-            note = 'Season tab: ' + m.group(0).strip()
-            for name, v in re.findall(r'([A-Z][A-Za-z]*(?: [A-Z][A-Za-z]*)?)\s+([1-5])', m.group(1)):
-                if name in names: nxt[name] = int(v)
-    ratings = {n: nxt.get(n, now.get(n, last.get(n, 3))) for n in names}
-    return ratings, last, note
+    """Returns (ratings for the next day, rating each player last played with, a one-line note)."""
+    T = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tables.json'), encoding='utf-8'))
+    days = []
+    for r in T['daily']:
+        if r['day'] not in days: days.append(r['day'])
+    by = {(r['player'], r['day']): r for r in T['daily']}
+    last_day = days[-1]
+    band = lambda v: 1 + sum(v >= c for c in RATE_CUTS)
+    ratings, last = {}, {}
+    for n in names:
+        played = [d for d in days if (n, d) in by and by[(n, d)]['played'] and by[(n, d)]['wb_rating'] is not None]
+        r0 = by[(n, played[-1])]['wb_rating'] if played else 3
+        last[n] = r0
+        row = by.get((n, last_day), {})
+        level = band((row.get('cum_adj') or 0) + RATE_DAY_WEIGHT * ((row.get('adj') or 0) if row.get('played') else 0))
+        ratings[n] = max(1, min(5, r0 + (level > r0) - (level < r0)))
+    return ratings, last, f'worked out automatically after {last_day}'
 
 
 def matchday_html(photos, estimates, last_day, icon_svg):

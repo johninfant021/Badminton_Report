@@ -688,7 +688,7 @@ def _ffoot(ps):
     for q in ps:
         e = E[q]
         out.append(f'<span class="bx-ff-p" style="--pc:var(--series-{P.index(q) + 1})"><img class="bx-ff-av" data-ph-avatar="{q}" alt="">'
-                   f'<span class="bx-ff-t"><b>{q}</b><small><i>#{e["adj_rank"]}</i> · season {sg(e["adj"])} · form {sg(e["recent_adj"])}</small></span></span>')
+                   f'<span class="bx-ff-t"><b>{q}</b><small><i>#{e["overall_rank"]}</i> · season {sg(e["adj"])} · form {sg(e["recent_adj"])}</small></span></span>')
     return '<span class="bx-ff" aria-label="Players in this finding">' + ''.join(out) + '</span>'
 _FP = [['Anto'], ['Jothi Sai'], ['John'], ['Pawan'], ['Dinesh', 'Pratap'], ['Bhanu']]
 _k = len(html) - len(_FP)
@@ -774,7 +774,7 @@ for i, p in enumerate(P):
     x = PF_[p]; e = E[p]; sl = SLUG[p]
     A(f'<article class="bx-pr" id="p-{sl}" data-player="{sl}"{"" if i == 0 else " hidden"}>')
     A(f'<div class="bx-pr-head"><h3 class="bx-pr-name">{p}</h3>'
-      f'<p class="bx-pr-sub">Adjusted rank {pf(p, "rank", num(e["adj_rank"]), "Rank of the season adjusted estimate.", "estimate")} of {g["players"]} · '
+      f'<p class="bx-pr-sub">Overall rank <b>{e["overall_rank"]}</b> of {g["players"]} ({e["overall"]:.1f}/100) · adjusted rank {pf(p, "rank", num(e["adj_rank"]), "Rank of the season adjusted estimate.", "estimate")} · '
       f'workbook rating {x["wb0"]} → {x["wb1"]} · {x["days"]} of {g["days"]} days played</p></div>')
     A(f'<p class="bx-pr-verdict">{VERDICT[p]}</p>')
     # stat grid

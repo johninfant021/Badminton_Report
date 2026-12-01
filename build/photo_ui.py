@@ -21,7 +21,7 @@ def _squad(photos):
     E = {e['player']: e for e in T['estimates']}
     PL = {x['player']: x for x in T['players']}
     CMP = {x['player']: x for x in json.load(open(os.path.join(HERE, 'dash', 'data', 'comparison.json'), encoding='utf-8'))}
-    order = sorted(P, key=lambda p: E[p]['adj_rank'])
+    order = sorted(P, key=lambda p: E[p].get('overall_rank', E[p]['adj_rank']))
     cards = []
     for p in order:
         e, x = E[p], PL[p]
@@ -38,7 +38,7 @@ def _squad(photos):
         cards.append(
             f'<button type="button" class="bx-sq" data-goto-player="{SLUG[p]}" style="--pc: var(--series-{P.index(p) + 1})" aria-label="Open {escape(p)}’s report">'
             f'<span class="bx-sq-ph"><img data-ph-portrait="{escape(p)}" alt="" decoding="async"></span>'
-            f'<span class="bx-sq-rank">{e["adj_rank"]}</span>'
+            f'<span class="bx-sq-rank">{e.get("overall_rank", e["adj_rank"])}</span>'
             f'<span class="bx-sq-tt">{x["titles"]} title{"s" if x["titles"] != 1 else ""}</span>'
             f'<span class="bx-sq-body">'
             f'<span class="bx-sq-name">{escape(p)}</span>'

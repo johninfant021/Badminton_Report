@@ -141,7 +141,7 @@ const EST = rows('estimates'), PLY = rows('players'), WK = rows('weekly'), CMP =
 if (!EST.length) return;
 const byP = (arr) => Object.fromEntries(arr.map((r) => [r.player, r]));
 const E = byP(EST), PL = byP(PLY), C = byP(CMP);
-const order = [...P].sort((a, b) => (E[a]?.adj_rank || 9) - (E[b]?.adj_rank || 9));
+const order = [...P].sort((a, b) => (E[a]?.overall_rank || E[a]?.adj_rank || 9) - (E[b]?.overall_rank || E[b]?.adj_rank || 9));
 const av = (p, cls = 'es-av') => `<img class="${cls}" data-ph-avatar="${esc(p)}" alt="">`;
 const who = (p, sub) => `<span class="es-who">${av(p)}<span><b>${esc(p)}</b>${sub ? `<small>${sub}</small>` : ''}</span></span>`;
 

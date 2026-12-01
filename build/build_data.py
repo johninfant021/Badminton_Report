@@ -148,6 +148,17 @@ for k, p in enumerate(_order):
     E[p]['adj_rank'] = k + 1
 for k, rnk in enumerate(np.argsort(-np.array([E[p]['elo'] for p in P]))):
     E[P[rnk]]['elo_rank'] = k + 1
+# Overall score, the main ranking: each measure scaled 0-100 across the group (lowest 0, highest 100), then weighted.
+OVERALL_WEIGHTS = (('win_pct', lambda p: PL[p]['win_pct'], .30), ('elo', lambda p: E[p]['elo'], .30), ('adj', lambda p: E[p]['adj'], .20),
+                   ('titles', lambda p: PL[p]['titles'], .10), ('recent_adj', lambda p: E[p]['recent_adj'], .10))
+_ov = {p: 0.0 for p in P}
+for _name, _f, _w in OVERALL_WEIGHTS:
+    _v = {p: _f(p) for p in P}; _lo, _hi = min(_v.values()), max(_v.values())
+    for p in P:
+        _ov[p] += _w * (100 * (_v[p] - _lo) / (_hi - _lo) if _hi > _lo else 50)
+for k, p in enumerate(sorted(P, key=lambda p: (-_ov[p], E[p]['adj_rank']))):
+    E[p]['overall'] = round(_ov[p], 1)
+    E[p]['overall_rank'] = k + 1
 
 # ---------------- weekly / daily ----------------
 weekly = []

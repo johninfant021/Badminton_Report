@@ -93,7 +93,7 @@ def winner_html(T, P, col):
                f'<em>{D[mvp]["adj"]:+.2f} adjusted · {today(mvp)} today · best player of the day</em></span></div>'
                if mvp and mvp not in champs else '') +
             f'<p class="wp-sub" id="wp-d"><b>{escape(" + ".join(champs))}</b> beat {escape(" + ".join(runners))} {ws}–{ls} to win {escape(day).replace(" ", "&nbsp;")}.</p>'
-            f'<div class="wp-ctas"><a class="ar-cta" href="#latest" data-wp-go>Match report</a>'
+            f'<div class="wp-ctas"><a class="ar-cta" href="#latest" data-wp-go>Latest session</a>'
             f'<button type="button" class="ar-cta ghost" data-wp-close>Continue</button></div>'
             f'<div class="wp-timer" aria-hidden="true"><i></i></div></div>'
             f'</div></div></div><canvas class="wp-confetti" aria-hidden="true"></canvas></div>'
@@ -584,7 +584,7 @@ function applyLive(r) {
   $('#wp-d', wp).innerHTML = `<b>${esc(champs)}</b> beat ${esc(runners)} ${r.ws}–${r.ls} to win ${esc(label)}${r.past ? '' : ', live on Match Day'}.`;
   const go = $('.wp-ctas a', wp);
   if (go && r.past) go.hidden = r.day !== ORIG_DAY;   // the match report covers the latest day only
-  else if (go) { go.hidden = false; go.removeAttribute('data-wp-go'); go.href = 'matchday.html?watch=1'; go.textContent = 'See the whole day'; }
+  else if (go) go.hidden = false;   // latest result: the button goes to the Latest session section
   if (fab) { const sm = $('small', fab), bb = $('b', fab); if (sm) sm.textContent = `${r.day} champions`; if (bb) bb.textContent = champs; fab.setAttribute('aria-label', `Show the ${r.day} champions`); }
   return true;
 }

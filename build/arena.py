@@ -51,7 +51,7 @@ def _last(T, p, n):
 
 def _badges(T, R, CMP):
     E = {e['player']: e for e in T['estimates']}; PL = {x['player']: x for x in T['players']}
-    champ = min(P, key=lambda p: E[p]['adj_rank'])
+    champ = min(P, key=lambda p: E[p]['overall_rank'])
     improved = [r['player'] for r in sorted([r for r in R if r['category'] == 'improved'], key=lambda r: r['rank'])]
     most_imp = improved[0]
     rising = max([p for p in P if p not in (champ, most_imp)], key=lambda p: PL[p]['recent_dpm'] - PL[p]['dpm'])
@@ -146,7 +146,7 @@ def arena_page(page, photos):
     st = {s: sum(1 for m in M if m['stage'] == s) for s in ('Qualifier', 'Eliminator', 'Final')}
     wins = sum(PL[p]['W'] for p in P); titles = st['Final']
     best = max(P, key=lambda p: PL[p]['win_pct'])
-    order = sorted(P, key=lambda p: E[p]['adj_rank'])
+    order = sorted(P, key=lambda p: E[p]['overall_rank'])
     top = order[0]
     B = _badges(T, R, CMP)
     pbadge = {p: [k for k, b in B.items() if b['player'] == p or b.get('player2') == p] for p in P}
@@ -220,11 +220,11 @@ def arena_page(page, photos):
         RING = '<span class="ar-ring-b" aria-hidden="true"></span>'
         cards.append(
             f'<button type="button" class="ar-card ar-reveal{" is-champ" if champ else ""}" data-goto-player="{SLUG[p]}" style="--pc:{col(p)}" '
-            f'data-s-rank="{e["adj_rank"]}" data-s-win="{x["win_pct"]}" data-s-titles="{x["titles"]}" data-s-form="{e["recent_adj"]}" data-s-elo="{e["elo"]}" '
-            f'aria-label="{escape(p)}, rank {e["adj_rank"]}: open profile">'
+            f'data-s-rank="{e["overall_rank"]}" data-s-win="{x["win_pct"]}" data-s-titles="{x["titles"]}" data-s-form="{e["recent_adj"]}" data-s-elo="{e["elo"]}" data-s-adj="{8 - e["adj_rank"]}" '
+            f'aria-label="{escape(p)}, overall rank {e["overall_rank"]}: open profile">'
             f'{RING if champ else ""}<span class="ar-card-ph"><img data-ph-portrait="{escape(p)}" alt=""></span>'
-            f'<span class="ar-card-top"><span class="ar-rank">{"" if not champ else icon("crown")}<b>#{e["adj_rank"]}</b></span>'
-            f'<span class="ar-ovr"><b>{num(e["elo"])}</b><small>Elo</small></span></span>'
+            f'<span class="ar-card-top"><span class="ar-rank">{"" if not champ else icon("crown")}<b>#{e["overall_rank"]}</b></span>'
+            f'<span class="ar-ovr" title="Overall score out of 100"><b>{e["overall"]:.1f}</b><small>Overall</small></span></span>'
             f'<span class="ar-card-body">'
             f'<span class="ar-card-n">{escape(p)}</span>'
             f'<span class="ar-bdgs">{bd}</span>'
@@ -232,18 +232,32 @@ def arena_page(page, photos):
             f'<span><b>{x["win_pct"] * 100:.1f}%</b><small>Win rate</small></span>'
             f'<span><b>{x["record"]}</b><small>W–L</small></span>'
             f'<span><b>{x["titles"]}</b><small>Titles</small></span>'
-            f'<span><b>{sg(e["adj"])}</b><small>Adjusted</small></span></span>'
+            f'<span><b>{num(e["elo"])}</b><small>Elo</small></span></span>'
             f'<span class="ar-bar" title="Win rate {x["win_pct"] * 100:.1f}%"><i style="--v:{x["win_pct"] * 100:.1f}%"></i></span>'
             f'<span class="ar-card-f"><span class="ar-form" aria-label="Last five results">{form}</span>'
             f'<span class="ar-trend t-{CM[p]["trend"].split()[0].lower().strip(",")}">{escape(CM[p]["trend"])}</span></span>'
             f'</span></button>')
-    sorts = [('rank', 'Rank'), ('win', 'Win %'), ('titles', 'Titles'), ('form', 'Form'), ('elo', 'Elo')]
-    lb_html = (f'<section class="ar-block" id="board"><div class="ar-head ar-head-row"><div><p class="ar-eyebrow">Ranked by adjusted strength · near-ties on win %</p>'
+    sorts = [('rank', 'Overall'), ('win', 'Win %'), ('elo', 'Elo'), ('adj', 'Adjusted'), ('titles', 'Titles'), ('form', 'Form')]
+    # adjusted strength on its own: points per match once partners and opponents are taken out
+    adj_rows = ''.join(
+        f'<tr style="--pc:{col(p)}"><td class="ar-at-n">{E[p]["adj_rank"]}</td>'
+        f'<td class="ar-at-p"><img data-ph-avatar="{escape(p)}" alt=""><b>{escape(p)}</b></td>'
+        f'<td class="ar-at-v {"pos" if E[p]["adj"] > 0 else "neg" if E[p]["adj"] < 0 else ""}">{sg(E[p]["adj"])}</td>'
+        f'<td class="ar-at-r"><span class="ar-at-bar"><i style="left:{(E[p]["adj_lo"] + 6) / 12 * 100:.1f}%;right:{100 - (E[p]["adj_hi"] + 6) / 12 * 100:.1f}%"></i><b style="left:{(E[p]["adj"] + 6) / 12 * 100:.1f}%"></b></span>'
+        f'<small>{sg(E[p]["adj_lo"])} to {sg(E[p]["adj_hi"])}</small></td>'
+        f'<td class="ar-at-f {"pos" if E[p]["recent_adj"] > 0 else "neg" if E[p]["recent_adj"] < 0 else ""}">{sg(E[p]["recent_adj"])}</td></tr>'
+        for p in sorted(P, key=lambda p: E[p]['adj_rank']))
+    adj_html = (f'<div class="ar-adjt"><div class="ar-adjt-h"><h3>Adjusted strength</h3>'
+                f'<p>Points per match a player is worth once partners and opponents are taken out (season model). Near-ties within 0.25 go to the better win %.</p></div>'
+                f'<div class="ar-adjt-w"><table class="ar-adjt-t"><thead><tr><th>#</th><th>Player</th><th>Adjusted</th><th>Likely range (90%)</th><th>Recent form</th></tr></thead>'
+                f'<tbody>{adj_rows}</tbody></table></div></div>')
+    lb_html = (f'<section class="ar-block" id="board"><div class="ar-head ar-head-row"><div><p class="ar-eyebrow">Ranked by overall score</p>'
                f'<h2 class="ar-h">Leaderboard</h2></div>'
                f'<div class="ar-seg-ctl" role="group" aria-label="Sort leaderboard">'
                + ''.join(f'<button type="button" data-sort="{k}" aria-pressed="{"true" if k == "rank" else "false"}">{l}</button>' for k, l in sorts)
                + f'</div></div><div class="ar-lb">{"".join(cards)}</div>'
-               f'<p class="ar-note">Rank, adjusted value and form come from the season model; Elo is the margin-weighted rating; the bar is win rate; the strip is the last five results. Tap a card for the full profile.</p>{scores_html(T, P, col, icon)}</section>')
+               f'<p class="ar-note"><b>Overall score</b> (out of 100) = win % 30% · Elo 30% · adjusted strength 20% · titles 10% · recent form 10%, each scaled from the group\'s lowest (0) to highest (100). Elo is the margin-weighted rating; the bar is win rate; the strip is the last five results. Tap a card for the full profile.</p>'
+               f'{adj_html}{scores_html(T, P, col, icon)}</section>')
 
     # ---------------------------------------------------------------- awards
     aw = []

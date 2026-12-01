@@ -439,7 +439,9 @@
    "early_n": 68,
    "late_n": 66,
    "adj_rank": 1,
-   "elo_rank": 1
+   "elo_rank": 1,
+   "overall": 100.0,
+   "overall_rank": 1
   },
   {
    "player": "Jothi Sai",
@@ -479,7 +481,9 @@
    "early_n": 51,
    "late_n": 55,
    "adj_rank": 2,
-   "elo_rank": 2
+   "elo_rank": 2,
+   "overall": 73.4,
+   "overall_rank": 2
   },
   {
    "player": "John",
@@ -519,7 +523,9 @@
    "early_n": 60,
    "late_n": 58,
    "adj_rank": 3,
-   "elo_rank": 3
+   "elo_rank": 3,
+   "overall": 62.5,
+   "overall_rank": 3
   },
   {
    "player": "Pawan",
@@ -559,7 +565,9 @@
    "early_n": 63,
    "late_n": 64,
    "adj_rank": 4,
-   "elo_rank": 4
+   "elo_rank": 4,
+   "overall": 59.1,
+   "overall_rank": 4
   },
   {
    "player": "Dinesh",
@@ -599,7 +607,9 @@
    "early_n": 49,
    "late_n": 66,
    "adj_rank": 5,
-   "elo_rank": 5
+   "elo_rank": 5,
+   "overall": 48.8,
+   "overall_rank": 5
   },
   {
    "player": "Pratap",
@@ -639,7 +649,9 @@
    "early_n": 59,
    "late_n": 59,
    "adj_rank": 6,
-   "elo_rank": 6
+   "elo_rank": 6,
+   "overall": 44.2,
+   "overall_rank": 6
   },
   {
    "player": "Bhanu",
@@ -679,7 +691,9 @@
    "early_n": 58,
    "late_n": 56,
    "adj_rank": 7,
-   "elo_rank": 7
+   "elo_rank": 7,
+   "overall": 0.0,
+   "overall_rank": 7
   }
  ],
  "pressure": [

@@ -675,7 +675,9 @@ A(f'<li><b>John has improved over the season and is {_clpos("John").replace(" in
 A(f'<li><b>Pawan is fourth on the season, and the recovery from Week 7 has stalled in Week 10.</b> Week 7 ({week_fact("Pawan", 7, "rec")}, {week_fact("Pawan", 7, "diff")}) was Pawan’s worst week, '
   f'but Weeks 8 and 9 ({week_fact("Pawan", 8, "rec")}, {week_fact("Pawan", 9, "rec")}) turned it round before Week 10 ({week_fact("Pawan", 10, "rec")}) slipped again: the recency-weighted estimate is {pw["radj"]} against {pw["adj"]} for the season, the last {K("recentN")} are {pw["rrec"]} at {pw["rdpm"]} per match, '
   f'and Pawan reached the final on {_fin_since8("Pawan")} of the {_pdays("Pawan", W8ON)} days since W8 D1, winning {fm("pawan.w89f", str(_fin_since8("Pawan", 0)), "Finals won since W8 D1.")} including W9 D1 with Anto; W10 D1 ended at seed 7 and the W10 D2 final was lost with John{"" if _pdays("Pawan", [LW]) else f"; Pawan has not played in Week {LW} yet"}. Finals remain a weak spot overall ({pw["fin"]}, {pw["finv"]} against expectation).</li>')
-A(f'<li><b>Pratap and Dinesh are still level for fifth, and both are reaching finals again.</b> The season estimates cannot be separated ({pt["adj"]} against {di["adj"]}); '
+_d5, _d6 = sorted(['Dinesh', 'Pratap'], key=lambda q: E[q]['overall_rank'])
+A(f'<li><b>{_d5} is {["", "first", "second", "third", "fourth", "fifth", "sixth", "seventh"][E[_d5]["overall_rank"]]} overall and {_d6} {["", "first", "second", "third", "fourth", "fifth", "sixth", "seventh"][E[_d6]["overall_rank"]]}, and both are reaching finals again.</b> '
+  f'Overall scores {E[_d5]["overall"]:.1f} against {E[_d6]["overall"]:.1f}; their adjusted estimates cannot be separated ({pt["adj"]} for Pratap, {di["adj"]} for Dinesh); '
   f'{_cur_ahead("Dinesh", "Pratap")} Pratap won W9 D3 and W9 D4 with Anto (25–23, then 21–9 as seed 1), now {PL["Pratap"]["titles"]} titles, and has the biggest recent rise in the group{_pr_since()}; '
   f'Dinesh has reached {_NW.get(len(_DS), len(_DS))} finals in a row ({_DS[0]} to {_DS[-1]}), winning {_grouped("Dinesh", _DS_T)} for {PL["Dinesh"]["titles"]} titles. '
   f'Dinesh’s last {K("recentN")} are {di["rrec"]} ({di["rdpm"]} per match): Week 8 ({week_fact("Dinesh", 8, "rec")}) included an {fm("dinesh.lstreak", num(PL["Dinesh"]["worst_loss_streak"]), "Longest losing run of Dinesh’s season.")}-match losing run; Week 9 ({week_fact("Dinesh", 9, "rec")}) steadied it, and {_and(f"Week {w}{' so far' if w == LW and _wdays(w) < 3 else ''} ({week_fact('Dinesh', w, 'rec')})" for w in range(10, LW + 1) if _pdays("Dinesh", [w]))} {"have" if LW > 10 else "has"} been better still. '
@@ -706,16 +708,16 @@ A('</div>')
 A('<h2 id="leaderboard">Overall leaderboard</h2>')
 A('<div class="bx-grid">')
 A(card('Season results', table('players', 'player', [
-    ('player', 'Player', 'text', False), ('days', 'Days', 'int', True), ('P', 'P', 'int', True), ('W', 'W', 'int', True), ('L', 'L', 'int', True),
+    ('overall_rank', '#', 'int', True), ('player', 'Player', 'text', False), ('days', 'Days', 'int', True), ('P', 'P', 'int', True), ('W', 'W', 'int', True), ('L', 'L', 'int', True),
     ('win_pct', 'Win %', 'pct', True), ('PF', 'For', 'int', True), ('PA', 'Against', 'int', True), ('diff', 'Diff', 's0', True),
     ('dpm', 'Diff / match', 's2', True), ('q_record', 'Qualifier', 'text', True), ('ko_record', 'Knockout', 'text', True),
     ('fin_record', 'Finals', 'text', True), ('titles', 'Titles', 'int', True), ('wb_start', 'Rating start', 'int', True), ('wb_now', 'Rating now', 'int', True)],
-    sort='-win_pct'), 'm', 'Counted from the match log. Ratings are the workbook’s own 1–5 pairing ratings.', cid='lb-measured', wide=True))
+    sort='overall_rank'), 'm', '# is the overall rank. Counted from the match log. Ratings are the workbook’s own 1–5 pairing ratings.', cid='lb-measured', wide=True))
 A(card('Adjusted strength and form', table('estimates', 'player', [
-    ('player', 'Player', 'text', False), ('adj', 'Season', 's2', True), ('adj_lo', 'Low', 's2', True), ('adj_hi', 'High', 's2', True),
+    ('overall_rank', '#', 'int', True), ('player', 'Player', 'text', False), ('adj', 'Season', 's2', True), ('adj_lo', 'Low', 's2', True), ('adj_hi', 'High', 's2', True),
     ('recent_adj', 'Recent', 's2', True), ('change', 'Half-season change', 's2', True), ('elo', 'Elo', 'int', True),
     ('p_first', 'Chance ranked first', 'pct0', True), ('draw_context', 'Draw worth', 's2', True), ('neutral_win_recent', 'Neutral-draw win %', 'pct0', True)],
-    sort='-adj'), 'e', 'Points per match each player adds to a team’s margin versus an average player. Low and high bound the 90% interval. Draw worth is what partners and opponents were worth per match.', cid='lb-model', wide=True))
+    sort='overall_rank'), 'e', '# is the overall rank; click Season to order by adjusted strength. Points per match each player adds to a team’s margin versus an average player. Low and high bound the 90% interval. Draw worth is what partners and opponents were worth per match.', cid='lb-model', wide=True))
 A('</div>')
 A('<div class="bx-grid">')
 A(card('Win rate with 90% interval', chart('c-win', 'players', 300), 'm', 'Bars are the season win rate; whiskers show the range the true rate plausibly sits in given the number of matches.', cid='ch-win'))
@@ -770,13 +772,60 @@ VERDICT['Bhanu'] = (
     f'The adjusted estimate ({x["adj"]}) is what a team with Bhanu gives up per match against an average pairing. '
     f'Bright spots are few: one title (W6 D3 with John) and Week 6, the best adjusted week of the season ({week_fact("Bhanu", 6, "adj")}). Every week since has been worse, Weeks 9 and 10 ({week_fact("Bhanu", 9, "adj")}, {week_fact("Bhanu", 10, "adj")}) among the weakest of all, and the last {K("recentN")} matches ({x["rrec"]}, {x["rdpm"]} per match) are {_rel("Bhanu")} the season average.')
 
+def _move_txt(e):
+    m = e.get('rank_move') or 0
+    return f' · {"▲" if m > 0 else "▼"} {abs(m)} since {e["rank_prev_day"]}' if m else (f' · no change since {e["rank_prev_day"]}' if e.get('rank_prev_day') else '')
+
+
+def ov_breakdown(p):
+    """overall rank card: what each measure adds, the total, and the players directly above and below"""
+    import ranking as RK
+    e = E[p]; order = sorted(P, key=lambda q: E[q]['overall_rank']); i = order.index(p)
+    raw = {'win_pct': pct(PL[p]['win_pct']), 'elo': num(e['elo']), 'adj': sg(e['adj']), 'titles': str(PL[p]['titles']),
+           'form10': f'{e["form10_record"]} · {sg(e["form10"])}'}
+    seg = ''.join(f'<i class="ob-s ob-{k}" style="--w:{e["oc_" + k]}%" title="{lbl}: +{e["oc_" + k]:.1f} points"></i>' for k, lbl, _, _ in RK.WEIGHTS)
+    rows = ''.join(
+        f'<tr><th scope="row"><span class="ob-dot ob-{k}"></span>{lbl}<small>{"Season · all " + str(N) + " matches" if sc == "season" else "Last 10 matches · " + e["form10_from"] + " to " + e["form10_to"]}</small></th>'
+        f'<td>{raw[k]}</td><td><span class="ob-bar"><i style="--v:{e["ov_" + k]}%"></i></span>{e["ov_" + k]:.0f}</td><td>× {int(w * 100)}%</td><td class="ob-c">+{e["oc_" + k]:.1f}</td></tr>'
+        for k, lbl, w, sc in RK.WEIGHTS)
+    def nb(q, rel):
+        if q is None:
+            return f'<div class="ob-nb ob-none"><small>{rel}</small><b>—</b><span>{"Nobody above: top of the table" if rel == "Above" else "Nobody below"}</span></div>'
+        d = {k: round(e['oc_' + k] - E[q]['oc_' + k], 1) for k, _, _, _ in RK.WEIGHTS}
+        gap = round(e['overall'] - E[q]['overall'], 1)
+        chips = ''.join(f'<span class="{"up" if d[k] > 0 else "dn" if d[k] < 0 else ""}">{lbl} {("+" if d[k] > 0 else "−" if d[k] < 0 else "±")}{abs(d[k]):.1f}</span>' for k, lbl, _, _ in RK.WEIGHTS)
+        return (f'<div class="ob-nb" style="--pc:var(--series-{P.index(q) + 1})"><small>{rel} · #{E[q]["overall_rank"]}</small><b>{q} <em>{E[q]["overall"]:.1f}</em></b>'
+                f'<span>{p} is {abs(gap):.1f} {"behind" if gap < 0 else "ahead" if gap > 0 else "level"}</span><div class="ob-chips">{chips}</div></div>')
+    m = e.get('rank_move') or 0
+    mv = (f'<span class="ob-mv {"up" if m > 0 else "dn" if m < 0 else ""}">{"▲ " + str(m) if m > 0 else "▼ " + str(-m) if m < 0 else "="}'
+          f'<small>{"since " + e["rank_prev_day"] if e.get("rank_prev_day") else ""}</small></span>')
+    hist = [h for h in e.get('rank_hist', []) if h]
+    spark = ''
+    if len(hist) > 1:
+        n = len(hist); W_, H_ = 220, 54
+        pts = ' '.join(f'{k / (n - 1) * W_:.1f},{(h - 1) / 6 * (H_ - 8) + 4:.1f}' for k, h in enumerate(hist))
+        spark = (f'<figure class="ob-spark"><svg viewBox="0 0 {W_} {H_}" preserveAspectRatio="none" aria-hidden="true"><polyline points="{pts}"/></svg>'
+                 f'<figcaption>Overall rank after each day · best #{min(hist)}, worst #{max(hist)}</figcaption></figure>')
+    return (f'<div class="bx-card ob" style="--pc:var(--series-{P.index(p) + 1})"><div class="bx-card-head"><h3>Overall ranking</h3>{tag("e")}</div>'
+            f'<div class="ob-top"><div class="ob-rank"><small>Rank</small><b>#{e["overall_rank"]}</b>{mv}</div>'
+            f'<div class="ob-score"><small>Overall score</small><b>{e["overall"]:.1f}<span>/100</span></b><div class="ob-stack" role="img" aria-label="Score made of: '
+            + ', '.join(f'{lbl} {e["oc_" + k]:.1f}' for k, lbl, _, _ in RK.WEIGHTS) + f'">{seg}</div></div>{spark}</div>'
+            f'<div class="ob-w"><table class="ob-t"><thead><tr><th>Measure</th><th>Value</th><th>0–100</th><th>Weight</th><th>Adds</th></tr></thead><tbody>{rows}</tbody>'
+            f'<tfoot><tr><th scope="row">Total weighted score</th><td></td><td></td><td>100%</td><td class="ob-c">{e["overall"]:.1f}</td></tr></tfoot></table></div>'
+            f'<div class="ob-nbs">{nb(order[i - 1] if i > 0 else None, "Above")}{nb(order[i + 1] if i + 1 < len(order) else None, "Below")}</div>'
+            f'<p class="bx-note">Each measure is scaled across the group (lowest 0, highest 100), multiplied by its weight, and added. '
+            f'Win %, Elo, adjusted strength and titles are season totals; recent form is the last 10 matches only, as points per match above what partner and opponents predict. '
+            f'Neighbour chips show where {p} gains (+) or loses (−) points against that player.</p></div>')
+
+
 for i, p in enumerate(P):
     x = PF_[p]; e = E[p]; sl = SLUG[p]
     A(f'<article class="bx-pr" id="p-{sl}" data-player="{sl}"{"" if i == 0 else " hidden"}>')
     A(f'<div class="bx-pr-head"><h3 class="bx-pr-name">{p}</h3>'
-      f'<p class="bx-pr-sub">Overall rank <b>{e["overall_rank"]}</b> of {g["players"]} ({e["overall"]:.1f}/100) · adjusted rank {pf(p, "rank", num(e["adj_rank"]), "Rank of the season adjusted estimate.", "estimate")} · '
+      f'<p class="bx-pr-sub">Overall rank <b>{e["overall_rank"]}</b> of {g["players"]} ({e["overall"]:.1f}/100){_move_txt(e)} · adjusted rank {pf(p, "rank", num(e["adj_rank"]), "Rank of the season adjusted estimate.", "estimate")} · '
       f'workbook rating {x["wb0"]} → {x["wb1"]} · {x["days"]} of {g["days"]} days played</p></div>')
     A(f'<p class="bx-pr-verdict">{VERDICT[p]}</p>')
+    A(ov_breakdown(p))
     # stat grid
     stats = [('Matches', x['P']), ('Won–lost', x['rec']), ('Win rate', x['pct']), ('90% range', x['ci']),
              ('Points for', x['PF']), ('Points against', x['PA']), ('Points difference', x['diff']), ('Per match', x['dpm']),
@@ -984,9 +1033,9 @@ A('<section class="bx-sec" id="model" data-panel="model" hidden>')
 A('<h2>Advanced statistical analysis</h2>')
 A('<div class="bx-grid">')
 A(card('Adjusted strength with 90% intervals', chart('c-forest', 'estimates', 330), 'e', 'Points per match each player adds to a team’s margin versus an average player. Solid: whole season. Hollow: recency-weighted.', cid='ch-forest'))
-A(card('Chance of each final rank', table('estimates', 'player', [('player', 'Player', 'text', False), ('adj_rank', 'Rank', 'int', True), ('p_first', 'Ranked first', 'pct0', True),
+A(card('Chance of each final rank', table('estimates', 'player', [('player', 'Player', 'text', False), ('overall_rank', 'Overall #', 'int', True), ('adj_rank', 'Adjusted rank', 'int', True), ('p_first', 'Ranked first', 'pct0', True),
                                                                    ('p_top3', 'Top three', 'pct0', True), ('elo', 'Elo', 'int', True), ('elo_wl', 'Elo, wins only', 'int', True),
-                                                                   ('exp_wins', 'Expected wins', 'f1', True), ('wins_vs_exp', 'Wins above expected', 's1', True)], sort='adj_rank'),
+                                                                   ('exp_wins', 'Expected wins', 'f1', True), ('wins_vs_exp', 'Wins above expected', 's1', True)], sort='overall_rank'),
            'e', f'From {K("boot")} resamples of whole session days. Expected wins use out-of-sample predictions for every match.'))
 A('</div>')
 A(card('Elo rating through the season', chart('c-elo', 'daily', 360), 'e', f'Margin-weighted Elo after each session day. Everyone starts at {K("elostart")}.', cid='ch-elo', wide=True))
@@ -1029,8 +1078,8 @@ A('</section>')
 # ================================================================ RANKINGS
 A('<section class="bx-sec" id="rankings" data-panel="rankings" hidden>')
 A('<h2>Player rankings</h2>')
-A('<p class="bx-prose">Eight separate rankings, each on a stated basis. Where neighbours cannot be separated statistically the reason column says so. Click a heading to re-sort.</p>')
-RANKCATS = [('overall', 'Overall season performance'), ('form', 'Current form'), ('contribution', 'Individual contribution'), ('consistency', 'Consistency'),
+A('<p class="bx-prose">The overall ranking is the site’s one official order (win % 30%, Elo 30%, adjusted strength 20%, titles 10%, recent form 10%); the other seven rank a single measure each, on a stated basis. Where neighbours cannot be separated statistically the reason column says so. Click a heading to re-sort.</p>')
+RANKCATS = [('overall', 'Overall ranking (season score)'), ('form', 'Recent form (last 10 matches)'), ('contribution', 'Individual contribution'), ('consistency', 'Consistency'),
             ('knockout', 'Knockout performance'), ('partnership', 'Partnership performance'), ('improved', 'Most improved'), ('clutch', 'Best clutch performer')]
 A('<div class="bx-grid bx-grid-rank">')
 for cid, lbl in RANKCATS:
@@ -1038,11 +1087,11 @@ for cid, lbl in RANKCATS:
                       where=f'category={cid}', sort='rank'), None, None, cid=f'rk-{cid}'))
 A('</div>')
 A(card('Final comparison', table('comparison', 'player', [
-    ('player', 'Player', 'text', False), ('record', 'Season W–L', 'text', True), ('win_pct', 'Win %', 'pct', True), ('dpm', 'Diff / match', 's2', True),
-    ('recent_record', 'Last 20', 'text', True), ('recent_dpm', 'Last 20 / match', 's2', True), ('adj', 'Adjusted', 's2', True), ('recent_adj', 'Recent adjusted', 's2', True),
+    ('overall_rank', '#', 'int', True), ('player', 'Player', 'text', False), ('overall', 'Overall', 'f1', True), ('record', 'Season W–L', 'text', True), ('win_pct', 'Win %', 'pct', True), ('dpm', 'Diff / match', 's2', True),
+    ('form10_record', 'Last 10', 'text', True), ('form10', 'Last 10 form', 's2', True), ('recent_record', 'Last 20', 'text', True), ('recent_dpm', 'Last 20 / match', 's2', True), ('adj', 'Adjusted', 's2', True), ('recent_adj', 'Recent adjusted', 's2', True),
     ('elo', 'Elo', 'int', True), ('wb_now', 'Rating', 'int', True), ('ko_record', 'Knockout', 'text', True), ('titles', 'Titles', 'int', True),
-    ('consistency', 'Consistency', 'text', False), ('trend', 'Trend', 'text', False)], sort='-adj'), 'm',
-    'Adjusted, recent adjusted, Elo, consistency and trend are estimates; the rest are counts.', cid='cmp', wide=True))
+    ('consistency', 'Consistency', 'text', False), ('trend', 'Trend', 'text', False)], sort='overall_rank'), 'm',
+    'Ordered by the overall ranking. Overall, last 10 form, adjusted, recent adjusted, Elo, consistency and trend are estimates; the rest are counts.', cid='cmp', wide=True))
 x = PF_
 HOT = max([q for q in P if q != 'Anto'], key=lambda q: PL[q]['recent_dpm'] - PL[q]['dpm'])
 A(card('Verdicts', (
@@ -1054,7 +1103,7 @@ A(card('Verdicts', (
     f'{_steady()} Anto’s results are the most consistent too, ahead on {PL["Anto"]["pos_days"]} of {PL["Anto"]["days"]} days.</dd></div>'
     f'<div><dt>Strongest partnership player</dt><dd><b>Anto</b> — every one of Anto’s partners does better with Anto than without (average {x["Anto"]["upl"]} per match).</dd></div>'
     f'<div><dt>Greatest improvement potential</dt><dd><b>Dinesh</b> — still above Dinesh’s first-half level, furthest above expectation in knockouts, and with a measurable gap between rounds 1–3 ({x["Dinesh"]["early"]}) and later rounds ({x["Dinesh"]["late"]}). '
-    f'Closing that gap would {"pull Dinesh clear of" if E["Dinesh"]["adj_rank"] < E["Pratap"]["adj_rank"] else "take Dinesh back past"} Pratap for fifth.</dd></div></dl>'), None, wide=True))
+    f'Closing that gap would {"pull Dinesh clear of" if E["Dinesh"]["overall_rank"] < E["Pratap"]["overall_rank"] else "take Dinesh back past"} Pratap for fifth.</dd></div></dl>'), None, wide=True))
 A('</section>')
 
 # ================================================================ STRENGTHS
@@ -1236,26 +1285,35 @@ def rk(cat, order, metric_fn, basis_fn):
     return rows
 
 rankings = []
-o_overall = sorted(P, key=lambda p: (-PL[p]['win_pct']))
-rankings += rk('overall', o_overall, lambda p: f'{PL[p]["record"]} · {pct(PL[p]["win_pct"])} · {sg(PL[p]["dpm"])}/match · {PL[p]["titles"]} titles',
-               lambda p, i: {
-                   'Anto': 'Leads every season measure: wins, points difference and titles.',
-                   'Jothi Sai': 'Second on win rate and points difference, most titles per day after Anto, despite the hardest draw.',
-                   'John': ('Behind Jothi Sai on win rate and points difference per match, level on titles.' if PL["John"]["titles"] == PL["Jothi Sai"]["titles"] else f'Behind Jothi Sai on win rate and points difference per match, with {PL["John"]["titles"]} titles to {PL["Jothi Sai"]["titles"]}.'),
-                   'Pawan': 'Winning record and positive points difference, but the lowest of the four players with one, and losing in knockouts and finals.',
-                   'Dinesh': f'Just under break-even; {PL["Dinesh"]["titles"]} titles help, but the qualifier record is losing.',
-                   'Pratap': 'Clearly negative points difference; strong start undone by Week 6.',
-                   'Bhanu': 'Lowest on every measure.'}[p])
-o_form = sorted(P, key=lambda p: -E[p]['recent_adj'])
-rankings += rk('form', o_form, lambda p: f'{sg(E[p]["recent_adj"])} recent · last 20 {PL[p]["recent_record"]}',
-               lambda p, i: {
-                   'Anto': 'Highest recency-weighted estimate and the best last-20 record.',
-                   'Jothi Sai': f'Second on current level, but the last 20 ({PL["Jothi Sai"]["recent_record"]}) are {_rel("Jothi Sai")} the season rate.',
-                   'John': f'{['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh'][i]} on current level; the last 20 ({PL["John"]["recent_record"]}) are {_rel("John")} John’s season rate.',
-                   'Pawan': f'{['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh'][i]} on current level; the last 20 ({PL["Pawan"]["recent_record"]}) are {_rel("Pawan")} the season rate after a slow Week 10.',
-                   'Dinesh': f'{['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh'][i]} on current level after {_NW.get(len(_DS), len(_DS))} finals in a row from {_DS[0]} to {_DS[-1]}; {PL["Dinesh"]["recent_record"]} over the last 20.',
-                   'Pratap': f'{['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh'][i]} on current level: Week 9 brought the W9 D3 and W9 D4 titles and W10 D1 another final{"; on " + SH(LAST) + " Pratap " + _pr_last() if _pr_last() else ""}.',
-                   'Bhanu': f'Seventh on level; the last 20 are {_rel("Bhanu")} the season average.'}[p])
+import ranking as RK
+_OVM = [(k, lbl) for k, lbl, _, _ in RK.WEIGHTS]
+
+
+def _ov_basis(p, i, order):
+    """why p sits where it does: the measures that make up the gap to the player above"""
+    e = E[p]
+    if i == 0:
+        best = [lbl for k, lbl in _OVM if e['ov_' + k] >= 100]
+        return ('Highest overall score; first on ' + (', '.join(best) if len(best) < len(_OVM) else 'all five measures') + '.')
+    up = order[i - 1]; u = E[up]
+    d = {k: round(u['oc_' + k] - e['oc_' + k], 1) for k, _ in _OVM}
+    behind = sorted([k for k in d if d[k] > 0], key=lambda k: -d[k])[:2]
+    ahead = sorted([k for k in d if d[k] < 0], key=lambda k: d[k])[:2]
+    lab = dict(_OVM)
+    txt = f'{u["overall"] - e["overall"]:.1f} behind {up}'
+    if behind:
+        txt += ': ' + up + ' gains most on ' + ' and '.join(f'{lab[k]} (+{d[k]:.1f})' for k in behind)
+    if ahead:
+        txt += '; ' + p + ' is ahead on ' + ' and '.join(f'{lab[k]} (+{-d[k]:.1f})' for k in ahead)
+    return txt + '.'
+
+
+o_overall = sorted(P, key=lambda p: E[p]['overall_rank'])
+rankings += rk('overall', o_overall, lambda p: f'{E[p]["overall"]:.1f}/100 · {PL[p]["record"]} · {pct(PL[p]["win_pct"])} · {PL[p]["titles"]} title{"" if PL[p]["titles"] == 1 else "s"}',
+               lambda p, i: _ov_basis(p, i, o_overall))
+o_form = sorted(P, key=lambda p: (-E[p]['form10'], E[p]['overall_rank']))
+rankings += rk('form', o_form, lambda p: f'last 10 {E[p]["form10_record"]} · {sg(E[p]["form10"])} per match vs expected',
+               lambda p, i: f'Matches {E[p]["form10_from"]} to {E[p]["form10_to"]}; raw margin {sg(E[p]["form10_dpm"])} per match. Partner and opponent strength taken out.')
 o_con = sorted(P, key=lambda p: -E[p]['adj'])
 rankings += rk('contribution', o_con, lambda p: f'{sg(E[p]["adj"])} ({sg(E[p]["adj_lo"])} to {sg(E[p]["adj_hi"])})',
                lambda p, i: {
@@ -1341,7 +1399,8 @@ def trend_lbl(p):
 
 comparison = [dict(player=p, record=PL[p]['record'], win_pct=PL[p]['win_pct'], dpm=PL[p]['dpm'], recent_record=PL[p]['recent_record'],
                    recent_dpm=PL[p]['recent_dpm'], adj=E[p]['adj'], recent_adj=E[p]['recent_adj'], elo=E[p]['elo'], wb_now=PL[p]['wb_now'],
-                   ko_record=PL[p]['ko_record'], titles=PL[p]['titles'], consistency=cons_tier(p), trend=trend_lbl(p)) for p in P]
+                   ko_record=PL[p]['ko_record'], titles=PL[p]['titles'], consistency=cons_tier(p), trend=trend_lbl(p),
+                   overall=E[p]['overall'], overall_rank=E[p]['overall_rank'], form10_record=E[p]['form10_record'], form10=E[p]['form10']) for p in P]
 
 # ---------------------------------------------------------------- checks
 ss = md['season_sheet']

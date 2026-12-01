@@ -12,6 +12,7 @@ from scores import scores_html
 from boost import jump_html
 from victory import winner_html
 from matchday import nav_link as md_link
+import ranking as RK
 from html import escape
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -203,7 +204,7 @@ def arena_page(page, photos):
         _stat_tile('best', 'Best win rate', f'{PL[best]["win_pct"] * 100:.1f}%', f'{escape(best)} · {PL[best]["record"]}', ring(PL[best]['win_pct'] * 100), round(PL[best]['win_pct'] * 100, 1), 'pct1'),
         (f'<button type="button" class="ar-stat ar-reveal ar-perf" data-goto-player="{SLUG[top]}" style="--pc:{col(top)}"><p class="ar-stat-l">Top performer</p>'
          f'<span class="ar-perf-ph"><img data-ph-avatar="{escape(top)}" alt=""></span><p class="ar-stat-v">{escape(top)}</p>'
-         f'<p class="ar-stat-s">{sg(e0["adj"])} points per match above average · first in {e0["p_first"] * 100:.0f}% of resamples</p></button>'),
+         f'<p class="ar-stat-s">Overall #1 · {e0["overall"]:.1f}/100 · {sg(e0["adj"])} adjusted per match</p></button>'),
         _stat_tile('close', 'Decided by 3 or fewer', f'{le3p:.0f}%', f'{F["g.le3"]} of {N} matches', ring(le3p), le3p, 'pct0', 'cyan'),
         _stat_tile('acc', 'Winner predicted', f'{acc:.0f}%', f'out of sample · margin error {F["m.cvmae"]} points', ring(acc), acc, 'pct0'),
     ]
@@ -218,43 +219,55 @@ def arena_page(page, photos):
         bd = ''.join(f'<span class="ar-bdg b-{k}" title="{escape(B[k]["why"])}">{icon(B[k]["icon"])}{B[k]["label"]}</span>' for k in pbadge[p])
         champ = p == top
         RING = '<span class="ar-ring-b" aria-hidden="true"></span>'
+        mv = e.get('rank_move') or 0
+        mv_html = (f'<span class="ar-mv {"up" if mv > 0 else "dn" if mv < 0 else "eq"}" title="Overall rank {"up " + str(mv) if mv > 0 else "down " + str(-mv) if mv < 0 else "unchanged"} since {e.get("rank_prev_day", "the previous day")}">'
+                   f'{"▲" + str(mv) if mv > 0 else "▼" + str(-mv) if mv < 0 else "="}</span>')
+        parts = ' · '.join(f'{lbl} +{e["oc_" + k]:.1f}' for k, lbl, _, _ in RK.WEIGHTS)
+        sbar = ''.join(f'<i class="ob-s ob-{k}" style="--w:{e["oc_" + k]}%"></i>' for k, _, _, _ in RK.WEIGHTS)
         cards.append(
             f'<button type="button" class="ar-card ar-reveal{" is-champ" if champ else ""}" data-goto-player="{SLUG[p]}" style="--pc:{col(p)}" '
             f'data-s-rank="{e["overall_rank"]}" data-s-win="{x["win_pct"]}" data-s-titles="{x["titles"]}" data-s-form="{e["form10"]}" data-s-elo="{e["elo"]}" data-s-adj="{8 - e["adj_rank"]}" '
             f'aria-label="{escape(p)}, overall rank {e["overall_rank"]}: open profile">'
             f'{RING if champ else ""}<span class="ar-card-ph"><img data-ph-portrait="{escape(p)}" alt=""></span>'
-            f'<span class="ar-card-top"><span class="ar-rank">{"" if not champ else icon("crown")}<b>#{e["overall_rank"]}</b></span>'
-            f'<span class="ar-ovr" title="Overall score out of 100"><b>{e["overall"]:.1f}</b><small>Overall</small></span></span>'
+            f'<span class="ar-card-top"><span class="ar-rank">{"" if not champ else icon("crown")}<b>#{e["overall_rank"]}</b>{mv_html}</span>'
+            f'<span class="ar-ovr" title="Overall score {e["overall"]:.1f}/100 = {parts}"><b>{e["overall"]:.1f}</b><small>Overall</small></span></span>'
             f'<span class="ar-card-body">'
             f'<span class="ar-card-n">{escape(p)}</span>'
             f'<span class="ar-bdgs">{bd}</span>'
             f'<span class="ar-card-g">'
-            f'<span><b>{x["win_pct"] * 100:.1f}%</b><small>Win rate</small></span>'
+            f'<span title="{RK.HELP["win_pct"]}"><b>{x["win_pct"] * 100:.1f}%</b><small>Win rate</small></span>'
             f'<span><b>{x["record"]}</b><small>W–L</small></span>'
-            f'<span><b>{x["titles"]}</b><small>Titles</small></span>'
-            f'<span><b>{num(e["elo"])}</b><small>Elo</small></span></span>'
-            f'<span class="ar-bar" title="Win rate {x["win_pct"] * 100:.1f}%"><i style="--v:{x["win_pct"] * 100:.1f}%"></i></span>'
+            f'<span title="{RK.HELP["titles"]}"><b>{x["titles"]}</b><small>Titles</small></span>'
+            f'<span title="{RK.HELP["elo"]}"><b>{num(e["elo"])}</b><small>Elo</small></span></span>'
+            f'<span class="ar-sbar" title="Overall {e["overall"]:.1f} = {parts}" role="img" aria-label="Overall score made of {parts}">{sbar}</span>'
             f'<span class="ar-card-f"><span class="ar-form" aria-label="Last five results">{form}</span>'
             f'<span class="ar-trend t-{CM[p]["trend"].split()[0].lower().strip(",")}">{escape(CM[p]["trend"])}</span></span>'
             f'</span></button>')
     sorts = [('rank', 'Overall'), ('win', 'Win %'), ('elo', 'Elo'), ('adj', 'Adjusted'), ('titles', 'Titles'), ('form', 'Form')]
+    _sort_help = {'rank': 'Official order: overall score out of 100', 'win': RK.HELP['win_pct'], 'elo': RK.HELP['elo'], 'adj': RK.HELP['adj'],
+                  'titles': RK.HELP['titles'], 'form': RK.HELP['form10']}
     # overall score, measure by measure: the raw value and its 0-100 score
-    def _oc(raw, sc):
-        return f'<td class="ar-ot-c"><b>{raw}</b><small>{sc:.0f}</small></td>'
+    def _oc(raw, sc, c):
+        return f'<td class="ar-ot-c"><b>{raw}</b><small>{sc:.0f}/100<em>+{c:.1f} pts</em></small></td>'
+    def _mvc(e):
+        m = e.get('rank_move') or 0
+        return f'<span class="ar-mv {"up" if m > 0 else "dn" if m < 0 else "eq"}">{"▲" + str(m) if m > 0 else "▼" + str(-m) if m < 0 else "="}</span>'
+    def _stk(e):
+        return '<span class="ar-sbar">' + ''.join(f'<i class="ob-s ob-{k}" style="--w:{e["oc_" + k]}%"></i>' for k, _, _, _ in RK.WEIGHTS) + '</span>'
     ov_rows = ''.join(
-        f'<tr style="--pc:{col(p)}"><td class="ar-at-n">{E[p]["overall_rank"]}</td>'
+        f'<tr style="--pc:{col(p)}" data-goto-player="{SLUG[p]}" title="Open {escape(p)}’s full breakdown"><td class="ar-at-n">{E[p]["overall_rank"]}{_mvc(E[p])}</td>'
         f'<td class="ar-at-p"><img data-ph-avatar="{escape(p)}" alt=""><b>{escape(p)}</b></td>'
-        f'<td class="ar-ot-t"><b>{E[p]["overall"]:.1f}</b></td>'
-        + _oc(f'{PL[p]["win_pct"] * 100:.1f}%', E[p]['ov_win_pct']) + _oc(num(E[p]['elo']), E[p]['ov_elo'])
-        + _oc(sg(E[p]['adj']), E[p]['ov_adj']) + _oc(PL[p]['titles'], E[p]['ov_titles'])
-        + _oc(f'{E[p]["form10_record"]} · {sg(E[p]["form10"])}', E[p]['ov_form10'])
+        f'<td class="ar-ot-t"><b>{E[p]["overall"]:.1f}</b>{_stk(E[p])}</td>'
+        + _oc(f'{PL[p]["win_pct"] * 100:.1f}%', E[p]['ov_win_pct'], E[p]['oc_win_pct']) + _oc(num(E[p]['elo']), E[p]['ov_elo'], E[p]['oc_elo'])
+        + _oc(sg(E[p]['adj']), E[p]['ov_adj'], E[p]['oc_adj']) + _oc(PL[p]['titles'], E[p]['ov_titles'], E[p]['oc_titles'])
+        + _oc(f'{E[p]["form10_record"]} · {sg(E[p]["form10"])}', E[p]['ov_form10'], E[p]['oc_form10'])
         + '</tr>'
         for p in sorted(P, key=lambda p: E[p]['overall_rank']))
     ov_html = (f'<div class="ar-adjt ar-ovt"><div class="ar-adjt-h"><h3>Overall score breakdown</h3>'
                f'<p>Win %, Elo, adjusted strength and titles count every match of every day ({len(T["matches"])} matches). Recent form is each player\'s last 10 matches only: '
-               f'won–lost, and points per match above what partner and opponents predict. The small grey number under each value is that measure on the 0–100 scale (group lowest 0, highest 100).</p></div>'
-               f'<div class="ar-adjt-w"><table class="ar-adjt-t"><thead><tr><th>#</th><th>Player</th><th>Overall</th><th>Win % · 30%</th><th>Elo · 30%</th><th>Adjusted · 20%</th>'
-               f'<th>Titles · 10%</th><th>Last 10 · 10%</th></tr></thead><tbody>{ov_rows}</tbody></table></div></div>')
+               f'won–lost, and points per match above what partner and opponents predict. Under each value: the measure on the 0–100 scale (group lowest 0, highest 100) and the points it adds, which sum to the overall score. ▲▼ show rank movement since {E[P[0]].get("rank_prev_day", "the previous day")}. Tap a row for the full breakdown.</p></div>'
+               f'<div class="ar-adjt-w"><table class="ar-adjt-t"><thead><tr><th>#</th><th>Player</th><th>Overall</th><th title="{RK.HELP["win_pct"]}">Win % · 30%<small>season</small></th><th title="{RK.HELP["elo"]}">Elo · 30%<small>season</small></th><th title="{RK.HELP["adj"]}">Adjusted · 20%<small>season</small></th>'
+               f'<th title="{RK.HELP["titles"]}">Titles · 10%<small>season</small></th><th title="{RK.HELP["form10"]}">Recent form · 10%<small>last 10 matches</small></th></tr></thead><tbody>{ov_rows}</tbody></table></div></div>')
     # adjusted strength on its own: points per match once partners and opponents are taken out
     adj_rows = ''.join(
         f'<tr style="--pc:{col(p)}"><td class="ar-at-n">{E[p]["adj_rank"]}</td>'
@@ -271,9 +284,9 @@ def arena_page(page, photos):
     lb_html = (f'<section class="ar-block" id="board"><div class="ar-head ar-head-row"><div><p class="ar-eyebrow">Ranked by overall score</p>'
                f'<h2 class="ar-h">Leaderboard</h2></div>'
                f'<div class="ar-seg-ctl" role="group" aria-label="Sort leaderboard">'
-               + ''.join(f'<button type="button" data-sort="{k}" aria-pressed="{"true" if k == "rank" else "false"}">{l}</button>' for k, l in sorts)
+               + ''.join(f'<button type="button" data-sort="{k}" aria-pressed="{"true" if k == "rank" else "false"}" title="{_sort_help[k]}">{l}</button>' for k, l in sorts)
                + f'</div></div><div class="ar-lb">{"".join(cards)}</div>'
-               f'<p class="ar-note"><b>Overall score</b> (out of 100) = win % 30% · Elo 30% · adjusted strength 20% · titles 10% · recent form 10%. The first four use every match of every day; recent form uses the last 10 matches. Each is scaled from the group\'s lowest (0) to highest (100). Elo is the margin-weighted rating; the bar is win rate; the strip is the last five results. Tap a card for the full profile.</p>'
+               f'<p class="ar-note"><b>Overall score</b> (out of 100) = win % 30% · Elo 30% · adjusted strength 20% · titles 10% · recent form 10%. The first four use every match of every day; recent form uses the last 10 matches. Each is scaled from the group\'s lowest (0) to highest (100). Elo is the margin-weighted rating; the coloured bar shows how the five measures build the score; ▲▼ is rank movement since the previous day; the strip is the last five results. Tap a card for the full profile.</p>'
                f'{ov_html}{adj_html}{scores_html(T, P, col, icon)}</section>')
 
     # ---------------------------------------------------------------- awards
@@ -308,7 +321,7 @@ def arena_page(page, photos):
         fx = lambda k: f'<b data-draw="f" data-source="facts" data-field="text" data-where="key={s}.{k}">—</b>'
         bd = ''.join(f'<span class="ar-bdg b-{k}" title="{escape(B[k]["why"])}">{icon(B[k]["icon"])}{B[k]["label"]}</span>' for k in pbadge[p])
         idstats = (f'<div class="ar-bdgs">{bd}</div><div class="ar-id">'
-                   f'<span><small>Rank</small><b>#</b>{fx("rank")}</span><span><small>Win rate</small>{fx("pct")}</span>'
+                   f'<span title="Official overall ranking: {E[p]["overall"]:.1f}/100"><small>Overall rank</small><b>#{E[p]["overall_rank"]}</b></span><span><small>Win rate</small>{fx("pct")}</span>'
                    f'<span><small>Matches</small>{fx("P")}</span><span><small>Won–lost</small>{fx("rec")}</span>'
                    f'<span><small>Titles</small>{fx("titles")}</span><span><small>Elo rating</small>{fx("elo")}</span>'
                    f'<span><small>Adjusted</small>{fx("adj")}</span></div>'

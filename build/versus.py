@@ -21,13 +21,15 @@ def versus_data(T, P, slug, col, sigma):
     PAIR = {}
     for r in T['pairs']:
         PAIR[(r['a'], r['b'])] = PAIR[(r['b'], r['a'])] = r
-    rank = {p: i + 1 for i, p in enumerate(sorted(P, key=lambda q: -E[q]['adj']))}
+    rank = {p: E[p]['overall_rank'] for p in P}   # the site's one overall ranking (ranking.py)
     players = {}
     for p in P:
         pl, e = PL[p], E[p]
         players[p] = dict(slug=slug[p], col=col(p), rank=rank[p], rec=pl['record'], win=pl['win_pct'], dpm=pl['dpm'], adj=e['adj'],
                           radj=e['recent_adj'], elo=e['elo'], titles=pl['titles'], fw=pl['fin_W'], fl=pl['fin_L'],
-                          r20=pl.get('recent_record', ''), r20d=pl.get('recent_dpm', 0), clutch=PR[p]['clutch'] if p in PR else 0, days=pl['days'])
+                          r20=pl.get('recent_record', ''), r20d=pl.get('recent_dpm', 0), clutch=PR[p]['clutch'] if p in PR else 0, days=pl['days'],
+                          ov=e['overall'], f10=e['form10'], f10r=e['form10_record'], mv=e.get('rank_move', 0),
+                          oc={k: e['oc_' + k] for k in ('win_pct', 'elo', 'adj', 'titles', 'form10')})
     # every meeting between two players on opposite sides, and every match they played together
     h2h = {}
     for m in T['matches']:
@@ -260,14 +262,16 @@ const av = (p) => `<img class="vs-av" src="${avSrc(p)}" alt="" style="--pc:${PLR
 
 /* ---------------- compare ---------------- */
 let A = D.order[0], B = D.order[1];
+// the five ranking measures first (with the points each adds to the overall score), then the other stats
 const ROWS = [
-  ['Win rate', (p) => p.win, (v) => pct(v), .3],
+  ['Overall score', (p) => p.ov, (v) => v.toFixed(1), 60, null, 'Official ranking score out of 100'],
+  ['Win rate · season', (p) => p.win, (v) => pct(v), .3, 'win_pct', 'Share of all matches won, every day (30%)'],
+  ['Elo · season', (p) => p.elo, (v) => String(v), 700, 'elo', 'Margin-weighted Elo after every match (30%)'],
+  ['Adjusted strength · season', (p) => p.adj, (v) => sg(v), 6, 'adj', 'Points per match with partners and opponents taken out (20%)'],
+  ['Titles · season', (p) => p.titles, (v) => String(v), 12, 'titles', 'Finals won all season (10%)'],
+  ['Recent form · last 10', (p) => p.f10, (v) => sg(v), 6, 'form10', 'Last 10 matches: points per match above expected (10%)'],
   ['Points per match', (p) => p.dpm, (v) => sg(v), 6],
-  ['Adjusted strength', (p) => p.adj, (v) => sg(v), 6],
-  ['Current form', (p) => p.radj, (v) => sg(v), 6],
   ['Last 20, per match', (p) => p.r20d, (v) => sg(v), 6],
-  ['Elo', (p) => p.elo, (v) => String(v), 700],
-  ['Titles', (p) => p.titles, (v) => String(v), 12],
   ['Finals won', (p) => (p.fw + p.fl ? p.fw / (p.fw + p.fl) : 0), (v) => pct(v), .6],
   ['Under pressure', (p) => p.clutch, (v) => sg(v, 1), 10],
 ];
@@ -281,7 +285,8 @@ function draw() {
   $$('.vs-side.b .vs-ph').forEach((i) => i.classList.toggle('on', i.dataset.p === B));
   $('.vs-side.a').style.setProperty('--cur', a.col); $('.vs-side.b').style.setProperty('--cur', b.col);
   K('a-name').textContent = A; K('b-name').textContent = B;
-  K('a-sub').textContent = `#${a.rank} · ${a.rec} · ${a.titles} titles`; K('b-sub').textContent = `#${b.rank} · ${b.rec} · ${b.titles} titles`;
+  const mvTxt = (p) => (p.mv > 0 ? ` ▲${p.mv}` : p.mv < 0 ? ` ▼${-p.mv}` : '');
+  K('a-sub').textContent = `#${a.rank}${mvTxt(a)} · ${a.ov.toFixed(1)}/100 · ${a.rec} · ${a.titles} titles`; K('b-sub').textContent = `#${b.rank}${mvTxt(b)} · ${b.ov.toFixed(1)}/100 · ${b.rec} · ${b.titles} titles`;
   const v = D.vs[`${A}|${B}`];
   K('a-w').textContent = v.W; K('b-w').textContent = v.L;
   K('h2h-sub').textContent = v.P ? `${v.P} meetings on opposite sides` : 'Never on opposite sides';
@@ -301,9 +306,10 @@ function draw() {
       + (Math.abs(v.tvs) < 1 ? ' — no special chemistry either way.' : (v.tvs > 0 ? ' — they do better together than expected.' : ' — they do worse together than expected.')) + '</p>';
   } else K('together').innerHTML = '<p class="vs-line">The draw has never put these two on the same side.</p>';
   // stat bars
-  K('bars').innerHTML = ROWS.map(([lab, f, fmt, sc]) => {
+  K('bars').innerHTML = ROWS.map(([lab, f, fmt, sc, ock, help], i) => {
     const x = f(a), y = f(b); const share = Math.max(6, Math.min(94, 50 + (x - y) / sc * 50));
-    return `<div class="vs-row"><b class="${x > y ? 'win' : ''}">${fmt(x)}</b><div class="vs-rm"><small>${lab}</small><div class="vs-tug"><i class="a" style="width:${share}%"></i><i class="b" style="width:${100 - share}%"></i></div></div><b class="${y > x ? 'win' : ''}">${fmt(y)}</b></div>`;
+    const pts = (p) => (ock ? `<small class="vs-pts">+${p.oc[ock].toFixed(1)} pts</small>` : '');
+    return `${i === 6 ? '<p class="vs-sep">Other season stats (not in the ranking)</p>' : ''}<div class="vs-row${i === 0 ? ' vs-row-ov' : ''}"${help ? ` title="${esc(help)}"` : ''}><b class="${x > y ? 'win' : ''}">${fmt(x)}${pts(a)}</b><div class="vs-rm"><small>${lab}</small><div class="vs-tug"><i class="a" style="width:${share}%"></i><i class="b" style="width:${100 - share}%"></i></div></div><b class="${y > x ? 'win' : ''}">${fmt(y)}${pts(b)}</b></div>`;
   }).join('');
 }
 root.addEventListener('click', (e) => {

@@ -19,6 +19,7 @@ from esports import ES_CSS, ES_JS
 from shuttle_reveal import SR_CSS, SR_JS
 from speed import SPEED_CSS
 from readable import READ_CSS
+from rankview import RANK_CSS
 from matchday import matchday_html, MD_NAV_CSS, nav_js as md_nav_js
 from arena import NAV, icon
 
@@ -237,7 +238,7 @@ html = f"""<!doctype html>
 {SR_CSS}
 {SPEED_CSS}
 {MD_NAV_CSS}
-{READ_CSS}</style>
+{READ_CSS}{RANK_CSS}</style>
 </head>
 <body class="bx-web">
 {page}

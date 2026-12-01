@@ -594,7 +594,7 @@
     const pl = rowsOf('players'); const es = rowsOf('estimates');
     if (!pl || !es) { el.replaceChildren(); return; }
     const em = byKey(es, 'player');
-    const rows = pl.filter((r) => em.has(r.player)).sort((a, b) => em.get(b.player).adj - em.get(a.player).adj);
+    const rows = pl.filter((r) => em.has(r.player)).sort((a, b) => (em.get(a.player).overall_rank ?? 9) - (em.get(b.player).overall_rank ?? 9));
     el.replaceChildren(...rows.map((r, i) => {
       const chip = document.createElement('div'); chip.className = 'bx-chip';
       chip.style.setProperty('--pc', color(r.player));

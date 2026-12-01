@@ -148,28 +148,66 @@ for k, p in enumerate(_order):
     E[p]['adj_rank'] = k + 1
 for k, rnk in enumerate(np.argsort(-np.array([E[p]['elo'] for p in P]))):
     E[P[rnk]]['elo_rank'] = k + 1
-# Recent form: the player's latest 10 matches only. Scored as points per match above what partner and opponents
-# predict (season model), so a strong player's weaker partners don't count against them; W-L and raw margin are kept for display.
-FORM_N = 10
+# ---------------- overall ranking (ranking.py is the one calculation; every section reads these fields) ----------------
+import ranking as RK
+FORM_N = RK.FORM_N
+
+
+def _form(views):
+    """latest FORM_N matches: points per match above what partner and opponents predict (season model), plus W-L and raw margin"""
+    l = views[-FORM_N:]
+    w = sum(1 for x in l if x['win'])
+    return dict(form10=r(np.mean([x['imp'] for x in l])), form10_W=w, form10_L=len(l) - w, form10_record=rec(w, len(l) - w),
+                form10_dpm=r(np.mean([x['d'] for x in l])), form10_n=len(l),
+                form10_from=short(l[0]['m']['day']), form10_to=short(l[-1]['m']['day']))
+
+
 for p in P:
-    _l = V[p][-FORM_N:]
-    _w = sum(1 for x in _l if x['win'])
-    E[p].update(form10=r(np.mean([x['imp'] for x in _l])), form10_W=_w, form10_L=len(_l) - _w, form10_record=rec(_w, len(_l) - _w),
-                form10_dpm=r(np.mean([x['d'] for x in _l])), form10_n=len(_l))
-# Overall score, the main ranking. Win %, Elo, adjusted strength and titles cover every match of every day; recent form is
-# the last 10 matches. Each measure is scaled 0-100 across the group (lowest 0, highest 100), then weighted.
-OVERALL_WEIGHTS = (('win_pct', lambda p: PL[p]['win_pct'], .30), ('elo', lambda p: E[p]['elo'], .30), ('adj', lambda p: E[p]['adj'], .20),
-                   ('titles', lambda p: PL[p]['titles'], .10), ('form10', lambda p: E[p]['form10'], .10))
-_ov = {p: 0.0 for p in P}
-for _name, _f, _w in OVERALL_WEIGHTS:
-    _v = {p: _f(p) for p in P}; _lo, _hi = min(_v.values()), max(_v.values())
-    for p in P:
-        _ov[p] += _w * (100 * (_v[p] - _lo) / (_hi - _lo) if _hi > _lo else 50)
-    for p in P:
-        E[p]['ov_' + _name] = round(100 * (_v[p] - _lo) / (_hi - _lo) if _hi > _lo else 50, 1)
-for k, p in enumerate(sorted(P, key=lambda p: (-_ov[p], E[p]['adj_rank']))):
+    E[p].update(_form(V[p]))
+# season values: every match of every day (shown values, so anyone can recheck the score from the page)
+_raw = {'win_pct': {p: PL[p]['win_pct'] for p in P}, 'elo': {p: E[p]['elo'] for p in P}, 'adj': {p: E[p]['adj'] for p in P},
+        'titles': {p: PL[p]['titles'] for p in P}, 'form10': {p: E[p]['form10'] for p in P}}
+_sc, _ov = RK.score(_raw)
+for k, p in enumerate(RK.order(_ov, lambda p: E[p]['adj_rank'])):
     E[p]['overall'] = round(_ov[p], 1)
     E[p]['overall_rank'] = k + 1
+    PL[p]['overall_rank'] = k + 1
+    PL[p]['overall'] = E[p]['overall']
+    for m, _, _, _ in RK.WEIGHTS:
+        E[p]['ov_' + m] = round(_sc[m][p], 1)
+    for m, c in RK.contributions(_sc, p, E[p]['overall']).items():
+        E[p]['oc_' + m] = c
+
+
+# the same calculation after every session day, for rank movement and history
+def _overall_after(di):
+    seen = [p for p in P if any(x['m']['di'] <= di for x in V[p])]
+    raw = {k: {} for k, _, _, _ in RK.WEIGHTS}
+    for p in seen:
+        v = [x for x in V[p] if x['m']['di'] <= di]
+        raw['win_pct'][p] = round(sum(1 for x in v if x['win']) / len(v), 3)
+        raw['elo'][p] = round(rd['elo_hist'][p][di])
+        raw['adj'][p] = round(float(rd['cum_adj'][p][di]), 2)
+        raw['titles'][p] = sum(1 for x in v if x['win'] and x['m']['stage'] == 'Final')
+        raw['form10'][p] = r(np.mean([x['imp'] for x in v[-FORM_N:]]))
+    if len(seen) < 2:
+        return {}, {}
+    _, tot = RK.score(raw)
+    return {p: k + 1 for k, p in enumerate(RK.order(tot, lambda p: -raw['adj'][p]))}, {p: round(tot[p], 1) for p in tot}
+
+
+_hist = [_overall_after(di) for di in range(len(days))]
+_chk = _hist[-1][0]
+if any(_chk.get(p) != E[p]['overall_rank'] for p in P):
+    print('WARNING: day-by-day overall ranking does not reproduce the current ranking', _chk)
+for p in P:
+    E[p]['rank_hist'] = [h[0].get(p) for h in _hist]
+    E[p]['score_hist'] = [h[1].get(p) for h in _hist]
+    prev = _hist[-2][0].get(p) if len(_hist) > 1 else None
+    E[p]['rank_prev'] = prev
+    E[p]['rank_move'] = (prev - E[p]['overall_rank']) if prev else 0
+    E[p]['rank_prev_day'] = short(days[-2]) if len(days) > 1 else ''
+print('overall:', [(p, E[p]['overall'], E[p]['overall_rank'], E[p]['rank_move']) for p in sorted(P, key=lambda q: E[q]['overall_rank'])])
 
 # ---------------- weekly / daily ----------------
 weekly = []

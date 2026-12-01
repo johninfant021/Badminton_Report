@@ -148,14 +148,25 @@ for k, p in enumerate(_order):
     E[p]['adj_rank'] = k + 1
 for k, rnk in enumerate(np.argsort(-np.array([E[p]['elo'] for p in P]))):
     E[P[rnk]]['elo_rank'] = k + 1
-# Overall score, the main ranking: each measure scaled 0-100 across the group (lowest 0, highest 100), then weighted.
+# Recent form: the player's latest 10 matches only. Scored as points per match above what partner and opponents
+# predict (season model), so a strong player's weaker partners don't count against them; W-L and raw margin are kept for display.
+FORM_N = 10
+for p in P:
+    _l = V[p][-FORM_N:]
+    _w = sum(1 for x in _l if x['win'])
+    E[p].update(form10=r(np.mean([x['imp'] for x in _l])), form10_W=_w, form10_L=len(_l) - _w, form10_record=rec(_w, len(_l) - _w),
+                form10_dpm=r(np.mean([x['d'] for x in _l])), form10_n=len(_l))
+# Overall score, the main ranking. Win %, Elo, adjusted strength and titles cover every match of every day; recent form is
+# the last 10 matches. Each measure is scaled 0-100 across the group (lowest 0, highest 100), then weighted.
 OVERALL_WEIGHTS = (('win_pct', lambda p: PL[p]['win_pct'], .30), ('elo', lambda p: E[p]['elo'], .30), ('adj', lambda p: E[p]['adj'], .20),
-                   ('titles', lambda p: PL[p]['titles'], .10), ('recent_adj', lambda p: E[p]['recent_adj'], .10))
+                   ('titles', lambda p: PL[p]['titles'], .10), ('form10', lambda p: E[p]['form10'], .10))
 _ov = {p: 0.0 for p in P}
 for _name, _f, _w in OVERALL_WEIGHTS:
     _v = {p: _f(p) for p in P}; _lo, _hi = min(_v.values()), max(_v.values())
     for p in P:
         _ov[p] += _w * (100 * (_v[p] - _lo) / (_hi - _lo) if _hi > _lo else 50)
+    for p in P:
+        E[p]['ov_' + _name] = round(100 * (_v[p] - _lo) / (_hi - _lo) if _hi > _lo else 50, 1)
 for k, p in enumerate(sorted(P, key=lambda p: (-_ov[p], E[p]['adj_rank']))):
     E[p]['overall'] = round(_ov[p], 1)
     E[p]['overall_rank'] = k + 1

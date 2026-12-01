@@ -688,7 +688,7 @@ def _ffoot(ps):
     for q in ps:
         e = E[q]
         out.append(f'<span class="bx-ff-p" style="--pc:var(--series-{P.index(q) + 1})"><img class="bx-ff-av" data-ph-avatar="{q}" alt="">'
-                   f'<span class="bx-ff-t"><b>{q}</b><small><i>#{e["overall_rank"]}</i> · season {sg(e["adj"])} · form {sg(e["recent_adj"])}</small></span></span>')
+                   f'<span class="bx-ff-t"><b>{q}</b><small><i>#{e["overall_rank"]}</i> · season {sg(e["adj"])} · last 10 {e["form10_record"]}</small></span></span>')
     return '<span class="bx-ff" aria-label="Players in this finding">' + ''.join(out) + '</span>'
 _FP = [['Anto'], ['Jothi Sai'], ['John'], ['Pawan'], ['Dinesh', 'Pratap'], ['Bhanu']]
 _k = len(html) - len(_FP)

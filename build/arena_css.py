@@ -265,6 +265,11 @@ body.bx-web::after {
 .ar-at-bar i { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: color-mix(in srgb, var(--pc) 45%, transparent); }
 .ar-at-bar b { position: absolute; top: -3px; width: 4px; height: 12px; margin-left: -2px; border-radius: 2px; background: var(--pc); }
 .ar-at-bar::before { content: ""; position: absolute; left: 50%; top: -4px; bottom: -4px; width: 1px; background: rgba(255, 255, 255, .25); }
+.ar-ovt { margin-bottom: 0; }
+.ar-ovt .ar-adjt-t { min-width: 760px; }
+.ar-ot-c b { display: block; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ar-ot-c small { display: block; margin-top: 3px; font-size: 12px; color: var(--ar-mut); font-variant-numeric: tabular-nums; }
+.ar-ot-t b { font: 800 16px/1 var(--ar-h); color: var(--ar-lime); font-variant-numeric: tabular-nums; }
 .ar-ovr { display: grid; justify-items: end; padding: 5px 9px; border-radius: 10px; background: rgba(8, 11, 18, .72); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border: 1px solid var(--ar-line2); line-height: 1; }
 .ar-ovr b { font-family: var(--ar-h); font-size: 15px; font-weight: 800; color: var(--pc); }
 .ar-ovr small { font-size: 8.5px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--ar-mut); margin-top: 3px; }

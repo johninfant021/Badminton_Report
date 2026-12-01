@@ -37,6 +37,9 @@ button { cursor: pointer; }
 .md-btn .md-dot::after, .md-live.off i::after, .md-watch.done .md-dot::after { display: none; }
 @keyframes md-ping { to { transform: scale(2.8); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .md-live i::after, .md-dot::after { animation: none; display: none; } }
+.md-live.idle { background: rgba(255, 255, 255, .05); border-color: var(--line); color: var(--mut); }
+.md-live.idle i { background: var(--mut); animation: none; }
+.md-live.idle i::after { display: none; }
 .md-live.off { background: rgba(255, 176, 32, .1); border-color: rgba(255, 176, 32, .4); color: var(--amber); }
 .md-live.off i { background: var(--amber); animation: none; }
 @keyframes md-pulse { 70% { box-shadow: 0 0 0 9px rgba(255, 59, 92, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 59, 92, 0); } }
@@ -617,8 +620,17 @@ function badge() {
   const b = document.querySelector('.md-live'); if (!b) return;
   b.hidden = false;
   const ago = lastTs ? Math.max(0, Math.round((Date.now() - lastTs) / 1000)) : null;
-  b.querySelector('small').textContent = liveState !== 'live' ? 'reconnecting…' : ago == null ? 'waiting' : ago < 5 ? 'just now' : ago < 60 ? `${ago}s ago` : ago < 5400 ? `${Math.round(ago / 60)}m ago` : `${Math.round(ago / 3600)}h ago`;
-  b.classList.toggle('off', liveState !== 'live' || (ago != null && ago > 1800));
+  // the badge says what is happening: LIVE only while a day is being played
+  const playing = S.stage === 'play' && !endedAt;
+  const label = liveState !== 'live' ? 'OFFLINE' : endedAt ? 'ENDED' : playing ? 'LIVE' : lastTs ? 'SETTING UP' : 'NO GAME';
+  b.querySelector('b').textContent = label;
+  b.querySelector('small').textContent = liveState !== 'live' ? 'reconnecting…'
+    : endedAt ? `at ${clock(endedAt)}`
+    : !playing ? (lastTs ? 'starting soon' : 'waiting')
+    : ago < 5 ? 'just now' : ago < 60 ? `${ago}s ago` : ago < 5400 ? `${Math.round(ago / 60)}m ago` : `${Math.round(ago / 3600)}h ago`;
+  b.classList.toggle('off', liveState !== 'live' || (playing && ago != null && ago > 1800));
+  b.classList.toggle('idle', liveState === 'live' && !playing);
+  b.setAttribute('aria-label', label === 'LIVE' ? 'Live now' : label.toLowerCase());
 }
 
 // live_channel.json "hide_before": days sent before it were cleared from the site and are not shown again
@@ -718,7 +730,7 @@ app.addEventListener('submit', async (e) => {
 function renderWait() {
   app.innerHTML = `<section class="md-hero"><div class="md-kick">Live scores</div><h1>Match <span>Day</span></h1>
     <p>${endedAt ? `The live day was ended at ${clock(endedAt)}${scorerName ? ` on ${esc(scorerName)}` : ''}. The next one appears here by itself when the organiser starts it.` : lastTs ? 'The scorer is setting up the day. The schedule appears here as soon as it starts.' : 'No match day is live right now. When the scorer starts one, it appears here by itself: no need to refresh.'}</p></section>
-    <section class="md-card"><div class="md-liveline"><span class="md-dot"></span><b>WATCHING</b><span>Connected and waiting for the scorer.</span></div>
+    <section class="md-card"><div class="md-liveline"><span class="md-dot"></span><b>WATCHING</b><span>${endedAt ? 'Nothing is live now. This page wakes up by itself for the next day.' : 'Connected and waiting for the scorer.'}</span></div>
     <div class="md-btns"><a class="md-btn" href="index.html">Back to the Arena</a>${SCORER ? '<a class="md-btn" href="matchday.html">Open scoring</a>' : loginBtn()}</div>
     ${SCORER ? '' : '<p class="md-note">Only the organiser can schedule a day and keep score. Everyone else watches here.</p>'}</section>
     <div id="md-login"></div>`;

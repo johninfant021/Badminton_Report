@@ -18,6 +18,7 @@ from polish import POLISH_CSS, POLISH_JS
 from esports import ES_CSS, ES_JS
 from shuttle_reveal import SR_CSS, SR_JS
 from speed import SPEED_CSS
+from readable import READ_CSS
 from matchday import matchday_html, MD_NAV_CSS, nav_js as md_nav_js
 from arena import NAV, icon
 
@@ -235,7 +236,8 @@ html = f"""<!doctype html>
 {ES_CSS}
 {SR_CSS}
 {SPEED_CSS}
-{MD_NAV_CSS}</style>
+{MD_NAV_CSS}
+{READ_CSS}</style>
 </head>
 <body class="bx-web">
 {page}
@@ -254,8 +256,8 @@ html = f"""<!doctype html>
 <script>{ES_JS}</script>
 <script>{SR_JS}</script>
 <script>{photo_js(PHOTOS)}</script>
-<script>{victory_js()}</script>
 <script>{md_nav_js()}</script>
+<script>{victory_js()}</script>
 </body>
 </html>
 """

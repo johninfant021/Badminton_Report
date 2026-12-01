@@ -3,7 +3,8 @@
 1. Setup: who is available (and from which round), matches per player, eliminator matches, game length.
 2. Schedule: one court, doubles rounds. A randomised search picks the fairest draw it can find:
    everyone gets their number of matches, partners differ, nobody plays three in a row if it can be
-   helped, rests are spread, and (optionally) teams are matched on the season's adjusted strength.
+   helped, rests are spread, and (optionally) teams are matched on today's 1-5 ratings (the workbook's
+   ratings for the next day, set from the previous day's performance; the organiser can change one).
 3. Scores: typed in per game and kept in this browser (localStorage), standings update live.
 4. Knockout, following the formats used in the workbook:
    0 eliminators  - final straight away: seeds 1 + 4 against seeds 2 + 3.
@@ -77,47 +78,109 @@ def channel():
 
 
 def nav_js():
-    """On the Arena page: the Match Day button turns into LIVE NOW while a day is being played
-    (or TODAY'S RESULT for a few hours after the final). Only updates signed with the scorer key count.
-    A phone that holds the scorer link keeps the Match Day button, which opens scoring."""
+    """On the Arena page:
+    - the Match Day button turns into LIVE NOW while a day is being played (or TODAY'S RESULT for a few hours
+      after the final); a phone that holds the scorer link keeps the Match Day button, which opens scoring;
+    - when a live Match Day has finished (its final is in) and that day is not on the site yet, its result is
+      handed to the champions pop-up (window.bxLiveResult for the first look, then a 'bx-live-result' event).
+    Only updates signed with the scorer key count."""
     ch = channel()
     pub = ch.get('pub') or {}
-    cfg = json.dumps(dict(t=ch['t'], x=pub.get('x', ''), y=pub.get('y', ''), hb=ch.get('hide_before', 0)))
+    try:
+        site_last = json.load(open('tables.json', encoding='utf-8'))['matches'][-1]['day']
+    except Exception:
+        site_last = ''
+    roster = ['Anto', 'Jothi Sai', 'John', 'Pawan', 'Dinesh', 'Pratap', 'Bhanu']
+    try:
+        from photos import FILES
+        roster = list(FILES)
+    except Exception:
+        pass
+    cfg = json.dumps(dict(t=ch['t'], k=ch.get('k', ''), x=pub.get('x', ''), y=pub.get('y', ''), hb=ch.get('hide_before', 0), roster=roster, sl=site_last))
     return "(() => {\nconst CH = " + cfg + r""";
-const links = [...document.querySelectorAll('.ar-mdlink')]; if (!links.length) return;
+let resolveFirst = null;
+window.bxLiveResult = new Promise((r) => { resolveFirst = r; });
+const first = (v) => { if (resolveFirst) { resolveFirst(v); resolveFirst = null; } };
+const links = [...document.querySelectorAll('.ar-mdlink')];
 let scorer = '', mine = null;
 try { scorer = localStorage.getItem('bx-md-scorer') || ''; mine = JSON.parse(localStorage.getItem('bx-matchday-v1')); } catch (e) { /* none */ }
-if (scorer) { links.forEach((a) => a.classList.toggle('is-mine', !!(mine && mine.stage === 'play' && mine.live))); return; }
-links.forEach((a) => { a.href = 'matchday.html?watch=1'; });
-if (!CH.x || !(window.crypto && crypto.subtle && window.isSecureContext)) return;
-const set = (st) => links.forEach((a) => {
+if (scorer) links.forEach((a) => a.classList.toggle('is-mine', !!(mine && mine.stage === 'play' && mine.live)));
+else links.forEach((a) => { a.href = 'matchday.html?watch=1'; });
+if (!CH.x || !(window.crypto && crypto.subtle && window.isSecureContext)) { first(null); return; }
+const set = (st) => { if (scorer) return; links.forEach((a) => {
   a.classList.toggle('is-live', st === 'live'); a.classList.toggle('is-done', st === 'done');
   a.querySelector('span').textContent = st === 'live' ? 'Live now' : st === 'done' ? "Today's result" : 'Match Day';
   a.setAttribute('aria-label', st === 'live' ? 'Live scores: watch the match day now' : st === 'done' ? "Today's match day result" : 'Match Day');
-});
+}); };
 const dec = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
-let key = null;
+let key = null, aes = null;
 const ok = async (msg) => {
   const i = String(msg).lastIndexOf('.'); if (i < 1) return false;
   key = key || await crypto.subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x: CH.x, y: CH.y, ext: true }, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
   try { return await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, dec(msg.slice(i + 1)), new TextEncoder().encode(msg.slice(0, i))); } catch (e) { return false; }
+};
+const read = async (msg) => {
+  aes = aes || await crypto.subtle.importKey('raw', dec(CH.k), 'AES-GCM', false, ['decrypt']);
+  const u = dec(msg.slice(0, msg.lastIndexOf('.')));
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.slice(0, 12) }, aes, u.slice(12))));
+};
+// a finished live day (final scored) turned into what the champions pop-up needs
+const done = (r, T) => r && r[4] >= 0 && r[5] >= 0 && r[4] !== r[5] && Math.max(r[4], r[5]) >= T;
+const resultOf = (o) => {
+  if (!o || o.v !== 1 || o.off || !o.k || !done(o.k.f, o.t)) return null;
+  const N = (i) => CH.roster[i], f = o.k.f;
+  const A = [N(f[0]), N(f[1])], B = [N(f[2]), N(f[3])], aWon = f[4] > f[5];
+  const rec = {};
+  for (const r of [...(o.q || []), ...(o.k.el || []), f]) {
+    if (!done(r, o.t)) continue;
+    const a = [N(r[0]), N(r[1])], b = [N(r[2]), N(r[3])], w = r[4] > r[5];
+    for (const [side, won, diff] of [[a, w, r[4] - r[5]], [b, !w, r[5] - r[4]]]) for (const n of side) { const x = rec[n] = rec[n] || { W: 0, L: 0, D: 0 }; won ? x.W++ : x.L++; x.D += diff; }
+  }
+  const champs = aWon ? A : B, runners = aWon ? B : A;
+  const mvp = champs.slice().sort((p, q) => (rec[q] ? rec[q].D : 0) - (rec[p] ? rec[p].D : 0))[0];
+  return { day: `W${o.w} D${o.d}`, w: o.w, d: o.d, champs, runners, ws: Math.max(f[4], f[5]), ls: Math.min(f[4], f[5]), rec, mvp, ts: o.ts };
 };
 // newest message first (one small request); the 12-hour history only if the newest is not the scorer's
 const get = async (since) => {
   const r = await fetch('https://ntfy.sh/' + CH.t + '/json?poll=1&since=' + since); if (!r.ok) throw new Error(r.status);
   return (await r.text()).trim().split('\n').filter(Boolean).map((l) => { try { return JSON.parse(l); } catch (e) { return null; } }).filter((x) => x && x.event === 'message');
 };
+// newest scorer-signed update that is not "live ended", if it is a finished day
+const findResult = async (ms) => {
+  for (let i = ms.length - 1; i >= 0; i--) {
+    if (!(await ok(ms[i].message))) continue;
+    if (ms[i].time * 1000 < CH.hb) break;
+    const tg = ms[i].tags || [];
+    if (tg.includes('off')) continue;
+    if (!tg.includes('done')) return null;
+    try { return resultOf(await read(ms[i].message)); } catch (e) { return null; }
+  }
+  return null;
+};
+let lastId = '';
 const check = async () => {
   try {
     let ms = await get('latest');
     if (ms.length && !(await ok(ms[ms.length - 1].message))) ms = await get('12h');
+    let state = '', top = null;
     for (let i = ms.length - 1; i >= 0; i--) {
       if (!(await ok(ms[i].message))) continue;
-      if (Date.now() / 1000 - ms[i].time > 5 * 3600 || ms[i].time * 1000 < CH.hb) break;
-      const tg = ms[i].tags || []; set(tg.includes('off') ? '' : tg.includes('done') ? 'done' : 'live'); return;
+      if (ms[i].time * 1000 < CH.hb) break;
+      top = ms[i];
+      if (Date.now() / 1000 - ms[i].time <= 5 * 3600) { const tg = ms[i].tags || []; state = tg.includes('off') ? '' : tg.includes('done') ? 'done' : 'live'; }
+      break;
     }
-    set('');
-  } catch (e) { /* offline: leave the button as it is */ }
+    set(state);
+    if (!top) { first(null); return; }
+    if (top.id === lastId) { first(null); return; }
+    lastId = top.id;
+    const tg = top.tags || [];
+    let res = null;
+    if (tg.includes('done')) res = await findResult([top]);
+    else if (tg.includes('off')) res = await findResult(await get('12h'));   // live was ended after the final: the result is just before
+    if (res && res.day !== CH.sl) { first(res); dispatchEvent(new CustomEvent('bx-live-result', { detail: res })); }
+    else first(null);
+  } catch (e) { first(null); /* offline: leave things as they are */ }
 };
 check(); setInterval(() => { if (!document.hidden) check(); }, 120000);
 })();"""
@@ -150,6 +213,9 @@ button { cursor: pointer; }
 .md-btn .md-dot::after, .md-live.off i::after, .md-watch.done .md-dot::after { display: none; }
 @keyframes md-ping { to { transform: scale(2.8); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .md-live i::after, .md-dot::after { animation: none; display: none; } }
+.md-live.idle { background: rgba(255, 255, 255, .05); border-color: var(--line); color: var(--mut); }
+.md-live.idle i { background: var(--mut); animation: none; }
+.md-live.idle i::after { display: none; }
 .md-live.off { background: rgba(255, 176, 32, .1); border-color: rgba(255, 176, 32, .4); color: var(--amber); }
 .md-live.off i { background: var(--amber); animation: none; }
 @keyframes md-pulse { 70% { box-shadow: 0 0 0 9px rgba(255, 59, 92, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 59, 92, 0); } }
@@ -200,6 +266,11 @@ main { max-width: 980px; margin: 0 auto; padding: 18px 16px 0; display: grid; ga
 .md-p .md-av { width: 64px; height: 64px; }
 .md-p b { font-size: 14.5px; }
 .md-p em { font-style: normal; font-size: 12px; color: var(--mut); }
+.md-p .md-rt { display: grid; justify-items: center; gap: 2px; min-height: 30px; }
+.md-star { color: #FFD23F; letter-spacing: 1px; font-size: 13px; }
+.md-star s { text-decoration: none; color: rgba(255, 255, 255, .15); }
+.md-rt i { font-style: normal; font-size: 11px; font-weight: 700; }
+.md-rt i.up { color: var(--lime); } .md-rt i.dn { color: var(--red); } .md-rt i.ov { color: var(--cyan); }
 .md-p .md-chk { position: absolute; top: 8px; right: 8px; width: 22px; height: 22px; border-radius: 7px; border: 1.5px solid var(--mut); display: grid; place-items: center; color: #0a0f00; font-weight: 900; font-size: 13px; }
 .md-p.on { border-color: rgba(198, 255, 0, .7); background: linear-gradient(180deg, rgba(198, 255, 0, .08), transparent 60%), var(--card2); }
 .md-p.on .md-chk { background: var(--lime); border-color: var(--lime); }
@@ -489,7 +560,9 @@ MD_JS = r"""
 const CFG = JSON.parse(document.getElementById('md-cfg').textContent);
 const KEY = 'bx-matchday-v1', HKEY = 'bx-matchday-history-v1';
 const ORDER = CFG.players.map((p) => p.n);
-const ADJ = Object.fromEntries(CFG.players.map((p) => [p.n, p.adj]));
+// pairing strength: the 1-5 rating for this day (from the workbook, set after the previous day; the organiser can change it)
+const BASE_RATE = Object.fromEntries(CFG.players.map((p) => [p.n, p.r]));
+const RATE = (n) => (S && S.rate && S.rate[n]) || BASE_RATE[n] || 3;
 const app = document.getElementById('md-app');
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -511,7 +584,8 @@ function dayMVP() {
   return ORDER.filter((n) => S.avail[n] && S.avail[n].on).map((n) => ({ n, ...dayRec(n) }))
     .sort((x, y) => y.D - x.D || y.W - x.W || ch.includes(y.n) - ch.includes(x.n))[0];
 }
-const str = (t) => sum(t.map((n) => ADJ[n] || 0));
+const str = (t) => sum(t.map((n) => RATE(n)));
+const evenTxt = (a, b) => { const x = str(a), y = str(b); return x === y ? `Even on ratings (${x} v ${y})` : `Ratings ${x} v ${y}: ${tname(x > y ? a : b)} slightly stronger`; };
 const sg = (v, d = 0) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d);
 const todayISO = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
 const ICON = {
@@ -580,7 +654,7 @@ const pm = (m) => [...m.a.map(RI), ...m.b.map(RI), m.sa ?? -1, m.sb ?? -1];
 const um = (r) => ({ a: [RN(r[0]), RN(r[1])], b: [RN(r[2]), RN(r[3])], sa: r[4] < 0 ? null : r[4], sb: r[5] < 0 ? null : r[5] });
 function pack(s) {
   return { v: 1, ts: Date.now(), src: DEV, nm: PHONE, st: s.stage, w: s.week, d: s.dayNo, dt: s.date, t: s.target, e: s.elims,
-    p: ROSTER.map((n) => (s.avail[n] && s.avail[n].on ? (s.avail[n].from || 1) : 0)), q: s.qual.map(pm),
+    p: ROSTER.map((n) => (s.avail[n] && s.avail[n].on ? (s.avail[n].from || 1) : 0)), r: ROSTER.map((n) => (s.rate && s.rate[n]) || BASE_RATE[n] || 3), q: s.qual.map(pm),
     k: s.ko ? { E: s.ko.E, s: s.ko.seeds.map(RI), dr: s.ko.direct.map(RI), pl: s.ko.pool.map(RI), j: s.ko.join, el: s.ko.elim.map(pm), f: s.ko.final ? pm(s.ko.final) : null, x: s.ko.finalStale ? 1 : 0 } : null };
 }
 function unpack(o) {
@@ -588,6 +662,7 @@ function unpack(o) {
   Object.assign(s, { week: o.w, dayNo: o.d, date: o.dt, target: o.t, elims: o.e, stage: o.st === 'play' && o.q.length ? 'play' : 'wait' });
   s.avail = Object.fromEntries(ROSTER.map((n, i) => [n, { on: o.p[i] > 0, from: o.p[i] || 1 }]));
   s.qual = o.q.map(um);
+  if (o.r) s.rate = Object.fromEntries(ROSTER.map((n, i) => [n, o.r[i]]));
   if (o.k) {
     const seeds = o.k.s.map(RN);
     s.ko = { E: o.k.E, seeds, direct: o.k.dr.map(RN), pool: o.k.pl.map(RN), join: o.k.j, elim: o.k.el.map(um), final: o.k.f ? um(o.k.f) : null, finalStale: !!o.k.x, text: koPlan(seeds, o.k.E, true).text };
@@ -721,8 +796,17 @@ function badge() {
   const b = document.querySelector('.md-live'); if (!b) return;
   b.hidden = false;
   const ago = lastTs ? Math.max(0, Math.round((Date.now() - lastTs) / 1000)) : null;
-  b.querySelector('small').textContent = liveState !== 'live' ? 'reconnecting…' : ago == null ? 'waiting' : ago < 5 ? 'just now' : ago < 60 ? `${ago}s ago` : ago < 5400 ? `${Math.round(ago / 60)}m ago` : `${Math.round(ago / 3600)}h ago`;
-  b.classList.toggle('off', liveState !== 'live' || (ago != null && ago > 1800));
+  // the badge says what is happening: LIVE only while a day is being played
+  const playing = S.stage === 'play' && !endedAt;
+  const label = liveState !== 'live' ? 'OFFLINE' : endedAt ? 'ENDED' : playing ? 'LIVE' : lastTs ? 'SETTING UP' : 'NO GAME';
+  b.querySelector('b').textContent = label;
+  b.querySelector('small').textContent = liveState !== 'live' ? 'reconnecting…'
+    : endedAt ? `at ${clock(endedAt)}`
+    : !playing ? (lastTs ? 'starting soon' : 'waiting')
+    : ago < 5 ? 'just now' : ago < 60 ? `${ago}s ago` : ago < 5400 ? `${Math.round(ago / 60)}m ago` : `${Math.round(ago / 3600)}h ago`;
+  b.classList.toggle('off', liveState !== 'live' || (playing && ago != null && ago > 1800));
+  b.classList.toggle('idle', liveState === 'live' && !playing);
+  b.setAttribute('aria-label', label === 'LIVE' ? 'Live now' : label.toLowerCase());
 }
 
 // live_channel.json "hide_before": days sent before it were cleared from the site and are not shown again
@@ -822,7 +906,7 @@ app.addEventListener('submit', async (e) => {
 function renderWait() {
   app.innerHTML = `<section class="md-hero"><div class="md-kick">Live scores</div><h1>Match <span>Day</span></h1>
     <p>${endedAt ? `The live day was ended at ${clock(endedAt)}${scorerName ? ` on ${esc(scorerName)}` : ''}. The next one appears here by itself when the organiser starts it.` : lastTs ? 'The scorer is setting up the day. The schedule appears here as soon as it starts.' : 'No match day is live right now. When the scorer starts one, it appears here by itself: no need to refresh.'}</p></section>
-    <section class="md-card"><div class="md-liveline"><span class="md-dot"></span><b>WATCHING</b><span>Connected and waiting for the scorer.</span></div>
+    <section class="md-card"><div class="md-liveline"><span class="md-dot"></span><b>WATCHING</b><span>${endedAt ? 'Nothing is live now. This page wakes up by itself for the next day.' : 'Connected and waiting for the scorer.'}</span></div>
     <div class="md-btns"><a class="md-btn" href="index.html">Back to the Arena</a>${SCORER ? '<a class="md-btn" href="matchday.html">Open scoring</a>' : loginBtn()}</div>
     ${SCORER ? '' : '<p class="md-note">Only the organiser can schedule a day and keep score. Everyone else watches here.</p>'}</section>
     <div id="md-login"></div>`;
@@ -900,7 +984,7 @@ function evaluate(rounds, ps, from, balance) {
   }
   let rep = 0; part.forEach((c) => { rep += Math.max(0, c - 1); });
   let oppOver = 0; opp.forEach((c) => { oppOver += Math.max(0, c - 2); });
-  const cost = 70 * rep + 40 * run3 + 14 * longRest + 12 * oppOver + (balance ? 2 * gaps + 4 * worst : 0);
+  const cost = 70 * rep + 40 * run3 + 14 * longRest + 12 * oppOver + (balance ? 3 * gaps + 6 * worst : 0);
   return { cost, rep, run3, maxRun, longRest, oppOver, meanGap: rounds.length ? gaps / rounds.length : 0, worst };
 }
 
@@ -922,7 +1006,7 @@ function attempt(ps, R, from, tgt, balance) {
     for (const [a, b] of [[[p, q], [u, v]], [[p, u], [q, v]], [[p, v], [q, u]]]) {
       let c = 70 * ((part.get(pk(...a)) || 0) + (part.get(pk(...b)) || 0));
       for (const x of a) for (const y of b) { const o = opp.get(pk(x, y)) || 0; c += o >= 2 ? 12 * (o - 1) : o; }
-      if (balance) c += 2.2 * Math.abs(str(a) - str(b));
+      if (balance) c += 3.5 * Math.abs(str(a) - str(b));
       c += Math.random() * 0.6;
       if (c < bc) { bc = c; best = Math.random() < 0.5 ? [a, b] : [b, a]; }
     }
@@ -1015,6 +1099,12 @@ const totalPlanned = () => S.qual.length + (S.ko ? S.ko.elim.length + 1 : (S.eli
 const champion = () => (S.ko && S.ko.final && scored(S.ko.final) ? winner(S.ko.final) : null);
 
 /* ------------------------------------------------------------------ rendering: setup */
+// rating shown on a player's tile: today's rating, and how it moved since the last day they played
+function rateTag(p) {
+  const r = RATE(p.n), mv = p.last ? p.r - p.last : 0;
+  const arrow = mv > 0 ? `<i class="up">▲ from ${p.last}</i>` : mv < 0 ? `<i class="dn">▼ from ${p.last}</i>` : '';
+  return `<span class="md-star">${'★'.repeat(r)}<s>${'★'.repeat(5 - r)}</s></span>${arrow}${r !== p.r ? '<i class="ov">set by you</i>' : ''}`;
+}
 function renderSetup() {
   setTimeout(watchBanner, 0);
   const sh = shape();
@@ -1044,19 +1134,21 @@ function renderSetup() {
       <label class="md-f"><span>Date</span><input class="md-in" type="date" data-k="date" value="${esc(S.date)}"></label>
       <label class="md-f"><span>Game to</span><select class="md-in" data-k="target">${[21, 15, 11].map((t) => `<option value="${t}"${S.target === t ? ' selected' : ''}>${t} points</option>`).join('')}</select></label>
     </div>
-    <p class="md-note">Last day on the site: ${esc(CFG.last)}.</p></section>
+    <p class="md-note">Last day on the site: ${esc(CFG.last)}. Teams are balanced on each player's rating for today, set from the previous day's performance${CFG.rateFrom ? ` (${esc(CFG.rateFrom)})` : ''}.</p></section>
   <section class="md-card"><h2>Who's playing today? <small>${N} of ${ORDER.length}</small></h2>
     <div class="md-pl">${CFG.players.map((p) => {
       const a = S.avail[p.n];
       return `<div class="md-p${a.on ? ' on' : ''}"><button type="button" class="md-tog" data-tog="${esc(p.n)}" aria-pressed="${a.on}" aria-label="${esc(p.n)} playing"></button>
-        <span class="md-chk">${a.on ? '✓' : ''}</span>${av(p.n)}<b>${esc(p.n)}</b><em>Season ${sg(p.adj, 2)}</em>
+        <span class="md-chk">${a.on ? '✓' : ''}</span>${av(p.n)}<b>${esc(p.n)}</b>
+        <em class="md-rt">${rateTag(p)}</em>
+        <select data-rate="${esc(p.n)}" aria-label="${esc(p.n)} rating today">${[5, 4, 3, 2, 1].map((v) => `<option value="${v}"${RATE(p.n) === v ? ' selected' : ''}>Rating ${v}${v === p.r ? '' : ' (changed)'}</option>`).join('')}</select>
         <select data-from="${esc(p.n)}" aria-label="${esc(p.n)} joins from">${Array.from({ length: Math.max(rounds, a.from) }, (_, i) => `<option value="${i + 1}"${a.from === i + 1 ? ' selected' : ''}>${i ? `Joins round ${i + 1}` : 'From the start'}</option>`).join('')}</select></div>`;
     }).join('')}</div></section>
   <section class="md-card"><h2>Format</h2>
     <div class="md-row">
       <div class="md-f"><span>Matches each</span><div class="md-step"><button type="button" data-per="-1" aria-label="Fewer">−</button><output>${S.per}</output><button type="button" data-per="1" aria-label="More">+</button></div></div>
       <div class="md-f"><span>Eliminator matches</span><div class="md-seg">${[0, 1, 2, 3].map((e) => `<button type="button" data-el="${e}" aria-pressed="${S.elims === e}"${e > maxE ? ' disabled' : ''}>${e}</button>`).join('')}</div></div>
-      <label class="md-chkline"><input type="checkbox" data-k="balance"${S.balance ? ' checked' : ''}>Balance teams by season strength</label>
+      <label class="md-chkline"><input type="checkbox" data-k="balance"${S.balance ? ' checked' : ''}>Balance teams by today's ratings</label>
     </div>
     ${sh.err ? `<div class="md-err">${esc(sh.err)}</div>` : `<div class="md-sum">${counts}</div>`}
     ${koText ? `<p class="md-note"><b>Knockout.</b> ${esc(koText)}</p>` : ''}
@@ -1090,7 +1182,7 @@ function renderDraft() {
     return `<div class="md-m md-pv"><div class="md-m-h"><b>Round ${i + 1}</b><span class="md-sp"></span>${rest.length ? `<span>Rest: ${esc(rest.join(', '))}</span>` : ''}</div>
       <div class="md-m-b"><div class="md-t">${avs(r.a)}<span class="md-nm">${r.a.map((n) => `<span>${esc(n)}</span>`).join('')}</span></div>
       <span class="md-vs">VS</span><div class="md-t r">${avs(r.b)}<span class="md-nm">${r.b.map((n) => `<span>${esc(n)}</span>`).join('')}</span></div></div>
-      <div class="md-m-f"><span>${Math.abs(g) < 0.5 ? 'Even match' : `Season form favours ${esc(tname(g > 0 ? r.a : r.b))} by ~${Math.abs(g).toFixed(1)} pts`}</span></div></div>`;
+      <div class="md-m-f"><span>${esc(evenTxt(r.a, r.b))}</span></div></div>`;
   }).join('');
   const counts = d.ps.map((n) => `${esc(n)} ${d.tgt[n]}`).join(' · ');
   return `<section class="md-card" id="md-draft"><h2>Schedule <small>${d.rounds.length} rounds</small></h2>
@@ -1098,7 +1190,7 @@ function renderDraft() {
       <span class="md-stat ${ev.rep ? 'bad' : 'ok'}">Partner repeats <b>${ev.rep}</b></span>
       <span class="md-stat ${ev.maxRun > 2 ? 'bad' : 'ok'}">Most in a row <b>${ev.maxRun}</b></span>
       <span class="md-stat ${ev.longRest ? 'bad' : 'ok'}">Double rests <b>${ev.longRest}</b></span>
-      ${d.balance ? `<span class="md-stat">Avg team gap <b>${ev.meanGap.toFixed(1)}</b></span><span class="md-stat">Widest gap <b>${ev.worst.toFixed(1)}</b></span>` : ''}
+      ${d.balance ? `<span class="md-stat ${ev.worst <= 1 ? 'ok' : ''}">Avg rating gap <b>${ev.meanGap.toFixed(1)}</b></span><span class="md-stat ${ev.worst <= 1 ? 'ok' : 'bad'}">Widest gap <b>${ev.worst}</b></span>` : ''}
     </div>
     <p class="md-note">Matches: ${counts}.${ev.maxRun > 2 ? ' Some three-in-a-rows could not be avoided with this many players: take a short break where needed.' : ''}</p>
     <div class="md-ms" style="margin-top:12px">${rows}</div>
@@ -1126,7 +1218,7 @@ function footHTML(m) {
   if (inPlay(m)) return `<span class="p">● In play ${m.sa ?? 0}-${m.sb ?? 0}</span>`;
   if (prob) return `<span class="w">⚠ ${esc(prob)}</span>`;
   if (scored(m)) return `<span>${esc(tname(winner(m)))} win ${Math.max(m.sa, m.sb)}-${Math.min(m.sa, m.sb)}</span>`;
-  return `<span>${Math.abs(g) < 0.5 ? 'Even match on season form' : `Season form favours ${esc(tname(g > 0 ? m.a : m.b))} by ~${Math.abs(g).toFixed(1)}`}</span>`;
+  return `<span>${esc(evenTxt(m.a, m.b))}</span>`;
 }
 const tblHTML = (rows, opts = {}) => `<div class="md-tbl-wrap"><table class="md-tbl"><thead><tr><th>#</th><th>Player</th><th>P</th><th>W</th><th>For</th><th>Agst</th><th>Diff</th>${opts.inE ? '<th>Elim</th>' : ''}</tr></thead><tbody>${rows.map((r, i) =>
   `<tr class="${(opts.top || 0) > i ? 'top' : ''}${opts.out && opts.out(r, i) ? ' out' : ''}"><td>${i + 1}</td><td class="p">${av(r.n)}${esc(r.n)}</td><td>${r.P}</td><td>${r.W}</td><td>${r.F}</td><td>${r.A}</td><td class="${r.D > 0 ? 'pos' : r.D < 0 ? 'neg' : ''}">${sg(r.D)}</td>${opts.inE ? `<td>${r.inE}</td>` : ''}</tr>`).join('')}</tbody></table></div>`;
@@ -1289,7 +1381,7 @@ function paintNow() {
     : `<div><em>Up next</em>${id === 'f' ? 'Nothing: this is the last match of the day.' : S.ko ? 'The final, once it is paired.' : 'The knockout, once every qualifier score is in.'}</div>`;
   box.innerHTML = `<section class="md-now${live ? ' play' : ''}" data-now="${id}">
     ${quiet ? `<p class="md-note" style="margin:0 0 12px">No update from the scorer since ${clock(lastTs)}${Date.now() - lastTs > 20 * 3600000 ? ` on ${new Date(lastTs).toLocaleDateString([], { day: 'numeric', month: 'short' })}` : ''}. Play may have stopped, or the rest was not entered.</p>` : ''}
-    <div class="md-now-h">${live ? '<span class="md-dot"></span>' : ''}<span>${live ? 'On court now' : quiet ? 'Last known' : 'Up now'} · ${esc(label)}</span><span class="md-sp"></span><small>${Math.abs(g) < 0.5 ? 'Even on season form' : `Form favours ${esc(tname(g > 0 ? m.a : m.b))}`}</small></div>
+    <div class="md-now-h">${live ? '<span class="md-dot"></span>' : ''}<span>${live ? 'On court now' : quiet ? 'Last known' : 'Up now'} · ${esc(label)}</span><span class="md-sp"></span><small>${g === 0 ? 'Even on ratings' : `${esc(tname(g > 0 ? m.a : m.b))} rated higher`}</small></div>
     <div class="md-board" aria-live="polite">${sideH(m.a, 'a')}<div class="md-vsbar"><b>VS</b></div>${sideH(m.b, 'b')}</div>
     ${scoreProblem(m.sa, m.sb, S.target) && !inPlay(m) ? `<p class="md-note">${esc(scoreProblem(m.sa, m.sb, S.target))}</p>` : ''}
     <div class="md-next">${side.rest.length ? `<div><em>Resting</em>${esc(side.rest.join(', '))}</div>` : ''}${side.ump.length ? `<div><em>Umpires</em>${esc(side.ump.join(', '))}</div>` : ''}${nextLine}</div></section>`;
@@ -1334,6 +1426,12 @@ app.addEventListener('input', (e) => {
 });
 app.addEventListener('change', (e) => {
   const t = e.target;
+  if (t.dataset.rate) {
+    const v = parseInt(t.value, 10) || 3, n = t.dataset.rate;
+    S.rate = S.rate || {};
+    if (v === BASE_RATE[n]) delete S.rate[n]; else S.rate[n] = v;
+    S.draft = null; save(); renderSetup(); return;
+  }
   if (t.dataset.from) { S.avail[t.dataset.from].from = parseInt(t.value, 10) || 1; S.draft = null; save(); renderSetup(); }
   if (t.dataset.m && t.dataset.m[0] === 'q' && S.ko) {
     const ps = ORDER.filter((n) => S.avail[n].on);
@@ -1454,7 +1552,7 @@ app.addEventListener('click', (e) => {
   }
   if (act === 'new') {
     const h = history(); h.unshift(JSON.parse(JSON.stringify({ ...S, champ: champion() }))); try { localStorage.setItem(HKEY, JSON.stringify(h.slice(0, 20))); } catch (err) { /* full */ }
-    const next = { week: S.week, dayNo: (parseInt(S.dayNo, 10) || 0) + 1, avail: S.avail, per: S.per, elims: S.elims, target: S.target, balance: S.balance };
+    const next = { week: S.week, dayNo: (parseInt(S.dayNo, 10) || 0) + 1, avail: S.avail, per: S.per, elims: S.elims, target: S.target, balance: S.balance, rate: {} };
     S = blank(); Object.assign(S, next); save(); scrollTo(0, 0); render(); return;
   }
 });
@@ -1640,13 +1738,43 @@ def _next_day(last):
     return dict(week=1, day=1)
 
 
+def next_ratings(names):
+    """The 1-5 rating each player takes into the next day, as the workbook sets it after each day from the
+    previous day's performance: the Season tab's note "Ratings for the next day: Anto 5, ...". A player the
+    note leaves out keeps their latest rating on court (Season tab "Rating now"). Returns (ratings, last, note)."""
+    import openpyxl
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'badminton-scores.xlsx')
+    ws = openpyxl.load_workbook(path, data_only=True, read_only=True)['Season']
+    rows = [[c for c in r] for r in ws.iter_rows(values_only=True)]
+    now, last, note = {}, {}, ''
+    for r in rows:
+        if r and r[0] in names and isinstance(r[1], (int, float)) and len(r) > 3 and isinstance(r[3], (int, float)):
+            now.setdefault(r[0], int(r[1]))            # top table: Player, Rating now, ...
+    for r in rows:                                      # rating history: last day each player played
+        if r and r[0] in names:
+            vals = [v for v in r[1:] if isinstance(v, (int, float))]
+            if len(vals) > 5: last[r[0]] = int(vals[-1])
+    nxt = {}
+    for r in rows:
+        t = r[0] if r else None
+        m = re.search(r'Ratings for the next day:\s*([^.]*)', t) if isinstance(t, str) else None
+        if m:
+            note = 'Season tab: ' + m.group(0).strip()
+            for name, v in re.findall(r'([A-Z][A-Za-z]*(?: [A-Z][A-Za-z]*)?)\s+([1-5])', m.group(1)):
+                if name in names: nxt[name] = int(v)
+    ratings = {n: nxt.get(n, now.get(n, last.get(n, 3))) for n in names}
+    return ratings, last, note
+
+
 def matchday_html(photos, estimates, last_day, icon_svg):
     est = {r['player']: r for r in estimates}
-    players = sorted(({'n': p, 'adj': round(float(est[p]['adj']), 2)} for p in photos if p in est), key=lambda r: -r['adj'])
+    rate, last, rate_note = next_ratings(list(photos))
+    players = sorted(({'n': p, 'adj': round(float(est[p]['adj']), 2), 'r': rate[p], 'last': last.get(p)} for p in photos if p in est),
+                     key=lambda r: (-r['r'], -r['adj']))
     from photos import card, data_uri
     # card crops (faces at the same height in every frame), small enough for phones: ~15-20 KB each
-    cards = {p: data_uri(card(p, width=300), 74) for p in photos}
-    cfg = dict(live=channel(), roster=list(photos), players=players, photos={p: photos[p]['avatar'] for p in photos}, cards=cards, last=last_day, next=_next_day(last_day))
+    cards = {p: data_uri(card(p, width=300), 66) for p in photos}
+    cfg = dict(live=channel(), roster=list(photos), players=players, photos={p: photos[p]['avatar'] for p in photos}, cards=cards, last=last_day, next=_next_day(last_day), rateFrom=rate_note)
     data = json.dumps(cfg).replace('</', '<\\/')
     back = ('<svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" transform="translate(8 8)">'
             '<path d="M24 42a6 6 0 0 0 6-6H18a6 6 0 0 0 6 6z"/><path d="M18 36 10 8l14 6 14-6-8 28"/><path d="M24 14v22"/></g></svg>')

@@ -18,7 +18,7 @@ from PIL import Image, ImageOps, ImageFilter, ImageEnhance
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, '..', 'Profile')
 # file name without extension: the first image in Profile/ with this name is used
-FILES = {'Anto': 'Anto', 'Jothi Sai': 'sai', 'John': 'John.png', 'Pawan': 'Pawan', 'Dinesh': 'Dinesh.png', 'Pratap': 'Prathap', 'Bhanu': 'Bhanu'}   # John and Dinesh pinned: older .jpg/.jpeg copies exist
+FILES = {'Anto': 'Anto', 'Jothi Sai': 'Sai.jpg', 'John': 'John.png', 'Pawan': 'Pawan', 'Dinesh': 'Dinesh.png', 'Pratap': 'Prathap', 'Bhanu': 'Bhanu'}   # Sai, John and Dinesh pinned to one file each, so a re-downloaded folder (all dates equal) always builds the same pictures
 # face box: centre x, centre y (fractions of width/height) and box width (fraction of width)
 FACE_OVERRIDE = {'Anto': (0.485, 0.232, 0.321), 'Jothi Sai': (0.512, 0.270, 0.197), 'John': (0.477, 0.279, 0.222),
                  'Pawan': (0.410, 0.349, 0.160), 'Dinesh': (0.566, 0.237, 0.198), 'Pratap': (0.505, 0.368, 0.412),
@@ -162,7 +162,7 @@ def all_photos():
     out = {}
     for p in FILES:
         a, pt, how = crops(p)
-        out[p] = dict(avatar=data_uri(a, 84), portrait=data_uri(pt, 80), face=how)
+        out[p] = dict(avatar=data_uri(a, 84), portrait=data_uri(pt, 66), face=how)   # q66: ~28% smaller than q80, no visible difference
     return out
 
 

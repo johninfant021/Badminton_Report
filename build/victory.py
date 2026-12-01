@@ -245,6 +245,7 @@ VICTORY_CSS = r"""
 @keyframes vc-badge { from { opacity: 0; transform: translateZ(120px) scale(2); } }
 
 /* ---------------- trophy button ---------------- */
+.wp-fab[hidden], .wp-ctas a[hidden] { display: none !important; }
 .wp-fab { position: fixed; right: 18px; bottom: 18px; z-index: 60; display: flex; align-items: center; gap: 0; padding: 7px; border-radius: 999px; cursor: pointer; text-align: left; color: var(--ar-fg); font-family: inherit;
   background: linear-gradient(180deg, rgba(30, 28, 12, .92), rgba(10, 13, 20, .95)); border: 1px solid rgba(255, 210, 63, .5); box-shadow: 0 0 24px rgba(255, 210, 63, .25), 0 14px 30px -12px #000;
   transition: transform .25s var(--ar-ease), opacity .3s ease; }
@@ -537,42 +538,72 @@ function siteTitles() {
   try { (window.dash && window.dash.data('matches').data || []).forEach((m) => { if (m.stage === 'Final' && m.winner) m.winner.split(' + ').forEach((q) => { t[q] = (t[q] || 0) + 1; }); }); } catch (e) { /* no data */ }
   return t;
 }
+const ORIG_DAY = wp.dataset.day;
+// a chosen day's result from the site's own data (organiser's pop-up setting)
+function dayResult(day) {
+  let M = [], Dd = [];
+  try { M = window.dash.data('matches').data || []; Dd = window.dash.data('daily').data || []; } catch (e) { return null; }
+  const fin = M.filter((m) => m.day === day && m.stage === 'Final' && m.winner).pop(); if (!fin) return null;
+  const aWon = fin.winner === fin.team_a;
+  const rec = {}; let mvp = null, best = null;
+  Dd.filter((r) => r.day === day && r.played).forEach((r) => {
+    rec[r.player] = { W: r.W, L: r.L, D: r.diff, adj: r.adj };
+    const k = [r.adj, r.diff, r.W];
+    if (!best || k[0] > best[0] || (k[0] === best[0] && (k[1] > best[1] || (k[1] === best[1] && k[2] > best[2])))) { best = k; mvp = r.player; }
+  });
+  const titles = {};
+  for (const m of M) { if (m.stage === 'Final' && m.winner) m.winner.split(' + ').forEach((q) => { titles[q] = (titles[q] || 0) + 1; }); if (m === fin) break; }
+  const wd = day.match(/W(\d+) D(\d+)/) || [0, '?', '?'];
+  return { day, w: wd[1], d: wd[2], champs: fin.winner.split(' + '), runners: (aWon ? fin.team_b : fin.team_a).split(' + '),
+    ws: Math.max(fin.score_a, fin.score_b), ls: Math.min(fin.score_a, fin.score_b), rec, mvp, titles, past: true };
+}
 function applyLive(r) {
   if (!r || !r.champs || wp.dataset.day === r.day) return false;
-  const T = siteTitles(); r.champs.forEach((q) => { T[q] = (T[q] || 0) + 1; });
+  const T = r.titles ? { ...r.titles } : siteTitles(); if (!r.titles) r.champs.forEach((q) => { T[q] = (T[q] || 0) + 1; });
   const rec = (q) => (r.rec[q] ? `${r.rec[q].W}–${r.rec[q].L}` : '–');
   const card = (q, i) => `<div class="vc" style="--pc:${col(q)};--i:${i}"><div class="vc-fly"><div class="vc-tilt"><div class="vc-flip">`
     + `<div class="vc-thick" aria-hidden="true"></div>`
     + `<div class="vc-back" aria-hidden="true"><span class="vc-edge"></span><span class="vc-plate"><span class="vc-weave"></span><i class="vc-emb">${EMB}</i><b>CHAMPION</b></span></div>`
     + `<div class="vc-front"><span class="vc-edge"></span><span class="vc-plate"><img data-ph-portrait="${esc(q)}" alt="" decoding="async"><span class="vc-shade"></span><span class="vc-line"></span><span class="vc-foil"></span></span>`
-    + `${q === r.mvp ? '<span class="vc-badge" title="MVP of the day: best points difference of everyone who played">MVP</span>' : ''}<span class="vc-crown" aria-hidden="true">${CRW}</span>`
+    + `${q === r.mvp ? `<span class="vc-badge" title="MVP of the day: ${r.past ? 'best adjusted score' : 'best points difference'} of everyone who played">MVP</span>` : ''}<span class="vc-crown" aria-hidden="true">${CRW}</span>`
     + `<span class="vc-name"><b>${esc(q)}</b><span class="vc-stats"><span><em>${rec(q)}</em>today</span><span><em>${T[q] || 1}</em>titles</span></span></span></div>`
     + `</div></div><span class="vc-burst" aria-hidden="true"></span></div><span class="vc-floor" aria-hidden="true"></span></div>`;
   const mini = (q) => `<span class="vr" style="--pc:${col(q)}"><span class="vr-ph"><img data-ph-avatar="${esc(q)}" alt=""></span><span class="vr-tx"><b>${esc(q)}</b><small>${rec(q)} today</small></span></span>`;
   const label = `Week ${r.w} · Day ${r.d}`, champs = r.champs.join(' + '), runners = r.runners.join(' + ');
   const sgn = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v);
-  wp.dataset.day = r.day; wp.classList.add('is-live');
-  const k = $$('.wp-k span', wp); if (k[0]) k[0].textContent = label; if (k[1]) k[1].textContent = 'Live result';
+  wp.dataset.day = r.day; wp.classList.toggle('is-live', !r.past);
+  const k = $$('.wp-k span', wp); if (k[0]) k[0].textContent = label; if (k[1]) k[1].textContent = r.past ? 'Final result' : 'Live result';
   const stage = $('.wp-stage', wp); stage.innerHTML = '<span class="wp-ring" aria-hidden="true"></span>' + r.champs.map(card).join('');
   const sc = $('.wp-score', wp); sc.setAttribute('aria-label', `Final score ${r.ws} to ${r.ls}`); const b = $$('b', sc); if (b[0]) b[0].textContent = r.ws; if (b[1]) b[1].textContent = r.ls;
   $('.wp-rs', wp).innerHTML = r.runners.map(mini).join('');
   $('.wp-mvp', wp)?.remove();
   if (r.mvp && !r.champs.includes(r.mvp)) {
     const m = r.rec[r.mvp] || { W: 0, L: 0, D: 0 };
-    $('.wp-run', wp).insertAdjacentHTML('afterend', `<div class="wp-mvp" style="--pc:${col(r.mvp)}"><span class="vr-ph"><img data-ph-avatar="${esc(r.mvp)}" alt=""></span><span class="wp-mvp-tx"><small>MVP of the day</small><b>${esc(r.mvp)}</b><em>${m.W}–${m.L} today · ${sgn(m.D)} points · best points difference of the day</em></span></div>`);
+    $('.wp-run', wp).insertAdjacentHTML('afterend', `<div class="wp-mvp" style="--pc:${col(r.mvp)}"><span class="vr-ph"><img data-ph-avatar="${esc(r.mvp)}" alt=""></span><span class="wp-mvp-tx"><small>MVP of the day</small><b>${esc(r.mvp)}</b><em>${r.past && typeof m.adj === 'number' ? `${(m.adj > 0 ? '+' : m.adj < 0 ? '−' : '') + Math.abs(m.adj).toFixed(2)} adjusted · ${m.W}–${m.L} today · best player of the day` : `${m.W}–${m.L} today · ${sgn(m.D)} points · best points difference of the day`}</em></span></div>`);
   }
-  $('#wp-d', wp).innerHTML = `<b>${esc(champs)}</b> beat ${esc(runners)} ${r.ws}–${r.ls} to win ${esc(label)}, live on Match Day.`;
-  const go = $('[data-wp-go]', wp); if (go) { go.removeAttribute('data-wp-go'); go.href = 'matchday.html?watch=1'; go.textContent = 'See the whole day'; }
+  $('#wp-d', wp).innerHTML = `<b>${esc(champs)}</b> beat ${esc(runners)} ${r.ws}–${r.ls} to win ${esc(label)}${r.past ? '' : ', live on Match Day'}.`;
+  const go = $('.wp-ctas a', wp);
+  if (go && r.past) go.hidden = r.day !== ORIG_DAY;   // the match report covers the latest day only
+  else if (go) { go.hidden = false; go.removeAttribute('data-wp-go'); go.href = 'matchday.html?watch=1'; go.textContent = 'See the whole day'; }
   if (fab) { const sm = $('small', fab), bb = $('b', fab); if (sm) sm.textContent = `${r.day} champions`; if (bb) bb.textContent = champs; fab.setAttribute('aria-label', `Show the ${r.day} champions`); }
   return true;
 }
 const seenNow = () => { try { return sessionStorage.getItem(key); } catch (e) { return null; } };
-addEventListener('bx-live-result', (e) => { if (applyLive(e.detail) && wp.hidden && seenNow() !== wp.dataset.day) open(); });
+let popMode = 'latest';
+addEventListener('bx-live-result', (e) => { if (popMode === 'latest' && applyLive(e.detail) && wp.hidden && seenNow() !== wp.dataset.day) open(); });
 fab?.addEventListener('click', open);
 // wait briefly for the live check, so a just-finished Match Day is what opens (never more than 2.5 s)
 const boot = () => { if (seenNow() !== wp.dataset.day) open(); };
 const t0 = performance.now(), delay = reduce ? 300 : 1100;
-if (window.bxLiveResult) Promise.race([window.bxLiveResult, new Promise((res) => setTimeout(() => res(null), 2500))]).then((res) => { if (res) applyLive(res); setTimeout(boot, Math.max(0, delay - (performance.now() - t0))); });
-else setTimeout(boot, delay);
+// wait briefly for the live check and the organiser's pop-up setting (never more than 2.5 s)
+const capped = (p) => Promise.race([p || Promise.resolve(null), new Promise((res) => setTimeout(() => res(null), 2500))]).catch(() => null);
+Promise.all([capped(window.bxLiveResult), capped(window.bxPopSetting)]).then(([live, pop]) => {
+  if (pop && pop.mode === 'off') { popMode = 'off'; if (fab) fab.hidden = true; return; }
+  if (pop && pop.mode === 'day' && pop.day) {
+    popMode = 'day';
+    if (pop.day !== wp.dataset.day) { const r = dayResult(pop.day); if (r) applyLive(r); }
+  } else if (live) applyLive(live);
+  setTimeout(boot, Math.max(0, delay - (performance.now() - t0)));
+});
 })();
 """

@@ -77,6 +77,65 @@ def channel():
     return ch
 
 
+
+def finals_list():
+    """Every day's final, newest first: [{day, champs, score}] for the organiser's pop-up day picker."""
+    try:
+        T = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tables.json'), encoding='utf-8'))
+    except Exception:
+        return []
+    out = []
+    for m in T['matches']:
+        if m.get('stage') == 'Final' and m.get('winner'):
+            out.append(dict(day=m['day'], champs=m['winner'], score=f"{max(m['score_a'], m['score_b'])}-{min(m['score_a'], m['score_b'])}"))
+    return out[::-1]
+
+
+def popup_setting():
+    """The organiser's newest pop-up setting (a signed relay message), baked into the build so it outlives the
+    relay's 12 hours. Kept in live-channel.json "pop"; refreshed from the relay when it has a newer one."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'live-channel.json')
+    ch = channel()
+    pub = ch.get('pub') or {}
+    best = ch.get('pop') or ''
+    if not pub.get('x'):
+        return best
+    try:
+        import urllib.request
+        from cryptography.hazmat.primitives.asymmetric import ec, utils
+        from cryptography.hazmat.primitives import hashes
+        from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+        dec = lambda s: base64.urlsafe_b64decode(s + '=' * (-len(s) % 4))
+        key = ec.EllipticCurvePublicNumbers(int.from_bytes(dec(pub['x']), 'big'), int.from_bytes(dec(pub['y']), 'big'), ec.SECP256R1()).public_key()
+
+        def ts_of(msg):
+            i = msg.rfind('.')
+            if i < 1: return None
+            sig = dec(msg[i + 1:])
+            key.verify(utils.encode_dss_signature(int.from_bytes(sig[:32], 'big'), int.from_bytes(sig[32:], 'big')), msg[:i].encode(), ec.ECDSA(hashes.SHA256()))
+            u = dec(msg[:i]); o = json.loads(AESGCM(dec(ch['k'])).decrypt(u[:12], u[12:], None))
+            return o.get('ts') if o.get('kind') == 'pop' else None
+
+        best_ts = None
+        if best:
+            try: best_ts = ts_of(best)
+            except Exception: best, best_ts = '', None
+        raw = urllib.request.urlopen(f"https://ntfy.sh/{ch['t']}-pop/json?poll=1&since=12h", timeout=8).read().decode()
+        for line in raw.strip().splitlines():
+            try:
+                m = json.loads(line)
+                if m.get('event') != 'message': continue
+                t = ts_of(m['message'])
+                if t and (best_ts is None or t > best_ts): best, best_ts = m['message'], t
+            except Exception:
+                continue
+        if best and best != ch.get('pop'):
+            ch['pop'] = best
+            json.dump(ch, open(path, 'w', encoding='utf-8'), indent=1)
+    except Exception:
+        pass   # offline: keep what was baked last time
+    return best
+
 def nav_js():
     """On the Arena page:
     - the Match Day button turns into LIVE NOW while a day is being played (or TODAY'S RESULT for a few hours
@@ -96,10 +155,11 @@ def nav_js():
         roster = list(FILES)
     except Exception:
         pass
-    cfg = json.dumps(dict(t=ch['t'], k=ch.get('k', ''), x=pub.get('x', ''), y=pub.get('y', ''), hb=ch.get('hide_before', 0), roster=roster, sl=site_last))
+    cfg = json.dumps(dict(t=ch['t'], k=ch.get('k', ''), x=pub.get('x', ''), y=pub.get('y', ''), hb=ch.get('hide_before', 0), roster=roster, sl=site_last, pop0=popup_setting()))
     return "(() => {\nconst CH = " + cfg + r""";
 let resolveFirst = null;
 window.bxLiveResult = new Promise((r) => { resolveFirst = r; });
+window.bxPopSetting = Promise.resolve(null);
 const first = (v) => { if (resolveFirst) { resolveFirst(v); resolveFirst = null; } };
 const links = [...document.querySelectorAll('.ar-mdlink')];
 let scorer = '', mine = null;
@@ -124,6 +184,32 @@ const read = async (msg) => {
   const u = dec(msg.slice(0, msg.lastIndexOf('.')));
   return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.slice(0, 12) }, aes, u.slice(12))));
 };
+// the organiser's pop-up setting (latest / a chosen day / off): newest signed one of the relay's and the baked copy;
+// re-posted once it is 6 hours old so the relay's 12-hour memory never runs out while people visit
+window.bxPopSetting = (async () => {
+  const cand = CH.pop0 ? [{ message: CH.pop0, time: 0, baked: true }] : [];
+  const pull = async (since) => {
+    const r = await fetch('https://ntfy.sh/' + CH.t + '-pop/json?poll=1&since=' + since);
+    return (await r.text()).trim().split('\n').filter(Boolean).map((l) => { try { return JSON.parse(l); } catch (e) { return null; } }).filter((m) => m && m.event === 'message');
+  };
+  try {
+    let got = await pull('latest');
+    // junk posted after the organiser's setting must not hide it: then read the 12-hour history too
+    if (got.length && !(await ok(got[got.length - 1].message))) got = await pull('12h');
+    cand.push(...got);
+  } catch (e) { /* offline: the baked copy still counts */ }
+  let best = null;
+  for (const m of cand) {
+    if (!(await ok(m.message))) continue;
+    let o = null; try { o = await read(m.message); } catch (e) { continue; }
+    if (!o || o.kind !== 'pop') continue;
+    if (!best || o.ts > best.o.ts) best = { o, m };
+  }
+  if (!best) return null;
+  const fresh = cand.some((c) => !c.baked && c.message === best.m.message && Date.now() / 1000 - c.time < 6 * 3600);
+  if (!fresh) fetch('https://ntfy.sh/' + CH.t + '-pop', { method: 'POST', body: best.m.message }).catch(() => {});
+  return best.o;
+})().catch(() => null);
 // a finished live day (final scored) turned into what the champions pop-up needs
 const done = (r, T) => r && r[4] >= 0 && r[5] >= 0 && r[4] !== r[5] && Math.max(r[4], r[5]) >= T;
 const resultOf = (o) => {
@@ -229,6 +315,14 @@ button { cursor: pointer; }
   background: linear-gradient(90deg, rgba(255, 59, 92, .2), rgba(255, 59, 92, .05)); border: 1px solid rgba(255, 59, 92, .5); }
 .md-watch b { font: 800 12px/1 var(--h); letter-spacing: .16em; color: #ff8fa3; }
 .md-watch span:not(.md-dot) { flex: 1; color: var(--mut); font-size: 14px; }
+.md-popopts { display: grid; gap: 8px; }
+.md-popo { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--card2); cursor: pointer; }
+.md-popo input { margin-top: 3px; width: 18px; height: 18px; accent-color: var(--lime); flex: none; }
+.md-popo span { display: grid; gap: 4px; min-width: 0; }
+.md-popo b { font: 800 13px/1.2 var(--h); letter-spacing: .08em; text-transform: uppercase; }
+.md-popo em { font-style: normal; font-size: 13px; color: var(--mut); }
+.md-popo select { margin-top: 4px; height: 40px; max-width: 100%; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line); background: #0d121b; color: var(--fg); font-size: 13.5px; }
+.md-popo:has(input:checked) { border-color: rgba(198, 255, 0, .55); background: linear-gradient(180deg, rgba(198, 255, 0, .06), transparent), var(--card2); }
 .md-watchrow { display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; }
 .md-watchrow .md-watch { flex: 1 1 280px; }
 .md-watchrow .md-btn { height: auto; min-height: 52px; }
@@ -1106,7 +1200,60 @@ function rateTag(p) {
   const arrow = mv > 0 ? `<i class="up">▲ from ${p.last}</i>` : mv < 0 ? `<i class="dn">▼ from ${p.last}</i>` : '';
   return `<span class="md-star" title="Rating ${r} of 5, set automatically from the season and the last day">${'★'.repeat(r)}<s>${'★'.repeat(5 - r)}</s></span>${arrow}`;
 }
+// ---- organiser: the site's winner pop-up (latest / a chosen day / off), signed and sent on its own channel ----
+const POPKEY = 'bx-md-pop';
+const popTopic = () => `${LIVE_HOST}/${CFG.live.t}-pop`;
+const popLabel = (o) => (!o || o.mode === 'latest' ? 'latest result' : o.mode === 'off' ? 'off' : `showing ${o.day}`);
+async function popCurrent() {
+  let best = null;
+  const tryMsg = async (msg) => { try { const o = await readMsg(msg); if (o && o.kind === 'pop' && (!best || o.ts > best.o.ts)) best = { o, msg }; } catch (e) { /* not ours */ } };
+  try { const r = await fetch(`${popTopic()}/json?poll=1&since=12h`); for (const l of (await r.text()).trim().split('\n').filter(Boolean)) { try { const m = JSON.parse(l); if (m.event === 'message') await tryMsg(m.message); } catch (e) { /* skip */ } } } catch (e) { /* offline */ }
+  try { const mine = localStorage.getItem(POPKEY); if (mine) await tryMsg(mine); } catch (e) { /* none */ }
+  if (CFG.pop0) await tryMsg(CFG.pop0);
+  return best;
+}
+function popUI() {
+  const card = document.getElementById('md-popcard'); if (!card || RO || !SCORER || !canLive()) { if (card && (RO || !SCORER)) card.remove(); return; }
+  popCurrent().then((b) => {
+    const now = document.getElementById('md-popnow'); if (now) now.textContent = 'now: ' + popLabel(b && b.o);
+    if (!b) return;
+    const r = card.querySelector(`input[value="${b.o.mode}"]`); if (r) r.checked = true;
+    if (b.o.mode === 'day') { const sel = document.getElementById('md-popday'); if (sel) sel.value = b.o.day; }
+  });
+}
+async function popSave(btn) {
+  const card = document.getElementById('md-popcard'); if (!card) return;
+  const mode = (card.querySelector('input[name="md-pop"]:checked') || {}).value || 'latest';
+  const day = mode === 'day' ? document.getElementById('md-popday').value : '';
+  if (!confirm(mode === 'off' ? 'Turn the winner popup off for everyone?' : mode === 'day' ? `Show the ${day} champions in the popup for everyone?` : 'Go back to showing the latest result automatically?')) return;
+  btn.disabled = true;
+  try {
+    const body = await signed(await seal({ v: 1, kind: 'pop', mode, day, ts: Date.now(), nm: PHONE }, CFG.live.k));
+    const r = await fetch(popTopic(), { method: 'POST', body });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    try { localStorage.setItem(POPKEY, body); } catch (e) { /* private mode */ }
+    const now = document.getElementById('md-popnow'); if (now) now.textContent = 'now: ' + popLabel({ mode, day });
+    toast(mode === 'off' ? 'Popup turned off for everyone.' : mode === 'day' ? `Popup now shows ${day}.` : 'Popup back to the latest result.');
+  } catch (e) { toast('Could not save (no connection?). Try again.'); }
+  btn.disabled = false;
+}
+// the organiser's phone keeps its last setting alive on the relay (it forgets after 12 hours)
+async function popKeepAlive() {
+  if (RO || !SCORER || !canLive()) return;
+  let mine = ''; try { mine = localStorage.getItem(POPKEY) || ''; } catch (e) { return; }
+  if (!mine) return;
+  try {
+    const r = await fetch(`${popTopic()}/json?poll=1&since=latest`);
+    const m = (await r.text()).trim().split('\n').filter(Boolean).map((l) => { try { return JSON.parse(l); } catch (e) { return null; } }).filter((x) => x && x.event === 'message').pop();
+    const mo = await readMsg(mine); if (!mo) return;
+    let lo = null; if (m) { try { lo = await readMsg(m.message); } catch (e) { lo = null; } }
+    if (lo && lo.kind === 'pop' && lo.ts > mo.ts) return;                        // someone set a newer one
+    if (m && m.message === mine && Date.now() / 1000 - m.time < 6 * 3600) return;  // still fresh
+    await fetch(popTopic(), { method: 'POST', body: mine });
+  } catch (e) { /* offline */ }
+}
 function renderSetup() {
+  setTimeout(popUI, 0);
   setTimeout(watchBanner, 0);
   const sh = shape();
   const N = sh.ps.length;
@@ -1155,6 +1302,15 @@ function renderSetup() {
     <div class="md-btns"><button type="button" class="md-btn go" data-act="draw"${sh.err ? ' disabled' : ''}>${ICON.shuffle} Make the schedule</button></div>
   </section>
   ${S.draft ? renderDraft() : ''}
+  <section class="md-card" id="md-popcard"><h2>Winner popup on the site <small id="md-popnow">checking…</small></h2>
+    <div class="md-popopts">
+      <label class="md-popo"><input type="radio" name="md-pop" value="latest" checked><span><b>Latest result</b><em>The newest final, or a live Match Day as soon as its final is in (automatic).</em></span></label>
+      <label class="md-popo"><input type="radio" name="md-pop" value="day"><span><b>A chosen day</b><em>Always show this day's champions:</em>
+        <select id="md-popday" aria-label="Day to show">${(CFG.finals || []).map((f) => `<option value="${esc(f.day)}">${esc(f.day)} · ${esc(f.champs)} · ${esc(f.score)}</option>`).join('')}</select></span></label>
+      <label class="md-popo"><input type="radio" name="md-pop" value="off"><span><b>Off</b><em>No popup and no trophy button on the site.</em></span></label>
+    </div>
+    <div class="md-btns"><button type="button" class="md-btn go" data-act="popsave">Save for everyone</button></div>
+    <p class="md-note">Everyone sees the change the next time they open the site.</p></section>
   <section class="md-card"><h2>Scoring access</h2><p class="md-note" style="margin-top:0">This phone is unlocked for scoring${PHONE ? ` as <b>${esc(PHONE)}</b>` : ''}. Everyone else only watches. To let someone else score, give them the passcode; change it any time with build/set_passcode.py.</p>
     <div class="md-btns"><button type="button" class="md-btn" data-act="rename">Phone name</button><button type="button" class="md-btn warn" data-act="dropscore">Logout</button></div></section>
   ${hist.length ? `<section class="md-card"><h2>Past match days <small>on this phone</small></h2><div class="md-hist">${hist.map((h, i) => `<div class="md-hist-i"><b>${esc(dayLabel(h))}</b><span>${esc(h.date)} · ${esc(h.champ ? 'Champions ' + tname(h.champ) : 'not finished')}</span><button type="button" data-hpdf="${i}">PDF</button></div>`).join('')}</div></section>` : ''}`;
@@ -1513,6 +1669,7 @@ app.addEventListener('click', (e) => {
     const n = (prompt('Name for this phone (watchers see it next to the scores)', PHONE) || '').trim().slice(0, 24);
     if (!n) return; try { localStorage.setItem(NKEY, n); } catch (err) { /* private mode */ } location.reload(); return;
   }
+  if (act === 'popsave') { popSave(b); return; }
   if (act === 'dropscore') {
     const live = !!(S.live && S.stage === 'play');
     if (!confirm(`Log out of organiser on this phone? It becomes watch-only.${live ? ' Live ends for everyone first.' : ''} The day's scores stay saved here: log in again with the passcode to carry on.`)) return;
@@ -1711,6 +1868,7 @@ window.matchDay = { dayPDF: (s) => dayPDF(s || S), state: () => S, search, shape
 
 render();
 if (RO) { document.title = 'Live · Match Day · Badminton Arena'; watch(); }
+if (SCORER && canLive()) setTimeout(popKeepAlive, 1500);
 if (SCORER && canLive()) scorerKeyWorks().then((ok) => {
   if (!ok) { try { localStorage.removeItem(SKEY); } catch (e) { /* none */ } alert('Scoring on this phone was switched off because the organiser passcode changed. Use Organiser login with the new passcode. This phone can still watch.'); location.href = 'matchday.html?watch=1'; return; }
   if (window.__newScorer) toast('This phone can keep score now.');
@@ -1771,7 +1929,7 @@ def matchday_html(photos, estimates, last_day, icon_svg):
     from photos import card, data_uri
     # card crops (faces at the same height in every frame), small enough for phones: ~15-20 KB each
     cards = {p: data_uri(card(p, width=300), 66) for p in photos}
-    cfg = dict(live=channel(), roster=list(photos), players=players, photos={p: photos[p]['avatar'] for p in photos}, cards=cards, last=last_day, next=_next_day(last_day), rateFrom=rate_note)
+    cfg = dict(live=channel(), finals=finals_list(), pop0=popup_setting(), roster=list(photos), players=players, photos={p: photos[p]['avatar'] for p in photos}, cards=cards, last=last_day, next=_next_day(last_day), rateFrom=rate_note)
     data = json.dumps(cfg).replace('</', '<\\/')
     back = ('<svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" transform="translate(8 8)">'
             '<path d="M24 42a6 6 0 0 0 6-6H18a6 6 0 0 0 6 6z"/><path d="M18 36 10 8l14 6 14-6-8 28"/><path d="M24 14v22"/></g></svg>')

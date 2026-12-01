@@ -133,8 +133,19 @@ for p in P:
 E = {e['player']: e for e in estimates}
 PL = {x['player']: x for x in players}
 PR = {x['player']: x for x in pressure}
-for k, rnk in enumerate(np.argsort(-np.array([E[p]['adj'] for p in P]))):
-    E[P[rnk]]['adj_rank'] = k + 1
+# Rank on adjusted strength; players within TIE_GAP of the one above them are a statistical tie, and a tie is
+# broken on results (win %, then adjusted strength). E.g. Pratap -1.01 and Dinesh -1.03: Dinesh's better win % puts him 5th.
+TIE_GAP = 0.25
+_by_adj = sorted(P, key=lambda p: -E[p]['adj'])
+_groups = []
+for p in _by_adj:
+    if _groups and E[_groups[-1][-1]]['adj'] - E[p]['adj'] < TIE_GAP:
+        _groups[-1].append(p)
+    else:
+        _groups.append([p])
+_order = [p for g in _groups for p in sorted(g, key=lambda q: (-PL[q]['win_pct'], -E[q]['adj']))]
+for k, p in enumerate(_order):
+    E[p]['adj_rank'] = k + 1
 for k, rnk in enumerate(np.argsort(-np.array([E[p]['elo'] for p in P]))):
     E[P[rnk]]['elo_rank'] = k + 1
 

@@ -238,7 +238,7 @@ def arena_page(page, photos):
             f'<span class="ar-trend t-{CM[p]["trend"].split()[0].lower().strip(",")}">{escape(CM[p]["trend"])}</span></span>'
             f'</span></button>')
     sorts = [('rank', 'Rank'), ('win', 'Win %'), ('titles', 'Titles'), ('form', 'Form'), ('elo', 'Elo')]
-    lb_html = (f'<section class="ar-block" id="board"><div class="ar-head ar-head-row"><div><p class="ar-eyebrow">Ranked by adjusted strength</p>'
+    lb_html = (f'<section class="ar-block" id="board"><div class="ar-head ar-head-row"><div><p class="ar-eyebrow">Ranked by adjusted strength · near-ties on win %</p>'
                f'<h2 class="ar-h">Leaderboard</h2></div>'
                f'<div class="ar-seg-ctl" role="group" aria-label="Sort leaderboard">'
                + ''.join(f'<button type="button" data-sort="{k}" aria-pressed="{"true" if k == "rank" else "false"}">{l}</button>' for k, l in sorts)

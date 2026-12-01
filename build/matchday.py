@@ -144,7 +144,12 @@ button { cursor: pointer; }
 .md-prog[hidden], .md-live[hidden] { display: none !important; }
 .md-live { display: inline-flex; align-items: center; gap: 7px; padding: 6px 10px; border-radius: 999px; background: rgba(255, 59, 92, .12); border: 1px solid rgba(255, 59, 92, .45); font: 800 11px/1 var(--h); letter-spacing: .14em; color: #ff8fa3; }
 .md-live small { font: 600 11px/1 var(--b); letter-spacing: 0; color: var(--mut); }
-.md-live i, .md-dot { width: 8px; height: 8px; border-radius: 50%; background: #ff3b5c; box-shadow: 0 0 0 0 rgba(255, 59, 92, .7); animation: md-pulse 1.6s ease-out infinite; flex: none; display: inline-block; }
+.md-live i, .md-dot { position: relative; width: 8px; height: 8px; border-radius: 50%; background: #ff3b5c; flex: none; display: inline-block; }
+/* the pulse is a ring that scales and fades (no repaint every frame) */
+.md-live i::after, .md-dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: inherit; animation: md-ping 1.6s ease-out infinite; }
+.md-btn .md-dot::after, .md-live.off i::after, .md-watch.done .md-dot::after { display: none; }
+@keyframes md-ping { to { transform: scale(2.8); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .md-live i::after, .md-dot::after { animation: none; display: none; } }
 .md-live.off { background: rgba(255, 176, 32, .1); border-color: rgba(255, 176, 32, .4); color: var(--amber); }
 .md-live.off i { background: var(--amber); animation: none; }
 @keyframes md-pulse { 70% { box-shadow: 0 0 0 9px rgba(255, 59, 92, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 59, 92, 0); } }
@@ -353,7 +358,127 @@ main { max-width: 980px; margin: 0 auto; padding: 18px 16px 0; display: grid; ga
 .md-login .md-err { margin: 0; }
 .md-by { display: inline-block; margin-top: 6px; font-size: 13px; color: var(--mut); }
 .md-by b { color: var(--fg); }
-@media print { .md-top, .md-btns, .md-foot, .md-now { display: none; } }
+/* =====================================================================
+   HOLO PLAYER CARDS — angled frame, light running round the edge, sheen across the photo
+   ===================================================================== */
+.pk { --cut: 13px; --tc: #00D9FF; --tc2: #C6FF00; position: relative; width: 100%; aspect-ratio: 5 / 7.2; isolation: isolate; overflow: hidden;
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+  background: linear-gradient(160deg, var(--tc), rgba(255, 255, 255, .1) 42%, rgba(255, 255, 255, .04) 58%, var(--tc2)); }
+.pk-ring { position: absolute; left: 50%; top: 50%; width: 190%; aspect-ratio: 1; margin: -95% 0 0 -95%; z-index: 0;
+  background: conic-gradient(from 0deg, transparent 0 58%, var(--tc) 70%, #fff 75%, var(--tc2) 80%, transparent 92%); animation: pk-spin 4.6s linear infinite var(--d, 0ms); }
+.pk-in { position: absolute; inset: 2px; z-index: 1; overflow: hidden; background: #0b1018;
+  clip-path: polygon(calc(var(--cut) - 1px) 0, 100% 0, 100% calc(100% - var(--cut) + 1px), calc(100% - var(--cut) + 1px) 100%, 0 100%, 0 calc(var(--cut) - 1px)); }
+.pk-in img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.pk-sheen { position: absolute; top: -10%; bottom: -10%; left: -20%; width: 60%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .22) 45%, rgba(255, 255, 255, .05) 55%, transparent);
+  transform: translateX(-130%) skewX(-12deg); animation: pk-sheen 5.2s ease-in-out infinite var(--d, 0ms); pointer-events: none; }
+.pk-plate { position: absolute; left: 0; right: 0; bottom: 0; display: grid; gap: 2px; padding: 22px 8px 9px;
+  background: linear-gradient(180deg, transparent, rgba(5, 8, 14, .78) 38%, rgba(5, 8, 14, .95)); }
+.pk-plate::after { content: ""; position: absolute; left: 8px; bottom: 4px; width: 46%; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--tc), var(--tc2)); }
+.pk-nm { font: 900 clamp(9.5px, 2.6vw, 13px)/1.08 var(--h); letter-spacing: .05em; text-transform: uppercase; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.pk-sub { font: 700 10px/1.15 var(--b); color: #b7c0cf; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pk-badge { position: absolute; top: 5px; right: 5px; z-index: 2; padding: 4px 6px 3px; border-radius: 6px; font: 900 9.5px/1 var(--h); letter-spacing: .08em; color: #05080e; background: linear-gradient(135deg, var(--tc), var(--tc2)); }
+.pk.ta { --tc: #00D9FF; --tc2: #C6FF00; }
+.pk.tb { --tc: #FF3B7F; --tc2: #FFB020; }
+.pk.gold { --tc: #FFE27A; --tc2: #FF9F1C; }
+.pk.mvp { --tc: #C6FF00; --tc2: #FFE27A; }
+@keyframes pk-spin { to { transform: rotate(360deg); } }
+@keyframes pk-sheen { 0%, 55% { transform: translateX(-130%) skewX(-12deg); } 80%, 100% { transform: translateX(260%) skewX(-12deg); } }
+
+/* on court now: two card pairs, a big score each, VS between */
+.md-board { display: grid; gap: 0; margin-top: 14px; }
+.md-tm { display: grid; grid-template-columns: minmax(0, 190px) minmax(0, 1fr); align-items: center; gap: 14px; padding: 10px; border-radius: 18px; background: rgba(8, 11, 18, .45); border: 1px solid var(--line); transition: border-color .3s ease, background-color .3s ease; }
+.md-tm.lead { border-color: rgba(198, 255, 0, .5); background: rgba(198, 255, 0, .06); }
+.md-tm-c { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.md-tm-r { display: grid; justify-items: center; align-content: center; gap: 10px; }
+.md-tm .sc { font: 900 clamp(44px, 13vw, 64px)/1 var(--h); letter-spacing: .02em; }
+.md-tm.lead .sc { color: var(--lime); }
+.md-tm .sc { text-align: center; min-width: 0; }
+.md-tm .sc.bump { animation: md-bump .5s ease-out; }
+.md-tm .md-pts { display: flex; gap: 6px; width: 100%; max-width: 220px; }
+.md-tm .md-pt { flex: 1; } .md-tm .md-pt.minus { flex: 0 0 46px; }
+.md-vsbar { position: relative; display: grid; place-items: center; height: 26px; margin: 2px 0; }
+.md-vsbar::before { content: ""; position: absolute; left: 10%; right: 10%; top: 50%; height: 1px; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .22), transparent); }
+.md-vsbar b { position: relative; padding: 4px 12px; border-radius: 999px; font: 900 11px/1 var(--h); letter-spacing: .2em; color: #05080e; background: linear-gradient(90deg, var(--cyan), #FF3B7F); }
+@media (max-width: 560px) {
+  .md-tm { grid-template-columns: minmax(0, 168px) minmax(0, 1fr); gap: 10px; padding: 8px; }
+  .md-tm .md-pt { min-width: 0; height: 48px; }
+}
+
+/* champions section on the page (stays after the show) */
+.md-champ .md-cards { display: flex; justify-content: center; gap: 10px; margin: 16px auto 8px; }
+.md-champ .md-cards .pk { width: min(150px, 38vw); }
+.md-mvp { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 14px; align-items: center; max-width: 360px; margin: 18px auto 4px; padding: 12px; border-radius: 16px; text-align: left;
+  background: linear-gradient(90deg, rgba(198, 255, 0, .1), rgba(255, 226, 122, .05)); border: 1px solid rgba(198, 255, 0, .35); }
+.md-mvp .md-kick { color: var(--lime); }
+.md-mvp > div > b { display: block; margin: 6px 0 2px; font: 900 18px/1.1 var(--h); text-transform: uppercase; }
+.md-mvp > div > span { color: var(--mut); font-size: 13px; }
+
+/* =====================================================================
+   REVEALS — knockout, final, champions + MVP (full screen, tap to close)
+   ===================================================================== */
+.rv { position: fixed; inset: 0; z-index: 80; display: flex; flex-direction: column; padding: 18px; overflow-y: auto; -webkit-overflow-scrolling: touch; animation: rv-in .35s ease-out both; }
+.rv-bg { position: fixed; inset: 0; background: radial-gradient(90% 70% at 50% 38%, #142038, #070a12 62%, #04060b); }
+.rv.gone { animation: rv-out .3s ease-in both; }
+.rv-in { position: relative; margin: auto; width: min(760px, 100%); text-align: center; perspective: 1100px; padding: 8px 0 20px; }
+.rv-kick { font: 800 12px/1 var(--h); letter-spacing: .34em; color: var(--cyan); text-transform: uppercase; animation: rv-up .6s ease-out .1s both; }
+.rv-t { margin: 10px 0 18px; font: 900 clamp(34px, 10vw, 72px)/.95 var(--h); letter-spacing: .04em; text-transform: uppercase;
+  background: linear-gradient(90deg, #fff, var(--cyan) 45%, var(--lime)); -webkit-background-clip: text; background-clip: text; color: transparent; animation: rv-slam .7s cubic-bezier(.2, .9, .25, 1.15) .2s both; }
+.rv-m { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 12px; margin: 0 auto 14px; max-width: 640px; }
+.rv-m + .rv-m { margin-top: 18px; }
+.rv-team { display: grid; gap: 8px; }
+.rv-team .rv-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.rv-team .rv-cards .pk { animation: rv-deal .85s cubic-bezier(.2, .9, .25, 1.15) var(--d, 0ms) both; }
+.rv-team > span { font: 800 11px/1.2 var(--h); letter-spacing: .14em; text-transform: uppercase; color: var(--mut); animation: rv-up .5s ease-out var(--d2, 900ms) both; }
+.rv-vs { font: 900 clamp(22px, 6vw, 40px)/1 var(--h); color: #fff; animation: rv-pop .6s cubic-bezier(.2, .9, .25, 1.5) var(--dv, 1000ms) both; }
+.rv-vs i { font-style: normal; background: linear-gradient(180deg, var(--cyan), #FF3B7F); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.rv-sub { margin: 8px auto 0; max-width: 520px; color: #c2cad8; font-size: 14px; animation: rv-up .5s ease-out 1.3s both; }
+.rv-x { margin-top: 20px; height: 46px; padding: 0 22px; border-radius: 13px; border: 1px solid rgba(255, 255, 255, .2); background: rgba(255, 255, 255, .06); font: 800 12px/1 var(--h); letter-spacing: .14em; text-transform: uppercase; animation: rv-up .5s ease-out 1.5s both; }
+.rv-final .rv-t { background-image: linear-gradient(90deg, #fff, #FFE27A 45%, #FF9F1C); }
+.rv-final .rv-kick { color: #FFE27A; }
+/* champions */
+.rv-champ .rv-kick { color: #FFE27A; }
+.rv-champ .rv-t { background-image: linear-gradient(90deg, #FFF5CC, #FFE27A 40%, #FF9F1C); }
+.rv-rays { position: absolute; left: 50%; top: 34%; width: 900px; height: 900px; margin: -450px 0 0 -450px; border-radius: 50%; pointer-events: none;
+  background: repeating-conic-gradient(rgba(255, 226, 122, .13) 0 8deg, transparent 8deg 22deg); animation: rv-rays 24s linear infinite, rv-in 1s ease-out both;
+  -webkit-mask: radial-gradient(closest-side, #000 25%, transparent); mask: radial-gradient(closest-side, #000 25%, transparent); }
+.rv-crown { display: block; width: 46px; height: 46px; margin: 0 auto 6px; color: #FFE27A; animation: rv-pop .6s cubic-bezier(.2, .9, .25, 1.5) .3s both; }
+.rv-pair { display: flex; justify-content: center; gap: 12px; }
+.rv-pair .pk { width: min(200px, 40vw); animation: rv-rise 1s cubic-bezier(.2, .9, .25, 1.12) var(--d, 0ms) both; }
+.rv-score { margin: 16px 0 0; font: 900 clamp(26px, 7vw, 40px)/1 var(--h); color: #FFE27A; animation: rv-up .5s ease-out 1.2s both; }
+.rv-score small { display: block; margin-top: 8px; font: 600 14px/1.3 var(--b); color: #c2cad8; }
+.rv-mvp { display: grid; grid-template-columns: minmax(0, 130px) minmax(0, 1fr); align-items: center; gap: 16px; max-width: 420px; margin: 24px auto 0; padding: 14px; border-radius: 18px; text-align: left;
+  background: linear-gradient(100deg, rgba(198, 255, 0, .14), rgba(255, 226, 122, .06)); border: 1px solid rgba(198, 255, 0, .45); animation: rv-slide .8s cubic-bezier(.2, .9, .25, 1.1) 2.4s both; }
+.rv-mvp .pk { animation: rv-deal .85s cubic-bezier(.2, .9, .25, 1.15) 2.6s both; }
+.rv-mvp em { display: block; font: 900 12px/1 var(--h); font-style: normal; letter-spacing: .26em; color: var(--lime); }
+.rv-mvp > div > b { display: block; margin: 8px 0 4px; font: 900 clamp(20px, 5.5vw, 28px)/1.05 var(--h); text-transform: uppercase; }
+.rv-mvp > div > span { color: #c2cad8; font-size: 13.5px; line-height: 1.4; }
+.rv-conf { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+.rv-conf i { position: absolute; top: -20px; width: 8px; height: 14px; border-radius: 2px; background: var(--c); animation: rv-fall var(--t, 3.2s) linear var(--d, 0ms) both; }
+.rv-btns { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 18px; animation: rv-up .5s ease-out 3s both; }
+.rv-btns .md-btn { min-width: 150px; }
+.rv-btns .rv-x { margin-top: 0; height: 48px; }
+@keyframes rv-in { from { opacity: 0; } }
+@keyframes rv-out { to { opacity: 0; } }
+@keyframes rv-up { from { opacity: 0; transform: translateY(14px); } }
+@keyframes rv-slam { from { opacity: 0; transform: scale(1.6); } }
+@keyframes rv-pop { from { opacity: 0; transform: scale(.2); } }
+@keyframes rv-deal { from { opacity: 0; transform: translateY(70px) rotateY(95deg) scale(.82); } 60% { opacity: 1; } }
+@keyframes rv-rise { from { opacity: 0; transform: translateY(120px) scale(.7); } 70% { transform: translateY(-8px) scale(1.03); } }
+@keyframes rv-slide { from { opacity: 0; transform: translateY(40px); } }
+@keyframes rv-rays { to { transform: rotate(360deg); } }
+@keyframes rv-fall { from { transform: translate3d(0, 0, 0) rotate(0); } to { transform: translate3d(var(--x, 0), 110vh, 0) rotate(var(--r, 540deg)); } }
+@media (max-width: 560px) {
+  .rv { padding: 14px 10px; }
+  .rv-m { gap: 8px; }
+  .rv-team .rv-cards { gap: 4px; }
+  .rv-mvp { grid-template-columns: 104px minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pk-ring, .pk-sheen, .rv-rays, .rv-conf { animation: none !important; }
+  .rv *, .rv { animation-duration: .01ms !important; animation-delay: 0ms !important; }
+  .rv-conf { display: none; }
+}
+@media print { .md-top, .md-btns, .md-foot, .md-now, .rv { display: none; } }
 """
 
 MD_JS = r"""
@@ -371,6 +496,18 @@ const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math
 const av = (n) => `<img class="md-av" src="${CFG.photos[n] || ''}" alt="">`;
 const avs = (t) => `<span class="md-avs">${t.map(av).join('')}</span>`;
 const tname = (t) => t.join(' + ');
+// holo player card: frame with a light running round it, the player's card photo, name plate
+const CARDIMG = (n) => (CFG.cards && CFG.cards[n]) || CFG.photos[n] || '';
+const pcard = (n, o = {}) => `<div class="pk ${o.cls || ''}" style="${o.d != null ? `--d:${o.d}ms` : ''}"><div class="pk-ring"></div><div class="pk-in"><img src="${CARDIMG(n)}" alt="${esc(n)}" decoding="async"><i class="pk-sheen"></i>${o.badge ? `<b class="pk-badge">${o.badge}</b>` : ''}<div class="pk-plate"><span class="pk-nm">${esc(n)}</span>${o.sub ? `<span class="pk-sub">${o.sub}</span>` : ''}</div></div></div>`;
+// today's record for one player, over every finished match of the day
+function dayRec(n) { let W = 0, L = 0, D = 0; for (const m of allMatches()) { if (!scored(m)) continue; const a = m.a.includes(n), b = m.b.includes(n); if (!a && !b) continue; const f = a ? m.sa : m.sb, g = a ? m.sb : m.sa; W += f > g; L += f < g; D += f - g; } return { W, L, D }; }
+const recTxt = (n) => { const r = dayRec(n); return r.W + r.L ? `${r.W}–${r.L} · ${sg(r.D)}` : '0–0 today'; };
+// MVP of the day: best points difference over every match of the day, then most wins, then the champions
+function dayMVP() {
+  const ch = champion() || [];
+  return ORDER.filter((n) => S.avail[n] && S.avail[n].on).map((n) => ({ n, ...dayRec(n) }))
+    .sort((x, y) => y.D - x.D || y.W - x.W || ch.includes(y.n) - ch.includes(x.n))[0];
+}
 const str = (t) => sum(t.map((n) => ADJ[n] || 0));
 const sg = (v, d = 0) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d);
 const todayISO = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
@@ -388,7 +525,7 @@ const LIVE_HOST = 'https://ntfy.sh';
 const QS = new URLSearchParams(location.search);
 // Scoring rights. The organiser types the passcode once on a phone ("Organiser login"): it unlocks the
 // scorer key, which the site carries only in locked form (CFG.live.lock, made by build/set_passcode.py),
-// and the phone remembers the key until "Lock this phone". The key signs every live update; a phone
+// and the phone remembers the key until "Logout". The key signs every live update; a phone
 // without it can only watch, and every phone ignores updates that are not signed with it.
 // (An old-style scorer link, matchday.html#scorer=<key>, still works while its key is the current one.)
 const SKEY = 'bx-md-scorer', NKEY = 'bx-md-name';
@@ -649,7 +786,7 @@ function showLogin() {
     <form class="md-login" data-login>
       <label class="md-f"><span>Passcode</span><input class="md-in" type="password" name="pw" autocomplete="current-password" required></label>
       <label class="md-f"><span>Name for this phone</span><input class="md-in" name="nm" maxlength="24" required placeholder="e.g. Anto's phone" value="${esc(PHONE)}"></label>
-      <p class="md-note" style="margin:0">Watchers see this name next to the scores. This phone stays unlocked until you lock it.</p>
+      <p class="md-note" style="margin:0">Watchers see this name next to the scores. This phone stays logged in until you log out.</p>
       <div class="md-err" hidden></div>
       <div class="md-btns" style="margin-top:4px"><button type="submit" class="md-btn go">Unlock scoring</button></div></form></section>`;
   box.querySelector('input[name="pw"]').focus(); box.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -913,7 +1050,7 @@ function renderSetup() {
   </section>
   ${S.draft ? renderDraft() : ''}
   <section class="md-card"><h2>Scoring access</h2><p class="md-note" style="margin-top:0">This phone is unlocked for scoring${PHONE ? ` as <b>${esc(PHONE)}</b>` : ''}. Everyone else only watches. To let someone else score, give them the passcode; change it any time with build/set_passcode.py.</p>
-    <div class="md-btns"><button type="button" class="md-btn" data-act="rename">Phone name</button><button type="button" class="md-btn warn" data-act="dropscore">Lock this phone</button></div></section>
+    <div class="md-btns"><button type="button" class="md-btn" data-act="rename">Phone name</button><button type="button" class="md-btn warn" data-act="dropscore">Logout</button></div></section>
   ${hist.length ? `<section class="md-card"><h2>Past match days <small>on this phone</small></h2><div class="md-hist">${hist.map((h, i) => `<div class="md-hist-i"><b>${esc(dayLabel(h))}</b><span>${esc(h.date)} · ${esc(h.champ ? 'Champions ' + tname(h.champ) : 'not finished')}</span><button type="button" data-hpdf="${i}">PDF</button></div>`).join('')}</div></section>` : ''}`;
 }
 
@@ -993,7 +1130,7 @@ function renderDay() {
     <div class="md-ms">${S.qual.map((m, i) => { const rest = restOf(i); return matchHTML(m, 'q' + i, `Round ${i + 1}`, rest.length ? `<span>Rest: ${esc(rest.join(', '))}</span>` : ''); }).join('')}</div></section>
   <section class="md-card"><h2>Standings <small>diff, then points for</small></h2><div id="md-table"></div></section>
   <section class="md-card"><h2>Knockout</h2><div id="md-ko"></div></section>
-  <div class="md-foot"><button type="button" class="md-btn" data-act="pdf">${ICON.pdf} PDF so far</button>${RO ? loginBtn() : ''}${RO && SCORER && !champion() ? '<button type="button" class="md-btn cy" data-act="takeover">Continue scoring on this phone</button>' : ''}${RO ? '' : '<button type="button" class="md-btn" data-act="setup">Back to setup</button><button type="button" class="md-btn warn" data-act="reset">Clear the day</button>'}</div>`;
+  <div class="md-foot"><button type="button" class="md-btn" data-act="pdf">${ICON.pdf} PDF so far</button>${RO ? loginBtn() : ''}${RO && SCORER && !champion() ? '<button type="button" class="md-btn cy" data-act="takeover">Continue scoring on this phone</button>' : ''}${RO ? '' : '<button type="button" class="md-btn" data-act="setup">Back to setup</button><button type="button" class="md-btn warn" data-act="reset">Clear the day</button><button type="button" class="md-btn warn" data-act="dropscore">Logout</button>'}</div>`;
   if (RO) app.insertAdjacentHTML('beforeend', '<div id="md-login"></div>');
   refresh(true); liveUI();
 }
@@ -1040,9 +1177,70 @@ function refresh(force) {
   const pb = $('.md-prog'); if (pb) { pb.hidden = false; pb.querySelector('span').textContent = `${done}/${tot}`; pb.querySelector('i').style.width = (100 * done / tot) + '%'; }
   paintNow();
   const ch = champion(), box = $('#md-champ');
-  if (box) box.innerHTML = ch ? `<section class="md-champ"><div class="md-kick">Champions · ${esc(dayLabel())}</div><div class="md-avs">${ch.map(av).join('')}</div><h2>${esc(tname(ch))}</h2>
+  const mvp = ch ? dayMVP() : null;
+  if (box) box.innerHTML = ch ? `<section class="md-champ"><div class="md-kick">Champions · ${esc(dayLabel())}</div><div class="md-cards">${ch.map((n, i) => pcard(n, { cls: 'gold', sub: recTxt(n), badge: mvp && mvp.n === n ? 'MVP' : '', d: i * 600 })).join('')}</div><h2>${esc(tname(ch))}</h2>
     <p>Won the final ${Math.max(S.ko.final.sa, S.ko.final.sb)}-${Math.min(S.ko.final.sa, S.ko.final.sb)} over ${esc(tname(ch === S.ko.final.a ? S.ko.final.b : S.ko.final.a))}.</p>
-    <div class="md-btns"><button type="button" class="md-btn go" data-act="pdf">${ICON.pdf} Download PDF</button>${RO ? '' : '<button type="button" class="md-btn cy" data-act="new">New match day</button>'}</div></section>` : '';
+    ${mvp ? `<div class="md-mvp">${pcard(mvp.n, { cls: 'mvp', badge: 'MVP' })}<div><div class="md-kick">MVP of the day</div><b>${esc(mvp.n)}</b><span>${mvp.W}–${mvp.L} today · ${sg(mvp.D)} points: the best points difference of the day.</span></div></div>` : ''}
+    <div class="md-btns"><button type="button" class="md-btn go" data-act="pdf">${ICON.pdf} Download PDF</button>${RO ? '' : '<button type="button" class="md-btn cy" data-act="new">New match day</button>'}${'<button type="button" class="md-btn" data-act="replay">Replay the show</button>'}</div></section>` : '';
+  checkReveals();
+}
+
+/* ------------------------------------------------------------------ reveals: knockout, final, champions + MVP
+   Each plays once per phone per day (sessionStorage), when that stage arrives while the page is open.
+   A watcher who opens the page after the final still gets the champions show once. Tap, Esc or Continue closes. */
+const RVK = () => `md-rv:${S.week}:${S.dayNo}:${S.date}`;
+const rvSeen = () => { try { return JSON.parse(sessionStorage.getItem(RVK())) || []; } catch (e) { return []; } };
+const rvMark = (k) => { try { sessionStorage.setItem(RVK(), JSON.stringify([...new Set([...rvSeen(), k])])); } catch (e) { /* private mode */ } };
+let rvPrev = null, rvTimer = 0;
+function checkReveals() {
+  if (S.stage !== 'play') { rvPrev = null; return; }
+  const f = { ko: !!(S.ko && S.ko.elim.length), fin: !!(S.ko && S.ko.final), champ: !!champion() }, was = rvPrev; rvPrev = f;
+  const seen = rvSeen();
+  if (f.champ) { if (!seen.includes('champ') && !(was && was.champ)) showChamp(); return; }
+  if (!was) return;
+  if (f.fin && !was.fin && !seen.includes('fin')) { showVersus('fin'); return; }
+  if (f.ko && !was.ko && !seen.includes('ko')) showVersus('ko');
+}
+function rvOpen(cls, html, auto) {
+  closeReveal(true);
+  const el = document.createElement('div'); el.className = 'rv ' + cls; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+  el.innerHTML = `<div class="rv-bg"></div>${html}`;
+  // the show sits outside the page's own button handling: its PDF button is handled here; anything else closes it
+  el.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && b.dataset.act === 'pdf') { downloadPDF(S); return; } closeReveal(); });
+  document.body.appendChild(el); el.querySelector('.rv-x, .md-btn')?.focus({ preventScroll: true });
+  if (auto) rvTimer = setTimeout(() => closeReveal(), auto);
+}
+function closeReveal(now) {
+  clearTimeout(rvTimer); const el = document.querySelector('.rv'); if (!el) return;
+  if (now) { el.remove(); return; }
+  el.classList.add('gone'); setTimeout(() => el.remove(), 300);
+}
+addEventListener('keydown', (e) => { if (e.key === 'Escape') closeReveal(); });
+function showVersus(kind) {
+  rvMark(kind);
+  const k = S.ko, ms = kind === 'fin' ? [k.final] : k.elim;
+  const row = (m, i) => { const base = i * 900; return `<div class="rv-m">
+      <div class="rv-team"><div class="rv-cards">${m.a.map((n, j) => pcard(n, { cls: kind === 'fin' ? 'gold' : 'ta', badge: '#' + (k.seeds.indexOf(n) + 1), d: base + 300 + j * 180 })).join('')}</div><span style="--d2:${base + 1000}ms">${esc(tname(m.a))}</span></div>
+      <div class="rv-vs" style="--dv:${base + 900}ms"><i>VS</i></div>
+      <div class="rv-team"><div class="rv-cards">${m.b.map((n, j) => pcard(n, { cls: kind === 'fin' ? 'gold' : 'tb', badge: '#' + (k.seeds.indexOf(n) + 1), d: base + 560 + j * 180 })).join('')}</div><span style="--d2:${base + 1000}ms">${esc(tname(m.b))}</span></div></div>`; };
+  const sub = kind === 'fin' ? `Game to ${S.target}. The winners are ${esc(dayLabel())} champions.`
+    : `${esc(k.direct.join(' & '))} ${k.direct.length > 1 ? 'wait' : 'waits'} in the final. ${k.elim.length > 1 ? 'The eliminators decide' : 'The eliminator decides'} who joins the final.`;
+  rvOpen(kind === 'fin' ? 'rv-final' : 'rv-ko', `<div class="rv-in"><div class="rv-kick">${kind === 'fin' ? esc(dayLabel()) + ' · the decider' : 'Knockout'}</div>
+    <h2 class="rv-t">${kind === 'fin' ? 'The Final' : ms.length > 1 ? 'Eliminators' : 'Eliminator'}</h2>${ms.map(row).join('')}
+    <p class="rv-sub">${sub}</p><button type="button" class="rv-x">Continue</button></div>`, 9000 + ms.length * 900);
+}
+function showChamp() {
+  rvMark('champ');
+  const ch = champion(), f = S.ko.final, other = ch === f.a ? f.b : f.a, mvp = dayMVP();
+  const cols = ['#FFE27A', '#C6FF00', '#00D9FF', '#FF3B7F', '#FFB020', '#ffffff'];
+  const conf = Array.from({ length: 42 }, (_, i) => `<i style="left:${(i * 37) % 100}%;--c:${cols[i % cols.length]};--d:${(i % 14) * 140}ms;--t:${2.6 + (i % 5) * .35}s;--x:${((i * 53) % 120) - 60}px;--r:${360 + (i % 4) * 180}deg"></i>`).join('');
+  rvOpen('rv-champ', `<div class="rv-conf" aria-hidden="true">${conf}</div><div class="rv-rays" aria-hidden="true"></div>
+    <div class="rv-in"><svg class="rv-crown" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 12H5z"/></svg>
+      <div class="rv-kick">Champions · ${esc(dayLabel())}</div><h2 class="rv-t">${esc(tname(ch))}</h2>
+      <div class="rv-pair">${ch.map((n, i) => pcard(n, { cls: 'gold', sub: recTxt(n), badge: mvp && mvp.n === n ? 'MVP' : '', d: 400 + i * 260 })).join('')}</div>
+      <div class="rv-score">${Math.max(f.sa, f.sb)}–${Math.min(f.sa, f.sb)}<small>won the final over ${esc(tname(other))}</small></div>
+      ${mvp ? `<div class="rv-mvp">${pcard(mvp.n, { cls: 'mvp', badge: 'MVP' })}<div><em>MVP of the day</em><b>${esc(mvp.n)}</b><span>${mvp.W}–${mvp.L} today, ${sg(mvp.D)} points: the best points difference of the day.</span></div></div>` : ''}
+      <div class="rv-btns"><button type="button" class="md-btn go" data-act="pdf">${ICON.pdf} Download PDF</button><button type="button" class="md-btn rv-x">Close</button></div></div>`, 0);
 }
 
 /* ------------------------------------------------------------------ on court now */
@@ -1070,13 +1268,14 @@ function paintNow() {
   const quiet = RO && lastTs && Date.now() - lastTs > 30 * 60000, live = started(m) && !quiet;
   const lead = live && (m.sa ?? 0) !== (m.sb ?? 0) ? ((m.sa ?? 0) > (m.sb ?? 0) ? 'a' : 'b') : '';
   const g = str(m.a) - str(m.b);
-  const sideH = (t, k) => `<div class="md-tm${lead === k ? ' lead' : ''}${RO ? '' : ' has-pts'}">${avs(t)}<span class="nm">${t.map((n) => `<span>${esc(n)}</span>`).join('')}</span><b class="sc" data-s="${k}">${m['s' + k] ?? 0}</b>${RO ? '' : `<div class="md-pts"><button type="button" class="md-pt minus" data-pt="${k}" data-d="-1" aria-label="Take a point off ${esc(tname(t))}">−1</button><button type="button" class="md-pt" data-pt="${k}" data-d="1" aria-label="Point to ${esc(tname(t))}">+1</button></div>`}</div>`;
+  const sideH = (t, k) => `<div class="md-tm${lead === k ? ' lead' : ''}"><div class="md-tm-c">${t.map((n, i) => pcard(n, { cls: k === 'a' ? 'ta' : 'tb', sub: recTxt(n), d: i * 700 + (k === 'b' ? 350 : 0) })).join('')}</div>
+    <div class="md-tm-r"><b class="sc" data-s="${k}" aria-label="${esc(tname(t))}: ${m['s' + k] ?? 0}">${m['s' + k] ?? 0}</b>${RO ? '' : `<div class="md-pts"><button type="button" class="md-pt minus" data-pt="${k}" data-d="-1" aria-label="Take a point off ${esc(tname(t))}">−1</button><button type="button" class="md-pt" data-pt="${k}" data-d="1" aria-label="Point to ${esc(tname(t))}">+1</button></div>`}</div></div>`;
   const nextLine = nxt ? `<div><em>Up next</em><b>${esc(tname(nxt[1].a))}</b> v <b>${esc(tname(nxt[1].b))}</b> · ${esc(nxt[2])}</div>`
     : `<div><em>Up next</em>${id === 'f' ? 'Nothing: this is the last match of the day.' : S.ko ? 'The final, once it is paired.' : 'The knockout, once every qualifier score is in.'}</div>`;
   box.innerHTML = `<section class="md-now${live ? ' play' : ''}" data-now="${id}">
     ${quiet ? `<p class="md-note" style="margin:0 0 12px">No update from the scorer since ${clock(lastTs)}${Date.now() - lastTs > 20 * 3600000 ? ` on ${new Date(lastTs).toLocaleDateString([], { day: 'numeric', month: 'short' })}` : ''}. Play may have stopped, or the rest was not entered.</p>` : ''}
     <div class="md-now-h">${live ? '<span class="md-dot"></span>' : ''}<span>${live ? 'On court now' : quiet ? 'Last known' : 'Up now'} · ${esc(label)}</span><span class="md-sp"></span><small>${Math.abs(g) < 0.5 ? 'Even on season form' : `Form favours ${esc(tname(g > 0 ? m.a : m.b))}`}</small></div>
-    <div class="md-board" aria-live="polite">${sideH(m.a, 'a')}${sideH(m.b, 'b')}</div>
+    <div class="md-board" aria-live="polite">${sideH(m.a, 'a')}<div class="md-vsbar"><b>VS</b></div>${sideH(m.b, 'b')}</div>
     ${scoreProblem(m.sa, m.sb, S.target) && !inPlay(m) ? `<p class="md-note">${esc(scoreProblem(m.sa, m.sb, S.target))}</p>` : ''}
     <div class="md-next">${side.rest.length ? `<div><em>Resting</em>${esc(side.rest.join(', '))}</div>` : ''}${side.ump.length ? `<div><em>Umpires</em>${esc(side.ump.join(', '))}</div>` : ''}${nextLine}</div></section>`;
   if (nowWas && nowWas.id === id) for (const k of ['a', 'b']) if ((m['s' + k] ?? 0) !== nowWas[k]) box.querySelector(`.md-tm .sc[data-s="${k}"]`)?.classList.add('bump');
@@ -1151,6 +1350,7 @@ app.addEventListener('click', (e) => {
   }
   const act = b.dataset.act; if (!act) return;
   if (act === 'login') { showLogin(); return; }
+  if (act === 'replay') { if (champion()) showChamp(); return; }
   if (RO && act !== 'pdf' && !(act === 'takeover' && SCORER)) return;
   if (act === 'draw') {
     const sh = shape(); if (sh.err) return;
@@ -1207,9 +1407,16 @@ app.addEventListener('click', (e) => {
     if (!n) return; try { localStorage.setItem(NKEY, n); } catch (err) { /* private mode */ } location.reload(); return;
   }
   if (act === 'dropscore') {
-    if (!confirm('Lock this phone? It becomes watch-only. To score again, use Organiser login with the passcode.')) return;
-    try { localStorage.removeItem(SKEY); } catch (err) { /* nothing stored */ }
-    location.href = 'matchday.html'; return;
+    const live = !!(S.live && S.stage === 'play');
+    if (!confirm(`Log out of organiser on this phone? It becomes watch-only.${live ? ' Live ends for everyone first.' : ''} The day's scores stay saved here: log in again with the passcode to carry on.`)) return;
+    b.disabled = true;
+    (async () => {
+      if (live && !(await publishOff())) { b.disabled = false; return; }
+      if (live) { S.live = null; save(); }
+      try { localStorage.removeItem(SKEY); } catch (err) { /* nothing stored */ }
+      location.href = 'matchday.html';
+    })();
+    return;
   }
   if (act === 'share') { shareLive(false); return; }
   if (act === 'copy') { shareLive(true); return; }
@@ -1410,7 +1617,10 @@ def _next_day(last):
 def matchday_html(photos, estimates, last_day, icon_svg):
     est = {r['player']: r for r in estimates}
     players = sorted(({'n': p, 'adj': round(float(est[p]['adj']), 2)} for p in photos if p in est), key=lambda r: -r['adj'])
-    cfg = dict(live=channel(), roster=list(photos), players=players, photos={p: photos[p]['avatar'] for p in photos}, last=last_day, next=_next_day(last_day))
+    from photos import card, data_uri
+    # card crops (faces at the same height in every frame), small enough for phones: ~15-20 KB each
+    cards = {p: data_uri(card(p, width=300), 74) for p in photos}
+    cfg = dict(live=channel(), roster=list(photos), players=players, photos={p: photos[p]['avatar'] for p in photos}, cards=cards, last=last_day, next=_next_day(last_day))
     data = json.dumps(cfg).replace('</', '<\\/')
     back = ('<svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" transform="translate(8 8)">'
             '<path d="M24 42a6 6 0 0 0 6-6H18a6 6 0 0 0 6 6z"/><path d="M18 36 10 8l14 6 14-6-8 28"/><path d="M24 14v22"/></g></svg>')

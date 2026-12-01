@@ -3299,6 +3299,90 @@
    "b1": "John",
    "b2": "Pawan",
    "proj": null
+  },
+  {
+   "day": "W11 Day 1",
+   "row": 5,
+   "label": "Round 1",
+   "a1": "Bhanu",
+   "a2": "Anto",
+   "sa": 12,
+   "sb": 21,
+   "b1": "Pratap",
+   "b2": "John",
+   "proj": null
+  },
+  {
+   "day": "W11 Day 1",
+   "row": 6,
+   "label": "Round 2",
+   "a1": "Bhanu",
+   "a2": "Pratap",
+   "sa": 15,
+   "sb": 21,
+   "b1": "Dinesh",
+   "b2": "Anto",
+   "proj": null
+  },
+  {
+   "day": "W11 Day 1",
+   "row": 7,
+   "label": "Round 3",
+   "a1": "John",
+   "a2": "Bhanu",
+   "sa": 16,
+   "sb": 21,
+   "b1": "Dinesh",
+   "b2": "Pratap",
+   "proj": null
+  },
+  {
+   "day": "W11 Day 1",
+   "row": 8,
+   "label": "Round 4",
+   "a1": "Anto",
+   "a2": "John",
+   "sa": 18,
+   "sb": 21,
+   "b1": "Dinesh",
+   "b2": "Bhanu",
+   "proj": null
+  },
+  {
+   "day": "W11 Day 1",
+   "row": 9,
+   "label": "Round 5",
+   "a1": "Pratap",
+   "a2": "Anto",
+   "sa": 21,
+   "sb": 12,
+   "b1": "John",
+   "b2": "Dinesh",
+   "proj": null
+  },
+  {
+   "day": "W11 Day 1",
+   "row": 31,
+   "label": "Eliminator",
+   "a1": "Dinesh",
+   "a2": "Bhanu",
+   "sa": 15,
+   "sb": 21,
+   "b1": "Anto",
+   "b2": "John",
+   "proj": null
+  },
+  {
+   "day": "W11 Day 1",
+   "row": 49,
+   "label": "Final",
+   "a1": "Pratap",
+   "a2": "John",
+   "sa": 17,
+   "sb": 21,
+   "b1": "Anto",
+   "b2": "Dinesh",
+   "proj": null
   }
  ],
  "notes": {
@@ -3510,6 +3594,13 @@
    "r2: Fixture. Five rounds, everyone plays four. Five players is the one shape in this tournament that is provably fair: every man partners every other exactly once, all ten partnerships appear, each faces every other exactly twice, so draw advantage is exactly zero for all five \u2014 all 720 such schedules share that property. The two-in-a-row rule cannot be met here and that is arithmetic, not an oversight: each player rests exactly one round in five, and only a round-3 rest splits four matches into two and two, so at most one player can have it. Played straight through, Anto and Bhanu would face four in a row and John and Dinesh three. Breaks after rounds 2 and 4 cap everyone at two consecutive \u2014 a pause rather than a true rest, but with five players there is no alternative. Seed 1 goes straight to the final and umpires the eliminator; seeds 2-5 play one eliminator and the top three of the recount join him \u2014 the first two pair up and the third partners seed 1.",
    "r29: Five-player format. Seed 1 goes straight to the final and umpires the eliminator. Seeds 2-5 play one eliminator; its points are added to their qualifier totals, the four are re-ranked below, and the top three join the final \u2014 the first two pair up and the third partners seed 1. The fourth umpires.",
    "r52: Seven matches: five qualifier rounds, one eliminator, one final. Champions Anto + Dinesh, 21-16 over John + Pawan \u2014 Anto\u2019s twentieth title. Anto won all four qualifier matches and the final, five from five on the day, finishing the qualifier at +22. Round 3 ran past 21 and ended 25-22 on a two-point lead; counted as entered. Dinesh came fourth in the qualifier at -17 and won the day through the eliminator and the recount."
+  ],
+  "W11 Day 1": [
+   "r1: Week 11, Day 1 \u2014 five players, no Jothi Sai or Pawan, Dinesh from round 2  \u00b7  played",
+   "r2: Played. Five rounds, everyone four. Dinesh arrived at round 2, so round 1 was the four present with nobody resting. Still a perfect rotation: all ten partnerships appear exactly once and every pair opposes exactly twice, so draw advantage was exactly zero for all five. Knockout: seed 1 straight to the final and umpiring the eliminator; seeds 2-5 in one eliminator, its points added to the qualifier totals, the four re-ranked, and the top three joining seed 1 \u2014 the first two paired and the third alongside seed 1.",
+   "r5: all four present play  \u00b7  Dinesh arrives at round 2",
+   "r29: Five-player format. Seed 1 goes straight to the final and umpires the eliminator. Seeds 2-5 play one eliminator; its points are added to their qualifier totals, the four are re-ranked below, and the top three join the final \u2014 the first two pair up and the third partners seed 1. The fourth umpires.",
+   "r52: Seven matches: five qualifier rounds, one eliminator, one final. Champions Anto + Dinesh, 21-17 over Pratap + John \u2014 Anto\u2019s twenty-first title and Dinesh\u2019s tenth. Pratap topped the qualifier at +17 and lost the final, the second time in three days he has led the table and not won it. Anto came third in the qualifier on +3, won the eliminator and then the final. Dinesh played four in a row from his round-2 start and won the day."
   ]
  },
  "ratings": {
@@ -3768,6 +3859,13 @@
    "Pawan": 3,
    "Dinesh": 3,
    "Bhanu": 1
+  },
+  "W11 Day 1": {
+   "Anto": 5,
+   "John": 3,
+   "Dinesh": 3,
+   "Pratap": 2,
+   "Bhanu": 1
   }
  },
  "days": [
@@ -3803,7 +3901,8 @@
   "W9 Day 3",
   "W9 Day 4",
   "W10 Day 1",
-  "W10 Day 2"
+  "W10 Day 2",
+  "W11 Day 1"
  ],
  "extra_days": []
 }

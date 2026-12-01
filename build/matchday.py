@@ -162,6 +162,9 @@ button { cursor: pointer; }
   background: linear-gradient(90deg, rgba(255, 59, 92, .2), rgba(255, 59, 92, .05)); border: 1px solid rgba(255, 59, 92, .5); }
 .md-watch b { font: 800 12px/1 var(--h); letter-spacing: .16em; color: #ff8fa3; }
 .md-watch span:not(.md-dot) { flex: 1; color: var(--mut); font-size: 14px; }
+.md-watchrow { display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; }
+.md-watchrow .md-watch { flex: 1 1 280px; }
+.md-watchrow .md-btn { height: auto; min-height: 52px; }
 .md-watch em { font-style: normal; font-size: 22px; color: #ff8fa3; }
 .md-watch.done { background: linear-gradient(90deg, rgba(198, 255, 0, .16), rgba(198, 255, 0, .04)); border-color: rgba(198, 255, 0, .45); }
 .md-watch.done b, .md-watch.done em { color: var(--lime); }
@@ -520,7 +523,10 @@ const ICON = {
 /* ------------------------------------------------------------------ state */
 const blank = () => ({ v: 1, stage: 'setup', week: CFG.next.week, dayNo: CFG.next.day, date: todayISO(), target: 21, per: 4, elims: 1, balance: true,
   avail: Object.fromEntries(ORDER.map((n) => [n, { on: true, from: 1 }])), draft: null, qual: [], ko: null });
-const load = () => { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) { for (const n of ORDER) s.avail[n] = s.avail[n] || { on: false, from: 1 }; return s; } } catch (e) { /* fresh */ } return blank(); };
+const load = () => { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) { for (const n of ORDER) s.avail[n] = s.avail[n] || { on: false, from: 1 };
+  // a setup saved before newer days reached the site would offer a day that is already played
+  if (s.stage === 'setup' && (+s.week < CFG.next.week || (+s.week === CFG.next.week && +s.dayNo < CFG.next.day))) { s.week = CFG.next.week; s.dayNo = CFG.next.day; s.date = todayISO(); s.draft = null; }
+  return s; } } catch (e) { /* fresh */ } return blank(); };
 const LIVE_HOST = 'https://ntfy.sh';
 const QS = new URLSearchParams(location.search);
 // Scoring rights. The organiser types the passcode once on a phone ("Organiser login"): it unlocks the
@@ -613,14 +619,18 @@ const clock = (ms) => new Date(ms).toLocaleTimeString([], { hour: '2-digit', min
 
 // ---- scorer side: if another phone has taken over the live scores, stop sending so the two never fight
 let takenMsg = '';
+let takenOff = false;
 async function guard() {
   if (RO || !S.live || S.live.t !== CFG.live.t || !canLive()) return true;
   try {
     const l = await latestLive();
     if (l && l.o.src && l.o.src !== DEV && l.o.ts > (S.live.since || 0)) {
       S.live = null; save();
-      takenMsg = `${l.o.nm ? esc(l.o.nm) : 'Another phone'} took over the live scores at ${clock(l.o.ts)} (W${l.o.w} Day ${l.o.d}). This phone has stopped sending, so it won't overwrite them.`;
-      liveUI(); toast('Another phone is keeping the live score now.');
+      takenOff = !!l.o.off;
+      takenMsg = l.o.off
+        ? `Live was ended for everyone${l.o.nm ? ` on ${l.o.nm}` : ' from another phone'} at ${clock(l.o.ts)}. This phone has stopped sending; its scores are still here.`
+        : `${l.o.nm || 'Another phone'} took over the live scores at ${clock(l.o.ts)} (W${l.o.w} Day ${l.o.d}). This phone has stopped sending, so it won't overwrite them.`;
+      liveUI(); toast(l.o.off ? 'Live was ended for everyone.' : 'Another phone is keeping the live score now.');
       return false;
     }
   } catch (e) { /* offline: carry on */ }
@@ -661,13 +671,17 @@ async function publish() {
 // tell every watcher the live day is over (signed like any update, tagged 'off' for the Arena button)
 async function publishOff() {
   if (RO || !S.live || !canLive()) return true;
-  clearTimeout(pubT); const topic = S.live.t;   // read now: Clear the day replaces S straight after
+  return endLive(S.live.t);
+}
+async function endLive(topic = CFG.live.t) {
+  if (!SCORER || !canLive()) return false;
+  clearTimeout(pubT);
   try {
     const body = await signed(await seal({ v: 1, ts: Date.now(), src: DEV, nm: PHONE, off: 1 }, CFG.live.k));
     const r = await fetch(`${LIVE_HOST}/${topic}?tags=off`, { method: 'POST', body });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     countSent(); return true;
-  } catch (e) { toast('Could not reach the relay to end live for everyone (no connection?). Try Stop live again.'); return false; }
+  } catch (e) { toast('Could not reach the relay to end live for everyone (no connection?). Try End live again.'); return false; }
 }
 const liveURL = () => `${location.origin}${location.pathname}?watch=1`;
 async function shareLive(copyOnly) {
@@ -680,7 +694,7 @@ async function shareLive(copyOnly) {
 }
 async function goLive() {
   if (!canLive()) { toast('Live scores work when the site is opened from its web address (https), not from a file.'); return; }
-  S.live = goLiveState(); takenMsg = '';
+  S.live = goLiveState(); takenMsg = ''; takenOff = false;
   save(); liveUI(); await publish();
 }
 function liveUI() {
@@ -689,15 +703,15 @@ function liveUI() {
   box.innerHTML = !S.live
     ? (takenMsg
       ? `<section class="md-card md-lc"><h2>Live for everyone</h2><div class="md-err" style="margin-top:0">${esc(takenMsg)}</div>
-         <p class="md-note">If that was a mistake, take it back: this phone's scores become the live ones again.</p>
-         <div class="md-btns"><button type="button" class="md-btn go" data-act="golive"><span class="md-dot"></span> Take it back</button></div></section>`
+         <p class="md-note">${takenOff ? 'To show this day again, go live: everyone sees this phone\'s scores.' : 'If that was a mistake, take it back: this phone\'s scores become the live ones again.'}</p>
+         <div class="md-btns"><button type="button" class="md-btn go" data-act="golive"><span class="md-dot"></span> ${takenOff ? 'Go live again' : 'Take it back'}</button></div></section>`
       : `<section class="md-card md-lc"><h2>Live for everyone</h2><p class="md-note" style="margin-top:0">PDF only: this day's scores stay on this phone. Download the PDF when it ends. To let everyone follow it on the site instead, go live.</p>
        <div class="md-btns"><button type="button" class="md-btn go" data-act="golive"><span class="md-dot"></span> Go live</button></div></section>`)
     : `<section class="md-card md-lc on"><h2>Live for everyone <small>${liveErr ? '' : when ? 'last update ' + when : 'connecting…'}</small></h2>
        <div class="md-liveline"><span class="md-dot"></span><b>LIVE</b><span>On the site now: anyone who taps <b style="color:inherit;letter-spacing:0;font:inherit;font-weight:700">LIVE</b> sees this day, updating as you enter scores.</span></div>
        ${liveErr ? `<div class="md-err">${esc(liveErr)}</div>` : ''}
        ${sentToday() >= DAY_SOFT ? '<p class="md-note">Today\'s relay allowance is nearly used up, so watchers now get each finished result rather than every point.</p>' : midGame() ? '<p class="md-note">While a game is in play, watchers get the score about every 45 seconds; finished results go out straight away.</p>' : ''}
-       <div class="md-btns"><button type="button" class="md-btn" data-act="share">Share watch link</button><button type="button" class="md-btn" data-act="rename">Phone name</button><button type="button" class="md-btn warn" data-act="stoplive">Stop live</button></div>
+       <div class="md-btns"><button type="button" class="md-btn" data-act="share">Share watch link</button><button type="button" class="md-btn" data-act="rename">Phone name</button><button type="button" class="md-btn warn" data-act="stoplive">End live</button></div>
        <p class="md-note">Watchers see the scores as entered on <b>${esc(PHONE || 'this phone')}</b>. Updates go through a free relay (ntfy.sh) in scrambled form and are kept there for 12 hours.</p></section>`;
 }
 
@@ -1062,7 +1076,8 @@ function watchBanner() {
   if (RO || !canLive()) return;
   liveNow().then((l) => {
     const box = document.getElementById('md-watch'); if (!box || !l || S.stage === 'play') return;
-    box.innerHTML = `<a class="md-watch${l.done ? ' done' : ''}" href="matchday.html?watch=1"><span class="md-dot"></span><b>${l.done ? "TODAY'S RESULT" : 'LIVE NOW'}</b><span>${l.done ? 'See how the day finished' : 'A match day is being played: watch it, or take over the scoring from there'}</span><em>›</em></a>`;
+    box.innerHTML = `<div class="md-watchrow"><a class="md-watch${l.done ? ' done' : ''}" href="matchday.html?watch=1"><span class="md-dot"></span><b>${l.done ? "TODAY'S RESULT" : 'LIVE NOW'}</b><span>${l.done ? 'See how the day finished' : 'A match day is being played: watch it, or take over the scoring from there'}</span><em>›</em></a>`
+      + `${SCORER ? '<button type="button" class="md-btn warn" data-act="endlive">End live</button>' : ''}</div>`;
   });
 }
 
@@ -1181,7 +1196,7 @@ function refresh(force) {
   if (box) box.innerHTML = ch ? `<section class="md-champ"><div class="md-kick">Champions · ${esc(dayLabel())}</div><div class="md-cards">${ch.map((n, i) => pcard(n, { cls: 'gold', sub: recTxt(n), badge: mvp && mvp.n === n ? 'MVP' : '', d: i * 600 })).join('')}</div><h2>${esc(tname(ch))}</h2>
     <p>Won the final ${Math.max(S.ko.final.sa, S.ko.final.sb)}-${Math.min(S.ko.final.sa, S.ko.final.sb)} over ${esc(tname(ch === S.ko.final.a ? S.ko.final.b : S.ko.final.a))}.</p>
     ${mvp ? `<div class="md-mvp">${pcard(mvp.n, { cls: 'mvp', badge: 'MVP' })}<div><div class="md-kick">MVP of the day</div><b>${esc(mvp.n)}</b><span>${mvp.W}–${mvp.L} today · ${sg(mvp.D)} points: the best points difference of the day.</span></div></div>` : ''}
-    <div class="md-btns"><button type="button" class="md-btn go" data-act="pdf">${ICON.pdf} Download PDF</button>${RO ? '' : '<button type="button" class="md-btn cy" data-act="new">New match day</button>'}${'<button type="button" class="md-btn" data-act="replay">Replay the show</button>'}</div></section>` : '';
+    <div class="md-btns"><button type="button" class="md-btn go" data-act="pdf">${ICON.pdf} Download PDF</button>${RO ? '' : '<button type="button" class="md-btn cy" data-act="new">New match day</button>'}${!RO && S.live ? '<button type="button" class="md-btn warn" data-act="stoplive">End live</button>' : ''}${'<button type="button" class="md-btn" data-act="replay">Replay the show</button>'}</div></section>` : '';
   checkReveals();
 }
 
@@ -1420,10 +1435,21 @@ app.addEventListener('click', (e) => {
   }
   if (act === 'share') { shareLive(false); return; }
   if (act === 'copy') { shareLive(true); return; }
+  if (act === 'endlive') {
+    if (!confirm('End live for everyone? Watching phones stop showing the day, and the site\'s button goes back to Match Day. Scores saved on any phone stay there.')) return;
+    b.disabled = true;
+    endLive().then((ok) => {
+      b.disabled = false; if (!ok) return;
+      if (S.live) { S.live = null; save(); }
+      const box = document.getElementById('md-watch'); if (box) box.innerHTML = '';
+      liveUI(); toast('Live ended for everyone.');
+    });
+    return;
+  }
   if (act === 'stoplive') {
     if (!confirm('End live for everyone? Watching phones clear this day straight away, and the site\'s button goes back to Match Day. The scores stay on this phone.')) return;
     b.disabled = true;
-    publishOff().then((ok) => { b.disabled = false; if (!ok) return; S.live = null; save(); liveUI(); toast('Live ended for everyone.'); });
+    publishOff().then((ok) => { b.disabled = false; if (!ok) return; S.live = null; save(); liveUI(); refresh(true); toast('Live ended for everyone.'); });
     return;
   }
   if (act === 'new') {

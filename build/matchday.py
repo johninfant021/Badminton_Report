@@ -53,31 +53,13 @@ def nav_link(menu=False):
 
 
 SITE_URL = 'https://johninfant021.github.io/Badminton_Report/'
-# the scorer link holds the private signing key, so it is kept OUTSIDE the repository folder
-# (the build folder gets uploaded to GitHub, which is public)
-SCORER_LINK_FILE = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'badminton-scorer-link.txt'))
-
-
-def _keypair():
-    """ECDSA P-256 key pair as base64url (JWK style): public x, y and private d."""
-    b = lambda i: base64.urlsafe_b64encode(i.to_bytes(32, 'big')).decode().rstrip('=')
-    try:
-        from cryptography.hazmat.primitives.asymmetric import ec
-        nums = ec.generate_private_key(ec.SECP256R1()).private_numbers()
-        return b(nums.public_numbers.x), b(nums.public_numbers.y), b(nums.private_value)
-    except ImportError:
-        import subprocess
-        out = subprocess.run(['node', '-e', "const {subtle}=require('crypto').webcrypto;subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']).then(k=>subtle.exportKey('jwk',k.privateKey)).then(j=>console.log(JSON.stringify(j)))"],
-                             capture_output=True, text=True, check=True).stdout
-        j = json.loads(out)
-        return j['x'], j['y'], j['d']
 
 
 def channel():
-    """The site's own live channel: relay topic, AES key (scrambles updates; it is in the site, so it is not a
-    secret) and the PUBLIC half of the scorer's signing key. Kept in build/live-channel.json so every build and
-    every phone agrees. The private half only exists in the scorer link (see SCORER_LINK_FILE).
-    Delete "pub" from live-channel.json and rebuild to reset the scorer link: every old link stops working."""
+    """The site's own live channel, kept in build/live-channel.json so every build and every phone agrees:
+    relay topic, AES key (scrambles updates; it is in the site, so it is not a secret), the PUBLIC half of the
+    scorer's signing key, and the private half locked with the organiser passcode ("lock"). The passcode is set
+    and changed with build/set_passcode.py, which also makes a new key (so every old scorer link stops working)."""
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'live-channel.json')
     ch = json.load(open(path, encoding='utf-8')) if os.path.exists(path) else {}
     changed = False
@@ -86,20 +68,10 @@ def channel():
         ch['t'] = 'bxa-' + ''.join(secrets.choice(abc) for _ in range(18))
         ch['k'] = base64.urlsafe_b64encode(secrets.token_bytes(16)).decode().rstrip('=')
         changed = True
-    if not ch.get('pub'):
-        x, y, d = _keypair()
-        ch['pub'] = dict(x=x, y=y)
-        link = f'{SITE_URL}matchday.html#scorer={d}'
-        open(SCORER_LINK_FILE, 'w', encoding='utf-8').write(
-            'Badminton Arena - SCORER LINK (keep it private)\n\n'
-            'Open this link once on a phone to let it enter scores on Match Day.\n'
-            'Anyone with it can change live scores, so send it only to the person keeping score.\n'
-            'To cancel every scorer link: delete "pub" from build/live-channel.json and rebuild.\n\n'
-            f'{link}\n')
-        print('==> new scorer link written to', SCORER_LINK_FILE)
-        changed = True
     if changed:
         json.dump(ch, open(path, 'w', encoding='utf-8'), indent=1)
+    if not ch.get('pub'):
+        print('==> Match Day has no organiser passcode yet: run  python build/set_passcode.py  (scoring stays off until then)')
     return ch
 
 
@@ -108,14 +80,15 @@ def nav_js():
     (or TODAY'S RESULT for a few hours after the final). Only updates signed with the scorer key count.
     A phone that holds the scorer link keeps the Match Day button, which opens scoring."""
     ch = channel()
-    cfg = json.dumps(dict(t=ch['t'], x=ch['pub']['x'], y=ch['pub']['y']))
+    pub = ch.get('pub') or {}
+    cfg = json.dumps(dict(t=ch['t'], x=pub.get('x', ''), y=pub.get('y', ''), hb=ch.get('hide_before', 0)))
     return "(() => {\nconst CH = " + cfg + r""";
 const links = [...document.querySelectorAll('.ar-mdlink')]; if (!links.length) return;
 let scorer = '', mine = null;
 try { scorer = localStorage.getItem('bx-md-scorer') || ''; mine = JSON.parse(localStorage.getItem('bx-matchday-v1')); } catch (e) { /* none */ }
 if (scorer) { links.forEach((a) => a.classList.toggle('is-mine', !!(mine && mine.stage === 'play' && mine.live))); return; }
 links.forEach((a) => { a.href = 'matchday.html?watch=1'; });
-if (!(window.crypto && crypto.subtle && window.isSecureContext)) return;
+if (!CH.x || !(window.crypto && crypto.subtle && window.isSecureContext)) return;
 const set = (st) => links.forEach((a) => {
   a.classList.toggle('is-live', st === 'live'); a.classList.toggle('is-done', st === 'done');
   a.querySelector('span').textContent = st === 'live' ? 'Live now' : st === 'done' ? "Today's result" : 'Match Day';
@@ -128,19 +101,24 @@ const ok = async (msg) => {
   key = key || await crypto.subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x: CH.x, y: CH.y, ext: true }, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
   try { return await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, dec(msg.slice(i + 1)), new TextEncoder().encode(msg.slice(0, i))); } catch (e) { return false; }
 };
+// newest message first (one small request); the 12-hour history only if the newest is not the scorer's
+const get = async (since) => {
+  const r = await fetch('https://ntfy.sh/' + CH.t + '/json?poll=1&since=' + since); if (!r.ok) throw new Error(r.status);
+  return (await r.text()).trim().split('\n').filter(Boolean).map((l) => { try { return JSON.parse(l); } catch (e) { return null; } }).filter((x) => x && x.event === 'message');
+};
 const check = async () => {
   try {
-    const r = await fetch('https://ntfy.sh/' + CH.t + '/json?poll=1&since=12h');
-    const ms = (await r.text()).trim().split('\n').filter(Boolean).map((l) => { try { return JSON.parse(l); } catch (e) { return null; } }).filter((x) => x && x.event === 'message');
+    let ms = await get('latest');
+    if (ms.length && !(await ok(ms[ms.length - 1].message))) ms = await get('12h');
     for (let i = ms.length - 1; i >= 0; i--) {
       if (!(await ok(ms[i].message))) continue;
-      if (Date.now() / 1000 - ms[i].time > 5 * 3600) break;
+      if (Date.now() / 1000 - ms[i].time > 5 * 3600 || ms[i].time * 1000 < CH.hb) break;
       set((ms[i].tags || []).includes('done') ? 'done' : 'live'); return;
     }
     set('');
   } catch (e) { /* offline: leave the button as it is */ }
 };
-check(); setInterval(() => { if (!document.hidden) check(); }, 60000);
+check(); setInterval(() => { if (!document.hidden) check(); }, 120000);
 })();"""
 
 
@@ -322,7 +300,59 @@ main { max-width: 980px; margin: 0 auto; padding: 18px 16px 0; display: grid; ga
   .md-tbl { font-size: 13px; }
   .md-tbl td, .md-tbl th { padding: 7px 5px; }
 }
-@media print { .md-top, .md-btns, .md-foot { display: none; } }
+/* on court now: the match being played, its live score, who is next */
+.md-now { position: relative; overflow: hidden; padding: 16px; border-radius: 20px; border: 1px solid rgba(0, 217, 255, .35);
+  background: radial-gradient(90% 120% at 50% -20%, rgba(0, 217, 255, .16), transparent 60%), var(--card); }
+.md-now.play { border-color: rgba(255, 59, 92, .5); background: radial-gradient(90% 120% at 50% -20%, rgba(255, 59, 92, .16), transparent 60%), var(--card); }
+.md-now-h { display: flex; align-items: center; gap: 8px; font: 800 11px/1.2 var(--h); letter-spacing: .18em; text-transform: uppercase; color: var(--cyan); }
+.md-now.play .md-now-h { color: #ff8fa3; }
+.md-now-h .md-sp { flex: 1; }
+.md-now-h small { font: 600 12px/1.3 var(--b); letter-spacing: 0; text-transform: none; color: var(--mut); text-align: right; }
+.md-board { display: grid; gap: 8px; margin-top: 14px; }
+.md-tm { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 16px; background: rgba(8, 11, 18, .45); border: 1px solid var(--line); }
+.md-tm.lead { border-color: rgba(198, 255, 0, .45); background: rgba(198, 255, 0, .06); }
+.md-tm .md-avs { display: flex; }
+.md-tm .md-av { width: 46px; height: 46px; }
+.md-tm .md-av + .md-av { margin-left: -14px; }
+.md-tm .nm { display: grid; min-width: 0; font-weight: 800; font-size: 15px; line-height: 1.25; }
+.md-tm .nm span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.md-tm.lead .nm { color: var(--lime); }
+.md-tm .sc { min-width: 1.6em; text-align: right; font: 900 44px/1 var(--h); }
+.md-tm.lead .sc { color: var(--lime); }
+.md-tm .sc.bump { animation: md-bump .5s ease-out; }
+@keyframes md-bump { 30% { transform: scale(1.25); } }
+.md-tm.has-pts { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+.md-pts { display: flex; gap: 6px; }
+.md-pt { height: 52px; min-width: 60px; border-radius: 14px; border: 1px solid rgba(198, 255, 0, .5); background: rgba(198, 255, 0, .12); color: var(--lime); font: 900 18px/1 var(--h); touch-action: manipulation; }
+.md-pt.minus { min-width: 42px; border-color: var(--line); background: var(--card2); color: var(--mut); font-size: 15px; }
+.md-pt:active { transform: scale(.96); }
+.md-next { margin-top: 14px; display: grid; gap: 6px; font-size: 13.5px; color: var(--mut); }
+.md-next b { color: var(--fg); font-weight: 700; }
+.md-next em { font: 700 10.5px/1 var(--h); font-style: normal; letter-spacing: .16em; text-transform: uppercase; color: var(--cyan); margin-right: 8px; }
+.md-now .md-note { margin-top: 10px; }
+.md-m.inplay { border-color: rgba(255, 59, 92, .45); }
+.md-m-f .p { color: #ff8fa3; font-weight: 700; }
+.md-m.flash { animation: md-flash 1.8s ease-out; }
+@keyframes md-flash { 0%, 35% { box-shadow: 0 0 0 2px var(--lime), 0 0 30px rgba(198, 255, 0, .4); } }
+@media (max-width: 560px) {
+  .md-tm { gap: 10px; padding: 9px 10px; }
+  .md-tm .md-av { width: 38px; height: 38px; }
+  .md-tm .md-av + .md-av { margin-left: -12px; }
+  .md-tm .nm { font-size: 13.5px; }
+  .md-tm .sc { font-size: 36px; }
+  .md-tm.has-pts { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "av nm sc" "pt pt pt"; }
+  .md-tm.has-pts .md-avs { grid-area: av; } .md-tm.has-pts .nm { grid-area: nm; } .md-tm.has-pts .sc { grid-area: sc; }
+  .md-tm.has-pts .md-pts { grid-area: pt; }
+  .md-tm.has-pts .md-pt { flex: 1; }
+  .md-tm.has-pts .md-pt.minus { flex: 0 0 64px; }
+}
+@media (prefers-reduced-motion: reduce) { .md-tm .sc.bump, .md-m.flash { animation: none; } }
+.md-login { display: grid; gap: 12px; max-width: 420px; }
+.md-login .md-in { width: 100%; }
+.md-login .md-err { margin: 0; }
+.md-by { display: inline-block; margin-top: 6px; font-size: 13px; color: var(--mut); }
+.md-by b { color: var(--fg); }
+@media print { .md-top, .md-btns, .md-foot, .md-now { display: none; } }
 """
 
 MD_JS = r"""
@@ -355,16 +385,19 @@ const blank = () => ({ v: 1, stage: 'setup', week: CFG.next.week, dayNo: CFG.nex
 const load = () => { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) { for (const n of ORDER) s.avail[n] = s.avail[n] || { on: false, from: 1 }; return s; } } catch (e) { /* fresh */ } return blank(); };
 const LIVE_HOST = 'https://ntfy.sh';
 const QS = new URLSearchParams(location.search);
-// Scoring rights. The scorer link (matchday.html#scorer=<key>) is opened once and remembered on that phone.
-// The key signs every live update; a phone without it can only watch, and every phone ignores
-// updates that are not signed with it. The key sits only in the link's #fragment, never sent to a server.
-const SKEY = 'bx-md-scorer';
+// Scoring rights. The organiser types the passcode once on a phone ("Organiser login"): it unlocks the
+// scorer key, which the site carries only in locked form (CFG.live.lock, made by build/set_passcode.py),
+// and the phone remembers the key until "Lock this phone". The key signs every live update; a phone
+// without it can only watch, and every phone ignores updates that are not signed with it.
+// (An old-style scorer link, matchday.html#scorer=<key>, still works while its key is the current one.)
+const SKEY = 'bx-md-scorer', NKEY = 'bx-md-name';
+const PHONE = (() => { try { return localStorage.getItem(NKEY) || ''; } catch (e) { return ''; } })();
 const SCORER = (() => {
   const m = location.hash.match(/scorer=([A-Za-z0-9_-]{40,})/);
   if (m) { try { localStorage.setItem(SKEY, m[1]); } catch (e) { /* private window: works for this visit */ } window.history.replaceState(null, '', location.pathname + location.search); window.__newScorer = true; }
   try { return localStorage.getItem(SKEY) || (m ? m[1] : ''); } catch (e) { return m ? m[1] : ''; }
 })();
-const WATCH = QS.has('watch') || !SCORER;
+const WATCH = QS.has('watch') || !SCORER || !CFG.live.pub;
 const LIVE_T = CFG.live.t, LIVE_K = CFG.live.k;
 const RO = WATCH;
 let S = RO ? Object.assign(blank(), { stage: 'wait' }) : load();
@@ -402,7 +435,7 @@ const RI = (n) => ROSTER.indexOf(n), RN = (i) => ROSTER[i];
 const pm = (m) => [...m.a.map(RI), ...m.b.map(RI), m.sa ?? -1, m.sb ?? -1];
 const um = (r) => ({ a: [RN(r[0]), RN(r[1])], b: [RN(r[2]), RN(r[3])], sa: r[4] < 0 ? null : r[4], sb: r[5] < 0 ? null : r[5] });
 function pack(s) {
-  return { v: 1, ts: Date.now(), src: DEV, st: s.stage, w: s.week, d: s.dayNo, dt: s.date, t: s.target, e: s.elims,
+  return { v: 1, ts: Date.now(), src: DEV, nm: PHONE, st: s.stage, w: s.week, d: s.dayNo, dt: s.date, t: s.target, e: s.elims,
     p: ROSTER.map((n) => (s.avail[n] && s.avail[n].on ? (s.avail[n].from || 1) : 0)), q: s.qual.map(pm),
     k: s.ko ? { E: s.ko.E, s: s.ko.seeds.map(RI), dr: s.ko.direct.map(RI), pl: s.ko.pool.map(RI), j: s.ko.join, el: s.ko.elim.map(pm), f: s.ko.final ? pm(s.ko.final) : null, x: s.ko.finalStale ? 1 : 0 } : null };
 }
@@ -419,16 +452,22 @@ function unpack(o) {
 }
 
 
-async function liveMessages() {
-  const r = await fetch(`${LIVE_HOST}/${CFG.live.t}/json?poll=1&since=12h`);
+// The relay allows each connection about one request every 5 seconds and 200 MB a day, and phones at the
+// court share one Wi-Fi address, so reads ask for the newest message only; the 12-hour history is fetched
+// only when the newest one is not the scorer's (someone else wrote to the channel).
+async function liveMessages(since = '12h') {
+  const r = await fetch(`${LIVE_HOST}/${CFG.live.t}/json?poll=1&since=${since}`);
+  if (!r.ok) throw new Error('HTTP ' + r.status);
   return (await r.text()).trim().split('\n').filter(Boolean).map((l) => { try { return JSON.parse(l); } catch (e) { return null; } }).filter((x) => x && x.event === 'message');
 }
 // newest update that carries a valid scorer signature (anything else on the channel is ignored)
 async function latestLive() {
-  const ms = await liveMessages();
+  let ms = await liveMessages('latest');
+  if (!ms.length) return null;
+  if (!(await readMsg(ms[ms.length - 1].message))) ms = await liveMessages('12h');
   for (let i = ms.length - 1; i >= 0; i--) {
     const o = await readMsg(ms[i].message);
-    if (o && o.v === 1) return { o, time: ms[i].time, done: (ms[i].tags || []).includes('done') };
+    if (o && o.v === 1) return hidden(o) ? null : { o, time: ms[i].time, done: (ms[i].tags || []).includes('done') };
   }
   return null;
 }
@@ -442,7 +481,7 @@ async function guard() {
     const l = await latestLive();
     if (l && l.o.src && l.o.src !== DEV && l.o.ts > (S.live.since || 0)) {
       S.live = null; save();
-      takenMsg = `Another phone took over the live scores at ${clock(l.o.ts)} (W${l.o.w} Day ${l.o.d}). This phone has stopped sending, so it won't overwrite them.`;
+      takenMsg = `${l.o.nm ? esc(l.o.nm) : 'Another phone'} took over the live scores at ${clock(l.o.ts)} (W${l.o.w} Day ${l.o.d}). This phone has stopped sending, so it won't overwrite them.`;
       liveUI(); toast('Another phone is keeping the live score now.');
       return false;
     }
@@ -450,7 +489,18 @@ async function guard() {
   return true;
 }
 let pubT = 0, pubBusy = false, pubAgain = false, lastSent = 0, liveErr = '';
-function schedulePublish(delay = 900) { if (RO || !S.live) return; clearTimeout(pubT); pubT = setTimeout(publish, delay); }
+// The relay takes 250 messages a day from one connection. Finished results go out within a second;
+// while a game is in play (point by point) the score goes out at most every 45 seconds, and once
+// 200 messages have gone today only finished results are sent.
+const LIVE_GAP = 45000, DAY_SOFT = 200;
+const sentToday = () => { try { const o = JSON.parse(localStorage.getItem('bx-md-sent')); return o && o.d === todayISO() ? o.n : 0; } catch (e) { return 0; } };
+const countSent = () => { try { localStorage.setItem('bx-md-sent', JSON.stringify({ d: todayISO(), n: sentToday() + 1 })); } catch (e) { /* private mode */ } };
+const midGame = () => S.stage === 'play' && allMatches().some((m) => started(m) && !final_(m));
+function schedulePublish(delay = 900) {
+  if (RO || !S.live) return; clearTimeout(pubT);
+  if (midGame()) { if (sentToday() >= DAY_SOFT) { liveUI(); return; } delay = Math.max(delay, lastSent + LIVE_GAP - Date.now()); }
+  pubT = setTimeout(publish, delay); liveUI();
+}
 async function publish() {
   if (RO || !S.live) return;
   if (pubBusy) { pubAgain = true; return; }
@@ -461,7 +511,7 @@ async function publish() {
     // the tag is the one thing the site's LIVE button can read without the key: playing, or finished
     const r = await fetch(`${LIVE_HOST}/${S.live.t}?tags=${champion() ? 'done' : 'playing'}`, { method: 'POST', body });
     if (!r.ok) throw new Error('HTTP ' + r.status);
-    lastSent = Date.now(); liveErr = '';
+    lastSent = Date.now(); liveErr = ''; countSent();
   } catch (e) {
     liveErr = 'The last update did not go out (no connection?). Trying again…';
     clearTimeout(pubT); pubT = setTimeout(publish, 8000);
@@ -471,13 +521,6 @@ async function publish() {
   }
 }
 const liveURL = () => `${location.origin}${location.pathname}?watch=1`;
-const scorerURL = () => `${location.origin}${location.pathname}#scorer=${SCORER}`;
-async function giveScoring() {
-  if (!confirm('Send the scorer link? Whoever opens it can enter and change scores on the live day, from any phone, until you reset the scorer link. Send it only to the person keeping score.')) return;
-  const url = scorerURL();
-  if (navigator.share) { try { await navigator.share({ title: 'Badminton Arena · scorer link', text: 'Open this once to keep score on Match Day', url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
-  try { await navigator.clipboard.writeText(url); toast('Scorer link copied. Send it only to the person keeping score.'); } catch (e) { window.prompt('Scorer link (send it only to the person keeping score)', url); }
-}
 async function shareLive(copyOnly) {
   if (!S.live) return;
   const url = liveURL();
@@ -504,26 +547,37 @@ function liveUI() {
     : `<section class="md-card md-lc on"><h2>Live for everyone <small>${liveErr ? '' : when ? 'last update ' + when : 'connecting…'}</small></h2>
        <div class="md-liveline"><span class="md-dot"></span><b>LIVE</b><span>On the site now: anyone who taps <b style="color:inherit;letter-spacing:0;font:inherit;font-weight:700">LIVE</b> sees this day, updating as you enter scores.</span></div>
        ${liveErr ? `<div class="md-err">${esc(liveErr)}</div>` : ''}
-       <div class="md-btns"><button type="button" class="md-btn" data-act="share">Share watch link</button><button type="button" class="md-btn" data-act="givescore">Give scoring to someone</button><button type="button" class="md-btn warn" data-act="stoplive">Stop live</button></div>
-       <p class="md-note">Updates go through a free relay (ntfy.sh) in scrambled form and are kept there for 12 hours.</p></section>`;
+       ${sentToday() >= DAY_SOFT ? '<p class="md-note">Today\'s relay allowance is nearly used up, so watchers now get each finished result rather than every point.</p>' : midGame() ? '<p class="md-note">While a game is in play, watchers get the score about every 45 seconds; finished results go out straight away.</p>' : ''}
+       <div class="md-btns"><button type="button" class="md-btn" data-act="share">Share watch link</button><button type="button" class="md-btn" data-act="rename">Phone name</button><button type="button" class="md-btn warn" data-act="stoplive">Stop live</button></div>
+       <p class="md-note">Watchers see the scores as entered on <b>${esc(PHONE || 'this phone')}</b>. Updates go through a free relay (ntfy.sh) in scrambled form and are kept there for 12 hours.</p></section>`;
 }
 
 // ---- viewer side
-let lastTs = 0, seenAt = 0, liveState = 'connecting';
+let lastTs = 0, seenAt = 0, liveState = 'connecting', scorerName = '';
 function badge() {
   const b = document.querySelector('.md-live'); if (!b) return;
   b.hidden = false;
-  b.classList.toggle('off', liveState !== 'live');
-  const ago = seenAt ? Math.round((Date.now() - seenAt) / 1000) : null;
-  b.querySelector('small').textContent = liveState !== 'live' ? 'reconnecting…' : ago == null ? 'waiting' : ago < 5 ? 'just now' : ago < 60 ? `${ago}s ago` : `${Math.round(ago / 60)}m ago`;
+  const ago = lastTs ? Math.max(0, Math.round((Date.now() - lastTs) / 1000)) : null;
+  b.querySelector('small').textContent = liveState !== 'live' ? 'reconnecting…' : ago == null ? 'waiting' : ago < 5 ? 'just now' : ago < 60 ? `${ago}s ago` : ago < 5400 ? `${Math.round(ago / 60)}m ago` : `${Math.round(ago / 3600)}h ago`;
+  b.classList.toggle('off', liveState !== 'live' || (ago != null && ago > 1800));
 }
 
+// live_channel.json "hide_before": days sent before it were cleared from the site and are not shown again
+const hidden = (o) => !!(CFG.live.hide_before && o.ts < CFG.live.hide_before);
 async function applyObj(o) {
-  if (!o || o.v !== 1 || o.ts < lastTs) return;
-  lastTs = o.ts; seenAt = Date.now();
-  const y = scrollY;
+  if (!o || o.v !== 1 || o.ts < lastTs || hidden(o)) return;
+  const first = !lastTs; lastTs = o.ts; seenAt = Date.now();
+  const before = first || S.stage !== 'play' ? null : doneIds();
+  const y = scrollY; scorerName = o.nm || '';
   S = unpack(o); render(); scrollTo(0, y); badge();
+  if (!before || S.stage !== 'play') return;
+  // results that came in with this update: light the card and say who won
+  const fresh = order().filter(([id, m]) => final_(m) && !before.has(id + ':' + m.sa + '-' + m.sb));
+  fresh.forEach(([id]) => app.querySelector(`[data-card="${id}"]`)?.classList.add('flash'));
+  const last = fresh[fresh.length - 1];
+  if (last) { const m = last[1], w = winner(m); toast(champion() ? `${tname(w)} are the champions!` : `${last[2]}: ${tname(w)} win ${Math.max(m.sa, m.sb)}-${Math.min(m.sa, m.sb)}`); }
 }
+const doneIds = () => new Set(order().filter(([, m]) => final_(m)).map(([id, m]) => id + ':' + m.sa + '-' + m.sb));
 async function applyMsg(msg) {
   try { await applyObj(await readMsg(msg)); } catch (e) { /* not signed by the scorer, or not ours */ }
 }
@@ -557,22 +611,56 @@ function watch() {
   const connect = () => {
     try { if (es) es.close(); } catch (e) { /* closed */ }
     es = new EventSource(`${LIVE_HOST}/${LIVE_T}/sse`);
-    es.onopen = () => { liveState = 'live'; badge(); };
+    es.onopen = () => { const back = liveState === 'down'; liveState = 'live'; badge(); if (back) pollLatest(); };
     es.onmessage = (ev) => { try { const m = JSON.parse(ev.data); if (m.event === 'message') applyMsg(m.message); } catch (e) { /* keepalive */ } };
     es.onerror = () => { liveState = 'down'; badge(); };
   };
   connect();
   setInterval(badge, 5000);
-  // belt and braces: catch up every 30 s, and straight away when the phone wakes the page again
-  setInterval(pollLatest, 30000);
+  // the live connection brings every update; while it is down, catch up every 20 s (and straight away when the phone wakes the page)
+  setInterval(() => { if (liveState !== 'live' && !document.hidden) pollLatest(); }, 20000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { pollLatest(); if (!es || es.readyState === 2) connect(); } });
 }
+// organiser login: the passcode unlocks the scorer key on this phone (wrong passcode: nothing unlocks)
+const loginBtn = () => (CFG.live.lock && !SCORER ? '<button type="button" class="md-btn" data-act="login">Organiser login</button>' : '');
+async function unlockKey(pass) {
+  const L = CFG.live.lock;
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+  const k = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64u.dec(L.salt), iterations: L.iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  try { return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64u.dec(L.iv) }, k, b64u.dec(L.ct))); } catch (e) { return ''; }
+}
+function showLogin() {
+  const box = document.getElementById('md-login'); if (!box) return;
+  box.innerHTML = `<section class="md-card"><h2>Organiser login</h2>
+    <form class="md-login" data-login>
+      <label class="md-f"><span>Passcode</span><input class="md-in" type="password" name="pw" autocomplete="current-password" required></label>
+      <label class="md-f"><span>Name for this phone</span><input class="md-in" name="nm" maxlength="24" required placeholder="e.g. Anto's phone" value="${esc(PHONE)}"></label>
+      <p class="md-note" style="margin:0">Watchers see this name next to the scores. This phone stays unlocked until you lock it.</p>
+      <div class="md-err" hidden></div>
+      <div class="md-btns" style="margin-top:4px"><button type="submit" class="md-btn go">Unlock scoring</button></div></form></section>`;
+  box.querySelector('input[name="pw"]').focus(); box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+app.addEventListener('submit', async (e) => {
+  const f = e.target.closest('[data-login]'); if (!f) return;
+  e.preventDefault();
+  const btn = f.querySelector('button[type="submit"]'), err = f.querySelector('.md-err');
+  if (!canLive()) { err.hidden = false; err.textContent = 'Open Match Day from the site\'s web address (https) to log in.'; return; }
+  btn.disabled = true; btn.textContent = 'Checking…'; err.hidden = true;
+  const d = await unlockKey(f.pw.value);
+  let ok = false;
+  if (d) { try { const t = new TextEncoder().encode('login-check'); const pk = await crypto.subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x: CFG.live.pub.x, y: CFG.live.pub.y, d, ext: true }, ECDSA, false, ['sign']); ok = await crypto.subtle.verify(SIG, await pubKey(), await crypto.subtle.sign(SIG, pk, t), t); } catch (x) { ok = false; } }
+  if (!ok) { btn.disabled = false; btn.textContent = 'Unlock scoring'; err.hidden = false; err.textContent = 'That passcode is not right.'; f.pw.select(); return; }
+  try { localStorage.setItem(SKEY, d); localStorage.setItem(NKEY, f.nm.value.trim().slice(0, 24)); } catch (x) { err.hidden = false; err.textContent = 'This browser cannot save (private mode?). Use a normal window.'; btn.disabled = false; btn.textContent = 'Unlock scoring'; return; }
+  window.location.href = 'matchday.html';
+});
+
 function renderWait() {
   app.innerHTML = `<section class="md-hero"><div class="md-kick">Live scores</div><h1>Match <span>Day</span></h1>
     <p>${lastTs ? 'The scorer is setting up the day. The schedule appears here as soon as it starts.' : 'No match day is live right now. When the scorer starts one, it appears here by itself: no need to refresh.'}</p></section>
     <section class="md-card"><div class="md-liveline"><span class="md-dot"></span><b>WATCHING</b><span>Connected and waiting for the scorer.</span></div>
-    <div class="md-btns"><a class="md-btn" href="index.html">Back to the Arena</a>${SCORER ? '<a class="md-btn" href="matchday.html">Open scoring</a>' : ''}</div>
-    ${SCORER ? '' : '<p class="md-note">Only the scorer can enter scores. If the organiser sends you the scorer link, open it once on this phone.</p>'}</section>`;
+    <div class="md-btns"><a class="md-btn" href="index.html">Back to the Arena</a>${SCORER ? '<a class="md-btn" href="matchday.html">Open scoring</a>' : loginBtn()}</div>
+    ${SCORER ? '' : '<p class="md-note">Only the organiser can schedule a day and keep score. Everyone else watches here.</p>'}</section>
+    <div id="md-login"></div>`;
 }
 
 /* ------------------------------------------------------------------ rules */
@@ -587,7 +675,13 @@ const scoreProblem = (a, b, T) => {
   if (hi === cap) return lo >= cap - 2 ? null : `${hi}-${lo} is not a possible finish.`;
   return `${hi} is past the ${cap}-point cap.`;
 };
-const scored = (m) => !!m && m.sa != null && m.sb != null && m.sa !== m.sb && Math.max(m.sa, m.sb) >= S.target;
+// finished: both scores in, someone reached the target, and the game is not still going (21-20 is not over)
+const scored = (m) => !!m && m.sa != null && m.sb != null && m.sa !== m.sb && Math.max(m.sa, m.sb) >= S.target && !inPlay(m);
+const started = (m) => !!m && (m.sa != null || m.sb != null);
+// in play: started and nobody has won yet (below the target, or within a point past 20-all: 21-20 is not over).
+// An irregular score typed on purpose (23-20) counts as finished, with its warning on the card.
+const inPlay = (m) => { if (!started(m)) return false; const x = m.sa ?? 0, y = m.sb ?? 0, hi = Math.max(x, y); return hi < S.target || (Math.abs(x - y) < 2 && hi < S.target + 9); };
+const final_ = scored;
 const winner = (m) => (scored(m) ? (m.sa > m.sb ? m.a : m.b) : null);
 
 // qualifier table: points difference, then points scored, then wins, then season ranking (as in the workbook)
@@ -804,8 +898,8 @@ function renderSetup() {
     <div class="md-btns"><button type="button" class="md-btn go" data-act="draw"${sh.err ? ' disabled' : ''}>${ICON.shuffle} Make the schedule</button></div>
   </section>
   ${S.draft ? renderDraft() : ''}
-  <section class="md-card"><h2>Scoring access</h2><p class="md-note" style="margin-top:0">This phone holds the scorer link, so it can run match days. Everyone else only watches.</p>
-    <div class="md-btns"><button type="button" class="md-btn" data-act="givescore">Give scoring to someone</button><button type="button" class="md-btn warn" data-act="dropscore">Remove scoring from this phone</button></div></section>
+  <section class="md-card"><h2>Scoring access</h2><p class="md-note" style="margin-top:0">This phone is unlocked for scoring${PHONE ? ` as <b>${esc(PHONE)}</b>` : ''}. Everyone else only watches. To let someone else score, give them the passcode; change it any time with build/set_passcode.py.</p>
+    <div class="md-btns"><button type="button" class="md-btn" data-act="rename">Phone name</button><button type="button" class="md-btn warn" data-act="dropscore">Lock this phone</button></div></section>
   ${hist.length ? `<section class="md-card"><h2>Past match days <small>on this phone</small></h2><div class="md-hist">${hist.map((h, i) => `<div class="md-hist-i"><b>${esc(dayLabel(h))}</b><span>${esc(h.date)} · ${esc(h.champ ? 'Champions ' + tname(h.champ) : 'not finished')}</span><button type="button" data-hpdf="${i}">PDF</button></div>`).join('')}</div></section>` : ''}`;
 }
 
@@ -854,11 +948,18 @@ function teamHTML(t, side, m) {
 function matchHTML(m, id, label, extra = '') {
   const prob = scoreProblem(m.sa, m.sb, S.target);
   const g = str(m.a) - str(m.b);
-  return `<div class="md-m${scored(m) ? ' done' : ''}" data-card="${id}"><div class="md-m-h"><b>${esc(label)}</b><span class="md-sp"></span>${extra}</div>
+  return `<div class="md-m${scored(m) ? ' done' : ''}${inPlay(m) ? ' inplay' : ''}" data-card="${id}"><div class="md-m-h"><b>${esc(label)}</b><span class="md-sp"></span>${extra}</div>
     <div class="md-m-b">${teamHTML(m.a, 0, m)}
       ${RO ? `<div class="md-sc ro"><b>${m.sa ?? ''}</b><i>–</i><b>${m.sb ?? ''}</b></div>` : `<div class="md-sc"><input type="number" inputmode="numeric" min="0" max="99" aria-label="${esc(tname(m.a))} score" data-m="${id}" data-s="a" value="${m.sa ?? ''}"><i>–</i><input type="number" inputmode="numeric" min="0" max="99" aria-label="${esc(tname(m.b))} score" data-m="${id}" data-s="b" value="${m.sb ?? ''}"></div>`}
       ${teamHTML(m.b, 1, m)}</div>
-    <div class="md-m-f">${prob ? `<span class="w">⚠ ${esc(prob)}</span>` : (scored(m) ? `<span>${esc(tname(winner(m)))} win ${Math.max(m.sa, m.sb)}-${Math.min(m.sa, m.sb)}</span>` : `<span>${Math.abs(g) < 0.5 ? 'Even match on season form' : `Season form favours ${esc(tname(g > 0 ? m.a : m.b))} by ~${Math.abs(g).toFixed(1)}`}</span>`)}</div></div>`;
+    <div class="md-m-f">${footHTML(m)}</div></div>`;
+}
+function footHTML(m) {
+  const prob = scoreProblem(m.sa, m.sb, S.target), g = str(m.a) - str(m.b);
+  if (inPlay(m)) return `<span class="p">● In play ${m.sa ?? 0}-${m.sb ?? 0}</span>`;
+  if (prob) return `<span class="w">⚠ ${esc(prob)}</span>`;
+  if (scored(m)) return `<span>${esc(tname(winner(m)))} win ${Math.max(m.sa, m.sb)}-${Math.min(m.sa, m.sb)}</span>`;
+  return `<span>${Math.abs(g) < 0.5 ? 'Even match on season form' : `Season form favours ${esc(tname(g > 0 ? m.a : m.b))} by ~${Math.abs(g).toFixed(1)}`}</span>`;
 }
 const tblHTML = (rows, opts = {}) => `<div class="md-tbl-wrap"><table class="md-tbl"><thead><tr><th>#</th><th>Player</th><th>P</th><th>W</th><th>For</th><th>Agst</th><th>Diff</th>${opts.inE ? '<th>Elim</th>' : ''}</tr></thead><tbody>${rows.map((r, i) =>
   `<tr class="${(opts.top || 0) > i ? 'top' : ''}${opts.out && opts.out(r, i) ? ' out' : ''}"><td>${i + 1}</td><td class="p">${av(r.n)}${esc(r.n)}</td><td>${r.P}</td><td>${r.W}</td><td>${r.F}</td><td>${r.A}</td><td class="${r.D > 0 ? 'pos' : r.D < 0 ? 'neg' : ''}">${sg(r.D)}</td>${opts.inE ? `<td>${r.inE}</td>` : ''}</tr>`).join('')}</tbody></table></div>`;
@@ -868,15 +969,17 @@ function restOf(i) { const ps = ORDER.filter((n) => S.avail[n].on); const m = S.
 function renderDay() {
   const ps = ORDER.filter((n) => S.avail[n].on);
   app.innerHTML = `
-  <section class="md-hero"><div class="md-kick">${RO ? 'Live · ' : ''}${esc(S.date)} · game to ${S.target}</div><h1>${esc(`Week ${S.week}`)} <span>Day ${esc(S.dayNo)}</span></h1>
-    <p>${ps.length} players: ${esc(ps.join(', '))}.</p></section>
+  <section class="md-hero"><div class="md-kick">${RO ? (lastTs && Date.now() - lastTs > 30 * 60000 ? `Last update ${clock(lastTs)} · ` : 'Live · ') : ''}${esc(S.date)} · game to ${S.target}</div><h1>${esc(`Week ${S.week}`)} <span>Day ${esc(S.dayNo)}</span></h1>
+    <p>${ps.length} players: ${esc(ps.join(', '))}.${RO && scorerName ? `<br><span class="md-by">Scores entered on <b>${esc(scorerName)}</b></span>` : ''}</p></section>
   <div id="md-champ"></div>
+  <div id="md-now"></div>
   ${RO ? '' : '<div id="md-live"></div>'}
   <section class="md-card"><h2>Qualifier <small>${S.qual.length} rounds</small></h2>
     <div class="md-ms">${S.qual.map((m, i) => { const rest = restOf(i); return matchHTML(m, 'q' + i, `Round ${i + 1}`, rest.length ? `<span>Rest: ${esc(rest.join(', '))}</span>` : ''); }).join('')}</div></section>
   <section class="md-card"><h2>Standings <small>diff, then points for</small></h2><div id="md-table"></div></section>
   <section class="md-card"><h2>Knockout</h2><div id="md-ko"></div></section>
-  <div class="md-foot"><button type="button" class="md-btn" data-act="pdf">${ICON.pdf} PDF so far</button>${RO && SCORER && !champion() ? '<button type="button" class="md-btn cy" data-act="takeover">Continue scoring on this phone</button>' : ''}${RO ? '' : '<button type="button" class="md-btn" data-act="setup">Back to setup</button><button type="button" class="md-btn warn" data-act="reset">Clear the day</button>'}</div>`;
+  <div class="md-foot"><button type="button" class="md-btn" data-act="pdf">${ICON.pdf} PDF so far</button>${RO ? loginBtn() : ''}${RO && SCORER && !champion() ? '<button type="button" class="md-btn cy" data-act="takeover">Continue scoring on this phone</button>' : ''}${RO ? '' : '<button type="button" class="md-btn" data-act="setup">Back to setup</button><button type="button" class="md-btn warn" data-act="reset">Clear the day</button>'}</div>`;
+  if (RO) app.insertAdjacentHTML('beforeend', '<div id="md-login"></div>');
   refresh(true); liveUI();
 }
 
@@ -920,10 +1023,49 @@ function refresh(force) {
   // progress + champions
   const all = allMatches(), done = all.filter(scored).length, tot = Math.max(totalPlanned(), all.length);
   const pb = $('.md-prog'); if (pb) { pb.hidden = false; pb.querySelector('span').textContent = `${done}/${tot}`; pb.querySelector('i').style.width = (100 * done / tot) + '%'; }
+  paintNow();
   const ch = champion(), box = $('#md-champ');
   if (box) box.innerHTML = ch ? `<section class="md-champ"><div class="md-kick">Champions · ${esc(dayLabel())}</div><div class="md-avs">${ch.map(av).join('')}</div><h2>${esc(tname(ch))}</h2>
     <p>Won the final ${Math.max(S.ko.final.sa, S.ko.final.sb)}-${Math.min(S.ko.final.sa, S.ko.final.sb)} over ${esc(tname(ch === S.ko.final.a ? S.ko.final.b : S.ko.final.a))}.</p>
     <div class="md-btns"><button type="button" class="md-btn go" data-act="pdf">${ICON.pdf} Download PDF</button>${RO ? '' : '<button type="button" class="md-btn" data-act="json">Data for the site</button><button type="button" class="md-btn cy" data-act="new">New match day</button>'}</div></section>` : '';
+}
+
+/* ------------------------------------------------------------------ on court now */
+// every match of the day in playing order: [id, match, label, { rest, ump }]
+function order() {
+  const o = S.qual.map((m, i) => ['q' + i, m, `Round ${i + 1}`, { rest: restOf(i), ump: [] }]);
+  if (S.ko) {
+    S.ko.elim.forEach((m, i) => o.push(['e' + i, m, S.ko.elim.length > 1 ? `Eliminator ${i + 1}` : 'Eliminator', { rest: [], ump: S.ko.direct.slice() }]));
+    if (S.ko.final) o.push(['f', S.ko.final, 'Final', { rest: [], ump: [] }]);
+  }
+  return o;
+}
+let nowWas = null;
+function paintNow() {
+  const box = $('#md-now'); if (!box) return;
+  if (S.stage !== 'play' || champion()) { box.innerHTML = ''; nowWas = null; return; }
+  const open = order().filter(([, m]) => !final_(m));
+  const cur = open.find(([, m]) => started(m)) || open[0];
+  if (!cur) {
+    const qDone = S.qual.every(scored);
+    box.innerHTML = `<section class="md-now"><div class="md-now-h"><span>Between games</span></div><p class="md-note">${qDone && !S.ko ? (RO ? 'Every qualifier score is in. The knockout starts as soon as the scorer seeds it.' : 'Every qualifier score is in: seed the knockout below.') : 'The final is paired once the eliminator scores are in.'}</p></section>`;
+    nowWas = null; return;
+  }
+  const [id, m, label, side] = cur, nxt = open.filter((x) => x !== cur)[0];
+  const quiet = RO && lastTs && Date.now() - lastTs > 30 * 60000, live = started(m) && !quiet;
+  const lead = live && (m.sa ?? 0) !== (m.sb ?? 0) ? ((m.sa ?? 0) > (m.sb ?? 0) ? 'a' : 'b') : '';
+  const g = str(m.a) - str(m.b);
+  const sideH = (t, k) => `<div class="md-tm${lead === k ? ' lead' : ''}${RO ? '' : ' has-pts'}">${avs(t)}<span class="nm">${t.map((n) => `<span>${esc(n)}</span>`).join('')}</span><b class="sc" data-s="${k}">${m['s' + k] ?? 0}</b>${RO ? '' : `<div class="md-pts"><button type="button" class="md-pt minus" data-pt="${k}" data-d="-1" aria-label="Take a point off ${esc(tname(t))}">−1</button><button type="button" class="md-pt" data-pt="${k}" data-d="1" aria-label="Point to ${esc(tname(t))}">+1</button></div>`}</div>`;
+  const nextLine = nxt ? `<div><em>Up next</em><b>${esc(tname(nxt[1].a))}</b> v <b>${esc(tname(nxt[1].b))}</b> · ${esc(nxt[2])}</div>`
+    : `<div><em>Up next</em>${id === 'f' ? 'Nothing: this is the last match of the day.' : S.ko ? 'The final, once it is paired.' : 'The knockout, once every qualifier score is in.'}</div>`;
+  box.innerHTML = `<section class="md-now${live ? ' play' : ''}" data-now="${id}">
+    ${quiet ? `<p class="md-note" style="margin:0 0 12px">No update from the scorer since ${clock(lastTs)}${Date.now() - lastTs > 20 * 3600000 ? ` on ${new Date(lastTs).toLocaleDateString([], { day: 'numeric', month: 'short' })}` : ''}. Play may have stopped, or the rest was not entered.</p>` : ''}
+    <div class="md-now-h">${live ? '<span class="md-dot"></span>' : ''}<span>${live ? 'On court now' : quiet ? 'Last known' : 'Up now'} · ${esc(label)}</span><span class="md-sp"></span><small>${Math.abs(g) < 0.5 ? 'Even on season form' : `Form favours ${esc(tname(g > 0 ? m.a : m.b))}`}</small></div>
+    <div class="md-board" aria-live="polite">${sideH(m.a, 'a')}${sideH(m.b, 'b')}</div>
+    ${scoreProblem(m.sa, m.sb, S.target) && !inPlay(m) ? `<p class="md-note">${esc(scoreProblem(m.sa, m.sb, S.target))}</p>` : ''}
+    <div class="md-next">${side.rest.length ? `<div><em>Resting</em>${esc(side.rest.join(', '))}</div>` : ''}${side.ump.length ? `<div><em>Umpires</em>${esc(side.ump.join(', '))}</div>` : ''}${nextLine}</div></section>`;
+  if (nowWas && nowWas.id === id) for (const k of ['a', 'b']) if ((m['s' + k] ?? 0) !== nowWas[k]) box.querySelector(`.md-tm .sc[data-s="${k}"]`)?.classList.add('bump');
+  nowWas = { id, a: m.sa ?? 0, b: m.sb ?? 0 };
 }
 
 function render() {
@@ -936,12 +1078,13 @@ function render() {
 const getM = (id) => (id === 'f' ? S.ko.final : id[0] === 'q' ? S.qual[+id.slice(1)] : S.ko.elim[+id.slice(1)]);
 function paintCard(id) {
   const m = getM(id), card = app.querySelector(`[data-card="${id}"]`); if (!m || !card) return;
-  card.classList.toggle('done', scored(m));
+  card.classList.toggle('done', scored(m)); card.classList.toggle('inplay', inPlay(m));
   const w = winner(m), ts = card.querySelectorAll('.md-t');
   ts[0].className = 'md-t' + (w ? (w === m.a ? ' win' : ' lose') : '');
   ts[1].className = 'md-t r' + (w ? (w === m.b ? ' win' : ' lose') : '');
-  const prob = scoreProblem(m.sa, m.sb, S.target), g = str(m.a) - str(m.b);
-  card.querySelector('.md-m-f').innerHTML = prob ? `<span class="w">⚠ ${esc(prob)}</span>` : (scored(m) ? `<span>${esc(tname(w))} win ${Math.max(m.sa, m.sb)}-${Math.min(m.sa, m.sb)}</span>` : `<span>${Math.abs(g) < 0.5 ? 'Even match on season form' : `Season form favours ${esc(tname(g > 0 ? m.a : m.b))} by ~${Math.abs(g).toFixed(1)}`}</span>`);
+  card.querySelector('.md-m-f').innerHTML = footHTML(m);
+  if (RO) return;
+  for (const k of ['a', 'b']) { const inp = card.querySelector(`input[data-s="${k}"]`), v = m['s' + k]; if (inp && document.activeElement !== inp && inp.value !== String(v ?? '')) inp.value = v ?? ''; }
 }
 app.addEventListener('input', (e) => {
   const t = e.target;
@@ -979,7 +1122,20 @@ app.addEventListener('click', (e) => {
   if (b.dataset.per) { S.per = Math.max(1, Math.min(10, S.per + +b.dataset.per)); S.draft = null; save(); renderSetup(); return; }
   if (b.dataset.el) { S.elims = +b.dataset.el; save(); renderSetup(); return; }
   if (b.dataset.hpdf) { const h = history()[+b.dataset.hpdf]; if (h) downloadPDF(h); return; }
+  if (b.dataset.pt) {
+    if (RO) return;
+    const id = b.closest('[data-now]')?.dataset.now, m = id && getM(id); if (!m) return;
+    const k = 's' + b.dataset.pt, o = k === 'sa' ? 'sb' : 'sa', was = final_(m);
+    m[k] = Math.max(0, (m[k] ?? 0) + +b.dataset.d); if (m[o] == null) m[o] = 0;
+    if (!m.sa && !m.sb) { m.sa = null; m.sb = null; }
+    save(); paintCard(id); refresh(false);
+    if (!was && final_(m)) toast(`${tname(winner(m))} win ${Math.max(m.sa, m.sb)}-${Math.min(m.sa, m.sb)}`);
+    // a finished qualifier can change the seeding, as when a score is typed
+    if (id[0] === 'q' && S.ko && final_(m)) app.querySelector(`input[data-m="${id}"]`)?.dispatchEvent(new Event('change', { bubbles: true }));
+    return;
+  }
   const act = b.dataset.act; if (!act) return;
+  if (act === 'login') { showLogin(); return; }
   if (RO && act !== 'pdf' && !(act === 'takeover' && SCORER)) return;
   if (act === 'draw') {
     const sh = shape(); if (sh.err) return;
@@ -1031,9 +1187,12 @@ app.addEventListener('click', (e) => {
   }
   if (RO) return;
   if (act === 'golive') { goLive(); return; }
-  if (act === 'givescore') { giveScoring(); return; }
+  if (act === 'rename') {
+    const n = (prompt('Name for this phone (watchers see it next to the scores)', PHONE) || '').trim().slice(0, 24);
+    if (!n) return; try { localStorage.setItem(NKEY, n); } catch (err) { /* private mode */ } location.reload(); return;
+  }
   if (act === 'dropscore') {
-    if (!confirm('Remove scoring from this phone? It becomes watch-only. To score again, open the scorer link again.')) return;
+    if (!confirm('Lock this phone? It becomes watch-only. To score again, use Organiser login with the passcode.')) return;
     try { localStorage.removeItem(SKEY); } catch (err) { /* nothing stored */ }
     location.href = 'matchday.html'; return;
   }
@@ -1216,7 +1375,7 @@ window.matchDay = { dayPDF: (s) => dayPDF(s || S), state: () => S, search, shape
 render();
 if (RO) { document.title = 'Live · Match Day · Badminton Arena'; watch(); }
 if (SCORER && canLive()) scorerKeyWorks().then((ok) => {
-  if (!ok) { try { localStorage.removeItem(SKEY); } catch (e) { /* none */ } alert('This scorer link no longer works (it was reset). Ask the organiser for the new one. This phone can still watch.'); location.href = 'matchday.html?watch=1'; return; }
+  if (!ok) { try { localStorage.removeItem(SKEY); } catch (e) { /* none */ } alert('Scoring on this phone was switched off because the organiser passcode changed. Use Organiser login with the new passcode. This phone can still watch.'); location.href = 'matchday.html?watch=1'; return; }
   if (window.__newScorer) toast('This phone can keep score now.');
 });
 else {

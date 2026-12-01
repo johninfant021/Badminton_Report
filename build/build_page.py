@@ -185,13 +185,21 @@ _ODD = [m for m in M if max(m['sa'], m['sb']) > 21 and abs(m['sa'] - m['sb']) !=
 ODDT = _and(f"{max(m['sa'], m['sb'])}–{min(m['sa'], m['sb'])} ({SH(m['day'])} {m['label'].lower()})" for m in _ODD)
 _AT = _title_run('Anto', 'W8 D2')
 _DS = _fin_streak('Dinesh')
-import openpyxl as _ox
+import openpyxl as _ox, re
 _am = _ox.load_workbook(XLSX, data_only=True)['All matches']
 AM_DAYS = {r[0] for r in _am.iter_rows(min_row=4, values_only=True) if isinstance(r[0], str) and 'Day' in r[0] and isinstance(r[5], (int, float))}
 N_AM = sum(1 for r in _am.iter_rows(min_row=4, values_only=True) if isinstance(r[0], str) and 'Day' in r[0] and isinstance(r[5], (int, float)))
 NOT_IN_AM = [d for d in days if d not in AM_DAYS]
 EXTRA = json.load(open('parsed.json', encoding='utf-8')).get('extra_days', [])
 IN_WB_NOT_AM = [d for d in NOT_IN_AM if d not in EXTRA]
+AM_LAST = SH(sorted(AM_DAYS, key=days.index)[-1])
+# the workbook's own note on its rating fit (Season tab, column A): what it was fitted on and Anto's value
+_sn = [c for (c,) in _ox.load_workbook(XLSX, data_only=True)['Season'].iter_rows(min_row=1, max_row=24, max_col=1, values_only=True) if isinstance(c, str)]
+_fit = next((c for c in _sn if c.startswith('Fitted on')), '')
+_an = next((re.search(r'Anto is at ([+\-−]?\d+\.\d+) a game', c) for c in _sn if re.search(r'Anto is at ([+\-−]?\d+\.\d+) a game', c)), None)
+_err = re.search(r'error is (\d+(?:\.\d+)?) points', _fit)
+WB_NOTE = dict(anto=(('+' if _an and not _an.group(1).startswith(('-', '−', '+')) else '') + _an.group(1).replace('-', '−')) if _an else '—',
+               err=_err.group(1) if _err else None, n=(re.search(r'Fitted on (\d+) matches', _fit) or [None, None])[1])
 def final_streak(p):
     n = 0
     for m in reversed([m for m in M if m['stage'] == 'Final' and (p in m['A'] or p in m['B'])]):
@@ -248,8 +256,7 @@ g = dict(
     odd=fm('g.odd', '23–20', 'Score recorded in three matches that went past 21 with a three-point margin.'),
     oddn=fm('g.oddn', num(sum(1 for m in M if max(m['sa'], m['sb']) > 21 and abs(m['sa'] - m['sb']) != 2)), 'Matches past 21 that did not end on a two-point lead.'),
     d1=fm('g.d1', '21–19', 'Score of the only recorded game of the W1 D1 final.'),
-    wbjs=fm('g.wbjs', '+2.96', 'Jothi Sai’s fitted value quoted in the Season tab note (row 19).'),
-    wban=fm('g.wban', '+3.33', 'Anto’s fitted value quoted in the Season tab note (row 19).'),
+    wban=fm('g.wban', WB_NOTE['anto'], 'Anto’s fitted value quoted in the Season tab note.'),
     dnnow=fm('g.dnnow', num(md['season_sheet']['Dinesh']['now']), 'Season tab “Rating now” for Dinesh.'),
     dnnote=fm('g.dnnote', '3', 'Dinesh’s rating as listed in the Season tab note (row 18).'),
     jsnow=fm('g.jsnow', num(md['season_sheet']['Jothi Sai']['now']), 'Season tab “Rating now” for Jothi Sai.'),
@@ -884,7 +891,9 @@ A(card('How well it works, and its limits', (
     f'<ul class="bx-list">'
     f'<li><b>Validation.</b> Predicting each day from the other {g["other"]}, the model’s average margin error is {gm["cvmae"]} points against {gm["base"]} for a no-information guess, '
     f'and it names the winner {gm["acc"]} of the time. It explains about {gm["r2"]} of the variation in margins; the rest is ordinary match-to-match variation. Elo picked {gm["elo_acc"]} of winners from W1 D4 on.</li>'
-    f'<li><b>The workbook’s own rating</b> uses the same kind of fit and reports a similar error, and its fitted values (Season tab, to W7 D2) agree with this model that Anto ({g["wban"]}) is ahead of Jothi Sai ({g["wbjs"]}); '
+    f'<li><b>The workbook’s own rating</b> uses the same kind of fit'
+    + (f' (Season tab: {WB_NOTE["n"]} matches to {AM_LAST}, average error {WB_NOTE["err"]} points a game)' if WB_NOTE['err'] and WB_NOTE['n'] else '')
+    + f' and its note puts Anto at {g["wban"]} a game; '
     f'this model has Anto first in {PF_["Anto"]["pfirst"]} of resamples. The scoring app’s latest ratings (used for {SH(LAST)} and, for players who missed it, the day before) mostly follow this model’s order, but the whole-number scale hides the gaps: '
     f'Anto and Jothi Sai share 5 although the season estimates are {fe("m.ajgap", sg(E["Anto"]["adj"] - E["Jothi Sai"]["adj"]), "Anto season estimate minus Jothi Sai season estimate.")} points per match apart, '
     f'and John, Pawan and Dinesh share {PL["John"]["wb_now"]} although Dinesh is {E["John"]["adj"] - E["Dinesh"]["adj"]:.2f} points per match behind John and {E["Pawan"]["adj"] - E["Dinesh"]["adj"]:.2f} behind Pawan on the season. '
@@ -1064,22 +1073,24 @@ A('</section>')
 # ================================================================ DATA CHECKS
 A('<section class="bx-sec" id="data" data-panel="data" hidden>')
 A('<h2>Data checks and issues</h2>')
-A(f'<p class="bx-prose">All {g["n"]} matches were read from the {g["days"]} day tabs and compared row by row with the All matches tab. That tab lists {fm("g.nam", num(N_AM), "Matches listed in the All matches tab.")} of them — it stops at {SH(sorted(AM_DAYS, key=days.index)[-1])}, so {", ".join(SH(d) for d in NOT_IN_AM)} {"is" if len(NOT_IN_AM) == 1 else "are"} not yet in the workbook’s season totals — and for those every team, score and stage agrees. '
-  f'Every Season-tab total was then recomputed from the same matches; all agree exactly. This report adds {", ".join(SH(d) for d in NOT_IN_AM)} on top. Note claims checked against the data (for example Anto’s unbeaten qualifier days and title count) also agree. '
+A(f'<p class="bx-prose">All {g["n"]} matches were read from the {g["days"]} day tabs and compared row by row with the All matches tab. That tab lists {fm("g.nam", num(N_AM), "Matches listed in the All matches tab.")} of them'
+  + (f' — it stops at {AM_LAST}, so {", ".join(SH(d) for d in NOT_IN_AM)} {"is" if len(NOT_IN_AM) == 1 else "are"} not yet in the workbook’s season totals — and for those' if NOT_IN_AM else ', every day through ' + AM_LAST + ', and') + ' every team, score and stage agrees. '
+  f'Every Season-tab total was then recomputed from the same matches; all agree exactly. ' + (f'This report adds {", ".join(SH(d) for d in NOT_IN_AM)} on top. ' if NOT_IN_AM else '') + f'Note claims checked against the data (for example Anto’s unbeaten qualifier days and title count) also agree. '
   f'The issues below do not change any total but affect how some figures should be read.</p>')
 A(card('Season tab against recomputed totals', table('checks', 'player', [('player', 'Player', 'text', False), ('matches', 'Matches', 'text', True), ('wins', 'Wins', 'text', True),
                                                                          ('points_for', 'For', 'text', True), ('points_against', 'Against', 'text', True), ('qual_wins', 'Qualifier wins', 'text', True),
                                                                          ('ko', 'Knockout W of P', 'text', True), ('finals', 'Finals', 'text', True), ('titles', 'Titles', 'text', True), ('result', 'Result', 'text', False)]),
-       'm', f'Each cell reads workbook = recomputed, over the days the Season tab covers (W1 D1–{SH(sorted(AM_DAYS, key=days.index)[-1])}).', wide=True))
+       'm', f'Each cell reads workbook = recomputed, over the days the Season tab covers (W1 D1–{AM_LAST}).', wide=True))
 A(card('Issues found', (
     f'<ol class="bx-list bx-ol">'
     f'<li><b>Day 1 final incomplete.</b> Only the first game (Pratap + Jothi Sai {g["d1"]}) was recorded; the decider was not. The Season tab counts that game as the title and as a final. '
     f'Jothi Sai’s titles are {PF_["Jothi Sai"]["titles"]} counted, {PF_["Jothi Sai"]["tconf"]} confirmed; Pratap’s {PF_["Pratap"]["titles"]} counted, {PF_["Pratap"]["tconf"]} confirmed.</li>'
     f'<li><b>Impossible scores.</b> {g["oddn"]} games past 21 were recorded without a two-point finish: {ODDT}. The W3 D2 note calls its 23–20 “a two-point lead”, which it is not, and the scoring app itself flags the W10 D2 one as “counted as entered”. Each is used as recorded; the effect is at most one point per match.</li>'
-    f'<li><b>Days not in the workbook’s totals.</b> The All matches tab stops at {SH(sorted(AM_DAYS, key=days.index)[-1])}. '
+    + (f'<li><b>Days not in the workbook’s totals.</b> The All matches tab stops at {AM_LAST}. '
     + (f'{", ".join(SH(d) for d in IN_WB_NOT_AM)} {"has its" if len(IN_WB_NOT_AM) == 1 else "have their"} own tab with every score but {"is" if len(IN_WB_NOT_AM) == 1 else "are"} not counted by the Season tab. ' if IN_WB_NOT_AM else '')
     + (f'{", ".join(SH(d) for d in EXTRA)} {"is" if len(EXTRA) == 1 else "are"} not in the workbook at all: the scores were entered from the scoring app into extra-days.json. ' if EXTRA else '')
-    + f'This report counts all of them, so its totals run {N - N_AM} matches ahead of the Season tab until the workbook catches up.</li>'
+    + f'This report counts all of them, so its totals run {N - N_AM} matches ahead of the Season tab until the workbook catches up.</li>' if NOT_IN_AM else '')
+    + f''
     f'<li><b>No starting rating for Dinesh.</b> Dinesh missed W1 D1 and W1 D2; the first rating ({PF_["Dinesh"]["wb0"]}) is from W1 D3.</li>'
     f'<li><b>Unequal attendance and weeks.</b> Matches per player range from {fm("m.minP", num(min(PL[p]["P"] for p in P)), "Fewest matches played by any player.")} to '
     f'{fm("m.maxP", num(max(PL[p]["P"] for p in P)), "Most matches played by any player.")}, and weeks run {g["wkrange"]} days. All comparisons use per-match rates.</li>'

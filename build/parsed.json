@@ -3513,22 +3513,6 @@
   ]
  },
  "ratings": {
-  "Day 1": {
-   "Anto": 4,
-   "Jothi Sai": 3,
-   "John": 2,
-   "Pawan": 3,
-   "Pratap": 2,
-   "Bhanu": 1
-  },
-  "Day 2": {
-   "Anto": 4,
-   "Jothi Sai": 3,
-   "John": 2,
-   "Pawan": 3,
-   "Pratap": 2,
-   "Bhanu": 1
-  },
   "Day 3": {
    "Anto": 5,
    "Jothi Sai": 4,
@@ -3581,175 +3565,175 @@
    "Bhanu": 1
   },
   "W2 Day 4": {
-   "Anto": 99,
-   "Jothi Sai": 91,
-   "John": 88,
-   "Pawan": 94,
-   "Pratap": 84,
-   "Bhanu": 62
+   "Anto": 5,
+   "Jothi Sai": 4,
+   "John": 3,
+   "Pawan": 3,
+   "Pratap": 3,
+   "Bhanu": 1
   },
   "W2 Day 5": {
-   "Anto": 106,
-   "Jothi Sai": 111,
-   "John": 102,
-   "Pawan": 113,
-   "Pratap": 97,
-   "Dinesh": 80,
-   "Bhanu": 91
+   "Anto": 5,
+   "Jothi Sai": 4,
+   "John": 3,
+   "Pawan": 3,
+   "Pratap": 3,
+   "Dinesh": 2,
+   "Bhanu": 1
   },
   "W3 Day 1": {
-   "Anto": 97,
-   "Jothi Sai": 81,
-   "Pawan": 77,
-   "Dinesh": 72,
-   "Pratap": 78,
-   "Bhanu": 85
+   "Anto": 5,
+   "Jothi Sai": 4,
+   "Pawan": 4,
+   "Dinesh": 3,
+   "Pratap": 2,
+   "Bhanu": 1
   },
   "W3 Day 2": {
-   "Anto": 84,
-   "Jothi Sai": 71,
-   "Pawan": 87,
-   "Pratap": 82,
-   "Dinesh": 95,
-   "Bhanu": 81
+   "Anto": 5,
+   "Jothi Sai": 5,
+   "Pawan": 4,
+   "Pratap": 2,
+   "Dinesh": 2,
+   "Bhanu": 1
   },
   "W4 Day 1": {
-   "Anto": 79,
-   "Pawan": 90,
-   "John": 92,
-   "Pratap": 74,
-   "Dinesh": 93,
-   "Bhanu": 70
+   "Anto": 5,
+   "Pawan": 4,
+   "John": 3,
+   "Pratap": 2,
+   "Dinesh": 2,
+   "Bhanu": 1
   },
   "W4 Day 2": {
-   "Anto": 84,
-   "Pawan": 78,
-   "John": 92,
-   "Pratap": 88,
-   "Dinesh": 97,
-   "Bhanu": 77
+   "Anto": 5,
+   "Pawan": 4,
+   "John": 3,
+   "Pratap": 2,
+   "Dinesh": 2,
+   "Bhanu": 1
   },
   "W4 Day 3": {
-   "Anto": 76,
-   "Pawan": 81,
-   "John": 92,
-   "Pratap": 80,
-   "Dinesh": 78,
-   "Bhanu": 63
+   "Anto": 5,
+   "Pawan": 3,
+   "John": 3,
+   "Pratap": 2,
+   "Dinesh": 2,
+   "Bhanu": 1
   },
   "W5 Day 1": {
-   "Anto": 84,
-   "Jothi Sai": 70,
-   "Pawan": 81,
-   "John": 92,
-   "Dinesh": 87,
-   "Bhanu": 72
+   "Anto": 5,
+   "Jothi Sai": 5,
+   "Pawan": 4,
+   "John": 3,
+   "Dinesh": 2,
+   "Bhanu": 1
   },
   "W5 Day 2": {
-   "Anto": 81,
-   "Jothi Sai": 93,
-   "Pawan": 76,
-   "John": 92,
-   "Dinesh": 88,
-   "Bhanu": 68
+   "Anto": 5,
+   "Jothi Sai": 4,
+   "Pawan": 4,
+   "John": 4,
+   "Dinesh": 2,
+   "Bhanu": 1
   },
   "W6 Day 1": {
-   "Anto": 73,
-   "Pawan": 98,
-   "Jothi Sai": 76,
-   "John": 100,
-   "Pratap": 86,
-   "Dinesh": 90,
-   "Bhanu": 57
+   "Anto": 5,
+   "Pawan": 4,
+   "Jothi Sai": 4,
+   "John": 3,
+   "Pratap": 3,
+   "Dinesh": 2,
+   "Bhanu": 1
   },
   "W6 Day 2": {
-   "Anto": 80,
-   "Jothi Sai": 80,
-   "Pawan": 101,
-   "John": 96,
-   "Dinesh": 92,
-   "Pratap": 60,
-   "Bhanu": 95
+   "Anto": 5,
+   "Jothi Sai": 5,
+   "Pawan": 4,
+   "John": 4,
+   "Dinesh": 2,
+   "Pratap": 2,
+   "Bhanu": 1
   },
   "W6 Day 3": {
-   "Anto": 84,
-   "Pawan": 85,
-   "John": 99,
-   "Pratap": 89,
-   "Bhanu": 91
+   "Anto": 5,
+   "Pawan": 4,
+   "John": 4,
+   "Pratap": 2,
+   "Bhanu": 1
   },
   "W6 Day 4": {
-   "Anto": 96,
-   "John": 82,
-   "Pawan": 76,
-   "Dinesh": 93,
-   "Bhanu": 82,
-   "Pratap": 71
+   "Anto": 5,
+   "John": 4,
+   "Pawan": 3,
+   "Dinesh": 2,
+   "Bhanu": 1,
+   "Pratap": 1
   },
   "W6 Day 5": {
-   "Anto": 80,
-   "Jothi Sai": 81,
-   "John": 88,
-   "Pawan": 86,
-   "Bhanu": 74,
-   "Pratap": 93
+   "Anto": 5,
+   "Jothi Sai": 4,
+   "John": 4,
+   "Pawan": 3,
+   "Bhanu": 1,
+   "Pratap": 1
   },
   "W7 Day 1": {
-   "Jothi Sai": 90,
-   "Anto": 77,
-   "John": 76,
-   "Pawan": 77,
-   "Dinesh": 89,
-   "Pratap": 87,
-   "Bhanu": 50
+   "Jothi Sai": 5,
+   "Anto": 5,
+   "John": 4,
+   "Pawan": 3,
+   "Dinesh": 3,
+   "Pratap": 1,
+   "Bhanu": 1
   },
   "W7 Day 2": {
-   "Anto": 77,
-   "Jothi Sai": 79,
-   "Dinesh": 89,
-   "Pawan": 78,
-   "Pratap": 78,
-   "Bhanu": 59
+   "Anto": 5,
+   "Jothi Sai": 4,
+   "Dinesh": 3,
+   "Pawan": 2,
+   "Pratap": 2,
+   "Bhanu": 1
   },
   "W7 Day 3": {
-   "Anto": 81,
-   "Jothi Sai": 94,
-   "Dinesh": 80,
-   "Pawan": 78,
-   "Bhanu": 91
+   "Anto": 5,
+   "Jothi Sai": 5,
+   "Dinesh": 3,
+   "Pawan": 2,
+   "Bhanu": 1
   },
   "W8 Day 1": {
-   "Anto": 81,
-   "Jothi Sai": 94,
-   "John": 84,
-   "Dinesh": 86,
-   "Pawan": 95,
-   "Pratap": 96
+   "Anto": 5,
+   "Jothi Sai": 5,
+   "John": 4,
+   "Dinesh": 3,
+   "Pawan": 2,
+   "Pratap": 2
   },
   "W8 Day 2": {
-   "Anto": 122,
-   "John": 114,
-   "Jothi Sai": 123,
-   "Dinesh": 100,
-   "Pawan": 76,
-   "Pratap": 95,
-   "Bhanu": 86
+   "Anto": 5,
+   "John": 5,
+   "Jothi Sai": 4,
+   "Dinesh": 3,
+   "Pawan": 2,
+   "Pratap": 2,
+   "Bhanu": 1
   },
   "W9 Day 1": {
-   "Anto": 87,
-   "Jothi Sai": 79,
-   "John": 81,
-   "Pawan": 77,
-   "Pratap": 85,
-   "Dinesh": 77
+   "Anto": 5,
+   "Jothi Sai": 5,
+   "John": 4,
+   "Pawan": 3,
+   "Pratap": 2,
+   "Dinesh": 2
   },
   "W9 Day 2": {
-   "Anto": 77,
-   "Jothi Sai": 78,
-   "Pawan": 90,
-   "John": 81,
-   "Pratap": 73,
-   "Dinesh": 85
+   "Anto": 5,
+   "Jothi Sai": 5,
+   "Pawan": 4,
+   "John": 3,
+   "Pratap": 2,
+   "Dinesh": 1
   },
   "W9 Day 3": {
    "Jothi Sai": 5,
@@ -3761,13 +3745,13 @@
    "Bhanu": 1
   },
   "W9 Day 4": {
-   "Anto": 109,
-   "Jothi Sai": 103,
-   "John": 108,
-   "Pawan": 123,
-   "Dinesh": 113,
-   "Pratap": 80,
-   "Bhanu": 100
+   "Anto": 5,
+   "Jothi Sai": 5,
+   "John": 4,
+   "Pawan": 4,
+   "Dinesh": 2,
+   "Pratap": 2,
+   "Bhanu": 1
   },
   "W10 Day 1": {
    "Anto": 5,
@@ -3779,11 +3763,11 @@
    "Bhanu": 1
   },
   "W10 Day 2": {
-   "Anto": 88,
-   "John": 96,
-   "Pawan": 89,
-   "Dinesh": 90,
-   "Bhanu": 81
+   "Anto": 5,
+   "John": 3,
+   "Pawan": 3,
+   "Dinesh": 3,
+   "Bhanu": 1
   }
  },
  "days": [

@@ -7,7 +7,7 @@ ranking reasons, strengths, outlook): it is hand-written against the latest numb
 """
 import os, subprocess, sys
 here = os.path.dirname(os.path.abspath(__file__))
-env = {**os.environ, 'PYTHONIOENCODING': 'utf-8', 'PYTHONUTF8': '1', 'PYTHONPATH': here}
+env = {**os.environ, 'PYTHONIOENCODING': 'utf-8', 'PYTHONUTF8': '1', 'PYTHONPATH': here, 'PYTHONDONTWRITEBYTECODE': '1'}   # no __pycache__ folder in the project
 for step in ['parse.py', 'analysis.py', 'stats.py', 'build_data.py', 'build_page.py', 'build_web_2026.py']:
     print('==>', step, flush=True)
     r = subprocess.run([sys.executable, '-P', step], cwd=here, env=env, capture_output=True, text=True, encoding='utf-8')

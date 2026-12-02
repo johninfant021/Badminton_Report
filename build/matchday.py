@@ -1830,13 +1830,14 @@ app.addEventListener('click', (e) => {
   if (act === 'popsave') { popSave(b); return; }
   if (act === 'dropscore') {
     const live = !!(S.live && S.stage === 'play');
-    if (!confirm(`Log out of organiser on this phone? It becomes watch-only.${live ? ' Live ends for everyone first.' : ''} The day's scores stay saved here: log in again with the passcode to carry on.`)) return;
+    // logging out only turns this phone into a viewer: live stays on for everyone (End live is the way to stop it)
+    if (!confirm(`Log out of organiser on this phone? It becomes a viewer.${live ? ' Live stays on for everyone with the scores so far; log in on any device to carry on scoring.' : ''} The day's scores stay saved here.`)) return;
     b.disabled = true;
     (async () => {
-      if (live && !(await publishOff())) { b.disabled = false; return; }
-      if (live) { S.live = null; save(); }
+      // send the latest scores first, so watchers are not left one update behind
+      if (live) { clearTimeout(pubT); await publish(); }
       try { localStorage.removeItem(SKEY); } catch (err) { /* nothing stored */ }
-      location.href = 'matchday.html';
+      location.href = live ? 'matchday.html?watch=1' : 'matchday.html';
     })();
     return;
   }

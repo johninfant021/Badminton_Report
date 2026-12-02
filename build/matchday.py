@@ -524,6 +524,7 @@ main { max-width: 980px; margin: 0 auto; padding: 18px 16px 0; display: grid; ga
 }
 @media (prefers-reduced-motion: reduce) { .md-tm .sc.bump, .md-m.flash { animation: none; } }
 .md-login { display: grid; gap: 12px; max-width: 420px; }
+.md-toplogin { margin-top: 14px; }
 .md-adopt { flex-wrap: wrap; }
 .md-adopt .md-watch { flex: 1 1 260px; cursor: default; }
 .md-login .md-in { width: 100%; }
@@ -970,6 +971,8 @@ function watch() {
 }
 // organiser login: the passcode unlocks the scorer key on this phone (wrong passcode: nothing unlocks)
 const loginBtn = () => (CFG.live.lock && !SCORER ? '<button type="button" class="md-btn" data-act="login">Organiser login</button>' : '');
+// watchers' pages: the organiser's way in, at the top of the page
+const topLogin = () => (CFG.live.lock && !SCORER ? '<div class="md-btns md-toplogin"><button type="button" class="md-btn cy" data-act="login">Organiser login</button></div>' : '');
 async function unlockKey(pass) {
   const L = CFG.live.lock;
   const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
@@ -985,6 +988,7 @@ function showLogin() {
       <p class="md-note" style="margin:0">Watchers see this name next to the scores. This phone stays logged in until you log out.</p>
       <div class="md-err" hidden></div>
       <div class="md-btns" style="margin-top:4px"><button type="submit" class="md-btn go">Unlock scoring</button></div></form></section>`;
+  app.querySelectorAll('[data-act="login"]').forEach((x) => { x.style.display = 'none'; });
   box.querySelector('input[name="pw"]').focus(); box.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 app.addEventListener('submit', async (e) => {
@@ -1007,11 +1011,11 @@ app.addEventListener('submit', async (e) => {
 
 function renderWait() {
   app.innerHTML = `<section class="md-hero"><div class="md-kick">Live scores</div><h1>Match <span>Day</span></h1>
-    <p>${endedAt ? `The live day was ended at ${clock(endedAt)}${scorerName ? ` on ${esc(scorerName)}` : ''}. The next one appears here by itself when the organiser starts it.` : lastTs ? 'The scorer is setting up the day. The schedule appears here as soon as it starts.' : 'No match day is live right now. When the scorer starts one, it appears here by itself: no need to refresh.'}</p></section>
+    <p>${endedAt ? `The live day was ended at ${clock(endedAt)}${scorerName ? ` on ${esc(scorerName)}` : ''}. The next one appears here by itself when the organiser starts it.` : lastTs ? 'The scorer is setting up the day. The schedule appears here as soon as it starts.' : 'No match day is live right now. When the scorer starts one, it appears here by itself: no need to refresh.'}</p>${topLogin()}</section>
+    <div id="md-login"></div>
     <section class="md-card"><div class="md-liveline"><span class="md-dot"></span><b>WATCHING</b><span>${endedAt ? 'Nothing is live now. This page wakes up by itself for the next day.' : 'Connected and waiting for the scorer.'}</span></div>
-    <div class="md-btns"><a class="md-btn" href="index.html">Back to the Arena</a>${SCORER ? '<a class="md-btn" href="matchday.html">Open scoring</a>' : loginBtn()}</div>
-    ${SCORER ? '' : '<p class="md-note">Only the organiser can schedule a day and keep score. Everyone else watches here.</p>'}</section>
-    <div id="md-login"></div>`;
+    <div class="md-btns"><a class="md-btn" href="index.html">Back to the Arena</a>${SCORER ? '<a class="md-btn" href="matchday.html">Open scoring</a>' : ''}</div>
+    ${SCORER ? '' : '<p class="md-note">Only the organiser can schedule a day and keep score. Everyone else watches here.</p>'}</section>`;
 }
 
 /* ------------------------------------------------------------------ rules */
@@ -1524,7 +1528,8 @@ function renderDay() {
   const ps = ORDER.filter((n) => S.avail[n].on);
   app.innerHTML = `
   <section class="md-hero"><div class="md-kick">${RO ? (lastTs && Date.now() - lastTs > 30 * 60000 ? `Last update ${clock(lastTs)} · ` : 'Live · ') : ''}${esc(S.date)} · game to ${S.target}</div><h1>${esc(`Week ${S.week}`)} <span>Day ${esc(S.dayNo)}</span></h1>
-    <p>${ps.length} players: ${esc(ps.join(', '))}.${RO && scorerName ? `<br><span class="md-by">Scores entered on <b>${esc(scorerName)}</b></span>` : ''}</p>${RO && SCORER && !champion() ? '<div class="md-btns"><button type="button" class="md-btn go" data-act="takeover">Continue scoring on this phone</button></div>' : ''}</section>
+    <p>${ps.length} players: ${esc(ps.join(', '))}.${RO && scorerName ? `<br><span class="md-by">Scores entered on <b>${esc(scorerName)}</b></span>` : ''}</p>${RO && SCORER && !champion() ? '<div class="md-btns"><button type="button" class="md-btn go" data-act="takeover">Continue scoring on this phone</button></div>' : ''}${RO ? topLogin() : ''}</section>
+  ${RO ? '<div id="md-login"></div>' : ''}
   ${RO ? '' : '<div id="md-watch"></div>'}
   <div id="md-champ"></div>
   <div id="md-now"></div>
@@ -1533,8 +1538,7 @@ function renderDay() {
     <div class="md-ms">${S.qual.map((m, i) => { const rest = restOf(i); return matchHTML(m, 'q' + i, `Round ${i + 1}`, rest.length ? `<span>Rest: ${esc(rest.join(', '))}</span>` : ''); }).join('')}</div></section>
   <section class="md-card"><h2>Standings <small>diff, then points for</small></h2><div id="md-table"></div></section>
   <section class="md-card"><h2>Knockout</h2><div id="md-ko"></div></section>
-  <div class="md-foot"><button type="button" class="md-btn" data-act="pdf">${ICON.pdf} PDF so far</button>${RO ? loginBtn() : ''}${RO && SCORER && !champion() ? '<button type="button" class="md-btn cy" data-act="takeover">Continue scoring on this phone</button>' : ''}${RO ? '' : '<button type="button" class="md-btn" data-act="setup">Back to setup</button><button type="button" class="md-btn warn" data-act="reset">Clear the day</button><button type="button" class="md-btn warn" data-act="dropscore">Logout</button>'}</div>`;
-  if (RO) app.insertAdjacentHTML('beforeend', '<div id="md-login"></div>');
+  <div class="md-foot"><button type="button" class="md-btn" data-act="pdf">${ICON.pdf} PDF so far</button>${RO && SCORER && !champion() ? '<button type="button" class="md-btn cy" data-act="takeover">Continue scoring on this phone</button>' : ''}${RO ? '' : '<button type="button" class="md-btn" data-act="setup">Back to setup</button><button type="button" class="md-btn warn" data-act="reset">Clear the day</button><button type="button" class="md-btn warn" data-act="dropscore">Logout</button>'}</div>`;
   refresh(true); liveUI();
   if (!RO && !S.live) setTimeout(watchBanner, 0);
 }
@@ -1688,7 +1692,13 @@ function paintNow() {
 
 function render() {
   const pb = $('.md-prog'); if (pb) pb.hidden = S.stage !== 'play';
-  if (RO) { if (S.stage === 'play') renderDay(); else renderWait(); return; }
+  if (RO) {
+    const lb = document.getElementById('md-login'), keep = lb && lb.querySelector('form') ? lb : null;
+    const foc = keep && keep.contains(document.activeElement) ? document.activeElement : null;
+    if (S.stage === 'play') renderDay(); else renderWait();
+    if (keep) { document.getElementById('md-login')?.replaceWith(keep); app.querySelectorAll('[data-act="login"]').forEach((x) => { x.style.display = 'none'; }); if (foc) foc.focus({ preventScroll: true }); }
+    return;
+  }
   if (S.stage === 'play') renderDay(); else renderSetup();
 }
 

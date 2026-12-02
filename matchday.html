@@ -260,6 +260,8 @@ main { max-width: 980px; margin: 0 auto; padding: 18px 16px 0; display: grid; ga
 }
 @media (prefers-reduced-motion: reduce) { .md-tm .sc.bump, .md-m.flash { animation: none; } }
 .md-login { display: grid; gap: 12px; max-width: 420px; }
+.md-adopt { flex-wrap: wrap; }
+.md-adopt .md-watch { flex: 1 1 260px; cursor: default; }
 .md-login .md-in { width: 100%; }
 .md-login .md-err { margin: 0; }
 .md-by { display: inline-block; margin-top: 6px; font-size: 13px; color: var(--mut); }
@@ -741,6 +743,10 @@ app.addEventListener('submit', async (e) => {
   if (d) { try { const t = new TextEncoder().encode('login-check'); const pk = await crypto.subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x: CFG.live.pub.x, y: CFG.live.pub.y, d, ext: true }, ECDSA, false, ['sign']); ok = await crypto.subtle.verify(SIG, await pubKey(), await crypto.subtle.sign(SIG, pk, t), t); } catch (x) { ok = false; } }
   if (!ok) { btn.disabled = false; btn.textContent = 'Unlock scoring'; err.hidden = false; err.textContent = 'That passcode is not right.'; f.pw.select(); return; }
   try { localStorage.setItem(SKEY, d); localStorage.setItem(NKEY, f.nm.value.trim().slice(0, 24)); } catch (x) { err.hidden = false; err.textContent = 'This browser cannot save (private mode?). Use a normal window.'; btn.disabled = false; btn.textContent = 'Unlock scoring'; return; }
+  // a day already live from another device (made on the laptop, say): open it here, ready for scores
+  btn.textContent = 'Opening the live day…';
+  const l = await liveElsewhere();
+  if (l) { try { adoptLive(l.o); } catch (x) { /* could not save: open this phone's own day */ } }
   window.location.href = 'matchday.html';
 });
 
@@ -1170,14 +1176,38 @@ function renderSetup() {
   ${hist.length ? `<section class="md-card"><h2>Past match days <small>on this phone</small></h2><div class="md-hist">${hist.map((h, i) => `<div class="md-hist-i"><b>${esc(dayLabel(h))}</b><span>${esc(h.date)} · ${esc(h.champ ? 'Champions ' + tname(h.champ) : 'not finished')}</span><button type="button" data-hpdf="${i}">PDF</button></div>`).join('')}</div></section>` : ''}`;
 }
 
+// The live day another device is scoring, if one is in play (not ended, not finished, under 5 hours old)
+async function liveElsewhere() {
+  try {
+    const l = await latestLive();
+    if (!l || l.off || l.done || l.o.src === DEV || Date.now() / 1000 - l.time >= 5 * 3600) return null;
+    return unpack(l.o).stage === 'play' ? l : null;
+  } catch (e) { return null; }
+}
+// put a live day on this phone as its own, ready to score: the other device sees the newer update and stops sending
+function adoptLive(o) {
+  // 'since' after the update it carries on from, even if the other device's clock runs ahead of this one
+  const st = Object.assign(blank(), unpack(o), { stage: 'play', draft: null, live: Object.assign(goLiveState(), { since: Math.max(Date.now(), (o.ts || 0) + 1) }) });
+  localStorage.setItem(KEY, JSON.stringify(st));
+  try { sessionStorage.setItem('bx-md-took', JSON.stringify({ w: st.week, d: st.dayNo, nm: o.nm || '' })); } catch (e) { /* private mode */ }
+}
 // is somebody else's day live right now? (reads only the relay's timestamp and tag, no key needed)
 async function liveNow() {
   try { const l = await latestLive(); return l && !l.off && Date.now() / 1000 - l.time < 5 * 3600 ? { done: l.done, time: l.time } : null; } catch (e) { return null; }
 }
+let elsewhere = null;
 function watchBanner() {
   if (RO || !canLive()) return;
+  // an organiser phone that is not sending: offer to carry on the live day here, in one tap
+  if (SCORER && !S.live) liveElsewhere().then((l) => {
+    const box = document.getElementById('md-watch'); elsewhere = l; if (!box || !l) return;
+    const o = l.o;
+    box.innerHTML = `<div class="md-watchrow md-adopt"><div class="md-watch"><span class="md-dot"></span><b>LIVE NOW</b><span>W${o.w} Day ${o.d} is being scored${o.nm ? ` on ${esc(o.nm)}` : ''}. Carry on scoring it on this ${/Mobi|Android/i.test(navigator.userAgent) ? 'phone' : 'device'}?</span></div>`
+      + '<button type="button" class="md-btn go" data-act="adopt">Continue scoring here</button><a class="md-btn" href="matchday.html?watch=1">Watch</a></div>';
+  });
+  if (S.stage === 'play') return;
   liveNow().then((l) => {
-    const box = document.getElementById('md-watch'); if (!box || !l || S.stage === 'play') return;
+    const box = document.getElementById('md-watch'); if (!box || !l || S.stage === 'play' || elsewhere || box.querySelector('.md-adopt')) return;
     box.innerHTML = `<div class="md-watchrow"><a class="md-watch${l.done ? ' done' : ''}" href="matchday.html?watch=1"><span class="md-dot"></span><b>${l.done ? "TODAY'S RESULT" : 'LIVE NOW'}</b><span>${l.done ? 'See how the day finished' : 'A match day is being played: watch it, or take over the scoring from there'}</span><em>›</em></a>`
       + `${SCORER ? '<button type="button" class="md-btn warn" data-act="endlive">End live</button>' : ''}</div>`;
   });
@@ -1239,7 +1269,8 @@ function renderDay() {
   const ps = ORDER.filter((n) => S.avail[n].on);
   app.innerHTML = `
   <section class="md-hero"><div class="md-kick">${RO ? (lastTs && Date.now() - lastTs > 30 * 60000 ? `Last update ${clock(lastTs)} · ` : 'Live · ') : ''}${esc(S.date)} · game to ${S.target}</div><h1>${esc(`Week ${S.week}`)} <span>Day ${esc(S.dayNo)}</span></h1>
-    <p>${ps.length} players: ${esc(ps.join(', '))}.${RO && scorerName ? `<br><span class="md-by">Scores entered on <b>${esc(scorerName)}</b></span>` : ''}</p></section>
+    <p>${ps.length} players: ${esc(ps.join(', '))}.${RO && scorerName ? `<br><span class="md-by">Scores entered on <b>${esc(scorerName)}</b></span>` : ''}</p>${RO && SCORER && !champion() ? '<div class="md-btns"><button type="button" class="md-btn go" data-act="takeover">Continue scoring on this phone</button></div>' : ''}</section>
+  ${RO ? '' : '<div id="md-watch"></div>'}
   <div id="md-champ"></div>
   <div id="md-now"></div>
   ${RO ? '' : '<div id="md-live"></div>'}
@@ -1250,6 +1281,7 @@ function renderDay() {
   <div class="md-foot"><button type="button" class="md-btn" data-act="pdf">${ICON.pdf} PDF so far</button>${RO ? loginBtn() : ''}${RO && SCORER && !champion() ? '<button type="button" class="md-btn cy" data-act="takeover">Continue scoring on this phone</button>' : ''}${RO ? '' : '<button type="button" class="md-btn" data-act="setup">Back to setup</button><button type="button" class="md-btn warn" data-act="reset">Clear the day</button><button type="button" class="md-btn warn" data-act="dropscore">Logout</button>'}</div>`;
   if (RO) app.insertAdjacentHTML('beforeend', '<div id="md-login"></div>');
   refresh(true); liveUI();
+  if (!RO && !S.live) setTimeout(watchBanner, 0);
 }
 
 let koSig = '', finSig = '';
@@ -1513,9 +1545,16 @@ app.addEventListener('click', (e) => {
     const extra = mine && mine.stage === 'play' && mine.qual && mine.qual.length && !(mine.week === S.week && mine.dayNo === S.dayNo) ? ` The day already on this phone (W${mine.week} Day ${mine.dayNo}) will be replaced.` : '';
     if (!confirm(`Keep score on this phone from now on? You carry on from exactly where the live scores are, and the other phone stops sending.${extra}`)) return;
     const st = Object.assign(blank(), S, { stage: 'play', draft: null, live: goLiveState() });
-    try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (err) { toast('This browser cannot save (private mode?). Use a normal window.'); return; }
+    try { localStorage.setItem(KEY, JSON.stringify(st)); sessionStorage.setItem('bx-md-took', JSON.stringify({ w: st.week, d: st.dayNo, nm: scorerName })); } catch (err) { toast('This browser cannot save (private mode?). Use a normal window.'); return; }
     location.href = 'matchday.html';
     return;
+  }
+  if (act === 'adopt') {
+    if (!SCORER || !elsewhere) return;
+    const o = elsewhere.o, mine = S.stage === 'play' && S.qual.length && !(S.week === o.w && S.dayNo === o.d);
+    if (mine && !confirm(`Carry on W${o.w} Day ${o.d} here? The day on this device (W${S.week} Day ${S.dayNo}) will be replaced: download its PDF first if you need it.`)) return;
+    try { adoptLive(o); } catch (err) { toast('This browser cannot save (private mode?). Use a normal window.'); return; }
+    location.href = 'matchday.html'; return;
   }
   if (RO) return;
   if (act === 'golive') { goLive(); return; }
@@ -1722,12 +1761,13 @@ window.matchDay = { dayPDF: (s) => dayPDF(s || S), state: () => S, search, shape
 
 render();
 if (RO) { document.title = 'Live · Match Day · Badminton Arena'; watch(); }
+if (!RO) { try { const t = JSON.parse(sessionStorage.getItem('bx-md-took') || 'null'); if (t) { sessionStorage.removeItem('bx-md-took'); setTimeout(() => toast(`Scoring W${t.w} Day ${t.d} on this phone now${t.nm ? `, carried on from ${t.nm}` : ''}.`), 400); } } catch (e) { /* none */ } }
 if (SCORER && canLive()) setTimeout(popKeepAlive, 1500);
 if (SCORER && canLive()) scorerKeyWorks().then((ok) => {
   if (!ok) { try { localStorage.removeItem(SKEY); } catch (e) { /* none */ } alert('Scoring on this phone was switched off because the organiser passcode changed. Use Organiser login with the new passcode. This phone can still watch.'); location.href = 'matchday.html?watch=1'; return; }
   if (window.__newScorer) toast('This phone can keep score now.');
 });
-else {
+if (!RO) {
   // after a reload, check nobody else has taken over before sending again
   if (S.live && S.stage === 'play') guard().then((ok) => { if (ok) publish(); });
   setInterval(() => { if (!document.hidden) guard(); }, 20000);

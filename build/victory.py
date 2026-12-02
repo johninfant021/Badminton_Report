@@ -62,7 +62,7 @@ def winner_html(T, P, col):
                 f'<div class="vc-back" aria-hidden="true"><span class="vc-edge"></span><span class="vc-plate"><span class="vc-weave"></span><i class="vc-emb">{EMBLEM}</i><b>CHAMPION</b></span></div>'
                 f'<div class="vc-front"><span class="vc-edge"></span>'
                 f'<span class="vc-plate"><img {pic(q)} alt="" decoding="async"><span class="vc-shade"></span><span class="vc-line"></span><span class="vc-foil"></span></span>'
-                f'{badge}<span class="vc-crown" aria-hidden="true">{CROWN}</span>'
+                f'{badge}'
                 f'<span class="vc-name"><b>{escape(q)}</b><span class="vc-stats"><span><em>{today(q)}</em>today</span><span><em>{titles.get(q, 0)}</em>titles</span></span></span></div>'
                 f'</div></div><span class="vc-burst" aria-hidden="true"></span></div><span class="vc-floor" aria-hidden="true"></span></div>')
 
@@ -565,7 +565,7 @@ function applyLive(r) {
     + `<div class="vc-thick" aria-hidden="true"></div>`
     + `<div class="vc-back" aria-hidden="true"><span class="vc-edge"></span><span class="vc-plate"><span class="vc-weave"></span><i class="vc-emb">${EMB}</i><b>CHAMPION</b></span></div>`
     + `<div class="vc-front"><span class="vc-edge"></span><span class="vc-plate"><img data-ph-portrait="${esc(q)}" alt="" decoding="async"><span class="vc-shade"></span><span class="vc-line"></span><span class="vc-foil"></span></span>`
-    + `${q === r.mvp ? `<span class="vc-badge" title="MVP of the day: ${r.past ? 'best adjusted score' : 'best points difference'} of everyone who played">MVP</span>` : ''}<span class="vc-crown" aria-hidden="true">${CRW}</span>`
+    + `${q === r.mvp ? `<span class="vc-badge" title="MVP of the day: ${r.past ? 'best adjusted score' : 'best points difference'} of everyone who played">MVP</span>` : ''}`
     + `<span class="vc-name"><b>${esc(q)}</b><span class="vc-stats"><span><em>${rec(q)}</em>today</span><span><em>${T[q] || 1}</em>titles</span></span></span></div>`
     + `</div></div><span class="vc-burst" aria-hidden="true"></span></div><span class="vc-floor" aria-hidden="true"></span></div>`;
   const mini = (q) => `<span class="vr" style="--pc:${col(q)}"><span class="vr-ph"><img data-ph-avatar="${esc(q)}" alt=""></span><span class="vr-tx"><b>${esc(q)}</b><small>${rec(q)} today</small></span></span>`;

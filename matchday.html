@@ -823,11 +823,9 @@ function evaluate(rounds, ps, from, balance) {
       else { run = 0; if (played > 0 && played < total) { rest++; if (rest >= 2) longRest++; } }
     });
   }
-  // strict balance: every match within 1 rating point comes before keeping every partner pair new
-  let over = 0; for (const r of rounds) over += Math.max(0, Math.abs(str(r.a) - str(r.b)) - 1);
   let rep = 0; part.forEach((c) => { rep += Math.max(0, c - 1); });
   let oppOver = 0; opp.forEach((c) => { oppOver += Math.max(0, c - 2); });
-  const cost = 70 * rep + 40 * run3 + 14 * longRest + 12 * oppOver + (balance ? 3 * gaps + 6 * worst + 80 * over : 0);
+  const cost = 70 * rep + 40 * run3 + 14 * longRest + 12 * oppOver + (balance ? 3 * gaps + 6 * worst : 0);
   return { cost, rep, run3, maxRun, longRest, oppOver, meanGap: rounds.length ? gaps / rounds.length : 0, worst };
 }
 
@@ -849,7 +847,7 @@ function attempt(ps, R, from, tgt, balance) {
     for (const [a, b] of [[[p, q], [u, v]], [[p, u], [q, v]], [[p, v], [q, u]]]) {
       let c = 70 * ((part.get(pk(...a)) || 0) + (part.get(pk(...b)) || 0));
       for (const x of a) for (const y of b) { const o = opp.get(pk(x, y)) || 0; c += o >= 2 ? 12 * (o - 1) : o; }
-      if (balance) { const g = Math.abs(str(a) - str(b)); c += 3.5 * g + 60 * Math.max(0, g - 1); }
+      if (balance) c += 3.5 * Math.abs(str(a) - str(b));
       c += Math.random() * 0.6;
       if (c < bc) { bc = c; best = Math.random() < 0.5 ? [a, b] : [b, a]; }
     }
@@ -878,6 +876,114 @@ function search(ps, R, from, base, cap, extra, balance, ms = 380) {
     if (!best || ev.cost < best.ev.cost) best = { rounds, ev, tgt };
   }
   return best;
+}
+
+// Exact draw, used for the day's schedule. Priorities, in order:
+//   1. no partner pair twice (a pair repeats only when there are too few pairs for the matches asked for),
+//   2. teams as even as the ratings allow: the smallest widest gap, then the smallest total gap,
+//   3. then rests: nobody three in a row if it can be helped, rests spread out (scored by evaluate()).
+// It lists every possible match, picks sets of matches that meet the counts by backtracking (closest
+// matches first, ties in random order so each draw differs), then puts each set into round order.
+function orderRounds(set, ps, R, from) {
+  const left = set.slice(), rounds = [], run = {}, rest = {}, rem = {};
+  ps.forEach((n) => { run[n] = 0; rest[n] = 0; rem[n] = 0; });
+  set.forEach((m) => m.a.concat(m.b).forEach((n) => { rem[n]++; }));
+  for (let r = 1; r <= R; r++) {
+    const togo = R - r + 1;
+    let bi = -1, bs = -Infinity;
+    left.forEach((m, i) => {
+      const four = m.a.concat(m.b);
+      if (four.some((n) => from[n] > r)) return;
+      let sc = Math.random() * 1.5;
+      for (const n of four) sc += (run[n] >= 2 ? -8 : run[n] === 1 ? -0.8 : 0) + 0.9 * rest[n] + 4 * rem[n] / togo;
+      // anyone who must play every round left has to be in this one
+      for (const n of ps) if (from[n] <= r && rem[n] >= togo && !four.includes(n)) sc -= 1000;
+      if (sc > bs) { bs = sc; bi = i; }
+    });
+    if (bi < 0) return null;
+    const m = left.splice(bi, 1)[0], four = m.a.concat(m.b);
+    rounds.push(Math.random() < 0.5 ? { a: m.a, b: m.b } : { a: m.b, b: m.a });
+    for (const n of ps) {
+      if (from[n] > r) continue;
+      if (four.includes(n)) { run[n]++; rest[n] = 0; rem[n]--; } else { run[n] = 0; rest[n]++; }
+    }
+  }
+  return rounds;
+}
+
+function exactDraw(ps, R, from, base, cap, balance, ms = 1200) {
+  const t0 = performance.now();
+  const up = Object.fromEntries(ps.map((n) => [n, base[n] < cap[n] ? base[n] + 1 : base[n]]));
+  const pairs = [];
+  for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) pairs.push([ps[i], ps[j]]);
+  const all = [];
+  for (let i = 0; i < pairs.length; i++) for (let j = i + 1; j < pairs.length; j++) {
+    const a = pairs[i], b = pairs[j];
+    if (a.some((x) => b.includes(x))) continue;
+    all.push({ a, b, g: Math.abs(str(a) - str(b)), ka: pk(...a), kb: pk(...b) });
+  }
+  const gaps = balance ? [...new Set(all.map((m) => m.g))].sort((x, y) => x - y) : [Infinity];
+  const LIMIT = 30000, npairs = pairs.length;
+  // repeats allowed: none, unless there are fewer different pairs than the matches need; then as few as possible
+  const minRep = Math.max(0, 2 * R - npairs);
+  for (let budget = minRep; budget <= minRep + 4; budget++) {
+    const maxUse = budget ? (2 * npairs >= 2 * R ? 2 : 3) : 1;
+    // when every pair has to play, the gap can't be smaller than the closest match the hardest pair can get
+    const lb = 2 * R - budget >= npairs ? Math.max(...pairs.map((q) => Math.min(...all.filter((m) => m.ka === pk(...q) || m.kb === pk(...q)).map((m) => m.g)))) : 0;
+    for (const G of gaps) {
+      if (G < lb) continue;
+      const cand = all.filter((m) => m.g <= G);
+      const sets = [];
+      let misses = 0;
+      for (let pass = 0; pass < 40 && sets.length < 60 && misses < 3 && performance.now() - t0 < ms; pass++) {
+        const order = shuffle(cand.slice()).sort((x, y) => x.g - y.g);   // closest first; the sort keeps the random order of ties
+        const cnt = Object.fromEntries(ps.map((n) => [n, 0])), use = new Map(), pick = [], inSet = new Set();
+        let nodes = 0, found = 0, reps = 0;
+        const again = (m) => ((use.get(m.ka) || 0) > 0) + ((use.get(m.kb) || 0) > 0);
+        const fits = (m) => !inSet.has(m) && (use.get(m.ka) || 0) < maxUse && (use.get(m.kb) || 0) < maxUse && reps + again(m) <= budget && !m.a.concat(m.b).some((n) => cnt[n] >= up[n]);
+        const go = () => {
+          if (++nodes > LIMIT || found >= 3) return;
+          if ((nodes & 511) === 0 && performance.now() - t0 > ms) { nodes = LIMIT + 1; return; }
+          const togo = R - pick.length;
+          if (!togo) { sets.push(pick.slice()); found++; return; }
+          if (sum(ps.map((n) => Math.max(0, base[n] - cnt[n]))) > 4 * togo) return;
+          const open = order.filter(fits);
+          if (open.length < togo) return;
+          // the player who still needs matches and has the fewest ways to get them is placed first
+          let who = null, opts = null;
+          for (const n of ps) {
+            const need = base[n] - cnt[n]; if (need <= 0) continue;
+            const o = open.filter((m) => m.a.includes(n) || m.b.includes(n));
+            if (o.length < need) return;
+            if (!opts || o.length < opts.length) { who = n; opts = o; }
+          }
+          if (!who) opts = open;   // everyone has their matches: the rest are the extra ones
+          for (const m of opts) {
+            const four = m.a.concat(m.b), rr = again(m);
+            reps += rr; four.forEach((n) => { cnt[n]++; }); use.set(m.ka, (use.get(m.ka) || 0) + 1); use.set(m.kb, (use.get(m.kb) || 0) + 1); pick.push(m); inSet.add(m);
+            go();
+            reps -= rr; pick.pop(); inSet.delete(m); four.forEach((n) => { cnt[n]--; }); use.set(m.ka, use.get(m.ka) - 1); use.set(m.kb, use.get(m.kb) - 1);
+            if (nodes > LIMIT || found >= 3) return;
+          }
+        };
+        go();
+        if (!found && nodes <= LIMIT) break;   // searched every set at this gap: none fits, so try a wider gap
+        if (!found) misses++;
+      }
+      let best = null;
+      for (const set of sets) for (let k = 0; k < 25; k++) {
+        const rounds = orderRounds(set, ps, R, from); if (!rounds) continue;
+        const ev = evaluate(rounds, ps, from, balance);
+        if (!best || ev.cost < best.ev.cost) {
+          const tgt = Object.fromEntries(ps.map((n) => [n, 0])); rounds.forEach((r) => r.a.concat(r.b).forEach((n) => { tgt[n]++; }));
+          best = { rounds, ev, tgt };
+        }
+      }
+      if (best) return best;
+      if (performance.now() - t0 >= ms) return null;
+    }
+  }
+  return null;
 }
 
 /* ------------------------------------------------------------------ knockout */
@@ -1030,7 +1136,7 @@ function renderSetup() {
       <label class="md-f"><span>Date</span><input class="md-in" type="date" data-k="date" value="${esc(S.date)}"></label>
       <label class="md-f"><span>Game to</span><select class="md-in" data-k="target">${[21, 15, 11].map((t) => `<option value="${t}"${S.target === t ? ' selected' : ''}>${t} points</option>`).join('')}</select></label>
     </div>
-    <p class="md-note">Last day on the site: ${esc(CFG.last)}. Teams are balanced on each player's rating (★), ${esc(CFG.rateFrom || 'worked out automatically')} from the season and the last day's performance: at most one step up or down a day. With balancing on, every match is kept within 1 rating point; a pair partners twice only when there is no other way.</p></section>
+    <p class="md-note">Last day on the site: ${esc(CFG.last)}. Teams are balanced on each player's rating (★), ${esc(CFG.rateFrom || 'worked out automatically')} from the season and the last day's performance: at most one step up or down a day. Nobody gets the same partner twice, and with balancing on every match is as close on ratings as the draw allows.</p></section>
   <section class="md-card"><h2>Who's playing today? <small>${N} of ${ORDER.length}</small></h2>
     <div class="md-pl">${CFG.players.map((p) => {
       const a = S.avail[p.n];
@@ -1091,7 +1197,7 @@ function renderDraft() {
   const counts = d.ps.map((n) => `${esc(n)} ${d.tgt[n]}`).join(' · ');
   return `<section class="md-card" id="md-draft"><h2>Schedule <small>${d.rounds.length} rounds</small></h2>
     <div class="md-stats">
-      <span class="md-stat ${ev.rep ? (d.balance && ev.worst <= 1 ? '' : 'bad') : 'ok'}" title="With balanced teams on, a pair can partner twice when that is the only way to keep every match within 1 rating point">Partner repeats <b>${ev.rep}</b></span>
+      <span class="md-stat ${ev.rep ? 'bad' : 'ok'}">Partner repeats <b>${ev.rep}</b></span>
       <span class="md-stat ${ev.maxRun > 2 ? 'bad' : 'ok'}">Most in a row <b>${ev.maxRun}</b></span>
       <span class="md-stat ${ev.longRest ? 'bad' : 'ok'}">Double rests <b>${ev.longRest}</b></span>
       ${d.balance ? `<span class="md-stat ${ev.worst <= 1 ? 'ok' : ''}">Avg rating gap <b>${ev.meanGap.toFixed(1)}</b></span><span class="md-stat ${ev.worst <= 1 ? 'ok' : 'bad'}">Widest gap <b>${ev.worst}</b></span>` : ''}
@@ -1365,7 +1471,7 @@ app.addEventListener('click', (e) => {
   if (RO && act !== 'pdf' && !(act === 'takeover' && SCORER)) return;
   if (act === 'draw') {
     const sh = shape(); if (sh.err) return;
-    const best = search(sh.ps, sh.R, sh.from, sh.base, sh.cap, sh.extra, S.balance);
+    const best = exactDraw(sh.ps, sh.R, sh.from, sh.base, sh.cap, S.balance) || search(sh.ps, sh.R, sh.from, sh.base, sh.cap, sh.extra, S.balance);
     if (!best) { toast('No schedule fits those settings: try fewer matches or move a late start earlier.'); return; }
     S.draft = { rounds: best.rounds, ev: best.ev, tgt: best.tgt, ps: sh.ps, from: sh.from, balance: S.balance };
     save(); renderSetup(); $('#md-draft')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return;

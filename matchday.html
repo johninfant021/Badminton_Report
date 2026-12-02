@@ -466,7 +466,7 @@ let S = RO ? Object.assign(blank(), { stage: 'wait' }) : load();
 // a random id for this phone, so a scorer can tell its own updates from another phone's
 const DEV = (() => { try { let d = localStorage.getItem('bx-md-dev'); if (!d) { d = Math.random().toString(36).slice(2, 10); localStorage.setItem('bx-md-dev', d); } return d; } catch (e) { return 'tmp' + Math.random().toString(36).slice(2, 8); } })();
 const goLiveState = () => ({ t: CFG.live.t, k: CFG.live.k, since: Date.now() });
-const save = () => { if (RO) return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode: keeps working for this visit */ } schedulePublish(); };
+const save = () => { if (RO) return; if (!S.live && fol && S.stage === 'play') takeOver(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode: keeps working for this visit */ } schedulePublish(); };
 const history = () => { try { return JSON.parse(localStorage.getItem(HKEY)) || []; } catch (e) { return []; } };
 const dayLabel = (s = S) => `W${s.week} Day ${s.dayNo}`;
 const toast = (msg) => { document.querySelector('.md-toast')?.remove(); const t = document.createElement('div'); t.className = 'md-toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); };
@@ -536,6 +536,86 @@ async function latestLive() {
 }
 const clock = (ms) => new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
+// ---- more than one organiser device. One device sends the live scores at a time; the others FOLLOW them
+// (their copy of the day updates as scores come in). Entering a score on a following device makes it the
+// sender: its new scores go on top of the latest live ones, so nothing entered on the other device is lost.
+// S.synced = each match as last sent or received, so a device can tell which scores are its own new ones.
+let fol = null;          // following: { es, ts, nm, take }
+let tsFloor = 0;         // newest update time seen: this device's updates are always stamped after it,
+const noteTs = (t) => { if (t > tsFloor) tsFloor = t; };   // so phones whose clocks differ never look older
+const DAYF = ['week', 'dayNo', 'date', 'target', 'elims', 'avail', 'qual', 'ko', 'rate'];
+const dayFrom = (dst, src) => { DAYF.forEach((f) => { if (f in src) dst[f] = src[f]; }); return dst; };
+function matchIds(s) {
+  const o = {};
+  (s.qual || []).forEach((m, i) => { o['q' + i] = m; });
+  if (s.ko) { (s.ko.elim || []).forEach((m, i) => { o['e' + i] = m; }); if (s.ko.final) o.f = s.ko.final; }
+  return o;
+}
+const scoreKey = (m) => `${m.a.join('+')}|${m.b.join('+')}|${m.sa ?? ''}-${m.sb ?? ''}`;
+const snap = (s) => Object.fromEntries(Object.entries(matchIds(s)).map(([k, m]) => [k, scoreKey(m)]));
+// this device's own scores not yet sent (a day saved before this was tracked: only scores the live day lacks)
+function edits(s, live) {
+  const L = matchIds(s);
+  if (s.synced) return Object.keys(L).filter((k) => s.synced[k] !== scoreKey(L[k]));
+  const R = live ? matchIds(live) : {};
+  return Object.keys(L).filter((k) => (L[k].sa != null || L[k].sb != null) && R[k] && R[k].sa == null && R[k].sb == null);
+}
+// the live day with this device's unsent scores on top
+function mergeInto(live, local) {
+  const ids = edits(local, live);
+  if (!ids.length) return live;
+  if (!live.ko && local.ko) live.ko = JSON.parse(JSON.stringify(local.ko));
+  const L = matchIds(local), R = matchIds(live);
+  for (const k of ids) {
+    const a = L[k], b = R[k];
+    if (a && b && a.a.join() === b.a.join() && a.b.join() === b.b.join()) { b.sa = a.sa; b.sb = a.sb; }
+  }
+  return live;
+}
+const keepLocal = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode */ } };
+function stopFollow() { if (fol && fol.es) { try { fol.es.close(); } catch (e) { /* closed */ } } fol = null; }
+// a score entered here while following: this device sends from now on
+function takeOver() {
+  const nm = fol && fol.nm;
+  stopFollow();
+  S.live = Object.assign(goLiveState(), { since: tsFloor || Date.now() });
+  takenMsg = ''; takenOff = false;
+  toast(`This ${/Mobi|Android/i.test(navigator.userAgent) ? 'phone' : 'device'} is sending the live scores now${nm ? ` (was ${nm})` : ''}.`);
+}
+function follow() {
+  if (RO || fol || S.live || S.stage !== 'play' || !SCORER || !canLive()) return;
+  const f = fol = { es: null, ts: 0, nm: '' };
+  f.take = (o) => {
+    if (fol !== f || !o || o.v !== 1 || o.src === DEV || o.ts <= f.ts || hidden(o)) return;
+    f.ts = o.ts; noteTs(o.ts);
+    if (o.off) { stopFollow(); liveUI(); return; }
+    const st = unpack(o);
+    if (st.stage !== 'play' || st.week !== S.week || st.dayNo !== S.dayNo || S.live) return;
+    f.nm = o.nm || '';
+    // keep the cursor where it was if a score is being typed when the update comes in
+    const a = document.activeElement, at = a && a.dataset && a.dataset.m ? [a.dataset.m, a.dataset.s] : null;
+    const y = scrollY;
+    dayFrom(S, mergeInto(st, S)); S.synced = snap(st);
+    keepLocal(); render(); scrollTo(0, y);
+    if (at) app.querySelector(`input[data-m="${at[0]}"][data-s="${at[1]}"]`)?.focus({ preventScroll: true });
+    if (edits(S).length) save();   // scores entered here that the live day lacks: send them
+  };
+  latestLive().then((l) => { if (l) f.take(l.o); }).catch(() => { /* offline */ });
+  const connect = () => {
+    if (fol !== f) return;
+    try { if (f.es) f.es.close(); } catch (e) { /* closed */ }
+    f.es = new EventSource(`${LIVE_HOST}/${LIVE_T}/sse`);
+    f.es.onmessage = (ev) => { try { const m = JSON.parse(ev.data); if (m.event === 'message') readMsg(m.message).then((o) => f.take(o)).catch(() => {}); } catch (e) { /* keepalive */ } };
+  };
+  connect();
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden || fol !== f) return;
+    latestLive().then((l) => { if (l) f.take(l.o); }).catch(() => {});
+    if (!f.es || f.es.readyState === 2) connect();
+  });
+  liveUI();
+}
+
 // ---- scorer side: if another phone has taken over the live scores, stop sending so the two never fight
 let takenMsg = '';
 let takenOff = false;
@@ -543,13 +623,25 @@ async function guard() {
   if (RO || !S.live || S.live.t !== CFG.live.t || !canLive()) return true;
   try {
     const l = await latestLive();
+    if (l) noteTs(l.o.ts);
     if (l && l.o.src && l.o.src !== DEV && l.o.ts > (S.live.since || 0)) {
-      S.live = null; save();
+      const st = l.o.off ? null : unpack(l.o);
+      const same = st && st.stage === 'play' && st.week === S.week && st.dayNo === S.dayNo;
+      if (same && edits(S, st).length) {
+        // another device sent after this one, but this one has scores it hasn't: carry on from its latest with ours on top
+        const y = scrollY;
+        dayFrom(S, mergeInto(st, S)); S.synced = snap(st); S.live.since = l.o.ts;
+        keepLocal(); render(); scrollTo(0, y);
+        return true;
+      }
+      S.live = null; keepLocal();
       takenOff = !!l.o.off;
       takenMsg = l.o.off
         ? `Live was ended for everyone${l.o.nm ? ` on ${l.o.nm}` : ' from another phone'} at ${clock(l.o.ts)}. This phone has stopped sending; its scores are still here.`
-        : `${l.o.nm || 'Another phone'} took over the live scores at ${clock(l.o.ts)} (W${l.o.w} Day ${l.o.d}). This phone has stopped sending, so it won't overwrite them.`;
-      liveUI(); toast(l.o.off ? 'Live was ended for everyone.' : 'Another phone is keeping the live score now.');
+        : same ? '' : `${l.o.nm || 'Another phone'} took over the live scores at ${clock(l.o.ts)} (W${l.o.w} Day ${l.o.d}). This phone has stopped sending, so it won't overwrite them.`;
+      if (same) { follow(); fol && fol.take(l.o); toast(`${l.o.nm || 'Another device'} is sending the live scores. This one follows them: enter a score here to carry on from here.`); }
+      else toast(l.o.off ? 'Live was ended for everyone.' : 'Another phone is keeping the live score now.');
+      liveUI();
       return false;
     }
   } catch (e) { /* offline: carry on */ }
@@ -574,11 +666,14 @@ async function publish() {
   pubBusy = true;
   if (S.live.t === CFG.live.t && !(await guard())) { pubBusy = false; return; }
   try {
-    const body = await signed(await seal(pack(S), CFG.live.k));
+    const o = pack(S), sent = snap(S);
+    o.ts = Math.max(o.ts, tsFloor + 1, (S.live.since || 0) + 1); noteTs(o.ts);
+    const body = await signed(await seal(o, CFG.live.k));
     // the tag is the one thing the site's LIVE button can read without the key: playing, or finished
     const r = await fetch(`${LIVE_HOST}/${S.live.t}?tags=${champion() ? 'done' : 'playing'}`, { method: 'POST', body });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     lastSent = Date.now(); liveErr = ''; countSent();
+    S.synced = sent; keepLocal();
   } catch (e) {
     liveErr = 'The last update did not go out (no connection?). Trying again…';
     clearTimeout(pubT); pubT = setTimeout(publish, 8000);
@@ -596,7 +691,8 @@ async function endLive(topic = CFG.live.t) {
   if (!SCORER || !canLive()) return false;
   clearTimeout(pubT);
   try {
-    const body = await signed(await seal({ v: 1, ts: Date.now(), src: DEV, nm: PHONE, off: 1 }, CFG.live.k));
+    const ts = Math.max(Date.now(), tsFloor + 1); noteTs(ts);
+    const body = await signed(await seal({ v: 1, ts, src: DEV, nm: PHONE, off: 1 }, CFG.live.k));
     const r = await fetch(`${LIVE_HOST}/${topic}?tags=off`, { method: 'POST', body });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     countSent(); return true;
@@ -619,7 +715,9 @@ async function goLive() {
 function liveUI() {
   const box = document.getElementById('md-live'); if (!box || RO) return;
   const when = lastSent ? new Date(lastSent).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '';
-  box.innerHTML = !S.live
+  box.innerHTML = !S.live && fol
+    ? `<section class="md-card md-lc"><h2>Live for everyone</h2><div class="md-liveline"><span class="md-dot"></span><b>FOLLOWING</b><span>Scores entered on <b style="color:inherit;letter-spacing:0;font:inherit;font-weight:700">${esc(fol.nm || 'the other device')}</b> show here as they come in. Enter a score here and this ${/Mobi|Android/i.test(navigator.userAgent) ? 'phone' : 'device'} sends the live scores from then on.</span></div></section>`
+    : !S.live
     ? (takenMsg
       ? `<section class="md-card md-lc"><h2>Live for everyone</h2><div class="md-err" style="margin-top:0">${esc(takenMsg)}</div>
          <p class="md-note">${takenOff ? 'To show this day again, go live: everyone sees this phone\'s scores.' : 'If that was a mistake, take it back: this phone\'s scores become the live ones again.'}</p>
@@ -1191,7 +1289,8 @@ async function liveElsewhere() {
 // put a live day on this phone as its own, ready to score: the other device sees the newer update and stops sending
 function adoptLive(o) {
   // 'since' after the update it carries on from, even if the other device's clock runs ahead of this one
-  const st = Object.assign(blank(), unpack(o), { stage: 'play', draft: null, live: Object.assign(goLiveState(), { since: Math.max(Date.now(), (o.ts || 0) + 1) }) });
+  const st = Object.assign(blank(), unpack(o), { stage: 'play', draft: null, live: Object.assign(goLiveState(), { since: o.ts || Date.now() }) });
+  st.synced = snap(st);
   localStorage.setItem(KEY, JSON.stringify(st));
   try { sessionStorage.setItem('bx-md-took', JSON.stringify({ w: st.week, d: st.dayNo, nm: o.nm || '' })); } catch (e) { /* private mode */ }
 }
@@ -1203,8 +1302,9 @@ let elsewhere = null;
 function watchBanner() {
   if (RO || !canLive()) return;
   // an organiser phone that is not sending: offer to carry on the live day here, in one tap
-  if (SCORER && !S.live) liveElsewhere().then((l) => {
+  if (SCORER && !S.live && !fol) liveElsewhere().then((l) => {
     const box = document.getElementById('md-watch'); elsewhere = l; if (!box || !l) return;
+    if (S.stage === 'play' && l.o.w === S.week && l.o.d === S.dayNo) { follow(); return; }
     const o = l.o;
     box.innerHTML = `<div class="md-watchrow md-adopt"><div class="md-watch"><span class="md-dot"></span><b>LIVE NOW</b><span>W${o.w} Day ${o.d} is being scored${o.nm ? ` on ${esc(o.nm)}` : ''}. Carry on scoring it on this ${/Mobi|Android/i.test(navigator.userAgent) ? 'phone' : 'device'}?</span></div>`
       + '<button type="button" class="md-btn go" data-act="adopt">Continue scoring here</button><a class="md-btn" href="matchday.html?watch=1">Watch</a></div>';
@@ -1554,7 +1654,8 @@ app.addEventListener('click', (e) => {
     let mine = null; try { mine = JSON.parse(localStorage.getItem(KEY)); } catch (err) { /* none */ }
     const extra = mine && mine.stage === 'play' && mine.qual && mine.qual.length && !(mine.week === S.week && mine.dayNo === S.dayNo) ? ` The day already on this phone (W${mine.week} Day ${mine.dayNo}) will be replaced.` : '';
     if (!confirm(`Keep score on this phone from now on? You carry on from exactly where the live scores are, and the other phone stops sending.${extra}`)) return;
-    const st = Object.assign(blank(), S, { stage: 'play', draft: null, live: goLiveState() });
+    const st = Object.assign(blank(), S, { stage: 'play', draft: null, live: Object.assign(goLiveState(), { since: lastTs || Date.now() }) });
+    st.synced = snap(st);
     try { localStorage.setItem(KEY, JSON.stringify(st)); sessionStorage.setItem('bx-md-took', JSON.stringify({ w: st.week, d: st.dayNo, nm: scorerName })); } catch (err) { toast('This browser cannot save (private mode?). Use a normal window.'); return; }
     location.href = 'matchday.html';
     return;
@@ -1778,6 +1879,7 @@ if (SCORER && canLive()) scorerKeyWorks().then((ok) => {
   if (!ok) { try { localStorage.removeItem(SKEY); } catch (e) { /* none */ } alert('Scoring on this phone was switched off because the organiser passcode changed. Use Organiser login with the new passcode. This phone can still watch.'); location.href = 'matchday.html?watch=1'; return; }
   if (window.__newScorer) toast('This phone can keep score now.');
 });
+if (!RO && !S.live && S.stage === 'play') follow();
 if (!RO) {
   // after a reload, check nobody else has taken over before sending again
   if (S.live && S.stage === 'play') guard().then((ok) => { if (ok) publish(); });

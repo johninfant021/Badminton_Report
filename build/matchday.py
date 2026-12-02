@@ -3,8 +3,8 @@
 1. Setup: who is available (and from which round), matches per player, eliminator matches, game length.
 2. Schedule: one court, doubles rounds. A randomised search picks the fairest draw it can find:
    everyone gets their number of matches, partners differ, nobody plays three in a row if it can be
-   helped, rests are spread, and (optionally) teams are matched on today's 1-5 ratings (worked out
-   automatically from the season and the previous day's performance). The day's draw is exact (exactDraw):
+   helped, rests are spread, and (optionally) teams are matched on 1-5 ratings (the workbook's Rating
+   history: each player's rating on the last day they played). The day's draw is exact (exactDraw):
    no partner pair twice, then the closest teams the ratings allow, then the rests.
 3. Scores: typed in per game and kept in this browser (localStorage), standings update live.
 4. Knockout, following the formats used in the workbook:
@@ -659,9 +659,9 @@ MD_JS = r"""
 const CFG = JSON.parse(document.getElementById('md-cfg').textContent);
 const KEY = 'bx-matchday-v1', HKEY = 'bx-matchday-history-v1';
 const ORDER = CFG.players.map((p) => p.n);
-// pairing strength: the 1-5 rating for this day (from the workbook, set after the previous day; the organiser can change it)
+// pairing strength: the 1-5 rating from the workbook's Rating history (the last day each player played)
 const BASE_RATE = Object.fromEntries(CFG.players.map((p) => [p.n, p.r]));
-const RATE = (n) => BASE_RATE[n] || 3;   // automatic: set after every day from performance (see matchday.next_ratings)
+const RATE = (n) => BASE_RATE[n] || 3;   // see matchday.next_ratings
 const app = document.getElementById('md-app');
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1317,7 +1317,7 @@ const champion = () => (S.ko && S.ko.final && scored(S.ko.final) ? winner(S.ko.f
 function rateTag(p) {
   const r = RATE(p.n), mv = p.last ? p.r - p.last : 0;
   const arrow = mv > 0 ? `<i class="up">▲ from ${p.last}</i>` : mv < 0 ? `<i class="dn">▼ from ${p.last}</i>` : '';
-  return `<span class="md-star" title="Rating ${r} of 5, set automatically from the season and the last day">${'★'.repeat(r)}<s>${'★'.repeat(5 - r)}</s></span>${arrow}`;
+  return `<span class="md-star" title="Rating ${r} of 5 for this day: ${esc(CFG.rateFrom || '')}">${'★'.repeat(r)}<s>${'★'.repeat(5 - r)}</s></span>${arrow}`;
 }
 // ---- organiser: the site's winner pop-up (latest / a chosen day / off), signed and sent on its own channel ----
 const POPKEY = 'bx-md-pop';
@@ -1401,7 +1401,7 @@ function renderSetup() {
       <label class="md-f"><span>Date</span><input class="md-in" type="date" data-k="date" value="${esc(S.date)}"></label>
       <label class="md-f"><span>Game to</span><select class="md-in" data-k="target">${[21, 15, 11].map((t) => `<option value="${t}"${S.target === t ? ' selected' : ''}>${t} points</option>`).join('')}</select></label>
     </div>
-    <p class="md-note">Last day on the site: ${esc(CFG.last)}. Teams are balanced on each player's rating (★), ${esc(CFG.rateFrom || 'worked out automatically')} from the season and the last day's performance: at most one step up or down a day. Nobody gets the same partner twice, and with balancing on every match is as close on ratings as the draw allows.</p></section>
+    <p class="md-note">Last day on the site: ${esc(CFG.last)}. Teams are balanced on each player's rating (★), taken from ${esc(CFG.rateFrom || 'the workbook')}. Nobody gets the same partner twice, and with balancing on every match is as close on ratings as the draw allows.</p></section>
   <section class="md-card"><h2>Who's playing today? <small>${N} of ${ORDER.length}</small></h2>
     <div class="md-pl">${CFG.players.map((p) => {
       const a = S.avail[p.n];
@@ -2050,35 +2050,22 @@ def _next_day(last):
     return dict(week=1, day=1)
 
 
-# Automatic ratings for the next day (1-5), from performance:
-#   level = season strength (adjusted points per match, partners and opponents taken out, as of the last day)
-#           + a quarter of the player's adjusted score on the last day (0 if they did not play it),
-#           put into bands at -2.3 / -0.8 / +0.8 / +2.5;
-#   a rating moves at most one step a day, from the rating the player last played with, towards that level.
-# Checked against the workbook's own ratings: it agrees with 82% of its 204 past day-to-day moves (72% if ratings
-# never changed), and gives exactly the workbook's ratings for the day after W11 D1.
-RATE_CUTS = (-2.3, -0.8, 0.8, 2.5)
-RATE_DAY_WEIGHT = 0.25
-
-
+# Ratings for the day's fixtures (1-5): the workbook's own Rating history, as on the Season tab. Each player
+# gets the rating they had on the last day they played (W11 D2 for everyone who played it), so the site and
+# the workbook always show the same number. A player with no rating yet counts as 3.
 def next_ratings(names):
-    """Returns (ratings for the next day, rating each player last played with, a one-line note)."""
+    """Returns (ratings for the fixtures, the same ratings as 'last played with', a one-line note)."""
     T = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tables.json'), encoding='utf-8'))
     days = []
     for r in T['daily']:
         if r['day'] not in days: days.append(r['day'])
     by = {(r['player'], r['day']): r for r in T['daily']}
     last_day = days[-1]
-    band = lambda v: 1 + sum(v >= c for c in RATE_CUTS)
-    ratings, last = {}, {}
+    ratings = {}
     for n in names:
         played = [d for d in days if (n, d) in by and by[(n, d)]['played'] and by[(n, d)]['wb_rating'] is not None]
-        r0 = by[(n, played[-1])]['wb_rating'] if played else 3
-        last[n] = r0
-        row = by.get((n, last_day), {})
-        level = band((row.get('cum_adj') or 0) + RATE_DAY_WEIGHT * ((row.get('adj') or 0) if row.get('played') else 0))
-        ratings[n] = max(1, min(5, r0 + (level > r0) - (level < r0)))
-    return ratings, last, f'worked out automatically after {last_day}'
+        ratings[n] = by[(n, played[-1])]['wb_rating'] if played else 3
+    return ratings, dict(ratings), f"the workbook's Rating history: each player's rating on the last day they played ({last_day})"
 
 
 def matchday_html(photos, estimates, last_day, icon_svg):

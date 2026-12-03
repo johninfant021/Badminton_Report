@@ -70,11 +70,18 @@ try {
 } catch (e) { /* keep the data URIs */ }
 const BY_SLUG = Object.fromEntries(Object.entries(SLUG).map(([n, s]) => [s, n]));
 const NAMES = Object.keys(PH);
+// someone with no photo yet (a new player from a live Match Day): their initials on a coloured disc
+const INITIALS = (n) => {
+  const w = String(n).trim().split(/\s+/).filter(Boolean), t = ((w[0] || '?')[0] + (w.length > 1 ? w[w.length - 1][0] : (w[0] || '').slice(1, 2))).toUpperCase();
+  let h = 0; for (const c of String(n)) h = (h * 31 + c.charCodeAt(0)) % 360;
+  const e = (x) => x.replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
+  return 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="hsl(${h},50%,28%)"/><text x="50" y="50" dy=".36em" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="38" fill="#fff">${e(t)}</text></svg>`);
+};
 const img = (name, cls, kind = 'a') => { const i = document.createElement('img'); i.className = cls; i.src = PH[name][kind]; i.alt = ''; i.decoding = 'async'; return i; };
 const once = (el) => { if (el.dataset.ph) return false; el.dataset.ph = '1'; return true; };
 function enhance() {
-  document.querySelectorAll('img[data-ph-portrait]:not([src])').forEach((i) => { const n = i.dataset.phPortrait; if (PH[n]) i.src = PH[n].p; });
-  document.querySelectorAll('img[data-ph-avatar]:not([src])').forEach((i) => { const n = i.dataset.phAvatar; if (PH[n]) i.src = PH[n].a; });
+  document.querySelectorAll('img[data-ph-portrait]:not([src])').forEach((i) => { const n = i.dataset.phPortrait; if (PH[n]) i.src = PH[n].p; else if (n) i.src = INITIALS(n); });
+  document.querySelectorAll('img[data-ph-avatar]:not([src])').forEach((i) => { const n = i.dataset.phAvatar; if (PH[n]) i.src = PH[n].a; else if (n) i.src = INITIALS(n); });
   // hero chips
   document.querySelectorAll('.bx-chip').forEach((c) => {
     const n = c.querySelector('.bx-chip-name')?.textContent; if (!PH[n] || !once(c)) return;

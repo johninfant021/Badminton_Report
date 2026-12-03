@@ -5022,11 +5022,18 @@ try {
 } catch (e) { /* keep the data URIs */ }
 const BY_SLUG = Object.fromEntries(Object.entries(SLUG).map(([n, s]) => [s, n]));
 const NAMES = Object.keys(PH);
+// someone with no photo yet (a new player from a live Match Day): their initials on a coloured disc
+const INITIALS = (n) => {
+  const w = String(n).trim().split(/\s+/).filter(Boolean), t = ((w[0] || '?')[0] + (w.length > 1 ? w[w.length - 1][0] : (w[0] || '').slice(1, 2))).toUpperCase();
+  let h = 0; for (const c of String(n)) h = (h * 31 + c.charCodeAt(0)) % 360;
+  const e = (x) => x.replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
+  return 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="hsl(${h},50%,28%)"/><text x="50" y="50" dy=".36em" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="38" fill="#fff">${e(t)}</text></svg>`);
+};
 const img = (name, cls, kind = 'a') => { const i = document.createElement('img'); i.className = cls; i.src = PH[name][kind]; i.alt = ''; i.decoding = 'async'; return i; };
 const once = (el) => { if (el.dataset.ph) return false; el.dataset.ph = '1'; return true; };
 function enhance() {
-  document.querySelectorAll('img[data-ph-portrait]:not([src])').forEach((i) => { const n = i.dataset.phPortrait; if (PH[n]) i.src = PH[n].p; });
-  document.querySelectorAll('img[data-ph-avatar]:not([src])').forEach((i) => { const n = i.dataset.phAvatar; if (PH[n]) i.src = PH[n].a; });
+  document.querySelectorAll('img[data-ph-portrait]:not([src])').forEach((i) => { const n = i.dataset.phPortrait; if (PH[n]) i.src = PH[n].p; else if (n) i.src = INITIALS(n); });
+  document.querySelectorAll('img[data-ph-avatar]:not([src])').forEach((i) => { const n = i.dataset.phAvatar; if (PH[n]) i.src = PH[n].a; else if (n) i.src = INITIALS(n); });
   // hero chips
   document.querySelectorAll('.bx-chip').forEach((c) => {
     const n = c.querySelector('.bx-chip-name')?.textContent; if (!PH[n] || !once(c)) return;
@@ -5145,7 +5152,8 @@ window.bxPopSetting = (async () => {
 const done = (r, T) => r && r[4] >= 0 && r[5] >= 0 && r[4] !== r[5] && Math.max(r[4], r[5]) >= T;
 const resultOf = (o) => {
   if (!o || o.v !== 1 || o.off || !o.k || !done(o.k.f, o.t)) return null;
-  const N = (i) => CH.roster[i], f = o.k.f;
+  // players outside the squad list (guests added on Match Day) come after it, named in o.g
+  const N = (i) => CH.roster[i] ?? ((o.g || [])[i - CH.roster.length] || [])[0], f = o.k.f;
   const A = [N(f[0]), N(f[1])], B = [N(f[2]), N(f[3])], aWon = f[4] > f[5];
   const rec = {};
   for (const r of [...(o.q || []), ...(o.k.el || []), f]) {
@@ -5310,7 +5318,7 @@ addEventListener('keydown', (e) => {
 // ---- a finished live Match Day replaces the workbook's last final (see matchday.nav_js) ----
 const P = ["Anto", "Jothi Sai", "John", "Pawan", "Dinesh", "Pratap", "Bhanu"];
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const col = (q) => `var(--series-${P.indexOf(q) + 1})`;
+const col = (q) => (P.includes(q) ? `var(--series-${P.indexOf(q) + 1})` : '#8993A4');
 const EMB = "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 21a3 3 0 0 0 3-3H9a3 3 0 0 0 3 3z\"/><path d=\"M9 18 5 4l7 3 7-3-4 14\"/><path d=\"M12 7v11\"/></svg>", CRW = "<svg viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M3 18h18l-1.6-9.5-4.6 4.1L12 5l-2.8 7.6-4.6-4.1z\"/></svg>";
 function siteTitles() {
   const t = {};

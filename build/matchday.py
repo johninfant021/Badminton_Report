@@ -215,7 +215,8 @@ window.bxPopSetting = (async () => {
 const done = (r, T) => r && r[4] >= 0 && r[5] >= 0 && r[4] !== r[5] && Math.max(r[4], r[5]) >= T;
 const resultOf = (o) => {
   if (!o || o.v !== 1 || o.off || !o.k || !done(o.k.f, o.t)) return null;
-  const N = (i) => CH.roster[i], f = o.k.f;
+  // players outside the squad list (guests added on Match Day) come after it, named in o.g
+  const N = (i) => CH.roster[i] ?? ((o.g || [])[i - CH.roster.length] || [])[0], f = o.k.f;
   const A = [N(f[0]), N(f[1])], B = [N(f[2]), N(f[3])], aWon = f[4] > f[5];
   const rec = {};
   for (const r of [...(o.q || []), ...(o.k.el || []), f]) {
@@ -374,6 +375,18 @@ main { max-width: 980px; margin: 0 auto; padding: 18px 16px 0; display: grid; ga
 .md-p:not(.on) .md-av { filter: grayscale(1); }
 .md-p select { position: relative; z-index: 2; height: 32px; padding: 0 6px; border-radius: 9px; border: 1px solid var(--line); background: #0d121b; font-size: 12.5px; }
 .md-p:not(.on) select { visibility: hidden; }
+.md-p .md-gx { position: absolute; top: 6px; left: 6px; z-index: 2; width: 26px; height: 26px; border-radius: 8px; border: 1px solid var(--line); background: #0d121b; color: var(--mut); font-size: 17px; line-height: 1; display: grid; place-items: center; cursor: pointer; }
+.md-p .md-gx:hover { color: var(--red); border-color: var(--red); }
+.md-p select.md-grt, .md-add select.md-grt { color: #FFD23F; letter-spacing: 1px; }
+.md-addt { cursor: pointer; border-style: dashed; color: var(--mut); font: inherit; opacity: 1 !important; align-content: center; min-height: 150px; }
+.md-addt:hover, .md-addt:focus-visible { border-color: var(--cyan); color: var(--fg); }
+.md-addt .md-plus { width: 52px; height: 52px; border-radius: 50%; border: 2px dashed currentColor; display: grid; place-items: center; font-size: 28px; font-weight: 300; color: var(--cyan); }
+.md-add { opacity: 1 !important; gap: 8px; border-color: rgba(0, 217, 255, .6) !important; background: var(--card2) !important; }
+.md-add .md-in { height: 38px; width: 100%; text-align: center; }
+.md-add select { visibility: visible !important; width: 100%; }
+.md-p:not(.on) select.md-grt { visibility: visible; }
+.md-addb { display: flex; gap: 6px; width: 100%; }
+.md-addb .md-btn { flex: 1; min-width: 0; padding: 0 8px; height: 36px; }
 .md-av { display: block; border-radius: 50%; object-fit: cover; background: #1c2433; border: 2px solid rgba(255, 255, 255, .12); flex: none; }
 /* steppers / segmented */
 .md-step { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 12px; background: var(--card2); overflow: hidden; height: 46px; }
@@ -659,20 +672,38 @@ MD_JS = r"""
 const CFG = JSON.parse(document.getElementById('md-cfg').textContent);
 const KEY = 'bx-matchday-v1', HKEY = 'bx-matchday-history-v1';
 const ORDER = CFG.players.map((p) => p.n);
+// guest players: new people added on Match Day who are not in the workbook yet. Kept in the day as
+// S.guests = [{ n: name, r: rating 1-5 }]; they play, score and show live like everyone else, but the site's
+// stats only count them once they are added to the workbook.
+const squad = (s = S) => (s && s.guests && s.guests.length ? ORDER.concat(s.guests.map((g) => g.n)) : ORDER);
+const guestOf = (n, s = S) => ((s && s.guests) || []).find((g) => g.n === n);
 // pairing strength: the 1-5 rating from the workbook's Rating history (the last day each player played)
 const BASE_RATE = Object.fromEntries(CFG.players.map((p) => [p.n, p.r]));
-const RATE = (n) => BASE_RATE[n] || 3;   // see matchday.next_ratings
+const RATE = (n) => BASE_RATE[n] || (guestOf(n) || {}).r || 3;   // see matchday.next_ratings
+const GUEST_MAX = 20;
+let addOpen = false;   // the "Add player" form is open
 const app = document.getElementById('md-app');
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const sum = (a) => a.reduce((x, y) => x + y, 0);
 const pk = (x, y) => (x < y ? x + '|' + y : y + '|' + x);
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const av = (n) => `<img class="md-av" src="${CFG.photos[n] || ''}" alt="">`;
+// a player with no photo yet (a guest): their initials on a coloured disc
+const INI = {};
+function initialsPic(n) {
+  if (INI[n]) return INI[n];
+  const w = String(n).trim().split(/\s+/).filter(Boolean);
+  const t = ((w[0] || '?')[0] + (w.length > 1 ? w[w.length - 1][0] : (w[0] || '').slice(1, 2))).toUpperCase();
+  let h = 0; for (const c of String(n)) h = (h * 31 + c.charCodeAt(0)) % 360;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${h},55%,34%)"/><stop offset="1" stop-color="hsl(${(h + 40) % 360},60%,18%)"/></linearGradient></defs><rect width="100" height="100" fill="url(#g)"/><text x="50" y="50" dy=".36em" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="38" fill="#fff">${esc(t)}</text></svg>`;
+  return (INI[n] = 'data:image/svg+xml,' + encodeURIComponent(svg));
+}
+const PIC = (n) => CFG.photos[n] || initialsPic(n);
+const av = (n) => `<img class="md-av" src="${PIC(n)}" alt="">`;
 const avs = (t) => `<span class="md-avs">${t.map(av).join('')}</span>`;
 const tname = (t) => t.join(' + ');
 // holo player card: frame with a light running round it, the player's card photo, name plate
-const CARDIMG = (n) => (CFG.cards && CFG.cards[n]) || CFG.photos[n] || '';
+const CARDIMG = (n) => (CFG.cards && CFG.cards[n]) || PIC(n);
 const pcard = (n, o = {}) => `<div class="pk ${o.cls || ''}" style="${o.d != null ? `--d:${o.d}ms` : ''}"><div class="pk-ring"></div><div class="pk-in"><img src="${CARDIMG(n)}" alt="${esc(n)}" decoding="async"><i class="pk-sheen"></i>${o.badge ? `<b class="pk-badge">${o.badge}</b>` : ''}<div class="pk-plate"><span class="pk-nm">${esc(n)}</span>${o.sub ? `<span class="pk-sub">${o.sub}</span>` : ''}</div></div></div>`;
 // today's record for one player, over every finished match of the day
 function dayRec(n) { let W = 0, L = 0, D = 0; for (const m of allMatches()) { if (!scored(m)) continue; const a = m.a.includes(n), b = m.b.includes(n); if (!a && !b) continue; const f = a ? m.sa : m.sb, g = a ? m.sb : m.sa; W += f > g; L += f < g; D += f - g; } return { W, L, D }; }
@@ -680,7 +711,7 @@ const recTxt = (n) => { const r = dayRec(n); return r.W + r.L ? `${r.W}–${r.L}
 // MVP of the day: best points difference over every match of the day, then most wins, then the champions
 function dayMVP() {
   const ch = champion() || [];
-  return ORDER.filter((n) => S.avail[n] && S.avail[n].on).map((n) => ({ n, ...dayRec(n) }))
+  return squad().filter((n) => S.avail[n] && S.avail[n].on).map((n) => ({ n, ...dayRec(n) }))
     .sort((x, y) => y.D - x.D || y.W - x.W || ch.includes(y.n) - ch.includes(x.n))[0];
 }
 const str = (t) => sum(t.map((n) => RATE(n)));
@@ -695,8 +726,10 @@ const ICON = {
 
 /* ------------------------------------------------------------------ state */
 const blank = () => ({ v: 1, stage: 'setup', week: CFG.next.week, dayNo: CFG.next.day, date: todayISO(), target: 21, per: 4, elims: 1, balance: true,
-  avail: Object.fromEntries(ORDER.map((n) => [n, { on: true, from: 1 }])), draft: null, qual: [], ko: null });
-const load = () => { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) { for (const n of ORDER) s.avail[n] = s.avail[n] || { on: false, from: 1 };
+  avail: Object.fromEntries(ORDER.map((n) => [n, { on: true, from: 1 }])), guests: [], draft: null, qual: [], ko: null });
+// keep guests (and tick them) when a fresh day starts from this one
+const withGuests = (s, gs) => { s.guests = (gs || []).map((g) => ({ n: g.n, r: g.r })); for (const g of s.guests) s.avail[g.n] = s.avail[g.n] || { on: true, from: 1 }; return s; };
+const load = () => { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) { for (const n of ORDER) s.avail[n] = s.avail[n] || { on: false, from: 1 }; withGuests(s, Array.isArray(s.guests) ? s.guests : []);
   // a setup saved before newer days reached the site would offer a day that is already played
   if (s.stage === 'setup' && (+s.week < CFG.next.week || (+s.week === CFG.next.week && +s.dayNo < CFG.next.day))) { s.week = CFG.next.week; s.dayNo = CFG.next.day; s.date = todayISO(); s.draft = null; }
   return s; } } catch (e) { /* fresh */ } return blank(); };
@@ -748,20 +781,27 @@ async function unseal(str, k) {
   return JSON.parse(new TextDecoder().decode(pt));
 }
 // compact form: players as their place in the fixed squad list, matches as [a1, a2, b1, b2, scoreA, scoreB]
-const RI = (n) => ROSTER.indexOf(n), RN = (i) => ROSTER[i];
-const pm = (m) => [...m.a.map(RI), ...m.b.map(RI), m.sa ?? -1, m.sb ?? -1];
-const um = (r) => ({ a: [RN(r[0]), RN(r[1])], b: [RN(r[2]), RN(r[3])], sa: r[4] < 0 ? null : r[4], sb: r[5] < 0 ? null : r[5] });
+// Players outside that list (guests) follow it in order, and their names and ratings travel in 'g'.
 function pack(s) {
+  const extra = squad(s).filter((n) => !ROSTER.includes(n));
+  const L = ROSTER.concat(extra), RI = (n) => L.indexOf(n);
+  const pm = (m) => [...m.a.map(RI), ...m.b.map(RI), m.sa ?? -1, m.sb ?? -1];
   return { v: 1, ts: Date.now(), src: DEV, nm: PHONE, st: s.stage, w: s.week, d: s.dayNo, dt: s.date, t: s.target, e: s.elims,
-    p: ROSTER.map((n) => (s.avail[n] && s.avail[n].on ? (s.avail[n].from || 1) : 0)), r: ROSTER.map((n) => (s.rate && s.rate[n]) || BASE_RATE[n] || 3), q: s.qual.map(pm),
+    p: L.map((n) => (s.avail[n] && s.avail[n].on ? (s.avail[n].from || 1) : 0)), r: L.map((n) => (s.rate && s.rate[n]) || BASE_RATE[n] || (guestOf(n, s) || {}).r || 3), q: s.qual.map(pm),
+    g: extra.length ? extra.map((n) => [n, (guestOf(n, s) || {}).r || BASE_RATE[n] || 3]) : undefined,
     k: s.ko ? { E: s.ko.E, s: s.ko.seeds.map(RI), dr: s.ko.direct.map(RI), pl: s.ko.pool.map(RI), j: s.ko.join, el: s.ko.elim.map(pm), f: s.ko.final ? pm(s.ko.final) : null, x: s.ko.finalStale ? 1 : 0 } : null };
 }
 function unpack(o) {
   const s = blank();
   Object.assign(s, { week: o.w, dayNo: o.d, date: o.dt, target: o.t, elims: o.e, stage: o.st === 'play' && o.q.length ? 'play' : 'wait' });
-  s.avail = Object.fromEntries(ROSTER.map((n, i) => [n, { on: o.p[i] > 0, from: o.p[i] || 1 }]));
+  const G = (Array.isArray(o.g) ? o.g : []).map(([n, r]) => ({ n: String(n).slice(0, GUEST_MAX), r: Math.max(1, Math.min(5, +r || 3)) }));
+  const L = ROSTER.concat(G.map((g) => g.n)), RN = (i) => L[i];
+  const um = (r) => ({ a: [RN(r[0]), RN(r[1])], b: [RN(r[2]), RN(r[3])], sa: r[4] < 0 ? null : r[4], sb: r[5] < 0 ? null : r[5] });
+  s.avail = Object.fromEntries(L.map((n, i) => [n, { on: o.p[i] > 0, from: o.p[i] || 1 }]));
+  // guests are the extra names that are not on this site's player list
+  s.guests = G.filter((g) => !ORDER.includes(g.n));
   s.qual = o.q.map(um);
-  if (o.r) s.rate = Object.fromEntries(ROSTER.map((n, i) => [n, o.r[i]]));
+  if (o.r) s.rate = Object.fromEntries(L.map((n, i) => [n, o.r[i]]));
   if (o.k) {
     const seeds = o.k.s.map(RN);
     s.ko = { E: o.k.E, seeds, direct: o.k.dr.map(RN), pool: o.k.pl.map(RN), join: o.k.j, elim: o.k.el.map(um), final: o.k.f ? um(o.k.f) : null, finalStale: !!o.k.x, text: koPlan(seeds, o.k.E, true).text };
@@ -798,7 +838,7 @@ const clock = (ms) => new Date(ms).toLocaleTimeString([], { hour: '2-digit', min
 let fol = null;          // following: { es, ts, nm, take }
 let tsFloor = 0;         // newest update time seen: this device's updates are always stamped after it,
 const noteTs = (t) => { if (t > tsFloor) tsFloor = t; };   // so phones whose clocks differ never look older
-const DAYF = ['week', 'dayNo', 'date', 'target', 'elims', 'avail', 'qual', 'ko', 'rate'];
+const DAYF = ['week', 'dayNo', 'date', 'target', 'elims', 'avail', 'guests', 'qual', 'ko', 'rate'];
 const dayFrom = (dst, src) => { DAYF.forEach((f) => { if (f in src) dst[f] = src[f]; }); return dst; };
 function matchIds(s) {
   const o = {};
@@ -1145,12 +1185,12 @@ function table(ms, players) {
     for (const [side, f, a] of [[m.a, m.sa, m.sb], [m.b, m.sb, m.sa]]) for (const n of side) { const r = t[n]; if (!r) continue; r.P++; r.W += f > a; r.F += f; r.A += a; }
   }
   return Object.values(t).map((r) => ({ ...r, D: r.F - r.A }))
-    .sort((x, y) => y.D - x.D || y.F - x.F || y.W - x.W || ORDER.indexOf(x.n) - ORDER.indexOf(y.n));
+    .sort((x, y) => y.D - x.D || y.F - x.F || y.W - x.W || squad().indexOf(x.n) - squad().indexOf(y.n));
 }
 
 /* ------------------------------------------------------------------ scheduling */
 function shape(s = S) {
-  const ps = ORDER.filter((n) => s.avail[n].on);
+  const ps = squad(s).filter((n) => s.avail[n].on);
   const from = Object.fromEntries(ps.map((n) => [n, Math.max(1, s.avail[n].from || 1)]));
   if (ps.length < 4) return { ps, err: 'Pick at least four players.' };
   let R = Math.ceil(ps.length * s.per / 4);
@@ -1370,7 +1410,7 @@ function koPlan(seeds, E, textOnly) {
 }
 function recount() {
   if (!S.ko || !S.ko.pool.length) return [];
-  const q = table(S.qual, ORDER.filter((n) => S.avail[n].on));
+  const q = table(S.qual, squad().filter((n) => S.avail[n].on));
   const e = table(S.ko.elim, S.ko.pool);
   const byN = Object.fromEntries(e.map((r) => [r.n, r]));
   return q.filter((r) => S.ko.pool.includes(r.n)).map((r) => {
@@ -1500,14 +1540,26 @@ function renderSetup() {
       <label class="md-f"><span>Game to</span><select class="md-in" data-k="target">${[21, 15, 11].map((t) => `<option value="${t}"${S.target === t ? ' selected' : ''}>${t} points</option>`).join('')}</select></label>
     </div>
     <p class="md-note">Last day on the site: ${esc(CFG.last)}. Teams are balanced on each player's rating (★), taken from ${esc(CFG.rateFrom || 'the workbook')}. Nobody gets the same partner twice, and with balancing on every match is as close on ratings as the draw allows.</p></section>
-  <section class="md-card"><h2>Who's playing today? <small>${N} of ${ORDER.length}</small></h2>
+  <section class="md-card"><h2>Who's playing today? <small>${N} of ${squad().length}</small></h2>
     <div class="md-pl">${CFG.players.map((p) => {
       const a = S.avail[p.n];
       return `<div class="md-p${a.on ? ' on' : ''}"><button type="button" class="md-tog" data-tog="${esc(p.n)}" aria-pressed="${a.on}" aria-label="${esc(p.n)} playing"></button>
         <span class="md-chk">${a.on ? '✓' : ''}</span>${av(p.n)}<b>${esc(p.n)}</b>
         <em class="md-rt">${rateTag(p)}</em>
         <select data-from="${esc(p.n)}" aria-label="${esc(p.n)} joins from">${Array.from({ length: Math.max(rounds, a.from) }, (_, i) => `<option value="${i + 1}"${a.from === i + 1 ? ' selected' : ''}>${i ? `Joins round ${i + 1}` : 'From the start'}</option>`).join('')}</select></div>`;
-    }).join('')}</div></section>
+    }).join('')}${(S.guests || []).map((g) => {
+      const a = S.avail[g.n];
+      return `<div class="md-p md-gp${a.on ? ' on' : ''}"><button type="button" class="md-tog" data-tog="${esc(g.n)}" aria-pressed="${a.on}" aria-label="${esc(g.n)} playing"></button>
+        <span class="md-chk">${a.on ? '✓' : ''}</span><button type="button" class="md-gx" data-gdel="${esc(g.n)}" aria-label="Remove ${esc(g.n)}" title="Remove">×</button>${av(g.n)}<b>${esc(g.n)}</b>
+        <em class="md-rt"><select class="md-grt" data-grate="${esc(g.n)}" aria-label="${esc(g.n)} rating">${[5, 4, 3, 2, 1].map((r) => `<option value="${r}"${g.r === r ? ' selected' : ''}>${'★'.repeat(r)}${'☆'.repeat(5 - r)}</option>`).join('')}</select><i class="ov">New player</i></em>
+        <select data-from="${esc(g.n)}" aria-label="${esc(g.n)} joins from">${Array.from({ length: Math.max(rounds, a.from) }, (_, i) => `<option value="${i + 1}"${a.from === i + 1 ? ' selected' : ''}>${i ? `Joins round ${i + 1}` : 'From the start'}</option>`).join('')}</select></div>`;
+    }).join('')}${addOpen ? `<form class="md-p md-add on" data-gform>
+        <b>Add a player</b>
+        <input class="md-in" id="md-gname" maxlength="${GUEST_MAX}" placeholder="Name" autocomplete="off" enterkeyhint="done" aria-label="New player's name">
+        <select class="md-grt" id="md-grate" aria-label="Rating"><option value="" selected disabled>Pick a rating</option>${[5, 4, 3, 2, 1].map((r) => `<option value="${r}">${'★'.repeat(r)}${'☆'.repeat(5 - r)} ${r}</option>`).join('')}</select>
+        <span class="md-addb"><button type="submit" class="md-btn go">Add</button><button type="button" class="md-btn" data-act="gcancel">Cancel</button></span></form>`
+      : `<button type="button" class="md-p md-addt" data-act="gopen"><span class="md-plus">+</span><b>Add player</b><em>Someone new today</em></button>`}</div>
+    ${(S.guests || []).length ? `<p class="md-note">New players play, score and show live like everyone else. Set their rating (★) so the teams stay balanced. They appear in the site's stats once they are added to the workbook.</p>` : ''}</section>
   <section class="md-card"><h2>Format</h2>
     <div class="md-row">
       <div class="md-f"><span>Matches each</span><div class="md-step"><button type="button" data-per="-1" aria-label="Fewer">−</button><output>${S.per}</output><button type="button" data-per="1" aria-label="More">+</button></div></div>
@@ -1622,10 +1674,10 @@ function footHTML(m) {
 const tblHTML = (rows, opts = {}) => `<div class="md-tbl-wrap"><table class="md-tbl"><thead><tr><th>#</th><th>Player</th><th>P</th><th>W</th><th>For</th><th>Agst</th><th>Diff</th>${opts.inE ? '<th>Elim</th>' : ''}</tr></thead><tbody>${rows.map((r, i) =>
   `<tr class="${(opts.top || 0) > i ? 'top' : ''}${opts.out && opts.out(r, i) ? ' out' : ''}"><td>${i + 1}</td><td class="p">${av(r.n)}${esc(r.n)}</td><td>${r.P}</td><td>${r.W}</td><td>${r.F}</td><td>${r.A}</td><td class="${r.D > 0 ? 'pos' : r.D < 0 ? 'neg' : ''}">${sg(r.D)}</td>${opts.inE ? `<td>${r.inE}</td>` : ''}</tr>`).join('')}</tbody></table></div>`;
 
-function restOf(i) { const ps = ORDER.filter((n) => S.avail[n].on); const m = S.qual[i]; return ps.filter((n) => !m.a.includes(n) && !m.b.includes(n) && (S.avail[n].from || 1) <= i + 1); }
+function restOf(i) { const ps = squad().filter((n) => S.avail[n].on); const m = S.qual[i]; return ps.filter((n) => !m.a.includes(n) && !m.b.includes(n) && (S.avail[n].from || 1) <= i + 1); }
 
 function renderDay() {
-  const ps = ORDER.filter((n) => S.avail[n].on);
+  const ps = squad().filter((n) => S.avail[n].on);
   app.innerHTML = `
   <section class="md-hero"><div class="md-kick">${RO ? (lastTs && Date.now() - lastTs > 30 * 60000 ? `Last update ${clock(lastTs)} · ` : 'Live · ') : ''}${esc(S.date)} · game to ${S.target}</div><h1>${esc(`Week ${S.week}`)} <span>Day ${esc(S.dayNo)}</span></h1>
     <p>${ps.length} players: ${esc(ps.join(', '))}.${RO && scorerName ? `<br><span class="md-by">Scores entered on <b>${esc(scorerName)}</b></span>` : ''}</p>${RO && SCORER && !champion() ? '<div class="md-btns"><button type="button" class="md-btn go" data-act="takeover">Continue scoring on this phone</button></div>' : ''}${RO ? topLogin() : ''}</section>
@@ -1647,7 +1699,7 @@ let koSig = '', finSig = '';
 const maxElims = (N) => (N >= 6 ? 3 : N === 5 ? 2 : 0);
 function refresh(force) {
   if (S.stage !== 'play') return;
-  const ps = ORDER.filter((n) => S.avail[n].on);
+  const ps = squad().filter((n) => S.avail[n].on);
   const q = table(S.qual, ps);
   const qDone = S.qual.every(scored);
   $('#md-table').innerHTML = tblHTML(q, { top: qDone ? (S.ko ? S.ko.direct.length : 0) : 0 }) + (qDone ? '' : `<p class="md-note">${S.qual.filter(scored).length} of ${S.qual.length} qualifier scores in.</p>`);
@@ -1831,11 +1883,26 @@ app.addEventListener('input', (e) => {
     save();
   }
 });
+// add a guest: a name that is new today, and the starting rating the organiser picks for them
+// (everyone else's rating comes from the workbook)
+app.addEventListener('submit', (e) => {
+  const f = e.target.closest('[data-gform]'); if (!f) return;
+  e.preventDefault();
+  const n = ($('#md-gname', f).value || '').replace(/\s+/g, ' ').trim().slice(0, GUEST_MAX);
+  const r = parseInt($('#md-grate', f).value, 10);
+  if (!n) { toast('Type the new player\'s name.'); $('#md-gname', f).focus(); return; }
+  if (!(r >= 1 && r <= 5)) { toast(`Pick a rating for ${n} (1 to 5).`); $('#md-grate', f).focus(); return; }
+  const same = squad().concat(ROSTER).find((x) => x.toLowerCase() === n.toLowerCase());
+  if (same) { toast(`${same} is already on the list.`); $('#md-gname', f).select(); return; }
+  S.guests = (S.guests || []).concat({ n, r }); S.avail[n] = { on: true, from: 1 };
+  S.draft = null; addOpen = false; save(); renderSetup(); toast(`${n} added (rating ${r}).`);
+});
 app.addEventListener('change', (e) => {
   const t = e.target;
   if (t.dataset.from) { S.avail[t.dataset.from].from = parseInt(t.value, 10) || 1; S.draft = null; save(); renderSetup(); }
+  if (t.dataset.grate) { const g = guestOf(t.dataset.grate); if (g) { g.r = Math.max(1, Math.min(5, parseInt(t.value, 10) || 3)); S.draft = null; save(); renderSetup(); } }
   if (t.dataset.m && t.dataset.m[0] === 'q' && S.ko) {
-    const ps = ORDER.filter((n) => S.avail[n].on);
+    const ps = squad().filter((n) => S.avail[n].on);
     const seeds = table(S.qual, ps).map((r) => r.n);
     if (seeds.join() === S.ko.seeds.join()) return;
     const koScores = S.ko.elim.some((x) => x.sa != null || x.sb != null) || (S.ko.final && (S.ko.final.sa != null || S.ko.final.sb != null));
@@ -1847,6 +1914,10 @@ app.addEventListener('change', (e) => {
 app.addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.tog) { const a = S.avail[b.dataset.tog]; a.on = !a.on; S.draft = null; save(); renderSetup(); return; }
+  if (b.dataset.gdel) {
+    const n = b.dataset.gdel; if (!confirm(`Remove ${n} from today's players?`)) return;
+    S.guests = (S.guests || []).filter((g) => g.n !== n); delete S.avail[n]; S.draft = null; save(); renderSetup(); toast(`${n} removed.`); return;
+  }
   if (b.dataset.per) { S.per = Math.max(1, Math.min(10, S.per + +b.dataset.per)); S.draft = null; save(); renderSetup(); return; }
   if (b.dataset.el) { S.elims = +b.dataset.el; save(); renderSetup(); return; }
   if (b.dataset.hpdf) { const h = history()[+b.dataset.hpdf]; if (h) downloadPDF(h); return; }
@@ -1892,7 +1963,7 @@ app.addEventListener('click', (e) => {
     return;
   }
   if (act === 'lock') {
-    const ps = ORDER.filter((n) => S.avail[n].on);
+    const ps = squad().filter((n) => S.avail[n].on);
     const seeds = table(S.qual, ps).map((r) => r.n);
     const E = Math.min(S.elims, maxElims(ps.length));
     S.ko = { ...koPlan(seeds, E), seeds };
@@ -1903,8 +1974,10 @@ app.addEventListener('click', (e) => {
     if (any && !confirm('Go back to setup? The scores entered so far stay until you make a new schedule and start it.')) return;
     S.stage = 'setup'; save(); render(); return;
   }
-  if (act === 'reset') { if (!confirm(S.live ? 'Clear this match day? Its schedule and scores will be deleted from this phone, and live ends for everyone.' : 'Clear this match day? Its schedule and scores will be deleted from this phone.')) return; if (S.live) publishOff(); const keep = { week: S.week, dayNo: S.dayNo }; S = blank(); Object.assign(S, keep); save(); render(); return; }
+  if (act === 'reset') { if (!confirm(S.live ? 'Clear this match day? Its schedule and scores will be deleted from this phone, and live ends for everyone.' : 'Clear this match day? Its schedule and scores will be deleted from this phone.')) return; if (S.live) publishOff(); const keep = { week: S.week, dayNo: S.dayNo }, gs = S.guests; S = blank(); Object.assign(S, keep); withGuests(S, gs); save(); render(); return; }
   if (act === 'pdf') { downloadPDF(S); return; }
+  if (act === 'gopen') { addOpen = true; renderSetup(); $('#md-gname')?.focus(); return; }
+  if (act === 'gcancel') { addOpen = false; renderSetup(); return; }
   if (act === 'takeover') {
     let mine = null; try { mine = JSON.parse(localStorage.getItem(KEY)); } catch (err) { /* none */ }
     const extra = mine && mine.stage === 'play' && mine.qual && mine.qual.length && !(mine.week === S.week && mine.dayNo === S.dayNo) ? ` The day already on this phone (W${mine.week} Day ${mine.dayNo}) will be replaced.` : '';
@@ -1964,7 +2037,7 @@ app.addEventListener('click', (e) => {
   if (act === 'new') {
     const h = history(); h.unshift(JSON.parse(JSON.stringify({ ...S, champ: champion() }))); try { localStorage.setItem(HKEY, JSON.stringify(h.slice(0, 20))); } catch (err) { /* full */ }
     const next = { week: S.week, dayNo: (parseInt(S.dayNo, 10) || 0) + 1, avail: S.avail, per: S.per, elims: S.elims, target: S.target, balance: S.balance, rate: {} };
-    S = blank(); Object.assign(S, next); save(); scrollTo(0, 0); render(); return;
+    const gs = S.guests; S = blank(); Object.assign(S, next); withGuests(S, gs); save(); scrollTo(0, 0); render(); return;
   }
 });
 
@@ -2025,7 +2098,7 @@ function dayPDF(s) { const saved = S; S = s; try { return dayPDF_(s); } finally 
 function dayPDF_(s) {
   const pdf = PDF(); const M = 40, X2 = pdf.W - M, CW = X2 - M;
   const DARK = '#0B0F17', LIME = '#C6FF00', CYAN = '#0891B2', MUT = '#6B7280', ROW = '#F3F5F8', LINE = '#E5E7EB', GREEN = '#3F6212', RED = '#B91C1C';
-  const ps = ORDER.filter((n) => s.avail[n].on);
+  const ps = squad(s).filter((n) => s.avail[n].on);
   const matches = allMatches(s);
   const qual = matches.filter((m) => m.stage === 'q');
   const champ = s.ko && s.ko.final && scored(s.ko.final) ? winner(s.ko.final) : null;

@@ -531,7 +531,7 @@ addEventListener('keydown', (e) => {
 // ---- a finished live Match Day replaces the workbook's last final (see matchday.nav_js) ----
 const P = __P__;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const col = (q) => `var(--series-${P.indexOf(q) + 1})`;
+const col = (q) => (P.includes(q) ? `var(--series-${P.indexOf(q) + 1})` : '#8993A4');
 const EMB = __EMB__, CRW = __CRW__;
 function siteTitles() {
   const t = {};

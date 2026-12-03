@@ -1332,8 +1332,11 @@ function shape(s = S) {
 
 function evaluate(rounds, ps, from, balance) {
   const part = new Map(), opp = new Map();
-  let gaps = 0, worst = 0, run3 = 0, longRest = 0, maxRun = 0;
+  let gaps = 0, worst = 0, run3 = 0, longRest = 0, maxRun = 0, runPen = 0, restPen = 0, b2b = 0, b2bTop = 0, same4 = 0, sameNext = 0;
+  const quad = new Map(); let prevQ = '';
   for (const r of rounds) {
+    const q = [...r.a, ...r.b].sort().join('|');
+    if (quad.has(q)) same4++; if (q === prevQ) sameNext++; quad.set(q, 1); prevQ = q;
     part.set(pk(...r.a), (part.get(pk(...r.a)) || 0) + 1); part.set(pk(...r.b), (part.get(pk(...r.b)) || 0) + 1);
     for (const x of r.a) for (const y of r.b) opp.set(pk(x, y), (opp.get(pk(x, y)) || 0) + 1);
     const g = Math.abs(str(r.a) - str(r.b)); gaps += g; worst = Math.max(worst, g);
@@ -1341,16 +1344,24 @@ function evaluate(rounds, ps, from, balance) {
   for (const n of ps) {
     let run = 0, rest = 0, played = 0;
     const total = rounds.filter((r) => r.a.includes(n) || r.b.includes(n)).length;
+    let wait = 0, mine = 0;
     rounds.forEach((r, i) => {
       if (i + 1 < from[n]) return;
-      if (r.a.includes(n) || r.b.includes(n)) { run++; played++; maxRun = Math.max(maxRun, run); if (run >= 3) run3++; rest = 0; }
-      else { run = 0; if (played > 0 && played < total) { rest++; if (rest >= 2) longRest++; } }
+      if (r.a.includes(n) || r.b.includes(n)) { run++; played++; maxRun = Math.max(maxRun, run); if (run >= 2) mine++; if (run >= 3) { run3++; runPen += run - 2; } rest = 0; }
+      else {
+        run = 0;
+        if (played > 0 && played < total) { rest++; if (rest >= 2) { longRest++; restPen += rest - 1; } }
+        else if (!played) { wait++; if (wait >= 2) restPen += wait - 1; }   // a long wait before the first match counts too
+      }
     });
+    b2b += mine; b2bTop = Math.max(b2bTop, mine);
   }
   let rep = 0; part.forEach((c) => { rep += Math.max(0, c - 1); });
   let oppOver = 0; opp.forEach((c) => { oppOver += Math.max(0, c - 2); });
-  const cost = 70 * rep + 40 * run3 + 14 * longRest + 12 * oppOver + (balance ? 3 * gaps + 6 * worst : 0);
-  return { cost, rep, run3, maxRun, longRest, oppOver, meanGap: rounds.length ? gaps / rounds.length : 0, worst };
+  // longer runs and longer waits cost more and more: one six-in-a-row is far worse than two threes
+  // back-to-back matches: a rest after every match is the aim, so each one costs, and nobody should get many
+  const cost = 1000 * rep + 400 * sameNext + 200 * runPen + 45 * b2b + 25 * b2bTop + 40 * same4 + 14 * restPen + 12 * oppOver + (balance ? 3 * gaps + 6 * worst : 0);
+  return { cost, rep, run3, maxRun, longRest, oppOver, runPen, restPen, b2b, b2bTop, same4, meanGap: rounds.length ? gaps / rounds.length : 0, worst };
 }
 
 function attempt(ps, R, from, tgt, balance) {
@@ -1363,7 +1374,7 @@ function attempt(ps, R, from, tgt, balance) {
     const togo = R - r + 1;
     const four = here.map((n) => {
       const must = left[n] >= togo ? 1000 : 0;
-      const tired = run[n] >= 2 ? -7 : run[n] === 1 ? -0.8 : 0;
+      const tired = run[n] >= 2 ? -7 : run[n] === 1 ? -3 : 0;
       return [n, must + 4 * left[n] / togo + tired + 0.9 * rest[n] + Math.random() * 1.3];
     }).sort((x, y) => y[1] - x[1]).slice(0, 4).map((x) => x[0]);
     const [p, q, u, v] = four;
@@ -1435,9 +1446,27 @@ function orderRounds(set, ps, R, from) {
   return rounds;
 }
 
+// Rests: swap rounds while it spreads them better (nobody three in a row, no long waits mid-day), keeping late starts valid.
+function polish(rounds, ps, from, balance) {
+  const valid = (t) => t.every((r, i) => r.a.concat(r.b).every((n) => from[n] <= i + 1));
+  let cur = rounds.slice(), ev = evaluate(cur, ps, from, balance), better = true;
+  const tryIt = (t) => { if (!valid(t)) return; const e = evaluate(t, ps, from, balance); if (e.cost < ev.cost) { cur = t; ev = e; better = true; } };
+  for (let pass = 0; better && pass < 8; pass++) {
+    better = false;
+    for (let i = 0; i < cur.length; i++) for (let j = 0; j < cur.length; j++) {
+      if (i === j) continue;
+      if (i < j) { const t = cur.slice(); [t[i], t[j]] = [t[j], t[i]]; tryIt(t); }   // swap two rounds
+      const t = cur.slice(); t.splice(j, 0, t.splice(i, 1)[0]); tryIt(t);            // move one round
+    }
+  }
+  return { rounds: cur, ev };
+}
+
 function exactDraw(ps, R, from, base, cap, balance, ms = 1200) {
   const t0 = performance.now();
-  const up = Object.fromEntries(ps.map((n) => [n, base[n] < cap[n] ? base[n] + 1 : base[n]]));
+  // exactly the matches asked for; one more only for the few the court total forces (players x matches not a multiple of 4)
+  const extra = 4 * R - sum(ps.map((n) => base[n]));
+  const up = Object.fromEntries(ps.map((n) => [n, extra > 0 && base[n] < cap[n] ? base[n] + 1 : base[n]]));
   const pairs = [];
   for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) pairs.push([ps[i], ps[j]]);
   const all = [];
@@ -1450,6 +1479,7 @@ function exactDraw(ps, R, from, base, cap, balance, ms = 1200) {
   const LIMIT = 30000, npairs = pairs.length;
   // repeats allowed: none, unless there are fewer different pairs than the matches need; then as few as possible
   const minRep = Math.max(0, 2 * R - npairs);
+  let held = null, wider = 0;
   for (let budget = minRep; budget <= minRep + 4; budget++) {
     const maxUse = budget ? (2 * npairs >= 2 * R ? 2 : 3) : 1;
     // when every pair has to play, the gap can't be smaller than the closest match the hardest pair can get
@@ -1469,7 +1499,7 @@ function exactDraw(ps, R, from, base, cap, balance, ms = 1200) {
           if (++nodes > LIMIT || found >= 3) return;
           if ((nodes & 511) === 0 && performance.now() - t0 > ms) { nodes = LIMIT + 1; return; }
           const togo = R - pick.length;
-          if (!togo) { sets.push(pick.slice()); found++; return; }
+          if (!togo) { if (ps.every((n) => cnt[n] >= base[n])) { sets.push(pick.slice()); found++; } return; }
           if (sum(ps.map((n) => Math.max(0, base[n] - cnt[n]))) > 4 * togo) return;
           const open = order.filter(fits);
           if (open.length < togo) return;
@@ -1494,20 +1524,47 @@ function exactDraw(ps, R, from, base, cap, balance, ms = 1200) {
         if (!found && nodes <= LIMIT) break;   // searched every set at this gap: none fits, so try a wider gap
         if (!found) misses++;
       }
+      // order every set a few ways, then polish the rests of the most promising orders
+      const cands = [];
+      for (const set of sets) {
+        const tops = [];
+        for (let k = 0; k < 25; k++) {
+          const rounds = orderRounds(set, ps, R, from); if (!rounds) continue;
+          tops.push({ rounds, ev: evaluate(rounds, ps, from, balance) });
+        }
+        tops.sort((x, y) => x.ev.cost - y.ev.cost);
+        cands.push(...tops.slice(0, 2));
+      }
+      cands.sort((x, y) => x.ev.cost - y.ev.cost);
       let best = null;
-      for (const set of sets) for (let k = 0; k < 25; k++) {
-        const rounds = orderRounds(set, ps, R, from); if (!rounds) continue;
-        const ev = evaluate(rounds, ps, from, balance);
-        if (!best || ev.cost < best.ev.cost) {
-          const tgt = Object.fromEntries(ps.map((n) => [n, 0])); rounds.forEach((r) => r.a.concat(r.b).forEach((n) => { tgt[n]++; }));
-          best = { rounds, ev, tgt };
+      for (const c of cands.slice(0, 8)) {
+        const pol = polish(c.rounds, ps, from, balance);
+        if (!best || pol.ev.cost < best.ev.cost) {
+          const tgt = Object.fromEntries(ps.map((n) => [n, 0])); pol.rounds.forEach((r) => r.a.concat(r.b).forEach((n) => { tgt[n]++; }));
+          best = { rounds: pol.rounds, ev: pol.ev, tgt };
         }
       }
-      if (best) return best;
-      if (performance.now() - t0 >= ms) return null;
+      // a three-in-a-row or a long wait at the closest gap: look a few gaps wider for a draw that rests everyone better
+      if (best && (!held || best.ev.cost < held.ev.cost)) held = best;
+      if (held && (!(held.ev.runPen || held.ev.restPen) || ++wider > 6)) return held;
+      if (performance.now() - t0 >= ms) return held;
     }
+    if (held) return held;
   }
-  return null;
+  return held;
+}
+
+// The day's draw. Rules, in order: (1) every player gets exactly the matches asked for (a few get one more only
+// when players x matches is not a multiple of 4), (2) no partner pair twice unless there are too few pairs,
+// (3) proper rest: nobody three in a row and no long waits when the numbers allow it, (4) teams as even as
+// the ratings (the latest day's, see matchday.next_ratings) allow. Two generators, the better draw wins.
+function drawDay(sh, balance) {
+  const ex = exactDraw(sh.ps, sh.R, sh.from, sh.base, sh.cap, balance);
+  let se = search(sh.ps, sh.R, sh.from, sh.base, sh.cap, sh.extra, balance);
+  if (se) { const p = polish(se.rounds, sh.ps, sh.from, balance); se = { rounds: p.rounds, ev: p.ev, tgt: se.tgt }; }
+  if (!ex) return se;
+  if (!se) return ex;
+  return se.ev.cost < ex.ev.cost ? se : ex;
 }
 
 /* ------------------------------------------------------------------ knockout */
@@ -1745,6 +1802,19 @@ function watchBanner() {
   });
 }
 
+// Plain words for any rule the numbers made impossible (the draw always gets as close as it can).
+function draftWhy(d) {
+  const ev = d.ev, out = [];
+  const more = d.base ? d.ps.filter((n) => d.tgt[n] > d.base[n]) : [];
+  if (more.length) out.push(`${more.join(', ')} ${more.length > 1 ? 'play' : 'plays'} one extra: every match needs four players, so the total has to fill whole matches.`);
+  if (ev.rep) out.push(`With ${d.ps.length} players there are not enough different partners for ${d.rounds.length} rounds, so ${ev.rep > 1 ? 'a few pairs team up' : 'one pair teams up'} twice.`);
+  if (ev.b2b) out.push(d.ps.length < 8
+    ? `One court, four play: with ${d.ps.length} players every round has to bring back someone from the round before, so some back-to-back matches can't be avoided: ${ev.b2b} in all, at most ${ev.b2bTop} for anyone.`
+    : `${ev.b2b} back-to-back ${ev.b2b > 1 ? 'matches' : 'match'}, at most ${ev.b2bTop} for anyone: none at all would keep the same two groups of four all day.`);
+  if (ev.maxRun > 2) out.push(`With ${d.ps.length} players some three-in-a-rows cannot be avoided: take a short break where needed.`);
+  return out.length ? ' ' + out.join(' ') : '';
+}
+
 function renderDraft() {
   const d = S.draft;
   const ev = d.ev;
@@ -1761,10 +1831,11 @@ function renderDraft() {
     <div class="md-stats">
       <span class="md-stat ${ev.rep ? 'bad' : 'ok'}">Partner repeats <b>${ev.rep}</b></span>
       <span class="md-stat ${ev.maxRun > 2 ? 'bad' : 'ok'}">Most in a row <b>${ev.maxRun}</b></span>
+      ${ev.b2b != null ? `<span class="md-stat ${ev.b2bTop > 1 ? 'bad' : 'ok'}">Back-to-back <b>${ev.b2b}</b></span>` : ''}
       <span class="md-stat ${ev.longRest ? 'bad' : 'ok'}">Double rests <b>${ev.longRest}</b></span>
       ${d.balance ? `<span class="md-stat ${ev.worst <= 1 ? 'ok' : ''}">Avg rating gap <b>${ev.meanGap.toFixed(1)}</b></span><span class="md-stat ${ev.worst <= 1 ? 'ok' : 'bad'}">Widest gap <b>${ev.worst}</b></span>` : ''}
     </div>
-    <p class="md-note">Matches: ${counts}.${ev.maxRun > 2 ? ' Some three-in-a-rows could not be avoided with this many players: take a short break where needed.' : ''}</p>
+    <p class="md-note">Matches: ${counts}.${draftWhy(d)}</p>
     <div class="md-ms" style="margin-top:12px">${rows}</div>
     <div class="md-btns"><button type="button" class="md-btn" data-act="draw">${ICON.shuffle} Shuffle again</button>${canLive() && CFG.live.pub ? `<button type="button" class="md-btn go" data-act="start" data-live="1">${ICON.play} Start · live on site</button><button type="button" class="md-btn cy" data-act="start" data-live="0">${ICON.play} Start · PDF only</button>` : `<button type="button" class="md-btn go" data-act="start" data-live="0">${ICON.play} Start the day</button>`}</div>
     <p class="md-note">Live on site: everyone watching follows the scores. PDF only: nothing leaves this phone; download the PDF at the end. Either way the season report does not change.</p></section>`;
@@ -2060,9 +2131,9 @@ app.addEventListener('click', (e) => {
   if (RO && act !== 'pdf' && !(act === 'takeover' && SCORER)) return;
   if (act === 'draw') {
     const sh = shape(); if (sh.err) return;
-    const best = exactDraw(sh.ps, sh.R, sh.from, sh.base, sh.cap, S.balance) || search(sh.ps, sh.R, sh.from, sh.base, sh.cap, sh.extra, S.balance);
+    const best = drawDay(sh, S.balance);
     if (!best) { toast('No schedule fits those settings: try fewer matches or move a late start earlier.'); return; }
-    S.draft = { rounds: best.rounds, ev: best.ev, tgt: best.tgt, ps: sh.ps, from: sh.from, balance: S.balance };
+    S.draft = { rounds: best.rounds, ev: best.ev, tgt: best.tgt, ps: sh.ps, from: sh.from, base: sh.base, balance: S.balance };
     save(); renderSetup(); $('#md-draft')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return;
   }
   if (act === 'start') {

@@ -734,6 +734,66 @@ const load = () => { try { const s = JSON.parse(localStorage.getItem(KEY)); if (
   if (s.stage === 'setup' && (+s.week < CFG.next.week || (+s.week === CFG.next.week && +s.dayNo < CFG.next.day))) { s.week = CFG.next.week; s.dayNo = CFG.next.day; s.date = todayISO(); s.draft = null; }
   return s; } } catch (e) { /* fresh */ } return blank(); };
 const LIVE_HOST = 'https://ntfy.sh';
+// ---- instant lane: free public MQTT brokers over a WebSocket (HiveMQ and EMQX). They carry exactly the same
+// scrambled, signed text as ntfy.sh but have no daily cap, so the organiser's phone sends every point at once.
+// ntfy.sh stays the record of the day (late joiners, the site's LIVE button, takeovers) and the fallback if
+// both brokers are down. Anything on these topics without the organiser's signature is ignored.
+const FAST_URLS = ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt'];
+const fastTopic = (t) => 'bxa/' + t;
+// minimal MQTT 3.1.1 client: CONNECT, SUBSCRIBE (QoS 0), PUBLISH (QoS 0, retained), PINGREQ; reconnects by itself
+function mqttLink(url, topic, onMsg, onState) {
+  const te = new TextEncoder(), td = new TextDecoder();
+  const cat = (...parts) => { const n = parts.reduce((a, x) => a + x.length, 0), o = new Uint8Array(n); let i = 0; for (const x of parts) { o.set(x, i); i += x.length; } return o; };
+  const str = (v) => { const b = te.encode(v); return cat(new Uint8Array([b.length >> 8, b.length & 255]), b); };
+  const vlen = (n) => { const o = []; do { let d = n % 128; n = Math.floor(n / 128); if (n) d |= 128; o.push(d); } while (n); return new Uint8Array(o); };
+  const pkt = (h, body) => cat(new Uint8Array([h]), vlen(body.length), body);
+  let ws = null, up = false, buf = new Uint8Array(0), ping = 0, retry = 0, stopped = false, pending = null, timer = 0;
+  const set = (v) => { if (up !== v) { up = v; if (onState) onState(v); } };
+  const send = (b) => { try { ws.send(b); return true; } catch (e) { return false; } };
+  const pub = (text) => send(pkt(0x31, cat(str(topic), te.encode(text))));
+  function drop() {
+    set(false); clearInterval(ping); buf = new Uint8Array(0);
+    if (stopped) return;
+    clearTimeout(timer); timer = setTimeout(open, Math.min(30000, 1000 * 2 ** retry++));
+  }
+  function read(data) {
+    buf = cat(buf, new Uint8Array(data));
+    for (;;) {
+      if (buf.length < 2) return;
+      let n = 0, mul = 1, i = 1, d;
+      do { if (i >= buf.length) return; d = buf[i++]; n += (d & 127) * mul; mul *= 128; } while (d & 128);
+      if (buf.length < i + n) return;
+      const h = buf[0], body = buf.subarray(i, i + n); buf = buf.slice(i + n);
+      const type = h >> 4;
+      if (type === 2) {   // CONNACK
+        if (body[1] !== 0) { try { ws.close(); } catch (e) { /* closed */ } return; }
+        retry = 0; set(true);
+        clearInterval(ping); ping = setInterval(() => send(new Uint8Array([0xC0, 0])), 30000);
+        if (onMsg) send(pkt(0x82, cat(new Uint8Array([0, 1]), str(topic), new Uint8Array([0]))));
+        if (pending) { pub(pending); pending = null; }
+      } else if (type === 3 && onMsg) {   // PUBLISH
+        const tl = (body[0] << 8) | body[1], off = 2 + tl + (((h >> 1) & 3) ? 2 : 0);
+        try { onMsg(td.decode(body.subarray(off))); } catch (e) { /* not ours */ }
+      }
+    }
+  }
+  function open() {
+    if (stopped || (ws && ws.readyState < 2)) return;
+    try { ws = new WebSocket(url, ['mqtt']); } catch (e) { drop(); return; }
+    ws.binaryType = 'arraybuffer';
+    ws.onopen = () => send(pkt(0x10, cat(str('MQTT'), new Uint8Array([4, 2, 0, 60]), str('bx' + Math.random().toString(36).slice(2, 12)))));
+    ws.onmessage = (ev) => read(ev.data);
+    ws.onclose = drop;
+    ws.onerror = () => { try { ws.close(); } catch (e) { /* closed */ } };
+  }
+  open();
+  return {
+    get up() { return up; },
+    publish(text) { if (up && pub(text)) return; pending = text; open(); },
+    kick() { if (!up) { retry = 0; clearTimeout(timer); open(); } },
+    close() { stopped = true; clearTimeout(timer); clearInterval(ping); set(false); try { ws.close(); } catch (e) { /* closed */ } },
+  };
+}
 const QS = new URLSearchParams(location.search);
 // Scoring rights. The organiser types the passcode once on a phone ("Organiser login"): it unlocks the
 // scorer key, which the site carries only in locked form (CFG.live.lock, made by build/set_passcode.py),
@@ -868,7 +928,11 @@ function mergeInto(live, local) {
   return live;
 }
 const keepLocal = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode */ } };
-function stopFollow() { if (fol && fol.es) { try { fol.es.close(); } catch (e) { /* closed */ } } fol = null; }
+function stopFollow() {
+  if (fol && fol.es) { try { fol.es.close(); } catch (e) { /* closed */ } }
+  if (fol && fol.fast) fol.fast.forEach((l) => l.close());
+  fol = null;
+}
 // a score entered here while following: this device sends from now on
 function takeOver() {
   const nm = fol && fol.nm;
@@ -903,10 +967,12 @@ function follow() {
     f.es.onmessage = (ev) => { try { const m = JSON.parse(ev.data); if (m.event === 'message') readMsg(m.message).then((o) => f.take(o)).catch(() => {}); } catch (e) { /* keepalive */ } };
   };
   connect();
+  f.fast = FAST_URLS.map((u) => mqttLink(u, fastTopic(LIVE_T), (msg) => { readMsg(msg).then((o) => f.take(o)).catch(() => {}); }, null));
   document.addEventListener('visibilitychange', () => {
     if (document.hidden || fol !== f) return;
     latestLive().then((l) => { if (l) f.take(l.o); }).catch(() => {});
     if (!f.es || f.es.readyState === 2) connect();
+    f.fast.forEach((l) => l.kick());
   });
   liveUI();
 }
@@ -914,10 +980,10 @@ function follow() {
 // ---- scorer side: if another phone has taken over the live scores, stop sending so the two never fight
 let takenMsg = '';
 let takenOff = false;
-async function guard() {
+async function guard(seen) {
   if (RO || !S.live || S.live.t !== CFG.live.t || !canLive()) return true;
   try {
-    const l = await latestLive();
+    const l = seen || await latestLive();
     if (l) noteTs(l.o.ts);
     if (l && l.o.src && l.o.src !== DEV && l.o.ts > (S.live.since || 0)) {
       const st = l.o.off ? null : unpack(l.o);
@@ -929,7 +995,7 @@ async function guard() {
         keepLocal(); render(); scrollTo(0, y);
         return true;
       }
-      S.live = null; keepLocal();
+      S.live = null; keepLocal(); clearTimeout(pubT); fastClose();
       takenOff = !!l.o.off;
       takenMsg = l.o.off
         ? `Live was ended for everyone${l.o.nm ? ` on ${l.o.nm}` : ' from another phone'} at ${clock(l.o.ts)}. This phone has stopped sending; its scores are still here.`
@@ -943,16 +1009,67 @@ async function guard() {
   return true;
 }
 let pubT = 0, pubBusy = false, pubAgain = false, lastSent = 0, liveErr = '';
-// The relay takes 250 messages a day from one connection. Finished results go out within a second;
-// while a game is in play (point by point) the score goes out at most every 45 seconds, and once
-// 200 messages have gone today only finished results are sent.
-const LIVE_GAP = 45000, DAY_SOFT = 200;
+// The relay takes 250 messages a day from one phone (checked: ntfy.sh/v1/account, basis "ip"). So:
+//  - urgent updates go out within a second: a finished result, a stage change, and the big moments of a
+//    game in play (first point, the interval at 11, game point);
+//  - other points share what is left of today's allowance: the gap is today's remaining play time divided by
+//    the messages left after keeping room for every remaining result and moment (between 10 and 45 seconds);
+//  - once DAY_SOFT messages have gone, only finished results are sent.
+// Every point also goes out at once on the instant lane (FAST_URLS), which has no daily cap.
+const LIVE_GAP_MIN = 10000, LIVE_GAP_MAX = 45000, DAY_SOFT = 230, MATCH_MS = 11 * 60000;
+let sentRes = '', sentMom = '';
+const resultSig = () => S.stage + '|' + order().filter(([, m]) => final_(m)).map(([id, m]) => id + ':' + m.sa + '-' + m.sb).join(',');
+// moments reached by each game in play: 1 first point, 2 the interval (11 in a game to 21), 3 game point
+const momentSig = () => order().filter(([, m]) => inPlay(m)).map(([id, m]) => {
+  const hi = Math.max(m.sa ?? 0, m.sb ?? 0);
+  return id + ':' + (1 + (hi >= Math.ceil(S.target / 2) ? 1 : 0) + (hi >= S.target - 1 ? 1 : 0));
+}).join(',');
+function liveGap() {
+  const left = order().filter(([, m]) => !final_(m)).length + (S.stage === 'play' && !S.ko ? 2 : 0);
+  const spare = DAY_SOFT - sentToday() - left * 4 - 6;   // keep room for each remaining result and its moments
+  if (spare <= 0) return Infinity;
+  return Math.min(LIVE_GAP_MAX, Math.max(LIVE_GAP_MIN, Math.max(1, left) * MATCH_MS / spare));
+}
+// every update from this device is stamped after anything seen, so phones whose clocks differ never look older
+const stamp = (o) => { o.ts = Math.max(o.ts, tsFloor + 1, ((S.live && S.live.since) || 0) + 1); noteTs(o.ts); return o; };
 const sentToday = () => { try { const o = JSON.parse(localStorage.getItem('bx-md-sent')); return o && o.d === todayISO() ? o.n : 0; } catch (e) { return 0; } };
 const countSent = () => { try { localStorage.setItem('bx-md-sent', JSON.stringify({ d: todayISO(), n: sentToday() + 1 })); } catch (e) { /* private mode */ } };
 const midGame = () => S.stage === 'play' && allMatches().some((m) => started(m) && !final_(m));
+// instant lane, organiser side: every change goes out at once. The links also listen, so if another
+// organiser device starts sending, this one hears it within a second and steps back (see guard).
+let fastPub = null, fastPubT = '', fastT = 0;
+const fastUp = () => !!(fastPub && fastPub.some((l) => l.up));
+function fastLinks(t) {
+  if (fastPub && fastPubT === t) return fastPub;
+  if (fastPub) fastPub.forEach((l) => l.close());
+  fastPubT = t;
+  const heard = (msg) => readMsg(msg).then((o) => {
+    if (!o || o.v !== 1 || !o.src || o.src === DEV || hidden(o) || !S.live || S.live.t !== t || o.ts <= (S.live.since || 0)) return;
+    guard({ o }).then((ok) => { if (ok && S.live) schedulePublish(300); });
+  }).catch(() => { /* not ours */ });
+  return (fastPub = FAST_URLS.map((u) => mqttLink(u, fastTopic(t), heard, () => liveUI())));
+}
+function fastClose() { clearTimeout(fastT); if (fastPub) fastPub.forEach((l) => l.close()); fastPub = null; fastPubT = ''; }
+function fastSend(body, t) { if (canLive()) fastLinks(t).forEach((l) => l.publish(body)); }
+function scheduleFast() {
+  clearTimeout(fastT);
+  fastT = setTimeout(async () => {
+    if (RO || !S.live || !canLive() || !SCORER) return;
+    try { fastSend(await signed(await seal(stamp(pack(S)), CFG.live.k)), S.live.t); } catch (e) { /* the ntfy update still goes */ }
+  }, 150);
+}
 function schedulePublish(delay = 900) {
-  if (RO || !S.live) return; clearTimeout(pubT);
-  if (midGame()) { if (sentToday() >= DAY_SOFT) { liveUI(); return; } delay = Math.max(delay, lastSent + LIVE_GAP - Date.now()); }
+  if (RO) return;
+  if (!S.live) { fastClose(); return; }
+  scheduleFast();
+  clearTimeout(pubT);
+  const result = resultSig() !== sentRes, moment = momentSig() !== sentMom && sentToday() < DAY_SOFT;
+  if (result || moment) delay = Math.min(delay, 500);
+  else if (midGame()) {
+    const gap = sentToday() >= DAY_SOFT ? Infinity : liveGap();
+    if (!isFinite(gap)) { liveUI(); return; }
+    delay = Math.max(delay, lastSent + gap - Date.now());
+  }
   pubT = setTimeout(publish, delay); liveUI();
 }
 async function publish() {
@@ -961,13 +1078,12 @@ async function publish() {
   pubBusy = true;
   if (S.live.t === CFG.live.t && !(await guard())) { pubBusy = false; return; }
   try {
-    const o = pack(S), sent = snap(S);
-    o.ts = Math.max(o.ts, tsFloor + 1, (S.live.since || 0) + 1); noteTs(o.ts);
+    const o = stamp(pack(S)), sent = snap(S), res = resultSig(), mom = momentSig();
     const body = await signed(await seal(o, CFG.live.k));
     // the tag is the one thing the site's LIVE button can read without the key: playing, or finished
     const r = await fetch(`${LIVE_HOST}/${S.live.t}?tags=${champion() ? 'done' : 'playing'}`, { method: 'POST', body });
     if (!r.ok) throw new Error('HTTP ' + r.status);
-    lastSent = Date.now(); liveErr = ''; countSent();
+    lastSent = Date.now(); liveErr = ''; countSent(); sentRes = res; sentMom = mom;
     S.synced = sent; keepLocal();
   } catch (e) {
     liveErr = 'The last update did not go out (no connection?). Trying again…';
@@ -988,6 +1104,7 @@ async function endLive(topic = CFG.live.t) {
   try {
     const ts = Math.max(Date.now(), tsFloor + 1); noteTs(ts);
     const body = await signed(await seal({ v: 1, ts, src: DEV, nm: PHONE, off: 1 }, CFG.live.k));
+    clearTimeout(fastT); fastSend(body, topic);   // watchers see ENDED at once; the retained copy tells late joiners too
     const r = await fetch(`${LIVE_HOST}/${topic}?tags=off`, { method: 'POST', body });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     countSent(); return true;
@@ -1022,34 +1139,37 @@ function liveUI() {
     : `<section class="md-card md-lc on"><h2>Live for everyone <small>${liveErr ? '' : when ? 'last update ' + when : 'connecting…'}</small></h2>
        <div class="md-liveline"><span class="md-dot"></span><b>LIVE</b><span>On the site now: anyone who taps <b style="color:inherit;letter-spacing:0;font:inherit;font-weight:700">LIVE</b> sees this day, updating as you enter scores.</span></div>
        ${liveErr ? `<div class="md-err">${esc(liveErr)}</div>` : ''}
-       ${sentToday() >= DAY_SOFT ? '<p class="md-note">Today\'s relay allowance is nearly used up, so watchers now get each finished result rather than every point.</p>' : midGame() ? '<p class="md-note">While a game is in play, watchers get the score about every 45 seconds; finished results go out straight away.</p>' : ''}
+       <p class="md-note">${fastUp() ? '<b style="color:var(--lime)">Instant:</b> every point reaches watchers within a second or two.'
+         : 'Instant relay connecting… until it is up, watchers get ' + (sentToday() >= DAY_SOFT ? 'each finished result (today\'s backup allowance is nearly used up).'
+           : (midGame() ? `points about every ${Math.round(Math.min(LIVE_GAP_MAX, liveGap()) / 1000)} seconds and ` : '') + 'every finished result at once.')}</p>
        <div class="md-btns"><button type="button" class="md-btn" data-act="share">Share watch link</button><button type="button" class="md-btn" data-act="rename">Phone name</button><button type="button" class="md-btn warn" data-act="stoplive">End live</button></div>
-       <p class="md-note">Watchers see the scores as entered on <b>${esc(PHONE || 'this phone')}</b>. Updates go through a free relay (ntfy.sh) in scrambled form and are kept there for 12 hours.</p></section>`;
+       <p class="md-note">Watchers see the scores as entered on <b>${esc(PHONE || 'this phone')}</b>. Updates go in scrambled, signed form through free relays: ntfy.sh (kept 12 hours) and, for instant points, the public HiveMQ and EMQX brokers.</p></section>`;
 }
 
 // ---- viewer side
-let lastTs = 0, seenAt = 0, liveState = 'connecting', scorerName = '', endedAt = 0;
+let lastTs = 0, seenAt = 0, liveState = 'connecting', scorerName = '', endedAt = 0, fastSub = [];
+const liveOK = () => liveState === 'live' || fastSub.some((l) => l.up);
 function badge() {
   const b = document.querySelector('.md-live'); if (!b) return;
   b.hidden = false;
   const ago = lastTs ? Math.max(0, Math.round((Date.now() - lastTs) / 1000)) : null;
   // the badge says what is happening: LIVE only while a day is being played
   const playing = S.stage === 'play' && !endedAt;
-  const label = liveState !== 'live' ? 'OFFLINE' : endedAt ? 'ENDED' : playing ? 'LIVE' : lastTs ? 'SETTING UP' : 'NO GAME';
+  const label = !liveOK() ? 'OFFLINE' : endedAt ? 'ENDED' : playing ? 'LIVE' : lastTs ? 'SETTING UP' : 'NO GAME';
   b.querySelector('b').textContent = label;
-  b.querySelector('small').textContent = liveState !== 'live' ? 'reconnecting…'
+  b.querySelector('small').textContent = !liveOK() ? 'reconnecting…'
     : endedAt ? `at ${clock(endedAt)}`
     : !playing ? (lastTs ? 'starting soon' : 'waiting')
     : ago < 5 ? 'just now' : ago < 60 ? `${ago}s ago` : ago < 5400 ? `${Math.round(ago / 60)}m ago` : `${Math.round(ago / 3600)}h ago`;
-  b.classList.toggle('off', liveState !== 'live' || (playing && ago != null && ago > 1800));
-  b.classList.toggle('idle', liveState === 'live' && !playing);
+  b.classList.toggle('off', !liveOK() || (playing && ago != null && ago > 1800));
+  b.classList.toggle('idle', liveOK() && !playing);
   b.setAttribute('aria-label', label === 'LIVE' ? 'Live now' : label.toLowerCase());
 }
 
 // live_channel.json "hide_before": days sent before it were cleared from the site and are not shown again
 const hidden = (o) => !!(CFG.live.hide_before && o.ts < CFG.live.hide_before);
 async function applyObj(o) {
-  if (!o || o.v !== 1 || o.ts < lastTs || hidden(o)) return;
+  if (!o || o.v !== 1 || o.ts <= lastTs || hidden(o)) return;   // the same update can arrive on both lanes
   if (o.off) { lastTs = o.ts; seenAt = Date.now(); endedAt = o.ts; scorerName = o.nm || ''; S = Object.assign(blank(), { stage: 'wait' }); render(); badge(); return; }
   endedAt = 0;
   const first = !lastTs; lastTs = o.ts; seenAt = Date.now();
@@ -1102,10 +1222,11 @@ function watch() {
     es.onerror = () => { liveState = 'down'; badge(); };
   };
   connect();
+  fastSub = FAST_URLS.map((u) => mqttLink(u, fastTopic(LIVE_T), (msg) => applyMsg(msg), () => badge()));
   setInterval(badge, 5000);
   // the live connection brings every update; while it is down, catch up every 20 s (and straight away when the phone wakes the page)
   setInterval(() => { if (liveState !== 'live' && !document.hidden) pollLatest(); }, 20000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) { pollLatest(); if (!es || es.readyState === 2) connect(); } });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { pollLatest(); if (!es || es.readyState === 2) connect(); fastSub.forEach((l) => l.kick()); } });
 }
 // organiser login: the passcode unlocks the scorer key on this phone (wrong passcode: nothing unlocks)
 const loginBtn = () => (CFG.live.lock && !SCORER ? '<button type="button" class="md-btn" data-act="login">Organiser login</button>' : '');
@@ -2229,7 +2350,16 @@ def _next_day(last):
 # gets the rating they had on the last day they played (W11 D2 for everyone who played it), so the site and
 # the workbook always show the same number. A player with no rating yet counts as 3.
 def next_ratings(names):
-    """Returns (ratings for the fixtures, the same ratings as 'last played with', a one-line note)."""
+    """Returns (ratings for the fixtures, each player's last rating used, a one-line note)."""
+    try:
+        import rating_fit   # the Season tab's method: fitted on every match, recent days count most
+        nr, prev, _, _, _ = rating_fit.next_ratings()
+        T = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tables.json'), encoding='utf-8'))
+        last_day = T['daily'][-1]['day']
+        return ({n: nr.get(n, 3) for n in names}, {n: prev[n] for n in names if n in prev},
+                f"the workbook's rating method, fitted on every match with the latest days counting most (after {last_day})")
+    except Exception as e:   # fall back to each player's last rating used
+        print('rating_fit failed, using last ratings:', e)
     T = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tables.json'), encoding='utf-8'))
     days = []
     for r in T['daily']:

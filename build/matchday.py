@@ -1628,6 +1628,10 @@ function exactDraw(ps, R, from, base, cap, balance, ms = 1200) {
   // repeats allowed: none, unless there are fewer different pairs than the matches need; then as few as possible
   const minRep = Math.max(0, 2 * R - npairs);
   let held = null, wider = 0;
+  // the fewest back-to-backs one court allows: two rounds of four from k players share at least 8 - k of them
+  let lowB2b = 0;
+  for (let r = 2; r <= R; r++) lowB2b += Math.max(0, 8 - ps.filter((n) => from[n] <= r).length);
+  const rested = (ev) => !ev.runPen && !ev.restPen && (lowB2b === 0 || ev.b2b <= lowB2b) && ev.b2bTop <= Math.max(1, Math.ceil(lowB2b / ps.length));
   for (let budget = minRep; budget <= minRep + 4; budget++) {
     const maxUse = budget ? (2 * npairs >= 2 * R ? 2 : 3) : 1;
     // when every pair has to play, the gap can't be smaller than the closest match the hardest pair can get
@@ -1692,9 +1696,10 @@ function exactDraw(ps, R, from, base, cap, balance, ms = 1200) {
           best = { rounds: pol.rounds, ev: pol.ev, tgt };
         }
       }
-      // a three-in-a-row or a long wait at the closest gap: look a few gaps wider for a draw that rests everyone better
+      // a three-in-a-row, a long wait, more back-to-backs than the court forces, or one player carrying more
+      // than their share of them at the closest gap: look a few gaps wider for a draw that rests everyone better
       if (best && (!held || best.ev.cost < held.ev.cost)) held = best;
-      if (held && (!(held.ev.runPen || held.ev.restPen) || ++wider > 6)) return held;
+      if (held && (rested(held.ev) || ++wider > 6)) return held;
       if (performance.now() - t0 >= ms) return held;
     }
     if (held) return held;
@@ -1716,6 +1721,26 @@ function drawDay(sh, balance) {
 }
 
 /* ------------------------------------------------------------------ knockout */
+// The eliminators follow straight on from the last qualifier: put them in the order that gives its four
+// players a rest first where they can (fewest back-to-backs, never three in a row if it can be helped).
+// Only the order changes; who plays with whom stays as drawn.
+function restAfterQual(rounds) {
+  const last = S.qual && S.qual[S.qual.length - 1];
+  if (!last || rounds.length < 2) return rounds;
+  const perms = (a) => (a.length < 2 ? [a] : a.flatMap((x, i) => perms(a.filter((_, j) => j !== i)).map((p) => [x, ...p])));
+  const cost = (seq) => {
+    const run = {}; let c = 0;
+    [last, ...seq].forEach((r) => {
+      const four = r.a.concat(r.b);
+      Object.keys(run).forEach((n) => { if (!four.includes(n)) run[n] = 0; });
+      four.forEach((n) => { run[n] = (run[n] || 0) + 1; if (run[n] >= 2) c += 1; if (run[n] >= 3) c += 10; });
+    });
+    return c;
+  };
+  let pick = rounds, pc = cost(rounds);
+  for (const p of perms(rounds)) { const c = cost(p); if (c < pc) { pick = p; pc = c; } }
+  return pick;
+}
 function koPlan(seeds, E, textOnly) {
   const N = seeds.length, s = seeds;
   if (E === 0 || N < 5) return { E: 0, direct: s.slice(0, 4), pool: [], join: 0, elim: [], final: { a: [s[0], s[3]], b: [s[1], s[2]], sa: null, sb: null },
@@ -1730,7 +1755,7 @@ function koPlan(seeds, E, textOnly) {
   const base = Object.fromEntries(pool.map((n) => [n, b]));
   const cap = Object.fromEntries(pool.map((n) => [n, E]));
   const best = textOnly ? null : search(pool, E, from, base, cap, slots - b * k, true, 200);
-  const elim = (best ? best.rounds : []).map((r) => ({ a: r.a, b: r.b, sa: null, sb: null }));
+  const elim = restAfterQual(best ? best.rounds : []).map((r) => ({ a: r.a, b: r.b, sa: null, sb: null }));
   return { E, direct: [s[0]], pool, join: 3, elim, final: null,
     text: `Seed 1 goes straight to the final and umpires. Seeds 2-${k + 1} play ${E} eliminators with changing partners; their points are added to the qualifier totals, the ${k} are re-ranked, and the top three join: the first two pair up and the third partners seed 1.` };
 }

@@ -13,7 +13,7 @@ Design:
 - the #1 leaderboard card's photo fills the card; the footer links stay on one line.
 """
 
-JUMPS = [('latest', 'Latest'), ('taglines', 'Player tags'), ('dashboard', 'Dashboard'), ('board', 'Leaderboard'), ('streaks', 'Final streaks'), ('awards', 'Awards'), ('exec', 'Summary'), ('leaderboard', 'Tables')]
+JUMPS = [('latest', 'Latest'), ('taglines', 'Player tags'), ('milestones', 'Milestones'), ('dashboard', 'Dashboard'), ('board', 'Leaderboard'), ('streaks', 'Final streaks'), ('awards', 'Awards'), ('exec', 'Summary'), ('leaderboard', 'Tables')]
 
 
 def jump_html():

@@ -7,6 +7,8 @@ built from (tables.json and dash/data/*.json); nothing here changes the analysis
 import json, math, os
 from recap import recap_html
 from taglines import taglines_html
+import season as SN
+import season_data as SND
 from streaks import streaks_html
 from versus import versus_html
 from scores import scores_html
@@ -21,9 +23,9 @@ P = ['Anto', 'Jothi Sai', 'John', 'Pawan', 'Dinesh', 'Pratap', 'Bhanu']
 SLUG = {'Anto': 'anto', 'Jothi Sai': 'jothi', 'John': 'john', 'Pawan': 'pawan', 'Dinesh': 'dinesh', 'Pratap': 'pratap', 'Bhanu': 'bhanu'}
 MINUS = '−'
 NAV = [('overview', 'Overview'), ('leaderboard', 'Leaderboard'), ('players', 'Players'), ('analytics', 'Analytics'),
-       ('partnerships', 'Partnerships'), ('opponents', 'Opponents'), ('versus', 'Versus'), ('rankings', 'Rankings'), ('predictions', 'Predictions')]
+       ('partnerships', 'Partnerships'), ('opponents', 'Opponents'), ('versus', 'Versus'), ('history', 'History'), ('rankings', 'Rankings'), ('predictions', 'Predictions')]
 VIEWS = {'overview': ['summary'], 'leaderboard': ['summary'], 'players': ['players'], 'analytics': ['weekly', 'pressure', 'model'],
-         'partnerships': ['partners'], 'opponents': ['opponents'], 'versus': ['versus'], 'rankings': ['rankings', 'strengths'], 'predictions': ['outlook', 'data']}
+         'partnerships': ['partners'], 'opponents': ['opponents'], 'versus': ['versus'], 'history': ['history'], 'rankings': ['rankings', 'strengths'], 'predictions': ['outlook', 'data']}
 
 
 def sg(x, d=2):
@@ -316,12 +318,14 @@ def arena_page(page, photos):
 
     old = '<section class="bx-sec" id="summary" data-panel="summary">\n'
     assert page.count(old) == 1
-    page = page.replace(old, old + jump_html() + recap_html(T, P, SLUG, col, icon) + taglines_html(T, P, SLUG, col, icon, _next_ratings()) + dash_html + lb_html + streaks_html(T, P, SLUG, col, icon) + aw_html, 1)
+    page = page.replace(old, old + jump_html() + recap_html(T, P, SLUG, col, icon) + taglines_html(T, P, SLUG, col, icon, _next_ratings()) + SN.milestones_html(T, P, SLUG, col) + dash_html + lb_html + streaks_html(T, P, SLUG, col, icon) + aw_html, 1)
     # Versus page: a panel of its own, after the last report panel so the section numbers before it stay put
     i = page.index('<section class="bx-sec" id="data" data-panel="data"')
     j = page.index('</section>', i) + len('</section>\n')
     sigma = json.load(open(os.path.join(HERE, 'model.json'), encoding='utf-8'))['sigma']
-    page = page[:j] + versus_html(T, P, SLUG, col, sigma) + page[j:]
+    # History page (roll of honour, rivalries, records, season story, how it works, bios): its own panel right after Versus
+    SND.ensure_bio_file(P)
+    page = page[:j] + versus_html(T, P, SLUG, col, sigma) + SN.history_html(T, P, SLUG, col) + f'<script>{SN.HS_JS}</script>' + page[j:]
 
     # ---------------------------------------------------------------- player profiles
     for p in P:
@@ -338,7 +342,7 @@ def arena_page(page, photos):
                    f'<span><small>Adjusted</small>{fx("adj")}</span></div>'
                    f'<div class="ar-id-form"><small>Recent form · last 10</small><span class="ar-form10" data-ar-form="{escape(p)}"></span></div>')
         i = art.find('<p class="bx-pr-sub">'); j = art.find('</p>', i) + 4
-        art = art[:j] + idstats + art[j:]
+        art = art[:j] + idstats + SN.profile_html(T, P, p, col) + art[j:]
         # recent form, match history and weekly progression after the verdict
         v1 = art.find('</p>', art.find('<p class="bx-pr-verdict">')) + 4
         extra = (f'<div class="bx-grid ar-prof">'

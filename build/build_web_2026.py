@@ -7,6 +7,7 @@ from arena import arena_page, arena_js
 from arena_css import ARENA_CSS
 from fx import FX_CSS, FX_JS
 from recap import RECAP_CSS
+from taglines import TAG_CSS
 from streaks import STREAKS_CSS
 from versus import VERSUS_CSS, VERSUS_JS
 from scores import SCORES_CSS
@@ -226,6 +227,7 @@ html = f"""<!doctype html>
 {PHOTO_CSS}
 {ARENA_CSS}
 {RECAP_CSS}
+{TAG_CSS}
 {STREAKS_CSS}
 {VERSUS_CSS}
 {SCORES_CSS}

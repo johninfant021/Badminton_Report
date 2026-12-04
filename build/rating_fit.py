@@ -6,16 +6,19 @@
    most of it. Strengths are centred on the group average. This reproduces the Season tab's published
    figures (after W10 D2 Anto +4.70 and Bhanu -6.07; after W11 D1 Anto +3.13 and Bhanu -4.82; after W11 D2
    Jothi Sai +3.45 and Anto +3.27; prediction error 4.6 and 5.0 points per game).
-2. Scale: strengths are mapped onto 1-5 across the group, lowest 1 and highest 5.
-3. Step: a rating moves one step towards that level only when the level is more than STEP_GAP away, and
-   never more than one step a day; it moves even for a player who did not play, because the field moves.
-   Inferred from the Season tab's W11 D2 and W11 D3 ratings (both reproduced exactly).
+   (W11 D4: Anto +4.69, Jothi Sai +4.06, John +1.01/+1.02.)
+2. Bands: a rating level is 3 + strength / BAND, rounded, kept within 1-5. So 3 is the group average
+   within +-0.78 points a game, 4 and 2 the next 1.56 either side, 5 and 1 beyond +-2.34.
+3. Step: a rating moves one step a day at most, towards its band; it moves even for a player who did not
+   play, because the field moves.
+   BAND was inferred from the ratings the workbook actually used: 1.543-1.584 reproduces every day from
+   W8 D2 to W11 D4 and the published ratings for the day after W11 D4 (W10 D1 is the one exception).
 """
 import json, os
 import numpy as np
 
 HALF_LIFE = 2.05
-STEP_GAP = 0.55
+BAND = 1.56
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
@@ -53,15 +56,11 @@ def next_ratings(upto=None):
     """(ratings for the next day, last ratings used, strengths, error, matches)."""
     s, err, n = strengths(upto)
     prev = last_used(upto)
-    lo, hi = min(s.values()), max(s.values())
     out = {}
     for p, v in s.items():
-        level = 1 + 4 * (v - lo) / (hi - lo) if hi > lo else 3
-        r = prev.get(p, round(level))
-        if level > r + STEP_GAP:
-            r += 1
-        elif level < r - STEP_GAP:
-            r -= 1
+        band = int(min(5, max(1, np.floor(3 + v / BAND + 0.5))))
+        r = prev.get(p, band)
+        r += (band > r) - (band < r)
         out[p] = int(min(5, max(1, r)))
     return out, prev, s, err, n
 
@@ -70,7 +69,7 @@ if __name__ == '__main__':
     pz = json.load(open(os.path.join(HERE, 'parsed.json'), encoding='utf-8'))
     days = pz['days']
     # check against the ratings the workbook actually used after the method was introduced
-    for d, nx in zip(days[-3:-1], days[-2:]):
+    for d, nx in zip(days[-12:-1], days[-11:]):
         got = next_ratings(d)[0]; used = pz['ratings'][nx]
         print(nx, 'reproduced' if all(got[p] == used[p] for p in used) else f'differs: {got} vs {used}')
     r, prev, s, err, n = next_ratings()

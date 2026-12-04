@@ -6,6 +6,7 @@ built from (tables.json and dash/data/*.json); nothing here changes the analysis
 """
 import json, math, os
 from recap import recap_html
+from taglines import taglines_html
 from streaks import streaks_html
 from versus import versus_html
 from scores import scores_html
@@ -132,6 +133,16 @@ def _stat_tile(key, label, value, sub, extra='', count=None, fmt='int', accent='
     c = f' data-count="{count}" data-fmt="{fmt}"' if count is not None else ''
     return (f'<div class="ar-stat ar-reveal ar-{accent}" data-k="{key}"><p class="ar-stat-l">{label}</p>'
             f'<p class="ar-stat-v"{c}>{value}</p><p class="ar-stat-s">{sub}</p>{extra}</div>')
+
+
+def _next_ratings():
+    """Ratings for the next day (workbook method), for the taglines' rating chips; None if they cannot be fitted."""
+    try:
+        import rating_fit
+        return rating_fit.next_ratings()[0]
+    except Exception as e:
+        print('taglines: no next ratings:', e)
+        return None
 
 
 def arena_page(page, photos):
@@ -305,7 +316,7 @@ def arena_page(page, photos):
 
     old = '<section class="bx-sec" id="summary" data-panel="summary">\n'
     assert page.count(old) == 1
-    page = page.replace(old, old + jump_html() + recap_html(T, P, SLUG, col, icon) + dash_html + lb_html + streaks_html(T, P, SLUG, col, icon) + aw_html, 1)
+    page = page.replace(old, old + jump_html() + recap_html(T, P, SLUG, col, icon) + taglines_html(T, P, SLUG, col, icon, _next_ratings()) + dash_html + lb_html + streaks_html(T, P, SLUG, col, icon) + aw_html, 1)
     # Versus page: a panel of its own, after the last report panel so the section numbers before it stay put
     i = page.index('<section class="bx-sec" id="data" data-panel="data"')
     j = page.index('</section>', i) + len('</section>\n')

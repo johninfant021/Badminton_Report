@@ -390,7 +390,9 @@ for _i, _r in enumerate(_rows):
         _runs.append(_cur); _cur = []
 if _cur:
     _runs.append(_cur)
-_run = next((x for x in reversed(_runs) if len(x) >= 2), _runs[-1] if _runs else [])
+_won_d = set(_fin_won('Dinesh'))   # the run told is the latest one of two or more finals with a title in it
+_run = next((x for x in reversed(_runs) if len(x) >= 2 and any(SH(_rows[i]['day']) in _won_d for i in x)),
+            next((x for x in reversed(_runs) if len(x) >= 2), _runs[-1] if _runs else []))
 _DS = [_rows[i]['day'] for i in _run]
 _DS_END = _rows[_run[-1] + 1] if _run and _run[-1] + 1 < len(_rows) else None
 _DS_BACK = [f for f in _finals('Dinesh') if _DS_END and _days_idx(f[0]) > _days_idx(_DS_END['day'])]
@@ -399,6 +401,15 @@ _DS_BACKT = ''.join(f'; back in the final on {d}, Dinesh {"won" if w else "lost"
 _JS_DIP = PL['Jothi Sai']['dpm'] - PL['Jothi Sai']['recent_dpm'] > 1   # last matches a full point a match below the season
 _PW_T = [d for d in _fin_won('Pawan', 11)]   # Pawan titles after the slow Week 10
 _DS_T = [d for d in _DS if d in _fin_won('Dinesh')]
+_RISE = max(P, key=lambda q: PL[q]['recent_dpm'] - PL[q]['dpm'])   # biggest rise of the last matches against the season
+
+
+def _flop(p):
+    """', then 0–4 (−27) on W11 D4 as seed 7' when p played the latest day and missed its final, else ''."""
+    r = next((r for r in _DLY if r['player'] == p and r['played'] and SH(r['day']) == SH(LAST)), None)
+    if not r or r['final']:
+        return ''
+    return f', then went {r["W"]}–{r["L"]} ({r["diff"]:+d}'.replace('-', '−') + f') on {SH(LAST)} as seed {r["seed"]}'
 # improved: up between halves without a clearly falling daily trend, biggest rise first
 _IMPR = [q for q in sorted(P, key=lambda q: -E[q]['change']) if E[q]['change'] > 0 and E[q]['trend21'] > -1]   # titles within Dinesh's current run of finals
 import openpyxl as _ox, re
@@ -791,13 +802,13 @@ A(f'<li><b>Jothi Sai is the clear second, and the raw record undersells that.</b
   + ''.join(f'; on {SH(d)} Jothi Sai {_dayline("Jothi Sai", d)}' for d in _days_after('Jothi Sai', 'W10 D1')) + '.</li>')
 A(f'<li><b>John has improved over the season and is {_clpos("John").replace(" in the group", "")}.</b> John’s second-half estimate rose {jo["chg"]} points per match, Week 6 was John’s best week ({week_fact("John", 6, "rec")}, {week_fact("John", 6, "diff")}), John won the W8 D1 title, '
   f'and John won {jo["c3"]} of matches decided by {K("close3")} or fewer, {jo["c3v"]} wins above what the margins predict. The last {K("recentN")} are {_lvl(PL["John"]["recent_record"])} ({jo["rrec"]}, {jo["rdpm"]} per match against {jo["dpm"]} for the season); John lost the W9 D3 final 23–25 as seed 1, then won W10 D1 with Anto ({PL["John"]["titles"]} titles{", level with Jothi Sai" if PL["John"]["titles"] == PL["Jothi Sai"]["titles"] else ""}) and lost the W10 D2 final with Pawan{_fins_after("John", "W10 D2")}.</li>')
-A(f'<li><b>Pawan is fourth on the season; the recovery from Week 7 stalled in Week 10{f" before the {_and(_PW_T)} title" if _PW_T else " and has not picked up since" if LW > 10 else ""}.</b> Week 7 ({week_fact("Pawan", 7, "rec")}, {week_fact("Pawan", 7, "diff")}) was Pawan’s worst week, '
+A(f'<li><b>Pawan is fourth on the season; the recovery from Week 7 stalled in Week 10{f" before the {_and(_PW_T)} title" if _PW_T else " and has not picked up since" if LW > 10 else ""}{_flop("Pawan")}.</b> Week 7 ({week_fact("Pawan", 7, "rec")}, {week_fact("Pawan", 7, "diff")}) was Pawan’s worst week, '
   f'but Weeks 8 and 9 ({week_fact("Pawan", 8, "rec")}, {week_fact("Pawan", 9, "rec")}) turned it round before Week 10 ({week_fact("Pawan", 10, "rec")}) slipped again: the recency-weighted estimate is {pw["radj"]} against {pw["adj"]} for the season, the last {K("recentN")} are {pw["rrec"]} at {pw["rdpm"]} per match, '
-  f'and Pawan reached the final on {_fin_since8("Pawan")} of the {_pdays("Pawan", W8ON)} days since W8 D1, winning {fm("pawan.w89f", str(_fin_since8("Pawan", 0)), "Finals won since W8 D1.")} including W9 D1 with Anto; W10 D1 ended at seed 7, and Pawan {_and(f'{"won" if won else "lost"} the {d} final with {q} ({sc})' for d, won, q, sc, _ in _finals("Pawan", 10))}{"" if _pdays("Pawan", [LW]) else f"; Pawan has not played in Week {LW} yet"}. Finals remain a weak spot overall ({pw["fin"]}, {pw["finv"]} against expectation).</li>')
+  f'and Pawan reached the final on {_fin_since8("Pawan")} of the {_pdays("Pawan", W8ON)} days since W8 D1, winning {fm("pawan.w89f", str(_fin_since8("Pawan", 0)), "Finals won since W8 D1.")} including W9 D1 with Anto; W10 D1 ended at seed 7, and Pawan {_and(f'{"won" if won else "lost"} the {d} final with {q} ({sc})' for d, won, q, sc, _ in _finals("Pawan", 10))}{_flop("Pawan")}{"" if _pdays("Pawan", [LW]) else f"; Pawan has not played in Week {LW} yet"}. Finals remain a weak spot overall ({pw["fin"]}, {pw["finv"]} against expectation).</li>')
 _d5, _d6 = sorted(['Dinesh', 'Pratap'], key=lambda q: E[q]['overall_rank'])
 A(f'<li><b>{_d5} is {["", "first", "second", "third", "fourth", "fifth", "sixth", "seventh"][E[_d5]["overall_rank"]]} overall and {_d6} {["", "first", "second", "third", "fourth", "fifth", "sixth", "seventh"][E[_d6]["overall_rank"]]}, and both are reaching finals again.</b> '
   f'Overall scores {E[_d5]["overall"]:.1f} against {E[_d6]["overall"]:.1f}; their adjusted estimates cannot be separated ({pt["adj"]} for Pratap, {di["adj"]} for Dinesh); '
-  f'{_cur_ahead("Dinesh", "Pratap")} Pratap won W9 D3 and W9 D4 with Anto (25–23, then 21–9 as seed 1), now {PL["Pratap"]["titles"]} titles, and has the biggest recent rise in the group{_pr_since()}; '
+  f'{_cur_ahead("Dinesh", "Pratap")} Pratap won W9 D3 and W9 D4 with Anto (25–23, then 21–9 as seed 1), now {PL["Pratap"]["titles"]} titles, and has {"the biggest recent rise in the group" if _RISE == "Pratap" else "risen lately against the season" if PL["Pratap"]["recent_dpm"] > PL["Pratap"]["dpm"] else "slipped back lately"}{_pr_since()}; '
   f'Dinesh {"reached" if _DS_END else "has reached"} {_NW.get(len(_DS), len(_DS))} finals in a row ({_DS[0]} to {_DS[-1]}){_DS_STOP}, winning {_grouped("Dinesh", _DS_T)} for {PL["Dinesh"]["titles"]} titles{_DS_BACKT}. '
   f'Dinesh’s last {K("recentN")} are {di["rrec"]} ({di["rdpm"]} per match): Week 8 ({week_fact("Dinesh", 8, "rec")}) included an {fm("dinesh.lstreak", num(PL["Dinesh"]["worst_loss_streak"]), "Longest losing run of Dinesh’s season.")}-match losing run; Week 9 ({week_fact("Dinesh", 9, "rec")}) steadied it{_later_weeks("Dinesh", 9)}. '
   f'Dinesh is still the furthest above expectation in knockouts ({di["ko"]}, {di["kov"]}).</li>')
@@ -1023,13 +1034,13 @@ A(card('Who is improving, declining or holding steady', (
     + f'The half-season interval still spans zero, so it is suggestive rather than proven.</li>'
     f'<li><b>Level — John.</b> John rose {x["John"]["chg"]} between halves on the strength of Week 6, but the daily trend is {_trend_word("John")} ({x["John"]["tr"]}) and the last {K("recentN")} are {x["John"]["rrec"]}, with the W10 D1 title and {(lambda ls: "a lost " + ls[0] + " final" if len(ls) == 1 else "lost finals on " + _and(ls))([d for d, won, *_ in _finals("John", 10) if not won])}.</li>'
     f'<li><b>{"Dipping" if _SLUMP == "Jothi Sai" or _JS_DIP else "Recovering"} — Jothi Sai (recent).</b> Jothi Sai rose {x["Jothi Sai"]["chg"]} between halves, but the last {K("recentN")} ({x["Jothi Sai"]["rrec"]}, {x["Jothi Sai"]["rdpm"]} per match against {x["Jothi Sai"]["dpm"]}) '
-    f'{"are the biggest drop against a player’s own season" if _SLUMP == "Jothi Sai" else "are well below the season level" if _JS_DIP else "are still below the season level"}: 0–4 on W9 D3, out on the W9 D4 recount and a 3–21 eliminator defeat on W10 D1'
+    f'{"are the biggest drop against a player’s own season" if _SLUMP == "Jothi Sai" else "are well below the season level" if _JS_DIP else "are still below the season level" if PL["Jothi Sai"]["recent_dpm"] < PL["Jothi Sai"]["dpm"] else "are back above the season level after a dip"}: 0–4 on W9 D3, out on the W9 D4 recount and a 3–21 eliminator defeat on W10 D1'
     f'{"".join(f"; then on {SH(d)} Jothi Sai {_dayline('Jothi Sai', d)}" for d in _days_after("Jothi Sai", "W10 D1"))}.</li>'
-    f'<li><b>Cooling — Pawan.</b> Pawan fell {x["Pawan"]["chg"]} between halves. Weeks 8 and 9 ({week_fact("Pawan", 8, "rec")}, {week_fact("Pawan", 9, "rec")}) repaired the Week 6–7 slump, but Week 10 was {week_fact("Pawan", 10, "rec")}{"".join(", " + _wk_story("Pawan", w) for w in range(11, LW + 1) if _pdays("Pawan", [w]))}, and the last {K("recentN")} are {x["Pawan"]["rrec"]} at {x["Pawan"]["rdpm"]} per match against {x["Pawan"]["dpm"]} for the season{", the biggest drop against a player’s own season" if _SLUMP == "Pawan" else ""}.</li>'
+    f'<li><b>Cooling — Pawan.</b> Pawan fell {x["Pawan"]["chg"]} between halves. Weeks 8 and 9 ({week_fact("Pawan", 8, "rec")}, {week_fact("Pawan", 9, "rec")}) repaired the Week 6–7 slump, but Week 10 was {week_fact("Pawan", 10, "rec")}{"".join(", " + _wk_story("Pawan", w) for w in range(11, LW + 1) if _pdays("Pawan", [w]))}{_flop("Pawan")}, and the last {K("recentN")} are {x["Pawan"]["rrec"]} at {x["Pawan"]["rdpm"]} per match against {x["Pawan"]["dpm"]} for the season{", the biggest drop against a player’s own season" if _SLUMP == "Pawan" else ""}.</li>'
     + (f'<li><b>Declining — Pratap (season), now turning.</b> Pratap’s trend of {x["Pratap"]["tr"]} (t = {x["Pratap"]["trt"]}) was the one clear decline after Week 6, but level Weeks 7–9 ({week_fact("Pratap", 7, "rec")}, {week_fact("Pratap", 8, "rec")}, {week_fact("Pratap", 9, "rec")}) have pulled it back inside chance, and the W9 D3 and W9 D4 titles followed. '
        if E["Pratap"]["trend21"] <= -0.5 else
        f'<li><b>Recovering — Pratap.</b> After the Week 6 slide Pratap’s season trend is back to flat ({x["Pratap"]["tr"]}, t = {x["Pratap"]["trt"]}): level Weeks 7–9 ({week_fact("Pratap", 7, "rec")}, {week_fact("Pratap", 8, "rec")}, {week_fact("Pratap", 9, "rec")}) pulled it back, the W9 D3 and W9 D4 titles followed{", and Pratap topped the " + SH(LAST) + " qualifier" if _seed("Pratap", SH(LAST)) == 1 else ""}. ')
-    + f'Pratap’s last {K("recentN")} ({x["Pratap"]["rrec"]}, {x["Pratap"]["rdpm"]} per match against {x["Pratap"]["dpm"]}) are the biggest rise against a player’s own season.</li>'
+    + f'Pratap’s last {K("recentN")} ({x["Pratap"]["rrec"]}, {x["Pratap"]["rdpm"]} per match against {x["Pratap"]["dpm"]}) {"are the biggest rise against a player’s own season" if _RISE == "Pratap" else f"are still above the season level; {_RISE} now has the biggest rise" if PL["Pratap"]["recent_dpm"] > PL["Pratap"]["dpm"] else "are below the season level again"}.</li>'
     f'<li><b>Holding steady — Anto{"" if abs(E["Bhanu"]["trend21"]) >= 1.5 else ", Bhanu"}.</b> Anto ({x["Anto"]["tr"]}) has no meaningful trend.</li>'
     + (f'<li><b>Slipping — Bhanu.</b> Bhanu dipped in Weeks 4–5, recovered in Week 6 and slipped back after it: the trend of {x["Bhanu"]["tr"]} is {"the steepest fall in the group" if E["Bhanu"]["trend21"] == min(E[q]["trend21"] for q in P) else "downward"}, though {"still within chance" if abs(E["Bhanu"]["trend_t"]) < 2 else "now beyond chance"} (t = {x["Bhanu"]["trt"]}).</li>'
        if E["Bhanu"]["trend21"] <= -1.5 else f'<li>Bhanu dipped in Weeks 4–5, recovered in Week 6 and slipped back after it ({x["Bhanu"]["tr"]}, within chance).</li>') + '</ul>'
@@ -1346,7 +1357,7 @@ A(card('Predictions', (
     f'<ul class="bx-list">'
     f'<li><b>Anto stays first.</b> Every model has Anto ahead, and Anto’s current level ({x["Anto"]["radj"]}) is the highest. Expect Anto to keep topping qualifier tables; finals are where there is most still to gain.</li>'
     f'<li><b>Jothi Sai second, John third.</b> Jothi Sai ({x["Jothi Sai"]["radj"]}) is ahead of John ({x["John"]["radj"]}) on current level, {"and Jothi Sai’s recent dip has not closed the gap" if _SLUMP == "Jothi Sai" else f"a gap of {E['Jothi Sai']['recent_adj'] - E['John']['recent_adj']:.2f} points a match against {E['Jothi Sai']['adj'] - E['John']['adj']:.2f} on the season"}; the intervals still overlap, so the order is likely but not certain.</li>'
-    f'<li><b>Pawan stays fourth.</b> Week 10 was slow ({week_fact("Pawan", 10, "rec")}){f", Week {LW} brought the {_and(_PW_T)} title," if _PW_T else ","} and strong Weeks 8 and 9 and finals on {_fin_since8("Pawan")} of the last {_pdays("Pawan", W8ON)} days keep Pawan ({x["Pawan"]["radj"]}) clear of Dinesh ({x["Dinesh"]["radj"]}) and Pratap ({x["Pratap"]["radj"]}) on current form, and season estimates agree.</li>'
+    f'<li><b>Pawan stays fourth.</b> Week 10 was slow ({week_fact("Pawan", 10, "rec")}){f", Week {LW} brought the {_and(_PW_T)} title{_flop('Pawan')}," if _PW_T else _flop('Pawan') + ","} and strong Weeks 8 and 9 and finals on {_fin_since8("Pawan")} of the last {_pdays("Pawan", W8ON)} days keep Pawan ({x["Pawan"]["radj"]}) clear of Dinesh ({x["Dinesh"]["radj"]}) and Pratap ({x["Pratap"]["radj"]}) on current form, and season estimates agree.</li>'
     f'{_fifth_li(x)}'
     f'<li><b>Bhanu remains seventh</b> ({x["Bhanu"]["radj"]}); the gap to sixth is {min(E[q]["recent_adj"] for q in P if q != "Bhanu") - E["Bhanu"]["recent_adj"]:.1f} points a match, and the last {K("recentN")} matches have not narrowed it.</li>'
     f'<li><b>Uncertainty.</b> These are projections from {g["n"]} matches. A month of new results will move them, and any player whose interval overlaps a neighbour’s could swap places.</li></ul>'), 'e'))

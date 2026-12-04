@@ -88,7 +88,8 @@ body.bx-web::after {
 .ar-menu.open .ar-link:nth-child(8) { animation-delay: .21s; }
 .ar-menu .ar-link.is-on { color: #0a0f00; background: var(--ar-lime); border-color: transparent; }
 @media (max-width: 1180px) { .ar-live { display: none; } }
-@media (max-width: 1040px) { .ar-links { display: none; } .ar-burger { display: inline-flex; } }
+@media (min-width: 1220px) and (max-width: 1599px) { .ar-links { gap: 0; } .ar-links a.ar-link { padding: 9px 6px; font-size: 12px; } }
+@media (max-width: 1219px) { .ar-links { display: none; } .ar-burger { display: inline-flex; } }
 @media (min-width: 1041px) { .ar-menu { display: none !important; } }
 
 /* ---------------- hero ---------------- */

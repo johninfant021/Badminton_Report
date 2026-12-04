@@ -81,7 +81,7 @@ POLISH_CSS = r"""
 .af-stats b { font: 800 22px/1 var(--ar-h, var(--m-display)); color: var(--ar-fg); font-variant-numeric: tabular-nums; }
 .af-stats small { font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; }
 .af-src { margin: 0; font-size: 12px; line-height: 1.55; max-width: 110ch; }
-@media (max-width: 1100px) { .af-top { grid-template-columns: 1fr auto; } .af-links { grid-column: 1 / -1; grid-row: 2; justify-content: flex-start; } }
+@media all { .af-top { grid-template-columns: 1fr auto; } .af-links { grid-column: 1 / -1; grid-row: 2; justify-content: flex-start; } }
 @media (max-width: 700px) {
   .af-top { grid-template-columns: 1fr; } .af-links { grid-row: auto; }
   .af-card { padding: 22px 18px 18px; }

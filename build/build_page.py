@@ -920,7 +920,7 @@ def ov_breakdown(p):
         for k, lbl, w, sc in RK.WEIGHTS)
     def nb(q, rel):
         if q is None:
-            return f'<div class="ob-nb ob-none"><small>{rel}</small><b>—</b><span>{"Nobody above: top of the table" if rel == "Above" else "Nobody below"}</span></div>'
+            return f'<div class="ob-nb ob-none"><small>{rel}</small><b>{"No. 1" if rel == "Above" else "Last"}</b><span>{"Nobody above: top of the table" if rel == "Above" else "Nobody below: bottom of the table"}</span></div>'
         d = {k: round(e['oc_' + k] - E[q]['oc_' + k], 1) for k, _, _, _ in RK.WEIGHTS}
         gap = round(e['overall'] - E[q]['overall'], 1)
         chips = ''.join(f'<span class="{"up" if d[k] > 0 else "dn" if d[k] < 0 else ""}">{lbl} {("+" if d[k] > 0 else "−" if d[k] < 0 else "±")}{abs(d[k]):.1f}</span>' for k, lbl, _, _ in RK.WEIGHTS)
@@ -1304,29 +1304,63 @@ def tgt(p, metric, season, recent, target):
 def rr(p, n=20):
     vs = [m for m in M if p in m['A'] or p in m['B']][-n:]
     return vs
+
+
+def l20(p, what, n=20):
+    """A target metric over the player's last n matches (same definitions as the season figure)."""
+    vs = rr(p, n)
+    me = [(m['sa'], m['sb']) if p in m['A'] else (m['sb'], m['sa']) for m in vs]
+    opp = [m['B'] if p in m['A'] else m['A'] for m in vs]
+    won = [a > b for a, b in me]
+    if what == 'final':
+        f = [w for m, w in zip(vs, won) if m['stage'] == 'Final']
+        return f'{sum(f)}–{len(f) - sum(f)}' if f else 'No final'
+    if what in ('q_dpm', 'q_pct'):
+        q = [(a, b) for m, (a, b) in zip(vs, me) if m['stage'] == 'Qualifier']
+        if not q:
+            return 'No qualifiers'
+        return sg(sum(a - b for a, b in q) / len(q)) if what == 'q_dpm' else pct(sum(a > b for a, b in q) / len(q))
+    if what == 'heavy':
+        return pct(sum(b - a >= 8 for a, b in me) / len(me))
+    if what in ('c3', 'c3_pct'):
+        c = [a > b for a, b in me if abs(a - b) <= 3]
+        if not c:
+            return 'None'
+        return f'{sum(c)}–{len(c) - sum(c)}' if what == 'c3' else f'{pct(sum(c) / len(c))} ({sum(c)}–{len(c) - sum(c)})'
+    if what == 'strong':
+        s = [w for o, w in zip(opp, won) if E[o[0]]['adj'] + E[o[1]]['adj'] > 1.5]
+        return f'{pct(sum(s) / len(s))} ({sum(s)}–{len(s) - sum(s)})' if s else 'None'
+    if what == 'lrun':
+        run = best = 0
+        for w in won:
+            run = 0 if w else run + 1; best = max(best, run)
+        return num(best)
+    if what == 'gap':
+        return 'Season only'
+    raise KeyError(what)
 for p in P:
     xx = PL[p]; rp = PR[p]
 for p, rows in {
-    'Anto': [('Finals won', xx_ := PL['Anto']['fin_record'], '—', 'Two of every three'),
-             ('Qualifier points difference per match', sg(PL['Anto']['q_dpm']), '—', 'At least +3.00'),
-             ('Share of matches lost by 8+', pct(PL['Anto']['heavy_rate']), '—', '8% or less')],
-    'Jothi Sai': [('Qualifier win rate', pct(PL['Jothi Sai']['q_pct']), '—', '58% or more'),
-                  ('Share of matches lost by 8+', pct(PL['Jothi Sai']['heavy_rate']), '—', '12% or less'),
-                  ('Close matches won (3 or fewer)', PR['Jothi Sai']['c3_record'], '—', 'Half or more')],
+    'Anto': [('Finals won', xx_ := PL['Anto']['fin_record'], l20('Anto', 'final'), 'Two of every three'),
+             ('Qualifier points difference per match', sg(PL['Anto']['q_dpm']), l20('Anto', 'q_dpm'), 'At least +3.00'),
+             ('Share of matches lost by 8+', pct(PL['Anto']['heavy_rate']), l20('Anto', 'heavy'), '8% or less')],
+    'Jothi Sai': [('Qualifier win rate', pct(PL['Jothi Sai']['q_pct']), l20('Jothi Sai', 'q_pct'), '58% or more'),
+                  ('Share of matches lost by 8+', pct(PL['Jothi Sai']['heavy_rate']), l20('Jothi Sai', 'heavy'), '12% or less'),
+                  ('Close matches won (3 or fewer)', PR['Jothi Sai']['c3_record'], l20('Jothi Sai', 'c3'), 'Half or more')],
     'John': [('Points difference per match', sg(PL['John']['dpm']), sg(PL['John']['recent_dpm']), 'At least +1.50'),
              ('Win rate', pct(PL['John']['win_pct']), pct(PL['John']['recent_W'] / 20), '60% or more'),
-             ('Share of matches lost by 8+', pct(PL['John']['heavy_rate']), '—', '10% or less')],
-    'Pawan': [('Finals won', PL['Pawan']['fin_record'], '—', 'Half or more'),
+             ('Share of matches lost by 8+', pct(PL['John']['heavy_rate']), l20('John', 'heavy'), '10% or less')],
+    'Pawan': [('Finals won', PL['Pawan']['fin_record'], l20('Pawan', 'final'), 'Half or more'),
               ('Points difference per match', sg(PL['Pawan']['dpm']), sg(PL['Pawan']['recent_dpm']), 'At least +0.50'),
-              ('Share of matches lost by 8+', pct(PL['Pawan']['heavy_rate']), '—', '12% or less')],
-    'Dinesh': [('Qualifier win rate', pct(PL['Dinesh']['q_pct']), '—', '45% or more'),
-               ('Adjusted gap, rounds 1–3 vs later', sg(E['Dinesh']['early_adj'] - E['Dinesh']['late_adj']), '—', 'Halve it'),
-               ('Win rate against strong pairs', pct(BAND['Dinesh|strong']['win_pct']), '—', '30% or more')],
+              ('Share of matches lost by 8+', pct(PL['Pawan']['heavy_rate']), l20('Pawan', 'heavy'), '12% or less')],
+    'Dinesh': [('Qualifier win rate', pct(PL['Dinesh']['q_pct']), l20('Dinesh', 'q_pct'), '45% or more'),
+               ('Adjusted gap, rounds 1–3 vs later', sg(E['Dinesh']['early_adj'] - E['Dinesh']['late_adj']), l20('Dinesh', 'gap'), 'Halve it'),
+               ('Win rate against strong pairs', pct(BAND['Dinesh|strong']['win_pct']), l20('Dinesh', 'strong'), '30% or more')],
     'Pratap': [('Points difference per match', sg(PL['Pratap']['dpm']), sg(PL['Pratap']['recent_dpm']), 'At least −1.00'),
-               ('Longest losing run', num(PL['Pratap']['worst_loss_streak']), '—', 'Three or fewer'),
-               ('Win rate against strong pairs', pct(BAND['Pratap|strong']['win_pct']), '—', '25% or more')],
-    'Bhanu': [('Close matches won (3 or fewer)', pct(PR['Bhanu']['c3_pct']), '—', '35% or more'),
-              ('Share of matches lost by 8+', pct(PL['Bhanu']['heavy_rate']), '—', '25% or less'),
+               ('Longest losing run', num(PL['Pratap']['worst_loss_streak']), l20('Pratap', 'lrun'), 'Three or fewer'),
+               ('Win rate against strong pairs', pct(BAND['Pratap|strong']['win_pct']), l20('Pratap', 'strong'), '25% or more')],
+    'Bhanu': [('Close matches won (3 or fewer)', pct(PR['Bhanu']['c3_pct']), l20('Bhanu', 'c3_pct'), '35% or more'),
+              ('Share of matches lost by 8+', pct(PL['Bhanu']['heavy_rate']), l20('Bhanu', 'heavy'), '25% or less'),
               ('Points difference per match', sg(PL['Bhanu']['dpm']), sg(PL['Bhanu']['recent_dpm']), 'At least −3.00')],
 }.items():
     for metric, season, recent, target in rows:

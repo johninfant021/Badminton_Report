@@ -43,7 +43,7 @@ MD_NAV_CSS = r"""
 .ar-mdlink:hover { transform: translateY(-1px); box-shadow: 0 0 26px rgba(198, 255, 0, .55); }
 .ar-mdlink svg { width: 15px; height: 15px; }
 .ar-menu .ar-mdlink { height: 48px; justify-content: center; font-size: 14px; border-radius: 12px; }
-@media (max-width: 1040px) { .ar-nav-in > .ar-mdlink { height: 34px; padding: 0 11px; font-size: 11px; margin-left: auto; } }
+@media (max-width: 1219px) { .ar-nav-in > .ar-mdlink { height: 34px; padding: 0 11px; font-size: 11px; margin-left: auto; } }
 @media (max-width: 420px) { .ar-nav-in > .ar-mdlink span { display: none; } .ar-nav-in > .ar-mdlink { width: 38px; padding: 0; justify-content: center; } }
 """
 

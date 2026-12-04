@@ -217,7 +217,9 @@ def streaks_html(T, P, slug, col, icon):
             f'<div class="sk-card ar-reveal w"><div class="sk-card-hd"><span class="sk-ic">{icon("crown")}</span><div><h3>Finals won in a row</h3>'
             f'<p>Each player’s longest run of finals won, counted over the finals they reached: a lost final ends the run.</p></div></div>'
             f'{table("w")}'
-            f'<p class="sk-foot"><b>{escape(w_lead)}</b> holds the record: {S[w_lead]["wbest"][0]} titles in a row ({_rng(S[w_lead]["wbest"])}).</p></div>'
+            f'<p class="sk-foot"><b>{escape(w_lead)}</b> holds the record: {S[w_lead]["wbest"][0]} titles in a row ({_rng(S[w_lead]["wbest"])})'
+            + ''.join(f', and again {_rng(r[:3])}' for r in S[w_lead]['wruns'][1:] if r[0] == S[w_lead]['wbest'][0])
+            + '.</p></div>'
             f'</div>'
             f'<div class="sk-grid sk-pane" data-pane="pairs" role="tabpanel">'
             f'<div class="sk-card ar-reveal w"><div class="sk-card-hd"><span class="sk-ic">{icon("link")}</span><div><h3>Title-winning pairs</h3>'

@@ -8,6 +8,7 @@ import json, math, os
 from recap import recap_html
 from taglines import taglines_html
 import season as SN
+import ceremony as CR
 import season_data as SND
 from streaks import streaks_html
 from versus import versus_html
@@ -23,9 +24,9 @@ P = ['Anto', 'Jothi Sai', 'John', 'Pawan', 'Dinesh', 'Pratap', 'Bhanu']
 SLUG = {'Anto': 'anto', 'Jothi Sai': 'jothi', 'John': 'john', 'Pawan': 'pawan', 'Dinesh': 'dinesh', 'Pratap': 'pratap', 'Bhanu': 'bhanu'}
 MINUS = '−'
 NAV = [('overview', 'Overview'), ('leaderboard', 'Leaderboard'), ('players', 'Players'), ('analytics', 'Analytics'),
-       ('partnerships', 'Partnerships'), ('opponents', 'Opponents'), ('versus', 'Versus'), ('history', 'History'), ('rankings', 'Rankings'), ('predictions', 'Predictions')]
+       ('partnerships', 'Partnerships'), ('opponents', 'Opponents'), ('versus', 'Versus'), ('history', 'History'), ('ceremony', 'Awards'), ('rankings', 'Rankings'), ('predictions', 'Predictions')]
 VIEWS = {'overview': ['summary'], 'leaderboard': ['summary'], 'players': ['players'], 'analytics': ['weekly', 'pressure', 'model'],
-         'partnerships': ['partners'], 'opponents': ['opponents'], 'versus': ['versus'], 'history': ['history'], 'rankings': ['rankings', 'strengths'], 'predictions': ['outlook', 'data']}
+         'partnerships': ['partners'], 'opponents': ['opponents'], 'versus': ['versus'], 'history': ['history'], 'ceremony': ['ceremony'], 'rankings': ['rankings', 'strengths'], 'predictions': ['outlook', 'data']}
 
 
 def sg(x, d=2):
@@ -325,7 +326,7 @@ def arena_page(page, photos):
     sigma = json.load(open(os.path.join(HERE, 'model.json'), encoding='utf-8'))['sigma']
     # History page (roll of honour, rivalries, records, season story, how it works, bios): its own panel right after Versus
     SND.ensure_bio_file(P)
-    page = page[:j] + versus_html(T, P, SLUG, col, sigma) + SN.history_html(T, P, SLUG, col) + f'<script>{SN.HS_JS}</script>' + page[j:]
+    page = page[:j] + versus_html(T, P, SLUG, col, sigma) + SN.history_html(T, P, SLUG, col) + f'<script>{SN.HS_JS}</script>' + CR.ceremony_html(T, P, SLUG, col) + page[j:]
 
     # ---------------------------------------------------------------- player profiles
     for p in P:

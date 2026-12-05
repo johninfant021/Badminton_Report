@@ -2718,6 +2718,7 @@ def next_ratings(names):
 
 
 def matchday_html(photos, estimates, last_day, icon_svg):
+    import motion3d as _m3
     est = {r['player']: r for r in estimates}
     rate, last, rate_note = next_ratings(list(photos))
     players = sorted(({'n': p, 'adj': round(float(est[p]['adj']), 2), 'r': rate[p], 'last': last.get(p)} for p in photos if p in est),
@@ -2741,7 +2742,7 @@ def matchday_html(photos, estimates, last_day, icon_svg):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&family=Orbitron:wght@500..900&display=swap">
-<style>{MD_CSS}</style>
+<style>{MD_CSS}{_m3.md_css()}</style>
 </head>
 <body>
 <header class="md-top"><div class="md-top-in">
@@ -2753,6 +2754,7 @@ def matchday_html(photos, estimates, last_day, icon_svg):
 <main id="md-app"></main>
 <script type="application/json" id="md-cfg">{data}</script>
 <script>{MD_JS}</script>
+<script>{_m3.md_js()}</script>
 </body>
 </html>
 """

@@ -528,7 +528,49 @@ let moT = null;
 new MutationObserver(() => { clearTimeout(moT); moT = setTimeout(observeAll, 40); })
   .observe(document.body, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
 const seen = new WeakSet();
+/* ---------------- even card rows ---------------- */
+// A grid of equal cards whose last row is short (7 players in 4 columns...) leaves a hole at the end.
+// Double the tracks, let each card span two, and start the short row half a card in per missing card,
+// so it sits centred under the rows above. Card widths stay the same; it is redone on resize and page change.
+const BAL = '.tg-grid, .ar-lb, .rc-ml, .rv-grid, .hn-roll, .bx-awards, .aw-ep-grid, .a7-rolls, .bx-sec > .bx-grid, .ob-grid';
+const balCss = document.head.appendChild(document.createElement('style'));
+function balanceRows() {
+  const rules = [];
+  $$(BAL).forEach((g, i) => {
+    g.classList.remove('ar-bal'); g.style.removeProperty('--bal'); delete g.dataset.bal;
+    if (g.closest('[hidden]')) return;
+    const cs = getComputedStyle(g);
+    if (cs.display !== 'grid') return;
+    const tracks = cs.gridTemplateColumns.split(' ').map(parseFloat);
+    const kids = [...g.children].filter((k) => getComputedStyle(k).display !== 'none' && !/absolute|fixed/.test(getComputedStyle(k).position));
+    const cols = tracks.length;
+    if (cols < 2 || tracks.some((t) => Math.abs(t - tracks[0]) > 1)) return;              // only grids of equal columns
+    // a wide card ("span 2", like the leaderboard's No. 1) counts as two; anything placed by line numbers is left alone
+    const span = kids.map((k) => { const s = getComputedStyle(k).gridColumnStart, e = getComputedStyle(k).gridColumnEnd;
+      if (s === 'auto' && e === 'auto') return 1; const m = /^span (\d+)$/.exec(s); return m && e === 'auto' ? +m[1] : 0; });
+    if (span.some((s) => !s || s > cols)) return;
+    // the last row as laid out (a card may also span two rows, so measure rather than count)
+    const tops = kids.map((k) => k.offsetTop);   // layout position: entrance animations move cards with transforms, this ignores them
+    const bottom = Math.max(...tops), lastStart = tops.indexOf(bottom);
+    if (tops.slice(lastStart).some((t) => t !== bottom)) return;                           // not in plain row order
+    const last = span.slice(lastStart).reduce((a, s) => a + s, 0);
+    if (last >= cols || lastStart === 0) return;                                           // already full, or one row only
+    g.dataset.bal = i; g.style.setProperty('--bal', 2 * cols); g.classList.add('ar-bal');
+    span.forEach((s, j) => { if (s > 1) rules.push(`[data-bal="${i}"] > :nth-child(${[...g.children].indexOf(kids[j]) + 1}) { grid-column: span ${2 * s}; }`); });
+    const first = [...g.children].indexOf(kids[lastStart]) + 1;
+    rules.push(`[data-bal="${i}"] > :nth-child(${first}) { grid-column: ${cols - last + 1} / span ${2 * span[lastStart]}; }`);
+  });
+  balCss.textContent = rules.join('\n');
+}
+let balT = null;
+const balanceSoon = () => { clearTimeout(balT); balT = setTimeout(balanceRows, 60); };
+addEventListener('resize', balanceSoon, { passive: true });
+
 function observeAll() {
+  balanceSoon();
+  // every page gets the home page's entrance: section intros, Head to head, Awards and History blocks too
+  $$('.bx-sec > p.bx-prose, .bx-pick, .vs-card, .pr-card, .aw-hero, .aw-card, .aw-ep, .aw-sum, .aw-every > .aw-sum-h, .aw-every-p, .hs-jump, .a7, .a7-roll')
+    .forEach((el) => el.classList.add('ar-reveal'));
   const els = $$('.ar-reveal, .bx-card, .bx-chart, .bx-findings li, .ar-hero-stats, .bx-kpi');
   let k = 0;
   els.forEach((el) => {

@@ -3683,6 +3683,138 @@
    "b1": "Dinesh",
    "b2": "Anto",
    "proj": null
+  },
+  {
+   "day": "W11 Day 5",
+   "row": 5,
+   "label": "Round 1",
+   "a1": "Pratap",
+   "a2": "Jothi Sai",
+   "sa": 17,
+   "sb": 21,
+   "b1": "Anto",
+   "b2": "Pawan",
+   "proj": 1.67
+  },
+  {
+   "day": "W11 Day 5",
+   "row": 6,
+   "label": "Round 2",
+   "a1": "John",
+   "a2": "Pawan",
+   "sa": 18,
+   "sb": 21,
+   "b1": "Dinesh",
+   "b2": "Jothi Sai",
+   "proj": 1.52
+  },
+  {
+   "day": "W11 Day 5",
+   "row": 7,
+   "label": "Round 3",
+   "a1": "Pratap",
+   "a2": "John",
+   "sa": 21,
+   "sb": 19,
+   "b1": "Anto",
+   "b2": "Dinesh",
+   "proj": 3.19
+  },
+  {
+   "day": "W11 Day 5",
+   "row": 8,
+   "label": "Round 4",
+   "a1": "Anto",
+   "a2": "Pratap",
+   "sa": 14,
+   "sb": 21,
+   "b1": "Jothi Sai",
+   "b2": "Pawan",
+   "proj": 0.41
+  },
+  {
+   "day": "W11 Day 5",
+   "row": 9,
+   "label": "Round 5",
+   "a1": "John",
+   "a2": "Jothi Sai",
+   "sa": 19,
+   "sb": 21,
+   "b1": "Dinesh",
+   "b2": "Pawan",
+   "proj": 8.28
+  },
+  {
+   "day": "W11 Day 5",
+   "row": 10,
+   "label": "Round 6",
+   "a1": "Anto",
+   "a2": "John",
+   "sa": 21,
+   "sb": 5,
+   "b1": "Pratap",
+   "b2": "Dinesh",
+   "proj": 9.95
+  },
+  {
+   "day": "W11 Day 5",
+   "row": 11,
+   "label": "Round 7",
+   "a1": "Jothi Sai",
+   "a2": "Anto",
+   "sa": 21,
+   "sb": 18,
+   "b1": "Pawan",
+   "b2": "Pratap",
+   "proj": 11.47
+  },
+  {
+   "day": "W11 Day 5",
+   "row": 12,
+   "label": "Round 8",
+   "a1": "Dinesh",
+   "a2": "John",
+   "sa": 10,
+   "sb": 21,
+   "b1": "Jothi Sai",
+   "b2": "Pawan",
+   "proj": 4.58
+  },
+  {
+   "day": "W11 Day 5",
+   "row": 13,
+   "label": "Round 9",
+   "a1": "Anto",
+   "a2": "Pratap",
+   "sa": 21,
+   "sb": 10,
+   "b1": "John",
+   "b2": "Dinesh",
+   "proj": 4.17
+  },
+  {
+   "day": "W11 Day 5",
+   "row": 37,
+   "label": "Eliminator",
+   "a1": "Pawan",
+   "a2": "Dinesh",
+   "sa": 23,
+   "sb": 21,
+   "b1": "John",
+   "b2": "Pratap",
+   "proj": null
+  },
+  {
+   "day": "W11 Day 5",
+   "row": 56,
+   "label": "Final",
+   "a1": "Anto",
+   "a2": "John",
+   "sa": 21,
+   "sb": 11,
+   "b1": "Jothi Sai",
+   "b2": "Pawan",
+   "proj": null
   }
  ],
  "notes": {
@@ -3922,6 +4054,12 @@
    "r6: resting: Jothi Sai, Pawan  \u00b7  Dinesh arrives next round",
    "r32: Standing format for seven players. Seeds 1 and 2 go straight to the final on opposite sides and umpire the eliminator. Seeds 3-6 play one eliminator; its points are added to their qualifier totals, the four are re-ranked below, and the top two join the final \u2014 seed 1 takes the lower of the two, seed 2 the higher. Seed 7 umpires all evening, and the bottom two of the recount umpire the final.",
    "r57: Nine matches: seven qualifier rounds, one eliminator, one final. Champions Jothi Sai + John, 21-13 over Dinesh + Anto \u2014 Jothi Sai\u2019s twelfth title and John\u2019s thirteenth. Jothi Sai topped the qualifier at +24 and this time converted it, two days after leading a table and losing the final. Pawan lost all four qualifier matches at -27 and was the seed-7 umpire; Dinesh, arriving at round 3, came second at +17 on a rating of 1."
+  ],
+  "W11 Day 5": [
+   "r1: Week 11, Day 5 \u2014 six players, no Bhanu, six matches each  \u00b7  played",
+   "r2: Fixture as played. Nine rounds, six matches each, Dinesh from round 2 so round 1 ran with five. Head starts were designed for this day and were not used \u2014 the day was played straight, and the sheet records it straight. Nine rounds forces every player onto a play-play-rest rotation, so the six split into three duos that rest together. Seeds 1 and 2 go straight to the final on opposite sides and umpire the eliminator; seeds 3-6 play one eliminator, its points are added to the qualifier table, the four are re-ranked, and the top two join them \u2014 seed 1 taking the lower of the two and seed 2 the higher. Jothi Sai and Pawan finished the qualifier identical on difference, points for, points against AND wins, and split 2-2 head to head, so second and third seed were separated only by name order \u2014 the rank key carries a listed-order term to make that explicit.",
+   "r35: Standing format for six players. Seeds 1 and 2 go straight to the final on opposite sides and umpire the eliminator. Seeds 3-6 play one eliminator; its points are added to their qualifier totals, the four are re-ranked below, and the top two join the final \u2014 seed 1 takes the lower of the two, seed 2 the higher. The other two umpire.",
+   "r59: Eleven matches: nine qualifier rounds, one eliminator, one final. Champions Anto + John, 21-11 over Jothi Sai + Pawan \u2014 Anto\u2019s 24th title and John\u2019s 14th. Head starts were designed for this day and not used; the day was played straight. Jothi Sai and Pawan tied the qualifier on every measure the table holds \u2014 difference +18, 120 points for, 102 against, four wins each \u2014 and split 2-2 head to head, so second and third seed came down to name order. It mattered: Pawan went to the eliminator, won it 23-21, topped the recount and reached the final anyway, where he lost to the man who had been seeded above him. Pratap and Dinesh were beaten 21-5 in round 6, the heaviest margin of the day."
   ]
  },
  "ratings": {
@@ -4213,6 +4351,14 @@
    "Pratap": 3,
    "Dinesh": 1,
    "Bhanu": 1
+  },
+  "W11 Day 5": {
+   "Anto": 5,
+   "Jothi Sai": 5,
+   "John": 4,
+   "Pawan": 2,
+   "Pratap": 2,
+   "Dinesh": 1
   }
  },
  "days": [
@@ -4252,7 +4398,8 @@
   "W11 Day 1",
   "W11 Day 2",
   "W11 Day 3",
-  "W11 Day 4"
+  "W11 Day 4",
+  "W11 Day 5"
  ],
  "extra_days": []
 }

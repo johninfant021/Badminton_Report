@@ -400,6 +400,9 @@ th[aria-sort=ascending] .bx-sort, th[aria-sort=descending] .bx-sort { color: var
 
 /* ---------------- reveal ---------------- */
 .ar-js .ar-reveal:not(.is-in), .ar-js .bx-card:not(.is-in), .ar-js .bx-findings li:not(.is-in) { opacity: 0; }
+/* even card rows (arena.py balanceRows): twice the tracks, every card spans two, the short last row is centred */
+.ar-bal { grid-template-columns: repeat(var(--bal), minmax(0, 1fr)) !important; }
+.ar-bal > * { grid-column: span 2; }
 .ar-js .ar-reveal.is-in, .ar-js .bx-card.is-in, .ar-js .bx-findings li.is-in { animation: ar-rise .75s var(--ar-ease) var(--d, 0ms) backwards; }
 
 /* ---------------- players: chooser, identity header, profile widgets ---------------- */

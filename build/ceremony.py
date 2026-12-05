@@ -365,7 +365,8 @@ def every_player(T, P, A=None):
                         how = (f'{_ordinal(pl)} in the league for {what}: {fmt(v)}. '
                                + f'{_names([q for q, _ in ahead])} {"is" if len(ahead) == 1 else "are"} ahead ({", ".join(fmt(w) for _, w in ahead)}) '
                                + f'but already {"holds" if len(ahead) == 1 else "hold"} another award, so this one passes to {p}.')
-                    out[p] = dict(player=p, key=key, title=title, icon=icon, what=what, value=fmt(v), place=pl, why=how)
+                    out[p] = dict(player=p, key=key, title=title, icon=icon, what=what, value=fmt(v), place=pl, why=how,
+                                  ahead=[(q, fmt(w)) for q, w in ahead], after=(after[0], fmt(after[1])) if after else None)
                     break
     return [out[p] for p in P if p in out]
 
@@ -386,37 +387,90 @@ def _every_html(EV, col, slug, bios):
             f'<div class="aw-ep-grid">{cards}</div></div>')
 
 
+# Award names and lines for the page: (name on the card, tagline, what the player did, in plain words).
+# The measure behind each award is in every_player(); these only say it the way a trophy would.
+STORY = {
+    'pots': ('Player of the Season', 'The final boss', 'The strongest player in the league once partners and opponents are taken out.'),
+    'mvp': ('Day Dominator', 'Owns the day', 'Best player on court on more match days than anyone.'),
+    'finish': ('Knockout King', 'Closes it out', 'The best win rate in the league once the knockout starts.'),
+    'steady': ('Mr Consistent', 'Same level, every day', 'Varies least from one match day to the next.'),
+    'attack': ('Point Machine', 'Points on demand', 'The side scores more points a match with this player on court than with anyone else.'),
+    'rise': ('Rising Star', 'Hottest form right now', 'Recent form is further above the season level than anyone else’s.'),
+    'back': ('Comeback King', 'Back from the brink', 'The biggest climb after the worst run of days of the season.'),
+    'improved': ('Most Improved', 'Levelled up', 'The biggest step up from the first half of the season to the second.'),
+    'bigmatch': ('Big-Match Player', 'Lives for the knockout', 'The most knockout wins above what the pairings predicted: most dangerous when it matters.'),
+    'clutch': ('Ice Cold', 'Wins the tight ones', 'The most wins above expectation in matches decided by 3 points or fewer.'),
+    'over': ('Overachiever', 'Beats the odds', 'The most wins above what partners and opponents predicted.'),
+    'reliable': ('Mr Reliable', 'Never drops the easy ones', 'Wins the matches that should be won: the most wins above expectation against lower-rated pairs.'),
+    'giant': ('Giant Killer', 'Topples the favourites', 'Wins against the strongest pairs that the pairings did not see coming.'),
+    'work': ('Workhorse', 'Always on court', 'More matches played than anyone.'),
+    'wins': ('Win Machine', 'Racks up the wins', 'More matches won than anyone.'),
+}
+
+
+def _aw_card(e, k, n, PL, E, col, slug, bios, hero=False):
+    p = e['player']
+    name, tag, line = STORY.get(e['key'], (e['title'], '', e['why']))
+    x, est = PL[p], E[p]
+    if e['place'] == 1:
+        nxt = (f'Next best: <b>{escape(e["after"][0])}</b> ({escape(e["after"][1])})' if e['after'] else 'Nobody else qualifies.')
+    else:
+        led = _names([q for q, _ in e['ahead']])
+        nxt = (f'<b>{escape(led)}</b> {"led" if len(e["ahead"]) == 1 else "were ahead in"} this table ({escape(", ".join(w for _, w in e["ahead"]))}) '
+               f'but already {"has" if len(e["ahead"]) == 1 else "have"} an award, so it goes to {escape(p)}, '
+               f'{_ordinal(e["place"])} in the league.')
+    chips = [('Record', x['record']), ('Win %', _pct(x['win_pct'], 0)), ('Titles', x['titles']), ('Adjusted', _sg(est['adj']))]
+    chip = ''.join(f'<span><small>{escape(str(a))}</small><b>{escape(str(b))}</b></span>' for a, b in chips)
+    return (f'<article class="a7{" a7-hero" if hero else ""}" style="--pc:{col(p)}" data-tilt>'
+            f'<div class="a7-in">'
+            f'<div class="a7-ph"><img data-ph-portrait="{escape(p)}" alt=""><i class="a7-sheen"></i>'
+            f'<span class="a7-no">{k}<small>/{n}</small></span></div>'
+            f'<div class="a7-tx">'
+            f'<p class="a7-kick">{ic(e["icon"], "a7-ic")}<span>{escape(tag)}</span></p>'
+            f'<h3 class="a7-t">{escape(name)}</h3>'
+            f'<button type="button" class="a7-n" data-goto-player="{slug[p]}">{escape(p)}</button>{_nick(p, bios)}'
+            f'<p class="a7-v"><b>{escape(e["value"])}</b><small>{escape(e["what"])}</small></p>'
+            f'<p class="a7-w">{escape(line)}</p>'
+            f'<p class="a7-nx">{nxt}</p>'
+            f'<div class="a7-st">{chip}</div>'
+            f'</div></div></article>')
+
+
 def ceremony_html(T, P, slug, col):
     A = compute(T, P)
     EV = every_player(T, P, A)
-    own = {e['player']: e['title'] for e in EV}
     bios = SD.bios(P)
-    by = {a['key']: a for a in A}
-    tally = Counter(p for a in A for r in a['winners'] for p in r['who'])
     PL = {x['player']: x for x in T['players']}
+    E = {x['player']: x for x in T['estimates']}
     M = SD.matches(T)
     D = SD.days(T)
     finals = sum(1 for m in M if m['stage'] == 'Final')
-    order = sorted(P, key=lambda p: (-tally[p], P.index(p)))
-    summary = ''.join(
-        f'<button type="button" class="aw-tally{" zero" if not tally[p] else ""}" data-goto-player="{slug[p]}" style="--pc:{col(p)}">'
-        f'<img class="aw-av" data-ph-avatar="{escape(p)}" alt=""><span>{escape(p)}</span><b>{tally[p]}</b>'
-        f'<small>{"main award" if tally[p] == 1 else "main awards"}</small>'
-        + (f'<em>{escape(own[p])}</em>' if p in own else '') + '</button>' for p in order)
-    list_ = ''.join(f'<li><span>{escape(a["title"])}</span><b>{escape(" & ".join(_names(r["who"]) for r in a["winners"]) or "Not awarded")}</b></li>' for a in A)
-    stats = [('Matches', f'{len(M):,}'), ('Match days', len(D)), ('Finals', finals), ('Players', len(P)), ('Points scored', f'{sum(m["sa"] + m["sb"] for m in M):,}')]
-    st_html = ''.join(f'<div><b>{v}</b><small>{k}</small></div>' for k, v in stats)
-    rest = ''.join(_card(by[k], col, slug, bios) for k in ('mvp', 'attack', 'steady', 'finish', 'pair', 'rise', 'back'))
+    # Player of the Season first, then the rest in the order the awards are handed out
+    keys = list(STORY)
+    EV = sorted(EV, key=lambda e: (e['key'] != 'pots', keys.index(e['key']) if e['key'] in keys else 99))
+    n = len(EV)
+    cards = ''.join(_aw_card(e, i + 1, n, PL, E, col, slug, bios, hero=(i == 0)) for i, e in enumerate(EV))
+    roll = ''.join(
+        f'<button type="button" class="a7-r" data-goto-player="{slug[e["player"]]}" style="--pc:{col(e["player"])}">'
+        f'<img class="aw-av" data-ph-avatar="{escape(e["player"])}" alt=""><span><b>{escape(e["player"])}</b>'
+        f'<em>{escape(STORY.get(e["key"], (e["title"],))[0])}</em></span></button>' for e in EV)
+    stats = [('Matches', len(M)), ('Match days', len(D)), ('Finals', finals), ('Players', len(P)), ('Points scored', sum(m["sa"] + m["sb"] for m in M))]
+    # same count-up as the home page numbers (arena.py counts any [data-count] when its block is revealed)
+    st_html = ''.join(f'<div class="ar-reveal"><b data-count="{v}">{v:,}</b><small>{k}</small></div>' for k, v in stats)
+    order = ''.join(f'<li><b>{escape(STORY[k][0])}</b> — {escape(STORY[k][2])}</li>' for k in keys if k in STORY)
     return ('<section class="bx-sec aw" id="ceremony" data-panel="ceremony" hidden>\n'
             '<h2>Season awards</h2>\n'
-            f'<p class="bx-prose">Eight main awards and one award for every player, for the season so far after {escape(SD.day_name(D[-1]))}. Every winner is worked out from the recorded matches '
-            'on each rebuild: nobody is picked by hand, every award has a minimum amount of play, and ties go to stated tie-breaks or are shared.</p>\n'
+            f'<p class="bx-prose">Seven players, seven awards: every player takes home one award for the thing they did best this season, '
+            f'up to {escape(SD.day_name(D[-1]))}. Nobody picks the winners by hand: each award is worked out from the recorded matches on every rebuild.</p>\n'
             f'<div class="aw-season">{st_html}</div>'
-            + _card(by['pots'], col, slug, bios, hero=True)
-            + _every_html(EV, col, slug, bios)
-            + f'<div class="aw-grid">{rest}'
-            + f'<div class="aw-sum"><div class="aw-sum-h">{ic("trophy")}<h3>Awards summary</h3></div><div class="aw-tallies">{summary}</div>'
-            f'<ul class="aw-list">{list_}</ul></div></div>'
+            f'<div class="a7-grid">{cards}</div>'
+            f'<div class="a7-roll"><div class="aw-sum-h">{ic("medal")}<h3>Award roll</h3><span class="a7-roll-k">{n} players · {n} awards</span></div>'
+            f'<div class="a7-rolls">{roll}</div>'
+            f'<details class="aw-rule"><summary>{ic("info")}How the awards are decided</summary>'
+            '<p>Every award is a whole-season measure, and each player needs a minimum amount of play to be eligible. The awards are handed out in the order below: '
+            'first to every table’s leader, then to the runners-up, and so on. Each player can win only one award and each award goes to only one player, '
+            'so when a table’s leader already holds an award, the next player in that table takes it (the card says so).</p>'
+            f'<ol class="a7-order">{order}</ol></details></div>'
             '</section>\n')
 
 
@@ -552,6 +606,102 @@ AW_CSS = r"""
   .aw-ep { grid-template-columns: 70px minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) { .aw-card, .aw-tally { transition: none; } }
+
+/* ================= seven players, seven awards ================= */
+.a7-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; perspective: 1400px; }
+.a7 { position: relative; min-width: 0; border-radius: 22px; padding: 1.5px; transform-style: preserve-3d;
+  background: linear-gradient(150deg, var(--pc), rgba(245, 197, 66, .55) 45%, rgba(255, 255, 255, .06) 70%, color-mix(in srgb, var(--pc) 60%, transparent));
+  box-shadow: 0 24px 50px -28px #000, 0 0 0 1px rgba(255, 255, 255, .04); transition: transform .35s cubic-bezier(.2, .8, .2, 1), box-shadow .35s ease; }
+.a7-in { position: relative; display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 16px; height: 100%; padding: 16px; border-radius: 20.5px; overflow: hidden;
+  background: radial-gradient(90% 70% at 0% 0%, color-mix(in srgb, var(--pc) 22%, transparent), transparent 62%), radial-gradient(70% 60% at 100% 100%, rgba(245, 197, 66, .10), transparent 60%),
+  linear-gradient(165deg, #141c2e, #070b15 85%); }
+.a7-in::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .35;
+  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .035) 0 1px, transparent 1px 4px); }
+.a7-ph { position: relative; align-self: start; aspect-ratio: 3 / 4; border-radius: 14px; overflow: hidden; background: #0D121B; border: 2px solid var(--pc);
+  box-shadow: 0 0 26px color-mix(in srgb, var(--pc) 35%, transparent); transform: translateZ(30px); }
+.a7-ph img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; }
+.a7-sheen { position: absolute; inset: -20% auto -20% -60%; width: 50%; pointer-events: none; transform: skewX(-14deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .28), transparent); animation: a7-sheen 6s ease-in-out infinite; }
+@keyframes a7-sheen { 0%, 70% { left: -60%; } 100% { left: 130%; } }
+.a7-no { position: absolute; left: 6px; top: 6px; padding: 4px 6px 3px; border-radius: 7px; font: 900 12px/1 var(--ar-h); color: #05080e; background: linear-gradient(135deg, #FFE27A, #f5c542); }
+.a7-no small { font-size: 9px; opacity: .7; }
+.a7-tx { position: relative; display: grid; align-content: start; gap: 6px; min-width: 0; transform: translateZ(18px); }
+.a7-kick { display: flex; align-items: center; gap: 6px; margin: 0; font: 800 10.5px/1.2 var(--ar-h); letter-spacing: .16em; text-transform: uppercase; color: var(--pc); }
+.a7-ic { width: 15px; height: 15px; flex: none; color: #f5c542; filter: drop-shadow(0 0 6px rgba(245, 197, 66, .6)); }
+.a7-t { margin: 0; font: 900 clamp(17px, 1.6vw, 21px)/1.1 var(--ar-h); letter-spacing: .05em; text-transform: uppercase;
+  background: linear-gradient(90deg, #fff, #FFE27A 60%, #f5c542); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.a7-n { justify-self: start; padding: 0; border: 0; background: none; cursor: pointer; font: 800 16px/1.1 var(--ar-b, inherit); color: var(--ar-fg); text-align: left; }
+.a7-n:hover, .a7-n:focus-visible { color: var(--pc); }
+.a7 .aw-nick { margin-top: -4px; }
+.a7-v { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; margin: 2px 0 0; }
+.a7-v b { font: 900 22px/1 var(--ar-h); color: var(--pc); font-variant-numeric: tabular-nums; text-shadow: 0 0 18px color-mix(in srgb, var(--pc) 45%, transparent); }
+.a7-v small { font-size: 11px; line-height: 1.3; color: var(--ar-mut); }
+.a7-w { margin: 2px 0 0; font-size: 13px; line-height: 1.5; color: var(--ar-fg); opacity: .92; }
+.a7-nx { margin: 0; padding: 7px 10px; border-radius: 10px; background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .06); font-size: 12px; line-height: 1.45; color: var(--ar-mut); }
+.a7-nx b { color: var(--ar-fg); }
+.a7-st { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 2px; }
+.a7-st span { display: grid; gap: 3px; padding: 6px 4px; border-radius: 9px; text-align: center; background: rgba(0, 0, 0, .25); }
+.a7-st small { font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: var(--ar-mut); }
+.a7-st b { font: 800 12.5px/1 var(--ar-h); color: var(--ar-fg); font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* Player of the Season: the full width */
+.a7-hero { grid-column: 1 / -1; }
+.a7-hero .a7-in { grid-template-columns: clamp(150px, 20vw, 230px) minmax(0, 1fr); gap: 24px; padding: 24px; }
+.a7-hero .a7-t { font-size: clamp(24px, 3.4vw, 40px); }
+.a7-hero .a7-n { font-size: clamp(20px, 2.4vw, 28px); font-family: var(--ar-h); letter-spacing: .04em; }
+.a7-hero .a7-v b { font-size: clamp(26px, 3vw, 36px); }
+.a7-hero .a7-w { font-size: 15px; max-width: 64ch; }
+.a7-hero .a7-st { max-width: 520px; }
+.a7-hero .a7-st b { font-size: 16px; }
+.a7-hero::after { content: ""; position: absolute; inset: -40px -10% auto; height: 120px; pointer-events: none; z-index: -1;
+  background: radial-gradient(50% 60% at 50% 100%, rgba(245, 197, 66, .25), transparent 70%); filter: blur(6px); }
+@media (hover: hover) and (pointer: fine) {
+  .a7:hover { box-shadow: 0 30px 60px -26px #000, 0 0 30px -6px color-mix(in srgb, var(--pc) 50%, transparent); }
+}
+/* roll */
+.a7-roll { display: grid; gap: 14px; margin-top: 18px; padding: 18px; border-radius: 22px; border: 1px solid var(--ar-line); background: linear-gradient(165deg, rgba(22, 31, 54, .7), rgba(7, 11, 22, .9)); }
+.a7-roll .aw-sum-h { flex-wrap: wrap; }
+.a7-roll-k { margin-left: auto; font: 800 11px/1 var(--ar-h); letter-spacing: .14em; text-transform: uppercase; color: var(--ar-lime); }
+.a7-rolls { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+.a7-r { display: grid; justify-items: center; gap: 6px; padding: 12px 6px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--pc) 45%, var(--ar-line));
+  background: radial-gradient(90% 70% at 50% 0%, color-mix(in srgb, var(--pc) 16%, transparent), transparent 70%), rgba(255, 255, 255, .02); font: inherit; color: var(--ar-fg); cursor: pointer; text-align: center; transition: transform .2s ease; }
+.a7-r:hover { transform: translateY(-3px); }
+.a7-r .aw-av { width: 44px; height: 44px; }
+.a7-r span { display: grid; gap: 3px; min-width: 0; }
+.a7-r b { font: 800 12.5px/1.1 var(--ar-h); }
+.a7-r em { font-style: normal; font-size: 11px; font-weight: 700; line-height: 1.2; color: #FFE27A; }
+.a7-order { margin: 10px 0 0; padding-left: 20px; display: grid; gap: 5px; font-size: 12.5px; line-height: 1.45; color: var(--ar-mut); }
+.a7-order b { color: var(--ar-fg); }
+@media (max-width: 1100px) {
+  .a7-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .a7-rolls { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .a7-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .a7-in, .a7-hero .a7-in { grid-template-columns: 96px minmax(0, 1fr); gap: 12px; padding: 13px; }
+  .a7-hero .a7-in { grid-template-columns: 116px minmax(0, 1fr); }
+  .a7-t { font-size: 16px; }
+  .a7-hero .a7-t { font-size: 21px; }
+  .a7-hero .a7-n { font-size: 18px; }
+  .a7-hero .a7-v b { font-size: 24px; }
+  .a7-hero .a7-w { font-size: 13.5px; }
+  .a7-v b { font-size: 19px; }
+  /* the story and stats use the card's full width under the photo */
+  .a7-w, .a7-nx, .a7-st { grid-column: 1 / -1; }
+  .a7-tx { display: contents; }
+  .a7-tx > .a7-kick, .a7-tx > .a7-t, .a7-tx > .a7-n, .a7-tx > .aw-nick, .a7-tx > .a7-v { grid-column: 2; }
+  .a7-ph { grid-row: 1 / span 4; }
+  .a7-in { row-gap: 4px; align-content: start; }
+  .a7-w { margin-top: 8px; }
+  .a7-nx { margin-top: 4px; }
+  .a7-st { margin-top: 4px; }
+  .a7-st b { font-size: 12px; }
+  .a7-roll { padding: 14px; border-radius: 18px; }
+  .a7-rolls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .a7-r { grid-template-columns: 38px minmax(0, 1fr); justify-items: start; align-items: center; text-align: left; padding: 9px 10px; }
+  .a7-r .aw-av { width: 38px; height: 38px; }
+  .a7-roll-k { margin-left: 0; width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .a7-sheen { animation: none; display: none; } .a7, .a7-r { transition: none; } }
 """
 
 

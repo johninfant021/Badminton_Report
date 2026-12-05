@@ -24,6 +24,7 @@ from speed import SPEED_CSS
 from readable import READ_CSS
 from rankview import RANK_CSS
 from matchday import matchday_html, MD_NAV_CSS, nav_js as md_nav_js
+from motion3d import M3_CSS, M3_JS
 from arena import NAV, icon
 
 D = 'dash'
@@ -244,7 +245,8 @@ html = f"""<!doctype html>
 {SR_CSS}
 {SPEED_CSS}
 {MD_NAV_CSS}
-{READ_CSS}{RANK_CSS}</style>
+{READ_CSS}{RANK_CSS}
+{M3_CSS}</style>
 </head>
 <body class="bx-web">
 {page}
@@ -265,6 +267,7 @@ html = f"""<!doctype html>
 <script>{photo_js(PHOTOS)}</script>
 <script>{md_nav_js()}</script>
 <script>{victory_js()}</script>
+<script>{M3_JS}</script>
 </body>
 </html>
 """

@@ -24,6 +24,7 @@ HUD_CSS = r"""
   background: var(--ar-lime) !important; color: #0A0E15; font: 800 12px/1 var(--ar-h, var(--m-display)); letter-spacing: .18em; padding: 8px 14px 7px 10px; text-shadow: none;
   clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 100%, 0 100%); align-self: center; }
 .bx-sec:not([hidden]) > h2[data-idx]::after { bottom: 0 !important; }
+.bx-sec > h2[data-idx=""]::before { display: none !important; content: none !important; }
 .hud-wm { position: absolute; right: -6px; bottom: -.18em; z-index: -1; pointer-events: none; white-space: nowrap; font: 900 clamp(60px, 9vw, 132px)/1 var(--ar-h, var(--m-display));
   letter-spacing: .02em; color: transparent; -webkit-text-stroke: 1px rgba(0, 217, 255, .13); text-shadow: none; opacity: .9; }
 .ar-head { position: relative; isolation: isolate; }
@@ -95,10 +96,9 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 /* page backdrop */
 const bg = document.createElement('div'); bg.className = 'hud-bg'; bg.setAttribute('aria-hidden', 'true'); document.body.prepend(bg);
 
-/* section banners: running number + outline watermark */
-let n = 0;
+/* section banners: outline watermark (the running "03 //" number was taken off) */
 $$('.bx-sec > h2').forEach((h) => {
-  n += 1; h.dataset.idx = String(n).padStart(2, '0') + ' //';
+  h.dataset.idx = '';
   const wm = document.createElement('span'); wm.className = 'hud-wm'; wm.setAttribute('aria-hidden', 'true');
   wm.textContent = h.textContent.trim().split(/\s+/)[0]; h.appendChild(wm);
 });

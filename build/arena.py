@@ -124,16 +124,30 @@ def court_svg():
            f'<line class="net-top" x1="{nl[0]:.1f}" y1="{nl[1] - top:.1f}" x2="{nr[0]:.1f}" y2="{nr[1] - top:.1f}"/>')
     a, b, c, d = pt(-W, 0), pt(W, 0), pt(W, L), pt(-W, L)
     floor = f'<polygon class="floor" points="{a[0]:.0f},{a[1]:.0f} {b[0]:.0f},{b[1]:.0f} {c[0]:.0f},{c[1]:.0f} {d[0]:.0f},{d[1]:.0f}"/>'
-    s0, s1 = pt(-1.2, 3.0), pt(1.4, L - 3.2)
-    arc = f'M{s0[0]:.0f},{s0[1] - 60:.0f} Q{cx:.0f},{hor - 120:.0f} {s1[0]:.0f},{s1[1] - 40:.0f}'
-    shuttle = (f'<path id="ar-arc" class="arc" d="{arc}"/>'
-               '<g class="shuttle"><circle r="7"/><path d="M-5,-4 L-26,-16 M-5,0 L-29,-2 M-5,4 L-26,12" />'
-               '<animateMotion dur="4.2s" repeatCount="indefinite" rotate="auto" keyPoints="0;1;0" keyTimes="0;.5;1" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1">'
-               '<mpath href="#ar-arc"/></animateMotion></g>')
     return (f'<svg class="ar-court" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">'
             f'<defs><linearGradient id="ar-fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#00D9FF" stop-opacity=".02"/>'
             f'<stop offset="1" stop-color="#C6FF00" stop-opacity=".10"/></linearGradient></defs>'
-            f'{floor}<g class="lines">{"".join(lines)}</g>{net}{shuttle}</svg>')
+            f'{floor}<g class="lines">{"".join(lines)}</g>{net}</svg>')
+
+
+def rally_svg():
+    """The shuttle in a rally over the hero court, in its own layer in front of the hero text.
+
+    Same viewBox and fit as court_svg, so the flight lines up with the court: a high clear from the near
+    player (right) to the far player (left), then a flat drive back. The path runs one way round, so with
+    rotate="auto" the cork always leads.
+    """
+    f, hcam, hor, cx, z0, L = 980.0, 6.0, 170.0, 800.0, 7.4, 13.4
+    pt = lambda X, zc, up: (cx + f * X / (z0 + zc), hor + f * hcam / (z0 + zc) - up)
+    (nx, ny), (fx, fy) = pt(2.6, 1.2, 110), pt(-2.6, L - 1.5, 50)
+    d = f'M{nx:.0f},{ny:.0f} Q{(nx + fx) / 2 + 20:.0f},40 {fx:.0f},{fy:.0f} Q{(nx + fx) / 2 + 40:.0f},{(ny + fy) / 2 - 150:.0f} {nx:.0f},{ny:.0f}'
+    return ('<svg class="ar-rally" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">'
+            f'<path id="ar-arc" class="arc" d="{d}"/>'
+            '<g class="shuttle"><g class="sh">'
+            '<path class="sk" d="M-5,-5 L-34,-15 Q-38,0 -34,15 L-5,5 Z"/><path class="ft" d="M-5,-2 L-35,-6 M-5,2 L-35,6 M-20,-10 Q-22,0 -20,10"/>'
+            '<rect class="bd" x="-7" y="-6" width="4" height="12" rx="1"/><path class="ck" d="M-3,-6 h2 a6 6 0 0 1 0 12 h-2 z"/></g>'
+            '<animateMotion dur="3.4s" repeatCount="indefinite" rotate="auto" keyPoints="0;.5;1" keyTimes="0;.58;1" calcMode="spline" '
+            'keySplines=".3 0 .6 1;.35 0 .65 1"><mpath href="#ar-arc"/></animateMotion></g></svg>')
 
 
 def _stat_tile(key, label, value, sub, extra='', count=None, fmt='int', accent='lime'):
@@ -183,24 +197,21 @@ def arena_page(page, photos):
            f'</div><nav class="ar-menu" id="ar-menu" aria-label="Sections" hidden>{links}{md_link()}</nav></header>')
     e0 = E[top]; p0 = PL[top]
     # the hero: a game title screen: the title, the season as HUD tiles and the buttons (hero3d.py)
-    tile = lambda ic, n, txt, lab: (f'<div class="hx-tile">{icon(ic, "hx-ic")}<b data-count="{n}">{txt}</b><span>{lab}</span></div>')
+    tile = lambda n, txt, lab: f'<div class="hx-tile"><b data-count="{n}">{txt}</b><span>{lab}</span></div>'
     hero = (f'<section class="ar-hero hx" id="overview" aria-label="Badminton Arena">'
             f'<div class="ar-hero-bg" aria-hidden="true"><div class="ar-glow g1"></div><div class="ar-glow g2"></div><div class="ar-grid"></div>{court_svg()}'
             f'<div class="ar-sparks">{"".join(f"<i style=--i:{i}></i>" for i in range(14))}</div></div>'
             f'<div class="ar-hero-in hx-in">'
             f'<div class="hx-l">'
-            f'<p class="ar-kicker"><span class="ar-dot"></span>Season live · Doubles league · {weeks} weeks · {len(days)} session days</p>'
+            f'<p class="ar-kicker"><span class="ar-dot"></span>Season live · {escape(days[-1])}</p>'
             f'<h1 class="ar-title"><span class="t1">BADMINTON</span><span class="t2">ARENA</span></h1>'
-            f'<p class="ar-sub">COMPETE. <b>DOMINATE.</b> RISE.</p>'
-            f'<div class="ar-hero-stats hx-stats">'
-            + tile('target', N, N, 'Matches') + tile('users', len(P), len(P), 'Players')
-            + tile('calendar', len(days), len(days), 'Session days') + tile('spark', pts, num(pts), 'Points played') +
+            f'<p class="ar-sub">Compete. <b>Dominate.</b> Rise.</p>'
+            f'<div class="ar-ctas"><a class="ar-cta hx-play" href="#dashboard" data-scroll="dashboard"><span>Explore the season</span> {icon("arrow")}</a></div>'
+            f'</div></div>'
+            f'{rally_svg()}'
+            f'<div class="ar-hero-stats hx-stats" aria-label="The season in numbers">'
+            + tile(N, N, 'Matches') + tile(len(P), len(P), 'Players') + tile(len(days), len(days), 'Session days') + tile(pts, num(pts), 'Points') +
             f'</div>'
-            f'<div class="ar-ctas"><a class="ar-cta hx-play" href="#dashboard" data-scroll="dashboard"><span>Explore dashboard</span> {icon("arrow")}</a>'
-            f'<a class="ar-cta ghost hx-alt" href="#leaderboard" data-view="leaderboard"><span>View leaderboard</span></a></div>'
-            f'</div>'
-            f'</div>'
-            f'<a class="ar-scroll" href="#dashboard" data-scroll="dashboard" aria-label="Scroll to dashboard"><span class="ar-mouse"><i></i></span><span>Scroll</span></a>'
             f'</section>')
 
     # ---------------------------------------------------------------- dashboard

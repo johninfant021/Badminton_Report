@@ -50,8 +50,8 @@ BOOST_CSS = r"""
 @media (max-width: 760px), (pointer: coarse) {
   body::before, .hud-bg::after, .ar-glow, .fx-floor::before, .ar-title .t1::before, .ar-title .t1::after, .ar-ring-b::before { animation: none !important; }
   .ar-glow { filter: none; opacity: .4; }
-  .ar-sparks, .ar-court .shuttle { display: none; }
-  .ar-court .ln, .ar-court .net-top, .ar-court .shuttle circle { filter: none; }
+  .ar-sparks { display: none; }
+  .ar-court .ln, .ar-court .net-top { filter: none; }
   .bx.ar-swap > .bx-sec:not([hidden]) { animation: bo-fade .25s ease-out both; }   /* a plain fade: the 3D swing re-rasters a whole page */
   .ar-js .ar-reveal.is-in, .ar-js .bx-card.is-in, .ar-js .bx-findings li.is-in { animation: bo-rise .45s ease-out var(--d, 0ms) backwards; }
 }
@@ -120,9 +120,8 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* hero out of sight (scrolled away or on another page): stop its animations and SVG motion */
 const hero = $('.ar-hero');
 const lite = matchMedia('(max-width: 760px), (pointer: coarse)').matches;
-// the flying shuttle repaints the whole court every frame: on phones it rests mid-flight
-const svgMotion = (on) => { $$('svg', hero).forEach((g) => { if (g.pauseAnimations) on && !lite ? g.unpauseAnimations() : g.pauseAnimations(); }); };
-if (hero && lite) { $$('svg', hero).forEach((g) => { try { g.setCurrentTime(1.1); } catch (e) { /* not started */ } }); svgMotion(false); document.addEventListener('visibilitychange', () => svgMotion(true)); }
+// the shuttle's rally (its own small layer, so it is cheap on phones too) stops while the hero is out of sight
+const svgMotion = (on) => { $$('svg', hero).forEach((g) => { if (g.pauseAnimations) on ? g.unpauseAnimations() : g.pauseAnimations(); }); };
 if (hero && 'IntersectionObserver' in window) {
   new IntersectionObserver((es) => {
     const on = es[es.length - 1].isIntersecting; hero.classList.toggle('hero-off', !on);

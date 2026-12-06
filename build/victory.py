@@ -489,7 +489,7 @@ function open() {
 function close() {
   if (wp.hidden || wp.classList.contains('closing')) return;
   stop(); wp.classList.add('closing'); wp.classList.remove('open');
-  $$('svg').forEach((g) => g.unpauseAnimations && !(g.closest('.ar-hero') && (lite || g.closest('.hero-off'))) && g.unpauseAnimations());
+  $$('svg').forEach((g) => g.unpauseAnimations && !g.closest('.hero-off') && g.unpauseAnimations());
   setTimeout(() => { wp.hidden = true; wp.classList.remove('closing'); root.classList.remove('hud-modal-open'); }, reduce ? 0 : 320);
   if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
 }

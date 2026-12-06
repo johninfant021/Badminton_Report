@@ -10,6 +10,8 @@ appearance, and prefers-reduced-motion turns all of it off.
   entrance the first time it is seen, not again on each re-render.
 """
 
+from shuttle_reveal import SR_CSS, SR_JS
+
 # the entrance: from below and behind, swinging in from its own side, a small overshoot, then flat
 _DEAL = r"""
 @keyframes m3-deal {
@@ -118,11 +120,11 @@ def md_css():
 .m3i.m3r { --sr-x: 1; }
 """ + _DEAL + r"""
 @media (prefers-reduced-motion: reduce) { .m3w { opacity: 1; } .m3i { animation: none; } }
-""" + M3_PAGE_CSS
+""" + M3_PAGE_CSS + SR_CSS
 
 
 def md_js():
-    return r"""
+    return SR_JS + r"""
 (() => {
 const app = document.getElementById('md-app');
 if (!app || matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
@@ -135,6 +137,7 @@ const play = (el) => {
   el.style.setProperty('--d', (k++ % 5) * 80 + 'ms');
   clearTimeout(kT); kT = setTimeout(() => { k = 0; }, 200);
   el.classList.remove('m3w'); el.classList.add('m3i');
+  window.srFx?.(el);   // the shuttle, its landing and the IN call, as on the Arena page
   el.addEventListener('animationend', () => el.classList.remove('m3i'), { once: true });
 };
 const io = new IntersectionObserver((es) => {

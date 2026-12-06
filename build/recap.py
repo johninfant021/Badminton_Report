@@ -277,7 +277,7 @@ RECAP_CSS = r"""
 .rc-hl-i small { font-size: 10.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--ar-mut); }
 .rc-hl-i b { font: 800 26px/1.1 var(--ar-h, var(--m-display)); color: var(--ar-lime); text-shadow: 0 0 18px rgba(198, 255, 0, .35); }
 .rc-hl-i.rc-cyan b { color: var(--ar-cyan); text-shadow: 0 0 18px rgba(0, 217, 255, .35); }
-.rc-hl-i > span:last-child { color: var(--ar-mut); font-size: 12.5px; line-height: 1.4; }
+.rc-hl-i > span:nth-last-child(1 of :not(sr-fx)) { color: var(--ar-mut); font-size: 12.5px; line-height: 1.4; }
 .rc-hl-ic { position: absolute; right: 14px; top: 14px; opacity: .35; }
 .rc-hl-ic .ar-ic { width: 22px; height: 22px; }
 .rc-matches { margin-top: 16px; }

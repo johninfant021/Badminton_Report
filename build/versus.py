@@ -136,7 +136,7 @@ VERSUS_CSS = r"""
 .vs-vs { font: 900 clamp(26px, 3vw, 38px)/1 var(--ar-h, var(--m-display)); font-style: italic; letter-spacing: .06em;
   background: linear-gradient(180deg, #FFF6C8, var(--ar-gold) 60%, #C98A00); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 14px rgba(255, 210, 63, .35)); }
 .vs-score { display: flex; align-items: baseline; gap: 8px; font: 800 clamp(30px, 3.6vw, 44px)/1 var(--ar-h, var(--m-display)); font-variant-numeric: tabular-nums; }
-.vs-score b:first-child { color: var(--ar-lime); } .vs-score b:last-child { color: var(--ar-cyan); }
+.vs-score b:first-child { color: var(--ar-lime); } .vs-score b:nth-last-child(1 of :not(sr-fx)) { color: var(--ar-cyan); }
 .vs-score i { font-style: normal; color: rgba(255, 255, 255, .25); }
 .vs-mid small { color: var(--ar-mut); font-size: 12px; max-width: 22ch; }
 .vs-swap { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; padding: 7px 12px; border-radius: 10px; cursor: pointer; font: 700 11px/1 var(--ar-h, var(--m-display)); letter-spacing: .14em; text-transform: uppercase;
@@ -161,8 +161,8 @@ VERSUS_CSS = r"""
 .vs-bars { display: grid; gap: 10px; width: 100%; max-width: 900px; margin: 0 auto; }
 .vs-row { display: grid; grid-template-columns: minmax(70px, 1fr) minmax(0, 2.4fr) minmax(70px, 1fr); align-items: center; gap: 12px; }
 .vs-row > b { font: 800 16px/1 var(--ar-h, var(--m-display)); font-variant-numeric: tabular-nums; color: var(--ar-mut); }
-.vs-row > b:last-child { text-align: right; }
-.vs-row > b.win:first-child { color: var(--ar-lime); } .vs-row > b.win:last-child { color: var(--ar-cyan); }
+.vs-row > b:nth-last-child(1 of :not(sr-fx)) { text-align: right; }
+.vs-row > b.win:first-child { color: var(--ar-lime); } .vs-row > b.win:nth-last-child(1 of :not(sr-fx)) { color: var(--ar-cyan); }
 .vs-rm { display: grid; gap: 6px; }
 .vs-rm small { text-align: center; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--ar-mut); font-weight: 700; }
 .vs-tug { position: relative; display: flex; height: 8px; border-radius: 6px; overflow: hidden; background: rgba(255, 255, 255, .05); }
@@ -203,7 +203,7 @@ VERSUS_CSS = r"""
 .pr-verdict { font: 700 11.5px/1.2 var(--ar-h, var(--m-display)); letter-spacing: .16em; text-transform: uppercase; color: var(--ar-gold); }
 .pr-prob { width: 100%; display: grid; gap: 6px; }
 .pr-prob .vs-tug { height: 12px; border-radius: 8px; }
-.pr-prob div:last-child { display: flex; justify-content: space-between; font: 700 13px/1 var(--ar-h, var(--m-display)); }
+.pr-prob div:nth-last-child(1 of :not(sr-fx)) { display: flex; justify-content: space-between; font: 700 13px/1 var(--ar-h, var(--m-display)); }
 .pr-prob .pa { color: var(--ar-lime); } .pr-prob .pb { color: var(--ar-cyan); }
 .pr-res small { color: var(--ar-mut); font-size: 12px; }
 .pr-actions { display: flex; flex-wrap: wrap; gap: 10px; }

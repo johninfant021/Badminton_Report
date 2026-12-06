@@ -284,7 +284,8 @@ body { margin: 0; min-height: 100vh; background: radial-gradient(70% 40% at 85% 
   color: var(--fg); font: 15px/1.45 var(--b); font-feature-settings: "tnum"; padding-bottom: 90px; }
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
-.md-top { position: sticky; top: 0; z-index: 20; background: rgba(8, 11, 18, .92); border-bottom: 1px solid var(--line); }
+.md-top { position: sticky; top: 0; z-index: 20; background: #080b12; border-bottom: 1px solid var(--line); }
+html { scroll-padding-top: 72px; }
 .md-top-in { max-width: 980px; margin: 0 auto; height: 60px; padding: 0 16px; display: flex; align-items: center; gap: 12px; }
 .md-back { display: inline-flex; align-items: center; gap: 8px; color: var(--mut); text-decoration: none; font-weight: 600; font-size: 14px; }
 .md-back:hover { color: var(--fg); }
@@ -310,7 +311,7 @@ button { cursor: pointer; }
 @keyframes md-pulse { 70% { box-shadow: 0 0 0 9px rgba(255, 59, 92, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 59, 92, 0); } }
 .md-liveline { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; font-size: 14px; }
 .md-liveline b { font: 800 12px/1 var(--h); letter-spacing: .16em; color: #ff8fa3; }
-.md-liveline span:last-child { color: var(--mut); }
+.md-liveline span:nth-last-child(1 of :not(sr-fx)) { color: var(--mut); }
 .md-lc.on { border-color: rgba(255, 59, 92, .35); background: linear-gradient(180deg, rgba(255, 59, 92, .07), transparent 50%), var(--card); }
 .md-btn .md-dot { background: #0a0f00; animation: none; }
 .md-watch { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-radius: 16px; text-decoration: none; color: var(--fg);
@@ -672,6 +673,22 @@ main { max-width: 980px; margin: 0 auto; padding: 18px 16px 0; display: grid; ga
   .md-sc-k .md-pt.minus { height: 36px; font-size: 13px; }
   .md-sc-vs b { padding: 3px 5px; font-size: 8.5px; letter-spacing: .1em; }
   .md-side .pk-sub { font-size: 9px; }
+}
+/* phones: the score box gets the width it needs, so two-digit scores and the +1/−1 buttons stay inside it */
+.md-sc-k { grid-template-columns: minmax(0, 1fr); container-type: inline-size; }
+.md-sc-k .sc { font-size: min(clamp(40px, 7vw, 72px), 58cqi); white-space: nowrap; }
+.md-sc-k.b::before { font-size: min(clamp(40px, 7vw, 72px), 58cqi); }
+@media (max-width: 720px) {
+  .md-board.md-row { grid-template-columns: minmax(0, .72fr) minmax(0, 1.25fr) minmax(0, .72fr); gap: 6px; }
+  .md-scbox { gap: 6px 12px; padding: 10px 7px; }
+  .md-sc-k .sc { font-size: min(46px, 58cqi); }
+  .md-sc-k.b::before { left: -7px; font-size: min(46px, 58cqi); }
+  .md-sc-k .md-pt { height: 46px; font-size: 16px; }
+  .md-sc-k .md-pt.minus { height: 34px; }
+}
+@media (max-width: 380px) {
+  .md-now { padding: 12px; }
+  .md-board.md-row { gap: 5px; }
 }
 
 /* champions section on the page (stays after the show) */

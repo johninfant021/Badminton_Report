@@ -90,10 +90,10 @@ html, body { overflow-x: clip; }   /* the 3D page swing may reach past the right
   .jb { top: 66px; margin-inline: -6px; }
   .jb button { padding: 10px 12px 9px; font-size: 10.5px; }
   .rc-hl { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px; }
-  .rc-hl-i { padding: 13px 14px; align-content: start; } .rc-hl-i b { font-size: 21px; } .rc-hl-i small { font-size: 9.5px; letter-spacing: .1em; padding-right: 22px; } .rc-hl-i > span:last-child { font-size: 11.5px; }
+  .rc-hl-i { padding: 13px 14px; align-content: start; } .rc-hl-i b { font-size: 21px; } .rc-hl-i small { font-size: 9.5px; letter-spacing: .1em; padding-right: 22px; } .rc-hl-i > span:nth-last-child(1 of :not(sr-fx)) { font-size: 11.5px; }
   .rc-hl-ic { right: 10px; top: 10px; } .rc-hl-ic .ar-ic { width: 18px; height: 18px; }
   .rc-ml { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px; }
-  .rc-ml > .rc-m:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .rc-ml > .rc-m:nth-last-child(1 of :not(sr-fx)):nth-child(odd) { grid-column: 1 / -1; }
   .rc-m { grid-template-columns: minmax(0, 1fr); grid-template-areas: "l" "s" "w" "x"; padding: 9px 10px; gap: 3px; } .rc-m-s { justify-self: start; } .rc-m-w { font-size: 12.5px; line-height: 1.3; } .rc-m-x { font-size: 11.5px; line-height: 1.3; } .rc-m-l { font-size: 9.5px; }
   .ar-awards { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px; }
   .ar-aw { grid-template-columns: auto minmax(0, 1fr) !important; grid-template-areas: "ph ph" "l l" "n n" "v v" "w w" !important; padding: 14px 12px !important; gap: 5px 8px !important; align-content: start; }

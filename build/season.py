@@ -461,7 +461,7 @@ SEASON_CSS = r"""
 .hn-day b { font: 800 11.5px/1 var(--ar-h); letter-spacing: .08em; text-transform: uppercase; color: var(--ar-mut); }
 .hn-day em { font: 800 9px/1 var(--ar-h); font-style: normal; letter-spacing: .12em; text-transform: uppercase; color: var(--ar-lime); }
 .hn-ch { display: flex; align-items: center; gap: 9px; min-width: 0; }
-.hn-ch > span:last-child { display: grid; gap: 2px; min-width: 0; }
+.hn-ch > span:nth-last-child(1 of :not(sr-fx)) { display: grid; gap: 2px; min-width: 0; }
 .hn-ch b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hn-ch small { font-size: 11.5px; color: var(--ar-mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hn-sc { font: 900 15px/1 var(--ar-h); color: var(--ar-gold); font-variant-numeric: tabular-nums; }
@@ -473,7 +473,7 @@ SEASON_CSS = r"""
 .rv-hero { background: radial-gradient(90% 120% at 50% 0%, rgba(255, 79, 163, .14), transparent 60%), var(--ar-glass); border-color: rgba(255, 79, 163, .35); }
 .rv-vs { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 12px; margin: 6px 0 12px; }
 .rv-side { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.rv-side:last-child { justify-content: flex-end; }
+.rv-side:nth-last-child(1 of :not(sr-fx)) { justify-content: flex-end; }
 .rv-side b { font: 800 clamp(14px, 1.6vw, 18px)/1.1 var(--ar-h); letter-spacing: .04em; }
 .rv-side em { font: 900 clamp(30px, 4vw, 44px)/1 var(--ar-h); font-style: normal; color: var(--pc); text-shadow: 0 0 18px color-mix(in srgb, var(--pc) 50%, transparent); }
 .rv-av { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; background: #0D121B; border: 2px solid var(--pc, var(--ar-line2)); box-shadow: 0 0 16px color-mix(in srgb, var(--pc, #fff) 40%, transparent); flex: none; }
@@ -588,7 +588,7 @@ SEASON_CSS = r"""
 }
 @media (max-width: 420px) {
   .rv-side { flex-direction: column; }
-  .rv-side:last-child { flex-direction: column-reverse; }
+  .rv-side:nth-last-child(1 of :not(sr-fx)) { flex-direction: column-reverse; }
   .ms-grid, .rb-grid, .rv-grid, .bo-grid { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { .ms-bar i { animation: none; } }

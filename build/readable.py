@@ -65,4 +65,16 @@ html body .vs-meets { font-size: 12px !important; }
   .ar-burger { width: 44px !important; height: 44px !important; }
   .ar-nav-in > .ar-mdlink { min-width: 40px; height: 40px !important; }
 }
+/* phones: the menu button never shrinks; the logo gives way instead, so all three fit on narrow screens */
+.ar-burger, .ar-nav-in > .ar-mdlink { flex: none; }
+@media (max-width: 520px) {
+  .ar-nav-in { gap: 10px; }
+  .ar-logo { flex: 0 1 auto; min-width: 0; overflow: hidden; }
+}
+@media (max-width: 380px) {
+  .ar-logo { letter-spacing: .08em; gap: 8px; }
+}
+@media (max-width: 340px) {
+  .ar-logo { font-size: 12.5px; letter-spacing: .05em; }
+}
 """

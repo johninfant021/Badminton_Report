@@ -89,6 +89,10 @@ ICONS = {
     'link': '<path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',
     'shuttle': '<path d="M12 21a3 3 0 0 0 3-3H9a3 3 0 0 0 3 3z"/><path d="M9 18 5 4l7 3 7-3-4 14"/><path d="M12 7v11"/>',
     'arrow': '<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>',
+    'target': '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+    'users': '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/>',
+    'calendar': '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+    'spark': '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/>',
 }
 
 
@@ -178,27 +182,24 @@ def arena_page(page, photos):
            f'<button type="button" class="ar-burger" aria-expanded="false" aria-controls="ar-menu" aria-label="Open menu"><span></span><span></span><span></span></button>'
            f'</div><nav class="ar-menu" id="ar-menu" aria-label="Sections" hidden>{links}{md_link()}</nav></header>')
     e0 = E[top]; p0 = PL[top]
-    hero = (f'<section class="ar-hero" id="overview" aria-label="Badminton Arena">'
+    # the hero: a game title screen: the title, the season as HUD tiles and the buttons (hero3d.py)
+    tile = lambda ic, n, txt, lab: (f'<div class="hx-tile">{icon(ic, "hx-ic")}<b data-count="{n}">{txt}</b><span>{lab}</span></div>')
+    hero = (f'<section class="ar-hero hx" id="overview" aria-label="Badminton Arena">'
             f'<div class="ar-hero-bg" aria-hidden="true"><div class="ar-glow g1"></div><div class="ar-glow g2"></div><div class="ar-grid"></div>{court_svg()}'
             f'<div class="ar-sparks">{"".join(f"<i style=--i:{i}></i>" for i in range(14))}</div></div>'
-            f'<div class="ar-hero-in">'
-            f'<p class="ar-kicker"><span class="ar-dot"></span>Doubles league · {weeks} weeks · {len(days)} session days</p>'
+            f'<div class="ar-hero-in hx-in">'
+            f'<div class="hx-l">'
+            f'<p class="ar-kicker"><span class="ar-dot"></span>Season live · Doubles league · {weeks} weeks · {len(days)} session days</p>'
             f'<h1 class="ar-title"><span class="t1">BADMINTON</span><span class="t2">ARENA</span></h1>'
             f'<p class="ar-sub">COMPETE. <b>DOMINATE.</b> RISE.</p>'
-            f'<div class="ar-hero-row">'
-            f'<div class="ar-hero-stats">'
-            f'<div><b data-count="{N}">{N}</b><span>Matches</span></div>'
-            f'<div><b data-count="{len(P)}">{len(P)}</b><span>Players</span></div>'
-            f'<div><b data-count="{len(days)}">{len(days)}</b><span>Session days</span></div>'
-            f'<div><b data-count="{pts}">{num(pts)}</b><span>Points played</span></div></div>'
-            f'<button type="button" class="ar-topcard" data-goto-player="{SLUG[top]}" style="--pc:{col(top)}">'
-            f'<span class="ar-topcard-ph"><img data-ph-portrait="{escape(top)}" alt=""></span>'
-            f'<span class="ar-topcard-tx"><span class="ar-tag">{icon("crown")}Current #1</span>'
-            f'<span class="ar-topcard-n">{escape(top)}</span>'
-            f'<span class="ar-topcard-s">{p0["record"]} · {p0["win_pct"] * 100:.1f}% · {p0["titles"]} titles</span>'
-            f'<span class="ar-topcard-r"><b>{sg(e0["adj"])}</b> adjusted · Elo {num(e0["elo"])}</span></span></button></div>'
-            f'<div class="ar-ctas"><a class="ar-cta" href="#dashboard" data-scroll="dashboard">Explore dashboard {icon("arrow")}</a>'
-            f'<a class="ar-cta ghost" href="#leaderboard" data-view="leaderboard">View leaderboard</a></div></div>'
+            f'<div class="ar-hero-stats hx-stats">'
+            + tile('target', N, N, 'Matches') + tile('users', len(P), len(P), 'Players')
+            + tile('calendar', len(days), len(days), 'Session days') + tile('spark', pts, num(pts), 'Points played') +
+            f'</div>'
+            f'<div class="ar-ctas"><a class="ar-cta hx-play" href="#dashboard" data-scroll="dashboard"><span>Explore dashboard</span> {icon("arrow")}</a>'
+            f'<a class="ar-cta ghost hx-alt" href="#leaderboard" data-view="leaderboard"><span>View leaderboard</span></a></div>'
+            f'</div>'
+            f'</div>'
             f'<a class="ar-scroll" href="#dashboard" data-scroll="dashboard" aria-label="Scroll to dashboard"><span class="ar-mouse"><i></i></span><span>Scroll</span></a>'
             f'</section>')
 
@@ -421,6 +422,7 @@ const scrollToEl = (el, smooth = true) => {
 addEventListener('wheel', () => settleT.forEach(clearTimeout), { passive: true });
 addEventListener('touchstart', () => settleT.forEach(clearTimeout), { passive: true });
 const show = (v, opts = {}) => {
+  const y0 = scrollY;   // where the page being left was scrolled to, read before its panels are swapped
   if (!CFG.views[v]) v = 'overview';
   const panels = CFG.views[v];
   const changed = current === null || CFG.views[current].join() !== panels.join();
@@ -433,7 +435,13 @@ const show = (v, opts = {}) => {
     // a new set of panels animates in, so jump straight there; scroll smoothly only within the same view
     scrollToEl(opts.el || target, opts.smooth !== false && !changed);
   }
-  try { history.replaceState(null, '', '#' + (opts.hash || v)); } catch (e) { /* file:// */ }
+  // each page opened is a step in the browser history, so the phone's Back button returns to the page before
+  // (with its scroll position); the first page and Back/Forward themselves only update the current step
+  try {
+    const url = '#' + (opts.hash || v);
+    if (opts.push === false) history.replaceState({ y: history.state?.y }, '', url);
+    else if (url !== location.hash) { history.replaceState({ y: y0 }, '', location.href); history.pushState({}, '', url); }
+  } catch (e) { /* file:// */ }
   setTimeout(observeAll, 0);
 };
 window.arenaShow = (v, scroll) => show(v, { scroll });
@@ -653,19 +661,33 @@ $$('[data-ar-weekly]').forEach((el) => {
 });
 
 /* ---------------- start ---------------- */
-const h = location.hash.slice(1);
-const start = () => {
-  if (CFG.views[h]) { show(h, { scroll: h !== 'overview', smooth: false }); return; }
+// open the page a #hash names, without adding a history step (first load, Back and Forward);
+// keepY: Back/Forward will put the scroll position back itself
+const route = (h, back, keepY) => {
+  const o = { smooth: false, push: false };
+  if (CFG.views[h]) { show(h, Object.assign(o, { scroll: keepY ? false : (back || h !== 'overview') })); return; }
   const el = h ? document.getElementById(h) : null;
   const pid = el?.closest('[data-panel]')?.dataset.panel;
   if (el && pid) {
     const art = el.closest('.bx-pr');
-    show(viewOfPanel(pid), { el, hash: h, smooth: false });
+    show(viewOfPanel(pid), Object.assign(o, { el, hash: h, scroll: !keepY }));
     if (art) $(`.bx-pick-b[data-player="${art.dataset.player}"]`)?.click();
     return;
   }
-  show('overview', { scroll: false });
+  show('overview', Object.assign(o, { scroll: back && !keepY }));
 };
+try { history.scrollRestoration = 'manual'; } catch (e) { /* older browsers */ }
+const start = () => route(location.hash.slice(1), false, false);
+// Back / Forward: show that page again, scrolled to where it was left
+addEventListener('popstate', (e) => {
+  const y = e.state?.y, keepY = typeof y === 'number';
+  route(location.hash.slice(1), true, keepY);
+  if (!keepY) return;
+  settleT.forEach(clearTimeout);
+  scrollTo(0, y);
+  // tables and charts redraw as the page opens: hold the position until they settle (any touch or wheel lets go)
+  settleT = [120, 450, 1000].map((ms) => setTimeout(() => scrollTo(0, y), ms));
+});
 start();
 observeAll();
 setTimeout(() => root.classList.add('ar-ready'), 30);

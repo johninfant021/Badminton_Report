@@ -694,7 +694,12 @@ AW_CSS = r"""
   .a7-w { margin-top: 8px; }
   .a7-nx { margin-top: 4px; }
   .a7-st { margin-top: 4px; }
-  .a7-st b { font-size: 12px; }
+  .a7-st { gap: 4px; }
+  .a7-st span { padding: 6px 2px; min-width: 0; }
+  .a7-st small { font-size: 8.5px; letter-spacing: .04em; }
+  .a7-st b { font-size: 11.5px; letter-spacing: 0; }
+  .a7-hero .a7-st b { font-size: 13px; }
+  .aw-season > div:nth-last-child(1 of :not(sr-fx)):nth-child(odd) { grid-column: 1 / -1; }
   .a7-roll { padding: 14px; border-radius: 18px; }
   .a7-rolls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .a7-r { grid-template-columns: 38px minmax(0, 1fr); justify-items: start; align-items: center; text-align: left; padding: 9px 10px; }

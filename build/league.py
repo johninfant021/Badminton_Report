@@ -290,7 +290,7 @@ LEAGUE_CSS = r"""
 .lg-kpi-s { margin: 0; font-size: 11.5px; line-height: 1.35; color: var(--ar-mut); }
 .lg-spark { display: flex; align-items: flex-end; gap: 3px; height: 22px; margin-top: 6px; }
 .lg-spark i { flex: 1; height: var(--h); min-height: 3px; border-radius: 2px; background: linear-gradient(180deg, var(--ar-lime), color-mix(in srgb, var(--ar-cyan) 60%, transparent)); }
-.lg-spark i:last-child { box-shadow: 0 0 8px var(--ar-lime); }
+.lg-spark i:nth-last-child(1 of :not(sr-fx)) { box-shadow: 0 0 8px var(--ar-lime); }
 
 /* B */
 .lg-podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: end; }

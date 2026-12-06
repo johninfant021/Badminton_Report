@@ -124,7 +124,7 @@ body.bx-web::after {
 .ar-hero-row { display: flex; flex-wrap: wrap; align-items: stretch; gap: 18px; margin-top: 6px; }
 .ar-hero-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); flex: 1 1 520px; border-radius: 22px; overflow: hidden; background: var(--ar-glass); border: 1px solid var(--ar-line); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: var(--ar-shadow); }
 .ar-hero-stats > div { padding: 20px 22px; display: grid; gap: 4px; border-right: 1px solid var(--ar-line); }
-.ar-hero-stats > div:last-child { border-right: 0; }
+.ar-hero-stats > div:nth-last-child(1 of :not(sr-fx)) { border-right: 0; }
 .ar-hero-stats b { font-family: var(--ar-h); font-size: clamp(26px, 3.4vw, 42px); font-weight: 800; line-height: 1; color: var(--ar-fg); font-variant-numeric: tabular-nums; }
 .ar-hero-stats > div:first-child b { color: var(--ar-lime); text-shadow: 0 0 22px rgba(198, 255, 0, .4); }
 .ar-hero-stats span { font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--ar-mut); }

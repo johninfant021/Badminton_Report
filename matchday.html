@@ -1330,14 +1330,20 @@ function shape(s = S) {
     const R2 = Math.max(1, Math.ceil(tot / 4));
     if (R2 === R) break; R = R2;
   }
+  // no partner pair twice in the qualifier: every round uses two pairs and n players make only n(n-1)/2,
+  // so the day stops at that many rounds and the matches are shared out (some play one more than others)
+  const pairs = ps.length * (ps.length - 1) / 2, Rmax = Math.floor(pairs / 2);
+  const capped = R > Rmax;
+  if (capped) R = Rmax;
+  const per = capped ? Math.floor(4 * R / ps.length) : s.per;
   const cap = Object.fromEntries(ps.map((n) => [n, Math.max(0, R - from[n] + 1)]));
-  const base = Object.fromEntries(ps.map((n) => [n, Math.min(s.per, cap[n])]));
+  const base = Object.fromEntries(ps.map((n) => [n, Math.min(per, cap[n])]));
   const extra = 4 * R - sum(Object.values(base));
   const roomy = ps.filter((n) => base[n] < cap[n]).length;
   let err = null;
   for (let r = 1; r <= R && !err; r++) { const k = ps.filter((n) => from[n] <= r).length; if (k < 4) err = `Only ${k} players are there in round ${r}: move a late start earlier.`; }
   if (!err && extra > roomy) err = 'The late starts leave too few matches to share out: move a late start earlier or lower the matches each.';
-  return { ps, from, R, cap, base, extra, err };
+  return { ps, from, R, cap, base, extra, err, per, capped, pairs };
 }
 
 function evaluate(rounds, ps, from, balance) {
@@ -1735,9 +1741,10 @@ function renderSetup() {
   if (S.elims > maxE) S.elims = maxE;
   const R = sh.R || 0;
   const counts = sh.err ? '' : (() => {
-    const more = sh.extra, late = sh.ps.filter((n) => sh.base[n] < S.per);
+    const more = sh.extra, late = sh.ps.filter((n) => sh.base[n] < sh.per);
     let t = `<b>${N} players</b> · <b>${R} rounds</b> · `;
-    t += more ? `${N - more} play <b>${S.per}</b>, ${more} play <b>${S.per + 1}</b> (${4 * R} places don't split evenly)` : `everyone plays <b>${S.per}</b>`;
+    t += more ? `${N - more} play <b>${sh.per}</b>, ${more} play <b>${sh.per + 1}</b> (${4 * R} places don't split evenly)` : `everyone plays <b>${sh.per}</b>`;
+    if (sh.capped) t += ` · <b>no partner twice:</b> ${N} players make only ${sh.pairs} different pairs, so ${R} rounds is the most without a repeat (${S.per} each would need ${Math.ceil(N * S.per / 4)})`;
     if (late.length) t += ` · late: ${late.map((n) => `${esc(n)} ${sh.base[n]}`).join(', ')}`;
     const ko = S.elims === 0 || N < 5 ? 1 : (S.elims === 1 ? 2 : S.elims + 1);
     return t + ` · knockout <b>${ko}</b> match${ko > 1 ? 'es' : ''} · <b>${R + ko}</b> matches in all`;
@@ -1756,7 +1763,7 @@ function renderSetup() {
       <label class="md-f"><span>Date</span><input class="md-in" type="date" data-k="date" value="${esc(S.date)}"></label>
       <label class="md-f"><span>Game to</span><select class="md-in" data-k="target">${[21, 15, 11].map((t) => `<option value="${t}"${S.target === t ? ' selected' : ''}>${t} points</option>`).join('')}</select></label>
     </div>
-    <p class="md-note">Last day on the site: ${esc(CFG.last)}. Teams are balanced on each player's rating (★), taken from ${esc(CFG.rateFrom || 'the workbook')}. Nobody gets the same partner twice, and with balancing on every match is as close on ratings as the draw allows.</p></section>
+    <p class="md-note">Last day on the site: ${esc(CFG.last)}. Teams are balanced on each player's rating (★), taken from ${esc(CFG.rateFrom || 'the workbook')}. Nobody gets the same partner twice in the qualifier (the number of rounds is kept to what the players allow), and with balancing on every match is as close on ratings as the draw allows.</p></section>
   <section class="md-card"><h2>Who's playing today? <small>${N} of ${squad().length}</small></h2>
     <div class="md-pl">${CFG.players.map((p) => {
       const a = S.avail[p.n];

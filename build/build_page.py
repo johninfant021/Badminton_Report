@@ -449,7 +449,7 @@ def day_rec(p, day):
     return f'{w}\u2013{l}'
 LAST = days[-1]
 # whole-number ratings to compare with the model: the workbook's ratings for the next day, else each player's latest
-RATE = {q: NEXT_R.get(q, PL[q]['wb_now']) for q in P}
+RATE = {q: PL[q]['wb_now'] for q in P}   # the Excel's last-day rating (Season tab "Rating now"), as on the site and Match Day (user, 2026-12-08)
 
 
 def _rate_groups():
@@ -1198,7 +1198,7 @@ A(card('How well it works, and its limits', (
     + (f' (Season tab: {WB_NOTE["n"]} matches to {AM_LAST}, average error {WB_NOTE["err"]} points a game)' if WB_NOTE['err'] and WB_NOTE['n'] else '')
     + (f' and its note puts Anto at {g["wban"]} a game; ' if _an else f' and its latest note has {WB_PASS.group(1)} passing {WB_PASS.group(2)} on raw strength ({WB_PASS.group(3)} a game to {WB_PASS.group(4)}); ' if WB_PASS else '; ')
     + ''
-    f'this model has Anto first in {PF_["Anto"]["pfirst"]} of resamples. The scoring app’s {"ratings for the next day" if NEXT_R else "latest ratings"} ({_and(f"{q} {RATE[q]}" for q in sorted(P, key=lambda q: -RATE[q]))}) mostly follow this model’s order, but the whole-number scale hides the gaps: '
+    f'this model has Anto first in {PF_["Anto"]["pfirst"]} of resamples. The Excel’s latest ratings ({_and(f"{q} {RATE[q]}" for q in sorted(P, key=lambda q: -RATE[q]))}) mostly follow this model’s order, but the whole-number scale hides the gaps: '
     f'{_rate_groups()}. '
     f'For W9 D3 the app’s own strength figure put Jothi Sai ahead of Anto for the first time (+4.07 a game against +3.47), and on W9 D4 Anto took it back (+3.76 against +3.48){f"; after {AM_LAST} it has {WB_PASS.group(1)} ahead again ({WB_PASS.group(3)} against {WB_PASS.group(4)})" if WB_PASS else ""}; this model, which separates partners and opponents across all {g["n"]} matches, has had Anto clear throughout.</li>'
     f'<li><b>Additive assumption.</b> The model treats a pair as the sum of two players. The partnership tab checks for chemistry directly and finds none beyond chance.</li>'

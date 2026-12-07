@@ -316,7 +316,7 @@ def arena_page(page, photos):
                f'{ov_html}{adj_html}{scores_html(T, P, col, icon)}</section>')
 
     # ---------------------------------------------------------------- awards: the season awards, one for every player
-    NXT = _next_ratings()
+    NXT = None   # rating chips show the Excel's last-day rating only, not the fitted next-day estimate (user, 2026-12-08)
     aw_html = CR.awards_html(T, P, SLUG, col)
 
     old = '<section class="bx-sec" id="summary" data-panel="summary">\n'

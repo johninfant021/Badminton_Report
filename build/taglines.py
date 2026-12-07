@@ -144,6 +144,8 @@ def taglines_html(T, P, slug, col, icon, next_r=None):
         if rt and nr:
             arrow = '↑' if nr > rt else '↓' if nr < rt else '='
             chips.append(f'<span class="tg-rt {"up" if nr > rt else "dn" if nr < rt else ""}" title="Workbook rating used today and for the next day">Rating {rt} → {nr} {arrow}</span>')
+        elif rt:
+            chips.append(f'<span class="tg-rt" title="Rating in the Excel for this day">Rating {rt}</span>')
         name, ic, why, atone = AW[p]
         cards.append(
             f'<button type="button" class="tg-card ar-reveal t-{atone}" data-goto-player="{slug[p]}" style="--pc:{col(p)}" '

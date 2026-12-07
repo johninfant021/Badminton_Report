@@ -2707,20 +2707,12 @@ def _next_day(last):
     return dict(week=1, day=1)
 
 
-# Ratings for the day's fixtures (1-5): the workbook's own Rating history, as on the Season tab. Each player
-# gets the rating they had on the last day they played (W11 D2 for everyone who played it), so the site and
-# the workbook always show the same number. A player with no rating yet counts as 3.
+# Ratings for the day's fixtures (1-5): the workbook's own Rating history, as on the Season tab ("Rating now").
+# Each player gets the rating they had on the last day they played in the Excel, so the site, Match Day and the
+# workbook always show the same number (user, 2026-12-08: "excel la yenna last day rating erukko athe tha").
+# rating_fit's fitted next-day estimate is NOT used here. A player with no rating yet counts as 3.
 def next_ratings(names):
     """Returns (ratings for the fixtures, each player's last rating used, a one-line note)."""
-    try:
-        import rating_fit   # the Season tab's method: fitted on every match, recent days count most
-        nr, prev, _, _, _ = rating_fit.next_ratings()
-        T = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tables.json'), encoding='utf-8'))
-        last_day = T['daily'][-1]['day']
-        return ({n: nr.get(n, 3) for n in names}, {n: prev[n] for n in names if n in prev},
-                f"the workbook's rating method, fitted on every match with the latest days counting most (after {last_day})")
-    except Exception as e:   # fall back to each player's last rating used
-        print('rating_fit failed, using last ratings:', e)
     T = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tables.json'), encoding='utf-8'))
     days = []
     for r in T['daily']:

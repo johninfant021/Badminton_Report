@@ -24,9 +24,9 @@ P = ['Anto', 'Jothi Sai', 'John', 'Pawan', 'Dinesh', 'Pratap', 'Bhanu']
 SLUG = {'Anto': 'anto', 'Jothi Sai': 'jothi', 'John': 'john', 'Pawan': 'pawan', 'Dinesh': 'dinesh', 'Pratap': 'pratap', 'Bhanu': 'bhanu'}
 MINUS = '−'
 NAV = [('overview', 'Overview'), ('leaderboard', 'Leaderboard'), ('players', 'Players'), ('analytics', 'Analytics'),
-       ('partnerships', 'Partnerships'), ('opponents', 'Opponents'), ('versus', 'Versus'), ('history', 'History'), ('ceremony', 'Awards'), ('rankings', 'Rankings'), ('predictions', 'Predictions')]
+       ('partnerships', 'Partnerships'), ('opponents', 'Opponents'), ('versus', 'Versus'), ('history', 'History'), ('rankings', 'Rankings'), ('predictions', 'Predictions')]
 VIEWS = {'overview': ['summary'], 'leaderboard': ['summary'], 'players': ['players'], 'analytics': ['weekly', 'pressure', 'model'],
-         'partnerships': ['partners'], 'opponents': ['opponents'], 'versus': ['versus'], 'history': ['history'], 'ceremony': ['ceremony'], 'rankings': ['rankings', 'strengths'], 'predictions': ['outlook', 'data']}
+         'partnerships': ['partners'], 'opponents': ['opponents'], 'versus': ['versus'], 'history': ['history'], 'rankings': ['rankings', 'strengths'], 'predictions': ['outlook', 'data']}
 
 
 def sg(x, d=2):
@@ -315,30 +315,20 @@ def arena_page(page, photos):
                f'<p class="ar-note"><b>Overall score</b> (out of 100) = win % 30% · Elo 30% · adjusted strength 20% · titles 10% · recent form 10%. The first four use every match of every day; recent form uses the last 10 matches. Each is scaled from the group\'s lowest (0) to highest (100). Elo is the margin-weighted rating; the coloured bar shows how the five measures build the score; ▲▼ is rank movement since the previous day; the strip is the last five results. Tap a card for the full profile.</p>'
                f'{ov_html}{adj_html}{scores_html(T, P, col, icon)}</section>')
 
-    # ---------------------------------------------------------------- awards
-    aw = []
-    for k, b in B.items():
-        ph = f'<img class="ar-aw-i" data-ph-avatar="{escape(b["player"])}" alt="">'
-        if b.get('player2'):
-            ph = f'<span class="ar-aw-pair">{ph}<img class="ar-aw-i" data-ph-avatar="{escape(b["player2"])}" alt=""></span>'
-        who = escape(b['player']) + (f' + {escape(b["player2"])}' if b.get('player2') else '')
-        aw.append(f'<button type="button" class="ar-aw ar-reveal a-{k}" data-goto-player="{SLUG[b["player"]]}" style="--pc:{col(b["player"])}">'
-                  f'<span class="ar-aw-ic">{icon(b["icon"])}</span><span class="ar-aw-l">{b["label"]}</span>{ph}'
-                  f'<span class="ar-aw-n">{who}</span><span class="ar-aw-v"><b>{b["stat"]}</b> {b["unit"]}</span>'
-                  f'<span class="ar-aw-why">{escape(b["why"])}</span></button>')
-    aw_html = (f'<section class="ar-block" id="awards"><div class="ar-head"><p class="ar-eyebrow">Achievements unlocked</p>'
-               f'<h2 class="ar-h">Season awards</h2></div><div class="ar-awards">{"".join(aw)}</div></section>')
+    # ---------------------------------------------------------------- awards: the season awards, one for every player
+    NXT = _next_ratings()
+    aw_html = CR.awards_html(T, P, SLUG, col)
 
     old = '<section class="bx-sec" id="summary" data-panel="summary">\n'
     assert page.count(old) == 1
-    page = page.replace(old, old + jump_html() + recap_html(T, P, SLUG, col, icon) + taglines_html(T, P, SLUG, col, icon, _next_ratings()) + SN.milestones_html(T, P, SLUG, col) + dash_html + lb_html + streaks_html(T, P, SLUG, col, icon) + aw_html, 1)
+    page = page.replace(old, old + jump_html() + recap_html(T, P, SLUG, col, icon) + taglines_html(T, P, SLUG, col, icon, NXT) + SN.milestones_html(T, P, SLUG, col) + dash_html + lb_html + streaks_html(T, P, SLUG, col, icon) + aw_html, 1)
     # Versus page: a panel of its own, after the last report panel so the section numbers before it stay put
     i = page.index('<section class="bx-sec" id="data" data-panel="data"')
     j = page.index('</section>', i) + len('</section>\n')
     sigma = json.load(open(os.path.join(HERE, 'model.json'), encoding='utf-8'))['sigma']
     # History page (roll of honour, rivalries, records, season story, how it works, bios): its own panel right after Versus
     SND.ensure_bio_file(P)
-    page = page[:j] + versus_html(T, P, SLUG, col, sigma) + SN.history_html(T, P, SLUG, col) + f'<script>{SN.HS_JS}</script>' + CR.ceremony_html(T, P, SLUG, col) + page[j:]
+    page = page[:j] + versus_html(T, P, SLUG, col, sigma) + SN.history_html(T, P, SLUG, col) + f'<script>{SN.HS_JS}</script>' + page[j:]
 
     # ---------------------------------------------------------------- player profiles
     for p in P:
@@ -675,6 +665,7 @@ $$('[data-ar-weekly]').forEach((el) => {
 // open the page a #hash names, without adding a history step (first load, Back and Forward);
 // keepY: Back/Forward will put the scroll position back itself
 const route = (h, back, keepY) => {
+  if (h === 'ceremony') h = 'awards';   // the old Awards page: its awards are now the overview's Awards section
   const o = { smooth: false, push: false };
   if (CFG.views[h]) { show(h, Object.assign(o, { scroll: keepY ? false : (back || h !== 'overview') })); return; }
   const el = h ? document.getElementById(h) : null;

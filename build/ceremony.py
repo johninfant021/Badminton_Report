@@ -436,15 +436,59 @@ def _aw_card(e, k, n, PL, E, col, slug, bios, hero=False):
             f'</div></div></article>')
 
 
-def ceremony_html(T, P, slug, col):
+# The headline awards: the outright best on each measure, whoever it is (one player may win several).
+# key: (what it is for, how the value reads, colour)
+MAJOR = [
+    ('pots', 'Highest adjusted strength', lambda v: f'{_sg(v)} a game', '#FFD23F'),
+    ('mvp', 'Most daily MVP awards', lambda v: f'{v} MVP days', '#C6FF00'),
+    ('attack', 'Highest points contribution', lambda v: f'{_f(v)} a match', '#FF6B4A'),
+    ('steady', 'Lowest performance variation', lambda v: f'{_f(v)} spread', '#7EB6FF'),
+    ('finish', 'Best knockout performance', lambda v: _pct(v), '#FF4D9A'),
+    ('pair', 'Strongest qualifying pair', lambda v: f'{_pct(v, 0)} low-end win rate', '#B57BFF'),
+]
+
+
+def _major_html(A, col, slug):
+    """Six trophy tiles: each award to whoever is best on its measure this season, worked out again on every rebuild."""
+    by = {a['key']: a for a in A}
+    tiles = []
+    for k, crit, fmt, hue in MAJOR:
+        a = by.get(k)
+        if not a or not a['winners']:
+            continue
+        w = a['winners']
+        who = [p for r in w for p in r['who']]
+        who = list(dict.fromkeys(who))
+        names = ' + '.join(who) if k == 'pair' else _names(who)
+        av = ''.join(f'<img class="mj-av" data-ph-avatar="{escape(p)}" alt="" style="--pc:{col(p)}">' for p in who[:3])
+        val = fmt(w[0][a['metric']])
+        if k == 'pair':
+            val = f'{w[0]["rec"]} together'
+        ru = a['runner']
+        nxt = (f'Next: <b>{escape(" + ".join(ru["who"]) if k == "pair" else _names(ru["who"]))}</b> ({escape(ru["rec"] + " together" if k == "pair" else fmt(ru[a["metric"]]))})' if ru else 'Nobody else qualifies')
+        chips = ''.join(f'<span><small>{escape(str(x))}</small><b>{escape(str(y))}</b></span>' for x, y in a['stats'][:3])
+        tiles.append(f'<button type="button" class="mj" data-goto-player="{slug[who[0]]}" style="--mc:{hue}">'
+                     f'<span class="mj-top"><span class="mj-ic">{ic(a["icon"], "mj-i")}</span><span class="mj-t">{escape(a["title"])}</span></span>'
+                     f'<span class="mj-c">{escape(crit)}</span>'
+                     f'<span class="mj-w"><span class="mj-avs">{av}</span><span class="mj-n">{escape(names)}</span></span>'
+                     f'<span class="mj-v">{escape(val)}</span>'
+                     f'<span class="mj-st">{chips}</span>'
+                     f'<span class="mj-why">{escape(a["why"])}</span>'
+                     f'<span class="mj-nx">{nxt}{" · lead " + escape(a["gap"]) if a["gap"] and ru else ""}</span></button>')
+    return (f'<div class="mj-wrap"><div class="aw-sum-h">{ic("trophy")}<h3>Major awards</h3><span class="a7-roll-k">best on each measure</span></div>'
+            '<p class="aw-lede">Each award goes to whoever is best on its measure this season, so one player can win several. '
+            'They are worked out again from the matches on every rebuild, so a winner changes as soon as someone else does better.</p>'
+            f'<div class="mj-grid">{"".join(tiles)}</div></div>')
+
+
+def awards_html(T, P, slug, col):
+    """The season awards, as the Awards section of the Arena overview (#awards): one award for every player."""
     A = compute(T, P)
     EV = every_player(T, P, A)
     bios = SD.bios(P)
     PL = {x['player']: x for x in T['players']}
     E = {x['player']: x for x in T['estimates']}
-    M = SD.matches(T)
     D = SD.days(T)
-    finals = sum(1 for m in M if m['stage'] == 'Final')
     # Player of the Season first, then the rest in the order the awards are handed out
     keys = list(STORY)
     EV = sorted(EV, key=lambda e: (e['key'] != 'pots', keys.index(e['key']) if e['key'] in keys else 99))
@@ -454,29 +498,66 @@ def ceremony_html(T, P, slug, col):
         f'<button type="button" class="a7-r" data-goto-player="{slug[e["player"]]}" style="--pc:{col(e["player"])}">'
         f'<img class="aw-av" data-ph-avatar="{escape(e["player"])}" alt=""><span><b>{escape(e["player"])}</b>'
         f'<em>{escape(STORY.get(e["key"], (e["title"],))[0])}</em></span></button>' for e in EV)
-    stats = [('Matches', len(M)), ('Match days', len(D)), ('Finals', finals), ('Players', len(P)), ('Points scored', sum(m["sa"] + m["sb"] for m in M))]
-    # same count-up as the home page numbers (arena.py counts any [data-count] when its block is revealed)
-    st_html = ''.join(f'<div class="ar-reveal"><b data-count="{v}">{v:,}</b><small>{k}</small></div>' for k, v in stats)
     order = ''.join(f'<li><b>{escape(STORY[k][0])}</b> — {escape(STORY[k][2])}</li>' for k in keys if k in STORY)
-    return ('<section class="bx-sec aw" id="ceremony" data-panel="ceremony" hidden>\n'
-            '<h2>Season awards</h2>\n'
-            f'<p class="bx-prose">Seven players, seven awards: every player takes home one award for the thing they did best this season, '
-            f'up to {escape(SD.day_name(D[-1]))}. Nobody picks the winners by hand: each award is worked out from the recorded matches on every rebuild.</p>\n'
-            f'<div class="aw-season">{st_html}</div>'
+    return ('<section class="ar-block aw" id="awards"><div class="ar-head"><p class="ar-eyebrow">Achievements unlocked</p>'
+            '<h2 class="ar-h">Season awards</h2></div>'
+            + _major_html(A, col, slug) +
+            f'<div class="aw-sum-h aw-every-h">{ic("medal")}<h3>One award for every player</h3><span class="a7-roll-k">{n} players · {n} awards</span></div>'
+            f'<p class="aw-lede">Every player takes home one award for the thing they did best this season, up to {escape(SD.day_name(D[-1]))}. '
+            'No player wins two here and no award is given twice.</p>'
             f'<div class="a7-grid">{cards}</div>'
             f'<div class="a7-roll"><div class="aw-sum-h">{ic("medal")}<h3>Award roll</h3><span class="a7-roll-k">{n} players · {n} awards</span></div>'
             f'<div class="a7-rolls">{roll}</div>'
             f'<details class="aw-rule"><summary>{ic("info")}How the awards are decided</summary>'
-            '<p>Every award is a whole-season measure, and each player needs a minimum amount of play to be eligible. The awards are handed out in the order below: '
+            '<p>Every award is a whole-season measure of performance, and each player needs a minimum amount of play to be eligible. The awards are handed out in the order below: '
             'first to every table’s leader, then to the runners-up, and so on. Each player can win only one award and each award goes to only one player, '
             'so when a table’s leader already holds an award, the next player in that table takes it (the card says so).</p>'
             f'<ol class="a7-order">{order}</ol></details></div>'
-            '</section>\n')
+            '</section>')
 
 
 AW_CSS = r"""
 /* ================= season awards ceremony ================= */
 .aw { --aw-gold: #f5c542; --aw-silver: #c9d3e0; --aw-bronze: #d08a4e; }
+/* on the Arena overview: the season awards are the #awards section */
+.ar-block.aw .aw-lede { margin: -4px 0 20px; max-width: 72ch; font-size: 13px; line-height: 1.55; color: var(--ar-mut); }
+.ar-block.aw .a7-roll { margin-top: 18px; }
+/* major awards: six trophy tiles, the outright best on each measure */
+.mj-wrap { margin-bottom: 30px; }
+.mj-wrap > .aw-sum-h, .aw-every-h { margin-bottom: 8px; }
+.mj-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.mj { position: relative; display: grid; align-content: start; gap: 8px; min-width: 0; margin: 0; padding: 16px 16px 14px; text-align: left; cursor: pointer;
+  font: inherit; color: var(--ar-fg); border-radius: 18px; border: 1px solid color-mix(in srgb, var(--mc) 35%, var(--ar-line));
+  background: radial-gradient(120% 80% at 100% 0%, color-mix(in srgb, var(--mc) 14%, transparent), transparent 60%), linear-gradient(160deg, rgba(20, 30, 54, .72), rgba(7, 12, 24, .9));
+  transition: transform .25s, border-color .25s, box-shadow .25s; }
+.mj::before { content: ""; position: absolute; left: 16px; right: 16px; top: 0; height: 2px; border-radius: 2px; background: var(--mc); box-shadow: 0 0 14px var(--mc); }
+.mj:hover { transform: translateY(-3px); border-color: var(--mc); box-shadow: 0 22px 44px -26px var(--mc); }
+.mj:focus-visible { outline: 2px solid var(--mc); outline-offset: 3px; }
+.mj-top { display: flex; align-items: center; gap: 10px; }
+.mj-ic { display: grid; place-items: center; width: 34px; height: 34px; flex: none; border-radius: 10px; color: #0a0d14; background: var(--mc); }
+.mj-i { width: 18px; height: 18px; }
+.mj-t { font: 800 15px/1.15 var(--ar-h); letter-spacing: .04em; text-transform: uppercase; }
+.mj-c { font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--mc); }
+.mj-w { display: flex; align-items: center; gap: 10px; min-width: 0; margin-top: 2px; }
+.mj-avs { display: flex; flex: none; }
+.mj-av { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; object-position: 50% 22%; background: #0D121B; border: 2px solid var(--pc, var(--mc)); }
+.mj-av + .mj-av { margin-left: -12px; }
+.mj-n { font: 800 18px/1.15 var(--ar-h); overflow-wrap: anywhere; }
+.mj-v { font: 900 24px/1 var(--ar-h); color: var(--mc); font-variant-numeric: tabular-nums; }
+.mj-st { display: flex; flex-wrap: wrap; gap: 6px; }
+.mj-st span { display: grid; gap: 2px; padding: 5px 9px; border-radius: 10px; border: 1px solid var(--ar-line); background: rgba(255, 255, 255, .03); }
+.mj-st small { font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: var(--ar-mut); }
+.mj-st b { font: 800 12.5px/1 var(--ar-h); font-variant-numeric: tabular-nums; }
+.mj-why { font-size: 12px; line-height: 1.5; color: var(--ar-mut); }
+.mj-nx { font-size: 11px; color: var(--ar-mut); padding-top: 8px; border-top: 1px solid var(--ar-line); }
+.mj-nx b { color: var(--ar-fg); }
+@media (max-width: 1000px) { .mj-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+  .mj-grid { grid-template-columns: 1fr; gap: 10px; }
+  .mj { padding: 14px 14px 12px; }
+  .mj-v { font-size: 21px; }
+}
+
 .aw-ic { width: 16px; height: 16px; flex: none; }
 .aw-tro { width: 26px; height: 26px; flex: none; color: var(--aw-gold); filter: drop-shadow(0 0 8px rgba(245, 197, 66, .45)); }
 .aw-av { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; background: #0D121B; border: 2px solid var(--pc, var(--ar-line2)); flex: none; }

@@ -21,7 +21,7 @@
    writer is built in). Match Day never changes the season report: the PDF is the day's record.
 6. Starting a day: 'Live on site' sends the day to watching phones; 'PDF only' keeps it on this phone.
 """
-import json, re, os, secrets, base64
+import json, re, os, secrets, base64, hashlib
 from html import escape
 from urllib.parse import quote
 
@@ -898,6 +898,20 @@ const load = () => { try { const s = JSON.parse(localStorage.getItem(KEY)); if (
   // a setup saved before newer days reached the site would offer a day that is already played
   if (s.stage === 'setup' && (+s.week < CFG.next.week || (+s.week === CFG.next.week && +s.dayNo < CFG.next.day))) { s.week = CFG.next.week; s.dayNo = CFG.next.day; s.date = todayISO(); s.draft = null; }
   return s; } } catch (e) { /* fresh */ } return blank(); };
+// today's fixed fixture (CFG.preset, from build/today-fixture.json): on its date the organiser's setup opens with
+// exactly these players, format and rounds, ready to start. Applied once per phone, and never over a day in play.
+function applyPreset() {
+  const p = CFG.preset;
+  if (RO || !p || p.date !== todayISO() || S.stage !== 'setup' || S.preset === p.id) return;
+  if (!p.players.every((n) => squad().includes(n))) return;
+  for (const n of squad()) S.avail[n] = { on: p.players.includes(n), from: 1 };
+  Object.assign(S, { per: p.per, elims: p.elims, balance: true, date: p.date, preset: p.id });
+  if (p.week && p.day) { S.week = p.week; S.dayNo = p.day; }
+  const sh = shape(), rounds = p.rounds.map((r) => ({ a: [r[0], r[1]], b: [r[2], r[3]] }));
+  const tgt = Object.fromEntries(sh.ps.map((n) => [n, 0])); rounds.forEach((r) => r.a.concat(r.b).forEach((n) => { tgt[n]++; }));
+  S.draft = { rounds, ev: evaluate(rounds, sh.ps, sh.from, true), tgt, ps: sh.ps, from: sh.from, base: sh.base, balance: true, preset: true };
+  save();
+}
 const LIVE_HOST = 'https://ntfy.sh';
 // ---- instant lane: free public MQTT brokers over a WebSocket (HiveMQ and EMQX). They carry exactly the same
 // scrambled, signed text as ntfy.sh but have no daily cap, so the organiser's phone sends every point at once.
@@ -2036,6 +2050,7 @@ function renderDraft() {
       <span class="md-stat ${ev.longRest ? 'bad' : 'ok'}">Double rests <b>${ev.longRest}</b></span>
       ${d.balance ? `<span class="md-stat ${ev.worst <= 1 ? 'ok' : ''}">Avg rating gap <b>${ev.meanGap.toFixed(1)}</b></span><span class="md-stat ${ev.worst <= 1 ? 'ok' : 'bad'}">Widest gap <b>${ev.worst}</b></span>` : ''}
     </div>
+    ${d.preset ? '<p class="md-note"><b>Today&rsquo;s fixture</b>, set on the site. Start it as it is; Shuffle again only if you want a different draw.</p>' : ''}
     <p class="md-note">Matches: ${counts}.${draftWhy(d)}</p>
     <div class="md-ms" style="margin-top:12px">${rows}</div>
     <div class="md-btns"><button type="button" class="md-btn" data-act="draw">${ICON.shuffle} Shuffle again</button>${canLive() && CFG.live.pub ? `<button type="button" class="md-btn go" data-act="start" data-live="1">${ICON.play} Start · live on site</button><button type="button" class="md-btn cy" data-act="start" data-live="0">${ICON.play} Start · PDF only</button>` : `<button type="button" class="md-btn go" data-act="start" data-live="0">${ICON.play} Start the day</button>`}</div>
@@ -2526,7 +2541,7 @@ app.addEventListener('click', (e) => {
   if (act === 'new') {
     const h = history(); h.unshift(JSON.parse(JSON.stringify({ ...S, champ: champion() }))); try { localStorage.setItem(HKEY, JSON.stringify(h.slice(0, 20))); } catch (err) { /* full */ }
     const next = { week: S.week, dayNo: (parseInt(S.dayNo, 10) || 0) + 1, avail: S.avail, per: S.per, elims: S.elims, target: S.target, balance: S.balance, rate: {} };
-    const gs = S.guests; S = blank(); Object.assign(S, next); withGuests(S, gs); save(); scrollTo(0, 0); render(); return;
+    const gs = S.guests; S = blank(); Object.assign(S, next); withGuests(S, gs); applyPreset(); save(); scrollTo(0, 0); render(); return;
   }
 });
 
@@ -2688,6 +2703,7 @@ function downloadPDF(s) {
 }
 window.matchDay = { dayPDF: (s) => dayPDF(s || S), state: () => S, search, shape, koPlan, table, scoreProblem, pack, unpack, seal, unseal, live: () => ({ RO, lastSent, liveErr, url: S.live ? liveURL() : null }) };
 
+applyPreset();
 render();
 if (RO) { document.title = 'Live · Match Day · Badminton Arena'; watch(); }
 if (!RO) { try { const t = JSON.parse(sessionStorage.getItem('bx-md-took') || 'null'); if (t) { sessionStorage.removeItem('bx-md-took'); setTimeout(() => toast(`Scoring W${t.w} Day ${t.d} on this phone now${t.nm ? `, carried on from ${t.nm}` : ''}.`), 400); } } catch (e) { /* none */ } }
@@ -2733,6 +2749,26 @@ def next_ratings(names):
     return ratings, dict(ratings), f"the workbook's Rating history: each player's rating on the last day they played ({last_day})"
 
 
+# Today's fixed fixture (build/today-fixture.json, optional): on its date the organiser's Match Day opens with exactly
+# these players, format and rounds, ready to start. It is checked here so a bad file never reaches the page.
+def today_fixture(names):
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'today-fixture.json')
+    if not os.path.exists(path):
+        return None
+    f = json.load(open(path, encoding='utf-8'))
+    ps, rounds = f['players'], f['rounds']
+    assert re.match(r'\d{4}-\d{2}-\d{2}$', f['date']), 'today-fixture.json: date must be YYYY-MM-DD'
+    assert all(n in names for n in ps), 'today-fixture.json: unknown player'
+    assert all(len(r) == 4 and len(set(r)) == 4 and all(n in ps for n in r) for r in rounds), 'today-fixture.json: each round is four different players from the list'
+    pairs = [tuple(sorted(r[i:i + 2])) for r in rounds for i in (0, 2)]
+    assert len(pairs) == len(set(pairs)), 'today-fixture.json: a partner pair repeats'
+    pid = f"{f['date']}:{hashlib.sha1(json.dumps(rounds).encode()).hexdigest()[:10]}"
+    out = dict(id=pid, date=f['date'], players=ps, per=int(f['per']), elims=int(f['elims']), rounds=rounds)
+    if f.get('week') and f.get('day'):
+        out.update(week=int(f['week']), day=int(f['day']))
+    return out
+
+
 def matchday_html(photos, estimates, last_day, icon_svg):
     import motion3d as _m3
     est = {r['player']: r for r in estimates}
@@ -2742,7 +2778,7 @@ def matchday_html(photos, estimates, last_day, icon_svg):
     from photos import card, data_uri
     # card crops (faces at the same height in every frame), small enough for phones: ~15-20 KB each
     cards = {p: data_uri(card(p, width=300), 66) for p in photos}
-    cfg = dict(live=channel(), finals=finals_list(), pop0=popup_setting(), roster=list(photos), players=players, photos={p: photos[p]['avatar'] for p in photos}, cards=cards, last=last_day, next=_next_day(last_day), rateFrom=rate_note)
+    cfg = dict(live=channel(), finals=finals_list(), pop0=popup_setting(), roster=list(photos), players=players, photos={p: photos[p]['avatar'] for p in photos}, cards=cards, last=last_day, next=_next_day(last_day), rateFrom=rate_note, preset=today_fixture(list(photos)))
     data = json.dumps(cfg).replace('</', '<\\/')
     back = ('<svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" transform="translate(8 8)">'
             '<path d="M24 42a6 6 0 0 0 6-6H18a6 6 0 0 0 6 6z"/><path d="M18 36 10 8l14 6 14-6-8 28"/><path d="M24 14v22"/></g></svg>')

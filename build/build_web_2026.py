@@ -65,7 +65,7 @@ i = page.rstrip().rfind('</div>')
 page = page[:i] + foot + page[i:]
 app = open(f'{D}/app.js', encoding='utf-8').read()
 css = open(f'{D}/style.css', encoding='utf-8').read()
-data = {os.path.basename(f)[:-5]: json.load(open(f, encoding='utf-8')) for f in glob.glob(f'{D}/data/*.json')}
+data = {os.path.basename(f)[:-5]: json.load(open(f, encoding='utf-8')) for f in sorted(glob.glob(f'{D}/data/*.json'))}   # sorted: Windows and Linux (GitHub) list folders in different orders
 data_json = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
 
 LIGHT = """

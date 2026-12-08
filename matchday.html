@@ -754,8 +754,16 @@ const load = () => { try { const s = JSON.parse(localStorage.getItem(KEY)); if (
 // exactly these players, format and rounds, ready to start. Applied once per phone, and never over a day in play.
 function applyPreset() {
   const p = CFG.preset;
-  if (RO || !p || p.date !== todayISO() || S.stage !== 'setup' || S.preset === p.id) return;
+  if (RO || !p || p.date !== todayISO() || S.preset === p.id) return;
   if (!p.players.every((n) => squad().includes(n))) return;
+  // a day from an EARLIER date still open on this phone gives way to today's fixture: it is kept in this phone's
+  // past match days (with its scores and PDF), exactly as "New day" keeps it. A day dated today is never replaced.
+  if (S.stage !== 'setup') {
+    if (!S.date || S.date >= p.date) return;
+    const played = (S.qual || []).some((m) => m.sa != null || m.sb != null);
+    if (played) { const h = history(); h.unshift(JSON.parse(JSON.stringify({ ...S, champ: champion() }))); try { localStorage.setItem(HKEY, JSON.stringify(h.slice(0, 20))); } catch (e) { return; } }
+    const gs = S.guests; S = blank(); withGuests(S, gs);
+  }
   for (const n of squad()) S.avail[n] = { on: p.players.includes(n), from: 1 };
   Object.assign(S, { per: p.per, elims: p.elims, balance: true, date: p.date, preset: p.id });
   if (p.week && p.day) { S.week = p.week; S.dayNo = p.day; }

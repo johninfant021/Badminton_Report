@@ -926,7 +926,7 @@ function applyPreset() {
     const gs = S.guests; S = blank(); withGuests(S, gs);
   }
   for (const n of squad()) S.avail[n] = { on: p.players.includes(n), from: 1 };
-  Object.assign(S, { per: p.per, elims: p.elims, balance: true, date: p.date, preset: p.id });
+  Object.assign(S, { per: p.per, elims: p.elims, direct: p.direct == null ? null : p.direct, balance: true, date: p.date, preset: p.id });
   if (p.week && p.day) { S.week = p.week; S.dayNo = p.day; }
   const sh = shape(), rounds = p.rounds.map((r) => ({ a: [r[0], r[1]], b: [r[2], r[3]] }));
   const tgt = Object.fromEntries(sh.ps.map((n) => [n, 0])); rounds.forEach((r) => r.a.concat(r.b).forEach((n) => { tgt[n]++; }));
@@ -1064,7 +1064,7 @@ function unpack(o) {
   if (o.r) s.rate = Object.fromEntries(L.map((n, i) => [n, o.r[i]]));
   if (o.k) {
     const seeds = o.k.s.map(RN);
-    s.ko = { E: o.k.E, seeds, direct: o.k.dr.map(RN), pool: o.k.pl.map(RN), join: o.k.j, elim: o.k.el.map(um), final: o.k.f ? um(o.k.f) : null, finalStale: !!o.k.x, fGo: o.k.fg !== 0, cGo: o.k.cg !== 0, text: koPlan(seeds, o.k.E, true).text };
+    s.ko = { E: o.k.E, seeds, direct: o.k.dr.map(RN), pool: o.k.pl.map(RN), join: o.k.j, elim: o.k.el.map(um), final: o.k.f ? um(o.k.f) : null, finalStale: !!o.k.x, fGo: o.k.fg !== 0, cGo: o.k.cg !== 0, text: koPlan(seeds, o.k.E, true, o.k.E ? o.k.dr.length : 0).text };
   }
   return s;
 }
@@ -1520,15 +1520,10 @@ function shape(s = S) {
     const R2 = Math.max(1, Math.ceil(tot / 4));
     if (R2 === R) break; R = R2;
   }
-  // no partner pair twice in the qualifier: every round uses two pairs and n players make only n(n-1)/2,
-  // so the day stops at that many rounds and the matches are shared out (some play one more than others)
-  const pairs = ps.length * (ps.length - 1) / 2, Rmax = Math.floor(pairs / 2);
-  // ...unless today's fixed fixture (build/today-fixture.json) asks for more matches than that: the organiser
-  // chose the repeats, so the day keeps that fixture's matches each while it is the one set up
-  const fixed = CFG.preset && s.preset === CFG.preset.id && s.per === CFG.preset.per && CFG.preset.repeats;
-  const capped = R > Rmax && !fixed;
-  if (capped) R = Rmax;
-  const per = capped ? Math.floor(4 * R / ps.length) : s.per;
+  // the matches each are exactly what the organiser picks (user, 2026-12-09). Every round uses two pairs and n
+  // players make only n(n-1)/2, so past that some partners repeat: the draw keeps them to the fewest possible.
+  const pairs = ps.length * (ps.length - 1) / 2, per = s.per, capped = false;
+  const forced = Math.max(0, 2 * R - pairs);
   const cap = Object.fromEntries(ps.map((n) => [n, Math.max(0, R - from[n] + 1)]));
   const base = Object.fromEntries(ps.map((n) => [n, Math.min(per, cap[n])]));
   const extra = 4 * R - sum(Object.values(base));
@@ -1536,7 +1531,7 @@ function shape(s = S) {
   let err = null;
   for (let r = 1; r <= R && !err; r++) { const k = ps.filter((n) => from[n] <= r).length; if (k < 4) err = `Only ${k} players are there in round ${r}: move a late start earlier.`; }
   if (!err && extra > roomy) err = 'The late starts leave too few matches to share out: move a late start earlier or lower the matches each.';
-  return { ps, from, R, cap, base, extra, err, per, capped, pairs };
+  return { ps, from, R, cap, base, extra, err, per, capped, pairs, forced };
 }
 
 function evaluate(rounds, ps, from, balance) {
@@ -1802,8 +1797,21 @@ function restAfterQual(rounds) {
   for (const p of perms(rounds)) { const c = cost(p); if (c < pc) { pick = p; pc = c; } }
   return pick;
 }
-function koPlan(seeds, E, textOnly) {
+// how many go straight to the final: the organiser's pick (S.direct, 0-2), else the workbook's usual format
+// (1 eliminator with 6+ players: seeds 1 and 2; otherwise seed 1; with 4 players nobody). At least four must be
+// left to play the eliminators, so it is capped at players - 4.
+const autoDirect = (N, E) => (E === 0 ? 0 : E === 1 && N >= 6 ? 2 : N >= 5 ? 1 : 0);
+function koFormat(N, s = S) {
+  const E = N >= 4 ? Math.max(0, Math.min(3, s.elims || 0)) : 0;
+  const D = E === 0 ? 0 : Math.max(0, Math.min(2, N - 4, s.direct == null ? autoDirect(N, E) : s.direct));
+  return { E, D };
+}
+const SEEDS = (a, b) => (a === b ? `Seed ${a + 1}` : `Seeds ${a + 1}${b - a > 1 ? '-' : ' and '}${b + 1}`);
+function koPlan(seeds, E, textOnly, D) {
   const N = seeds.length, s = seeds;
+  if (D == null) D = E === 0 ? 0 : autoDirect(N, E);
+  D = Math.max(0, Math.min(2, N - 4, D));
+  if (E > 0 && D !== autoDirect(N, E) || (E > 0 && N === 4)) return koGeneral(s, E, D, textOnly);
   if (E === 0 || N < 5) return { E: 0, direct: s.slice(0, 4), pool: [], join: 0, elim: [], final: { a: [s[0], s[3]], b: [s[1], s[2]], sa: null, sb: null },
     text: 'No eliminator: seeds 1 and 4 take on seeds 2 and 3 in the final.' };
   if (E === 1 && N >= 6) return { E: 1, direct: [s[0], s[1]], pool: s.slice(2, 6), join: 2, elim: [{ a: [s[2], s[5]], b: [s[3], s[4]], sa: null, sb: null }], final: null,
@@ -1820,6 +1828,27 @@ function koPlan(seeds, E, textOnly) {
   return { E, direct: [s[0]], pool, join: 3, elim, final: null,
     text: `Seed 1 goes straight to the final and umpires. Seeds 2-${k + 1} play ${E} eliminators with changing partners; their points are added to the qualifier totals, the ${k} are re-ranked, and the top three join: the first two pair up and the third partners seed 1.` };
 }
+// any other mix the organiser picks: D seeds straight to the final, the next 4 (one eliminator) or up to 6
+// (two or three, with changing partners) play the eliminators, and the top 4 - D of the recount join the final
+function koGeneral(s, E, D, textOnly) {
+  const N = s.length, k = E === 1 ? 4 : Math.min(6, N - D), pool = s.slice(D, D + k), join = 4 - D;
+  let elim;
+  if (E === 1) elim = [{ a: [pool[0], pool[3]], b: [pool[1], pool[2]], sa: null, sb: null }];
+  else {
+    const from = Object.fromEntries(pool.map((n) => [n, 1])), slots = 4 * E, b = Math.floor(slots / k);
+    const base = Object.fromEntries(pool.map((n) => [n, b])), cap = Object.fromEntries(pool.map((n) => [n, E]));
+    const best = textOnly ? null : search(pool, E, from, base, cap, slots - b * k, true, 200);
+    elim = restAfterQual(best ? best.rounds : []).map((r) => ({ a: r.a, b: r.b, sa: null, sb: null }));
+  }
+  const out = N - D - k;
+  const how = join === 2 ? 'seed 1 takes the lower of the two, seed 2 the higher'
+    : join === 3 ? 'the first two pair up and the third partners seed 1' : 'first and fourth take on second and third';
+  const text = (D === 2 ? 'Seeds 1 and 2 go straight to the final. ' : D === 1 ? 'Seed 1 goes straight to the final. ' : 'Nobody goes straight to the final. ')
+    + `${SEEDS(D, D + k - 1)} play ${E === 1 ? 'one eliminator' : `${E} eliminators with changing partners`}; the points are added to their qualifier totals, `
+    + `the ${k} are re-ranked, and the top ${['', '', 'two', 'three', 'four'][join]} join the final: ${how}.`
+    + (out > 0 ? ` ${SEEDS(D + k, N - 1)} ${out > 1 ? 'are' : 'is'} out and umpire${out > 1 ? '' : 's'}.` : '');
+  return { E, direct: s.slice(0, D), pool, join, elim, final: null, text };
+}
 function recount() {
   if (!S.ko || !S.ko.pool.length) return [];
   const q = table(S.qual, squad().filter((n) => S.avail[n].on));
@@ -1830,12 +1859,15 @@ function recount() {
     return { n: r.n, P: r.P + x.P, W: r.W + x.W, F: r.F + x.F, A: r.A + x.A, D: r.D + x.F - x.A, inE: x.P, seed: S.ko.seeds.indexOf(r.n) };
   }).sort((x, y) => y.D - x.D || y.F - x.F || y.W - x.W || x.seed - y.seed);
 }
+// who umpires the eliminators: the seeds straight through to the final, else anyone not in the eliminator group
+const koUmps = (k) => (k.direct.length ? k.direct : k.seeds.filter((n) => !k.pool.includes(n)));
 function finalTeams() {
   const k = S.ko; if (!k) return null;
   if (k.E === 0) return k.final;
   if (!k.elim.every(scored)) return null;
   const rc = recount();
   if (k.join === 2) return { a: [k.direct[0], rc[1].n], b: [k.direct[1], rc[0].n] };
+  if (k.join === 4) return { a: [rc[0].n, rc[3].n], b: [rc[1].n, rc[2].n] };
   return { a: [k.direct[0], rc[2].n], b: [rc[0].n, rc[1].n] };
 }
 const sameTeams = (f, t) => f && t && pk(...f.a) === pk(...t.a) && pk(...f.b) === pk(...t.b);
@@ -1930,19 +1962,18 @@ function renderSetup() {
   setTimeout(watchBanner, 0);
   const sh = shape();
   const N = sh.ps.length;
-  const maxE = maxElims(N);
-  if (S.elims > maxE) S.elims = maxE;
+  const KF = koFormat(N), maxE = N >= 4 ? 3 : 0;
   const R = sh.R || 0;
   const counts = sh.err ? '' : (() => {
     const more = sh.extra, late = sh.ps.filter((n) => sh.base[n] < sh.per);
     let t = `<b>${N} players</b> · <b>${R} rounds</b> · `;
     t += more ? `${N - more} play <b>${sh.per}</b>, ${more} play <b>${sh.per + 1}</b> (${4 * R} places don't split evenly)` : `everyone plays <b>${sh.per}</b>`;
-    if (sh.capped) t += ` · <b>no partner twice:</b> ${N} players make only ${sh.pairs} different pairs, so ${R} rounds is the most without a repeat (${S.per} each would need ${Math.ceil(N * S.per / 4)})`;
+    if (sh.forced) t += ` · <b>${sh.forced} partner repeat${sh.forced > 1 ? 's' : ''}</b> can't be avoided: ${N} players make only ${sh.pairs} different pairs, and the draw keeps it to that`;
     if (late.length) t += ` · late: ${late.map((n) => `${esc(n)} ${sh.base[n]}`).join(', ')}`;
-    const ko = S.elims === 0 || N < 5 ? 1 : (S.elims === 1 ? 2 : S.elims + 1);
+    const ko = KF.E + 1;
     return t + ` · knockout <b>${ko}</b> match${ko > 1 ? 'es' : ''} · <b>${R + ko}</b> matches in all`;
   })();
-  const koText = sh.err || N < 4 ? '' : koPlan(sh.ps.slice(), Math.min(S.elims, maxE), true).text;
+  const koText = sh.err || N < 4 ? '' : koPlan(sh.ps.slice(), KF.E, true, KF.D).text;
   const rounds = Math.max(R, 1);
   const hist = history();
   app.innerHTML = `
@@ -1980,7 +2011,8 @@ function renderSetup() {
   <section class="md-card"><h2>Format</h2>
     <div class="md-row">
       <div class="md-f"><span>Matches each</span><div class="md-step"><button type="button" data-per="-1" aria-label="Fewer">−</button><output>${S.per}</output><button type="button" data-per="1" aria-label="More">+</button></div></div>
-      <div class="md-f"><span>Eliminator matches</span><div class="md-seg">${[0, 1, 2, 3].map((e) => `<button type="button" data-el="${e}" aria-pressed="${S.elims === e}"${e > maxE ? ' disabled' : ''}>${e}</button>`).join('')}</div></div>
+      <div class="md-f"><span>Eliminator matches</span><div class="md-seg">${[0, 1, 2, 3].map((e) => `<button type="button" data-el="${e}" aria-pressed="${KF.E === e}"${e > maxE ? ' disabled' : ''}>${e}</button>`).join('')}</div></div>
+      <div class="md-f"><span>Straight to the final</span><div class="md-seg">${[0, 1, 2].map((d) => `<button type="button" data-dir="${d}" aria-pressed="${KF.E > 0 && KF.D === d}"${KF.E === 0 || d > N - 4 ? ' disabled' : ''} title="${d ? `Seed${d > 1 ? 's 1 and 2' : ' 1'} skip the eliminator` : 'Everyone in the top group plays the eliminator'}">${d}</button>`).join('')}</div></div>
       <label class="md-chkline"><input type="checkbox" data-k="balance"${S.balance ? ' checked' : ''}>Balance teams by today's ratings</label>
     </div>
     ${sh.err ? `<div class="md-err">${esc(sh.err)}</div>` : `<div class="md-sum">${counts}</div>`}
@@ -2186,12 +2218,12 @@ function refresh(force) {
     if (!S.ko) {
       ko.innerHTML = qDone
         ? (RO ? '<p class="md-note" style="margin-top:0">All qualifier scores are in. The knockout appears here once the scorer seeds it.</p>' : `<p class="md-note" style="margin-top:0">All qualifier scores are in. Lock the standings to seed the knockout.</p><div class="md-btns"><button type="button" class="md-btn go" data-act="lock">Seed the knockout</button></div>`)
-        : `<p class="md-note" style="margin-top:0">${esc(koPlan(ps.slice(), Math.min(S.elims, maxElims(ps.length)), true).text)} It is seeded once every qualifier score is in.</p>`;
+        : `<p class="md-note" style="margin-top:0">${esc((({ E, D }) => koPlan(ps.slice(), E, true, D))(koFormat(ps.length)).text)} It is seeded once every qualifier score is in.</p>`;
     } else {
       const k = S.ko;
       let h = `<p class="md-note" style="margin-top:0">${esc(k.text)}</p>`;
       h += `<p class="md-note">Seeds: ${k.seeds.map((n, i) => `${i + 1}. ${esc(n)}`).join(' · ')}</p>`;
-      if (k.elim.length) h += `<div class="md-ms" style="margin-top:12px">${k.elim.map((m, i) => matchHTML(m, 'e' + i, k.elim.length > 1 ? `Eliminator ${i + 1}` : 'Eliminator', `<span>${esc(k.direct.join(' & '))} umpire${k.direct.length > 1 ? '' : 's'}</span>`)).join('')}</div>`;
+      if (k.elim.length) h += `<div class="md-ms" style="margin-top:12px">${k.elim.map((m, i) => matchHTML(m, 'e' + i, k.elim.length > 1 ? `Eliminator ${i + 1}` : 'Eliminator', (koUmps(k).length ? `<span>${esc(koUmps(k).join(' & '))} umpire${koUmps(k).length > 1 ? '' : 's'}</span>` : ''))).join('')}</div>`;
       if (k.pool.length) h += `<h3 class="md-kick" style="margin:18px 0 6px">Recount: qualifier + eliminator</h3><div id="md-rc"></div>`;
       ko.innerHTML = h + '<div id="md-fin"></div>';
     }
@@ -2265,7 +2297,7 @@ function showVersus(kind) {
       <div class="rv-vs" style="--dv:${base + 900}ms"><i>VS</i></div>
       <div class="rv-team"><div class="rv-cards">${m.b.map((n, j) => pcard(n, { cls: kind === 'fin' ? 'gold' : 'tb', badge: '#' + (k.seeds.indexOf(n) + 1), d: base + 560 + j * 180 })).join('')}</div><span style="--d2:${base + 1000}ms">${esc(tname(m.b))}</span></div></div>`; };
   const sub = kind === 'fin' ? `Game to ${S.target}. The winners are ${esc(dayLabel())} champions.`
-    : `${esc(k.direct.join(' & '))} ${k.direct.length > 1 ? 'wait' : 'waits'} in the final. ${k.elim.length > 1 ? 'The eliminators decide' : 'The eliminator decides'} who joins the final.`;
+    : (k.direct.length ? `${esc(k.direct.join(' & '))} ${k.direct.length > 1 ? 'wait' : 'waits'} in the final. ` : 'Nobody is through yet. ') + `${k.elim.length > 1 ? 'The eliminators decide' : 'The eliminator decides'} who ${k.direct.length ? 'joins' : 'plays in'} the final.`;
   rvOpen(kind === 'fin' ? 'rv-final' : 'rv-ko', `<div class="rv-in"><div class="rv-kick">${kind === 'fin' ? esc(dayLabel()) + ' · the decider' : 'Knockout'}</div>
     <h2 class="rv-t">${kind === 'fin' ? 'The Final' : ms.length > 1 ? 'Eliminators' : 'Eliminator'}</h2>${ms.map(row).join('')}
     <p class="rv-sub">${sub}</p><button type="button" class="rv-x">Continue</button></div>`, 9000 + ms.length * 900);
@@ -2289,7 +2321,7 @@ function showChamp() {
 function order() {
   const o = S.qual.map((m, i) => ['q' + i, m, `Round ${i + 1}`, { rest: restOf(i), ump: [] }]);
   if (S.ko) {
-    S.ko.elim.forEach((m, i) => o.push(['e' + i, m, S.ko.elim.length > 1 ? `Eliminator ${i + 1}` : 'Eliminator', { rest: [], ump: S.ko.direct.slice() }]));
+    S.ko.elim.forEach((m, i) => o.push(['e' + i, m, S.ko.elim.length > 1 ? `Eliminator ${i + 1}` : 'Eliminator', { rest: [], ump: koUmps(S.ko).slice() }]));
     if (S.ko.final) o.push(['f', S.ko.final, 'Final', { rest: [], ump: [] }]);
   }
   return o;
@@ -2405,7 +2437,8 @@ app.addEventListener('change', (e) => {
     if (seeds.join() === S.ko.seeds.join()) return;
     const koScores = S.ko.elim.some((x) => x.sa != null || x.sb != null) || (S.ko.final && (S.ko.final.sa != null || S.ko.final.sb != null));
     if (koScores && !confirm('That changes the qualifier order. Re-seed the knockout? Its scores will be cleared.')) return;
-    S.ko = S.qual.every(scored) ? { ...koPlan(seeds, maxElims(ps.length) < S.elims ? maxElims(ps.length) : S.elims), seeds, cGo: false } : null;
+    const kf = koFormat(ps.length);
+    S.ko = S.qual.every(scored) ? { ...koPlan(seeds, kf.E, false, kf.D), seeds, cGo: false } : null;
     if (S.ko) S.ko.fGo = S.ko.E === 0;
     save(); refresh(true); toast('Knockout re-seeded from the new standings.');
   }
@@ -2419,6 +2452,7 @@ app.addEventListener('click', (e) => {
   }
   if (b.dataset.per) { S.per = Math.max(1, Math.min(10, S.per + +b.dataset.per)); S.draft = null; save(); renderSetup(); return; }
   if (b.dataset.el) { S.elims = +b.dataset.el; save(); renderSetup(); return; }
+  if (b.dataset.dir) { S.direct = +b.dataset.dir; save(); renderSetup(); return; }
   if (b.dataset.hpdf) { const h = history()[+b.dataset.hpdf]; if (h) downloadPDF(h); return; }
   if (b.dataset.edit) {
     if (RO) return;
@@ -2488,8 +2522,8 @@ app.addEventListener('click', (e) => {
   if (act === 'lock') {
     const ps = squad().filter((n) => S.avail[n].on);
     const seeds = table(S.qual, ps).map((r) => r.n);
-    const E = Math.min(S.elims, maxElims(ps.length));
-    S.ko = { ...koPlan(seeds, E), seeds, fGo: E === 0, cGo: false };
+    const { E, D } = koFormat(ps.length);
+    S.ko = { ...koPlan(seeds, E, false, D), seeds, fGo: E === 0, cGo: false };
     save(); refresh(true); return;
   }
   if (act === 'back') {
@@ -2564,7 +2598,7 @@ app.addEventListener('click', (e) => {
   }
   if (act === 'new') {
     const h = history(); h.unshift(JSON.parse(JSON.stringify({ ...S, champ: champion() }))); try { localStorage.setItem(HKEY, JSON.stringify(h.slice(0, 20))); } catch (err) { /* full */ }
-    const next = { week: S.week, dayNo: (parseInt(S.dayNo, 10) || 0) + 1, avail: S.avail, per: S.per, elims: S.elims, target: S.target, balance: S.balance, rate: {} };
+    const next = { week: S.week, dayNo: (parseInt(S.dayNo, 10) || 0) + 1, avail: S.avail, per: S.per, elims: S.elims, direct: S.direct, target: S.target, balance: S.balance, rate: {} };
     const gs = S.guests; S = blank(); Object.assign(S, next); withGuests(S, gs); applyPreset(); save(); scrollTo(0, 0); render(); return;
   }
 });
@@ -2790,7 +2824,7 @@ def today_fixture(names):
     most = max(pairs.count(q) for q in set(pairs))
     assert most == 1 or (len(pairs) > n_pairs and most <= -(-len(pairs) // n_pairs)), 'today-fixture.json: a partner pair repeats more than it has to'
     pid = f"{f['date']}:{hashlib.sha1(json.dumps(rounds).encode()).hexdigest()[:10]}"
-    out = dict(id=pid, date=f['date'], players=ps, per=int(f['per']), elims=int(f['elims']), rounds=rounds, repeats=most > 1)
+    out = dict(id=pid, date=f['date'], players=ps, per=int(f['per']), elims=int(f['elims']), rounds=rounds, repeats=most > 1, direct=f.get('direct'))
     if f.get('week') and f.get('day'):
         out.update(week=int(f['week']), day=int(f['day']))
     return out

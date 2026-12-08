@@ -21,7 +21,7 @@ def _squad(photos):
     E = {e['player']: e for e in T['estimates']}
     PL = {x['player']: x for x in T['players']}
     CMP = {x['player']: x for x in json.load(open(os.path.join(HERE, 'dash', 'data', 'comparison.json'), encoding='utf-8'))}
-    order = sorted(P, key=lambda p: E[p]['adj_rank'])
+    order = sorted(P, key=lambda p: E[p].get('overall_rank', E[p]['adj_rank']))
     cards = []
     for p in order:
         e, x = E[p], PL[p]
@@ -38,7 +38,7 @@ def _squad(photos):
         cards.append(
             f'<button type="button" class="bx-sq" data-goto-player="{SLUG[p]}" style="--pc: var(--series-{P.index(p) + 1})" aria-label="Open {escape(p)}’s report">'
             f'<span class="bx-sq-ph"><img data-ph-portrait="{escape(p)}" alt="" decoding="async"></span>'
-            f'<span class="bx-sq-rank">{e["adj_rank"]}</span>'
+            f'<span class="bx-sq-rank">{e.get("overall_rank", e["adj_rank"])}</span>'
             f'<span class="bx-sq-tt">{x["titles"]} title{"s" if x["titles"] != 1 else ""}</span>'
             f'<span class="bx-sq-body">'
             f'<span class="bx-sq-name">{escape(p)}</span>'
@@ -65,16 +65,23 @@ def photo_js(photos):
     return ("(() => {\nconst PH = " + json.dumps(ph) + ";\nconst SLUG = " + json.dumps(SLUG) + ";\n" + r"""
 // decode each photo once and share it through a short blob: URL, so ~100 <img> tags don't each hold the full data URI
 try {
-  const toUrl = (d) => { const b = atob(d.slice(d.indexOf(',') + 1)); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return URL.createObjectURL(new Blob([u], { type: 'image/jpeg' })); };
+  const toUrl = (d) => { const b = atob(d.slice(d.indexOf(',') + 1)); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return URL.createObjectURL(new Blob([u], { type: d.slice(5, d.indexOf(';')) })); };
   for (const n in PH) { PH[n].a = toUrl(PH[n].a); PH[n].p = toUrl(PH[n].p); }
 } catch (e) { /* keep the data URIs */ }
 const BY_SLUG = Object.fromEntries(Object.entries(SLUG).map(([n, s]) => [s, n]));
 const NAMES = Object.keys(PH);
+// someone with no photo yet (a new player from a live Match Day): their initials on a coloured disc
+const INITIALS = (n) => {
+  const w = String(n).trim().split(/\s+/).filter(Boolean), t = ((w[0] || '?')[0] + (w.length > 1 ? w[w.length - 1][0] : (w[0] || '').slice(1, 2))).toUpperCase();
+  let h = 0; for (const c of String(n)) h = (h * 31 + c.charCodeAt(0)) % 360;
+  const e = (x) => x.replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
+  return 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="hsl(${h},50%,28%)"/><text x="50" y="50" dy=".36em" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="38" fill="#fff">${e(t)}</text></svg>`);
+};
 const img = (name, cls, kind = 'a') => { const i = document.createElement('img'); i.className = cls; i.src = PH[name][kind]; i.alt = ''; i.decoding = 'async'; return i; };
 const once = (el) => { if (el.dataset.ph) return false; el.dataset.ph = '1'; return true; };
 function enhance() {
-  document.querySelectorAll('img[data-ph-portrait]:not([src])').forEach((i) => { const n = i.dataset.phPortrait; if (PH[n]) i.src = PH[n].p; });
-  document.querySelectorAll('img[data-ph-avatar]:not([src])').forEach((i) => { const n = i.dataset.phAvatar; if (PH[n]) i.src = PH[n].a; });
+  document.querySelectorAll('img[data-ph-portrait]:not([src])').forEach((i) => { const n = i.dataset.phPortrait; if (PH[n]) i.src = PH[n].p; else if (n) i.src = INITIALS(n); });
+  document.querySelectorAll('img[data-ph-avatar]:not([src])').forEach((i) => { const n = i.dataset.phAvatar; if (PH[n]) i.src = PH[n].a; else if (n) i.src = INITIALS(n); });
   // hero chips
   document.querySelectorAll('.bx-chip').forEach((c) => {
     const n = c.querySelector('.bx-chip-name')?.textContent; if (!PH[n] || !once(c)) return;
@@ -121,7 +128,7 @@ function enhance() {
 }
 let q = false;
 const sched = () => { if (q) return; q = true; requestAnimationFrame(() => { q = false; enhance(); }); };
-enhance();
+enhance(); dispatchEvent(new Event('bx-photos'));   // scripts that ran before the photos can redraw
 new MutationObserver(sched).observe(document.body, { childList: true, subtree: true });
 // squad cards open that player's report
 document.addEventListener('click', (ev) => {

@@ -7,8 +7,10 @@ matches=[]; notes={}; ratings={}
 for d in days:
     ws = wb[d]
     notes[d] = []
+    table = None   # the sheet section a row belongs to: ratings are read from 'Standings' only (the recount table has the same shape)
     for r in range(1, ws.max_row+1):
         a = ws.cell(r,1).value
+        if isinstance(a, str) and ws.cell(r, 2).value in (None, '') and len(a) < 40: table = a
         row = [ws.cell(r,c).value for c in range(1, ws.max_column+1)]
         # text notes
         for v in row:
@@ -20,7 +22,7 @@ for d in days:
             elif any(x not in (None,'') for x in (b,c,s1,s2,f,g)):
                 print('ODD ROW', d, r, row[:9])
         # ratings in standings: B=player, C=rating numeric, D = P
-        if row[1] in P and isinstance(row[2],(int,float)) and len(row)>3 and isinstance(row[3],(int,float)) and not isinstance(a,str):
+        if row[1] in P and isinstance(row[2],(int,float)) and len(row)>3 and isinstance(row[3],(int,float)) and not isinstance(a,str) and table in (None, 'Standings'):
             ratings.setdefault(d,{})[row[1]] = row[2]
 # days not in the workbook yet (see ../extra-days.json); a workbook tab with the same name wins
 extra_path = __import__('os').path.join(__import__('os').path.dirname(p), 'extra-days.json')

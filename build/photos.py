@@ -18,23 +18,34 @@ from PIL import Image, ImageOps, ImageFilter, ImageEnhance
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, '..', 'Profile')
 # file name without extension: the first image in Profile/ with this name is used
-FILES = {'Anto': 'Anto', 'Jothi Sai': 'sai', 'John': 'John', 'Pawan': 'Pawan', 'Dinesh': 'Dinesh', 'Pratap': 'Prathap', 'Bhanu': 'Bhanu'}
+FILES = {'Anto': 'Anto', 'Jothi Sai': 'Sai.jpg', 'John': 'John.png', 'Pawan': 'Pawan', 'Dinesh': 'Dinesh.png', 'Pratap': 'Prathap', 'Bhanu': 'Bhanu'}   # Sai, John and Dinesh pinned to one file each, so a re-downloaded folder (all dates equal) always builds the same pictures
 # face box: centre x, centre y (fractions of width/height) and box width (fraction of width)
 FACE_OVERRIDE = {'Anto': (0.485, 0.232, 0.321), 'Jothi Sai': (0.512, 0.270, 0.197), 'John': (0.477, 0.279, 0.222),
                  'Pawan': (0.410, 0.349, 0.160), 'Dinesh': (0.566, 0.237, 0.198), 'Pratap': (0.505, 0.368, 0.412),
                  'Bhanu': (0.520, 0.171, 0.196)}
 PORTRAIT_FACE = 0.30   # face box width / frame width
 PORTRAIT_EYE = 0.33    # face centre height / frame height
-AVATAR_SIDE = 2.3      # avatar side / face box width
+AVATAR_SIDE = 2.5      # avatar side / face box width
 RATIO = 3 / 4
 PW, PH = 540, 720
 
 
 def _path(p):
-    stem = FILES[p].lower()
-    for f in sorted(glob.glob(os.path.join(SRC, '*'))):
-        if os.path.splitext(os.path.basename(f))[0].lower() == stem and f.lower().endswith(('.png', '.jpg', '.jpeg', '.webp')):
-            return f
+    name = FILES[p]
+    exact = os.path.join(SRC, name)
+    if os.path.splitext(name)[1] and os.path.exists(exact):
+        return exact                      # a file named with its extension is used as given
+    stem = os.path.splitext(name)[0].lower()
+    found = [f for f in glob.glob(os.path.join(SRC, '*'))
+             if os.path.splitext(os.path.basename(f))[0].lower() == stem and f.lower().endswith(('.png', '.jpg', '.jpeg', '.webp'))]
+    if found:
+        # an old and a new copy under one name: newest file wins, then the larger picture
+        def rank(f):
+            try:
+                with Image.open(f) as im: px = im.width * im.height
+            except Exception: px = 0
+            return (round(os.path.getmtime(f)), px)
+        return max(found, key=rank)
     raise FileNotFoundError(f'No photo for {p} in Profile/ (looked for {FILES[p]}.png/.jpg/.jpeg/.webp)')
 
 
@@ -106,26 +117,52 @@ def portrait(im, cx=None, cy=None, fw=None):
     return bg
 
 
+CARD_RATIO = 5 / 7.2   # the champion card in the pop-up
+CARD_FACE = 0.40       # face box width / card width
+CARD_EYE = 0.36        # face centre height / card height
+CARD_MIN_SRC = 340     # never blow up a crop narrower than this many source pixels
+
+
+def card(p, width=480):
+    """Champion-card photo: every player's face at the same height and, as far as the photo allows, the same size.
+
+    A photo with too little room above the head gets a strip of its own background added on top."""
+    im = _load(p)
+    cx, cy, fw, _ = face(p, im)
+    w = max(fw / CARD_FACE, CARD_MIN_SRC); h = w / CARD_RATIO
+    k = min(1.0, im.width / w, im.height / h); w *= k; h *= k
+    y0 = cy - CARD_EYE * h
+    pad = max(0, round(-y0))
+    if pad:
+        # stretch the few rows above the head (plain background), softly blurred, instead of mirroring hair upwards
+        strip = im.crop((0, 0, im.width, 12)).resize((im.width, pad + 12), Image.BICUBIC).filter(ImageFilter.GaussianBlur(6))
+        ext = Image.new('RGB', (im.width, im.height + pad)); ext.paste(im, (0, pad)); ext.paste(strip.crop((0, 0, im.width, pad)), (0, 0))
+        im = ext; y0 = 0
+    x0 = min(max(cx - w / 2, 0), im.width - w); y0 = min(y0, im.height - h)
+    return im.crop((round(x0), round(y0), round(x0 + w), round(y0 + h))).resize((width, round(width / CARD_RATIO)), Image.LANCZOS)
+
+
 def crops(p):
     im = _load(p)
     cx, cy, fw, how = face(p, im)
     # the box is roughly brow to chin: widen it to take in hair, ears and a little of the shoulders,
     # with the face centre just above the middle of the square
     side = AVATAR_SIDE * fw
-    avatar = _square(im, cx, cy + 0.06 * side, side).resize((240, 240), Image.LANCZOS)
+    avatar = _square(im, cx, cy + 0.03 * side, side).resize((240, 240), Image.LANCZOS)
     return avatar, portrait(im, cx, cy, fw), how
 
 
 def data_uri(img, q=80):
-    b = io.BytesIO(); img.save(b, 'JPEG', quality=q, optimize=True, progressive=True)
-    return 'data:image/jpeg;base64,' + base64.b64encode(b.getvalue()).decode()
+    # WebP: about 30% smaller than JPEG at the same visible quality, and the photos are most of the page weight
+    b = io.BytesIO(); img.convert('RGB').save(b, 'WEBP', quality=q, method=6)
+    return 'data:image/webp;base64,' + base64.b64encode(b.getvalue()).decode()
 
 
 def all_photos():
     out = {}
     for p in FILES:
         a, pt, how = crops(p)
-        out[p] = dict(avatar=data_uri(a, 84), portrait=data_uri(pt, 80), face=how)
+        out[p] = dict(avatar=data_uri(a, 84), portrait=data_uri(pt, 66), face=how)   # q66: ~28% smaller than q80, no visible difference
     return out
 
 

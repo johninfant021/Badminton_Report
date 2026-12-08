@@ -4,9 +4,57 @@ Built only from tables.json (matches and the per-player daily rows), so it rewri
 whenever a new day is added: champions, the day table with Elo and rating moves, the day's
 highlights (biggest win, closest game, upset, MVP) and every match of the day.
 """
+import json
+import re
 from html import escape
 
 MINUS = '−'
+
+
+def _wb_clean(t):
+    """A note as parse.py keeps it ('r57: Nine matches ...'): drop the row tag, use typographic dashes for scores and minus signs."""
+    t = re.sub(r'^r\d+:\s*', '', t)
+    t = re.sub(r'\b(\d{1,2})-(\d{1,2})\b', r'\1–\2', t)
+    t = re.sub(r'(?<![\w+])-(\d)', MINUS + r'\1', t)
+    return re.sub(r'\s+', ' ', t).strip()
+
+
+def _wb_notes(last, M):
+    """The workbook's own words on the day: who played and arrived late (first note) and the organiser's summary (last note)."""
+    try:
+        N = json.load(open('parsed.json', encoding='utf-8'))['notes']
+    except (OSError, KeyError, ValueError):
+        return '', ''
+    try:
+        w, d = last.split(); wk, dy = int(w[1:]), int(d[1:])
+    except ValueError:
+        return '', ''
+    ns = [_wb_clean(x) for x in (N.get(f'W{wk} Day {dy}') or (N.get(f'Day {dy}') if wk == 1 else None) or [])]
+    if not ns:
+        return '', ''
+    head = re.sub(r'^(Week \d+, )?Day \d+\s*[—–·-]\s*', '', ns[0])
+    head = re.sub(r'\s*[—–·]\s*(played|fixture)\s*$', '', head, flags=re.I)
+    summ = ns[-1] if len(ns) > 1 and re.match(r'^[A-Z][a-z]+ matches\b', ns[-1]) else ''
+    if re.search(r'\b(he|him|his|she|her|hers)\b', summ, re.I):
+        summ = ''   # the site never calls a player he or she; leave such a note out rather than reword it
+    # check the one kind of record claim the notes make against the matches themselves
+    m = re.search(r'at \+(\d+), the biggest qualifier margin of the season', summ)
+    if m:
+        q = {}
+        for x in M:
+            if x['stage'] != 'Qualifier':
+                continue
+            for side, f, a in (('team_a', x['score_a'], x['score_b']), ('team_b', x['score_b'], x['score_a'])):
+                for pl in x[side].split(' + '):
+                    q[(x['day'], pl)] = q.get((x['day'], pl), 0) + f - a
+        v = int(m.group(1)); top = max(q.values())
+        same = [k for k, t in q.items() if t == v and k[0] != last]
+        if top > v:
+            summ = summ.replace(', the biggest qualifier margin of the season', '')
+        elif same:
+            summ = summ.replace(', the biggest qualifier margin of the season',
+                                f', level with the biggest qualifier margin of the season ({same[0][1]} on {same[0][0]})')
+    return head, summ
 
 
 def _sg(x, d=0):
@@ -75,12 +123,25 @@ def recap_html(T, P, slug, col, icon):
         r0 = D[0]
         story.append(f'{escape(seed1)} topped the qualifier and went in as seed 1.')
     if mvp:
-        story.append(f'Best adjusted day: <b>{escape(mvp["player"])}</b> ({_sg(mvp["adj"], 2)} per match once partners and opponents are taken out, {mvp["W"]}–{mvp["L"]})'
+        story.append(f'Player of the day: <b>{escape(mvp["player"])}</b> ({mvp["W"]}–{mvp["L"]}, {_sg(mvp["adj"], 2)} points a game above an average player once partners and opponents are allowed for)'
                      + (f'; best record: <b>{escape(best["player"])}</b> ({best["W"]}–{best["L"]}, {_sg(best["diff"])}).' if best and best['player'] != mvp['player'] else '.'))
     s, w, l = wscore(big)
     story.append(f'Biggest win: {escape(w)} {s} over {escape(l)}.')
 
     # ---------------- champions card
+    DR = {r['player']: r for r in D}
+
+    def _path(ps):
+        # each champion's road to the title: qualifier seed and the day's record
+        out = []
+        for p in ps:
+            r = DR.get(p)
+            if not r:
+                continue
+            out.append(f'<span class="rc-pi" style="--pc:{col(p)}"><small>Seed {r["seed"] or "–"}</small><b>{escape(p)}</b>'
+                       f'<em>{r["W"]}–{r["L"]} today · {_sg(r["diff"]) if r["diff"] else "0"}</em></span>')
+        return f'<span class="rc-path" aria-label="Road to the title">{"".join(out)}</span>' if out else ''
+
     champ_html = ''
     if fin:
         champ_html = (f'<div class="rc-champ ar-reveal" style="--pc:{col(champs[0])}">'
@@ -88,10 +149,11 @@ def recap_html(T, P, slug, col, icon):
                       f'<span class="rc-champ-av">{"".join(av(p, "rc-av lg") for p in champs)}</span>'
                       f'<span class="rc-champ-n">{escape(" + ".join(champs))}</span>'
                       f'<span class="rc-champ-s"><b>{fscore}</b> in the final against {escape(" + ".join(runners))}</span>'
-                      + (f'<span class="rc-mvp">{av(mvp["player"])}<span><small>Top adjusted</small><b>{escape(mvp["player"])}</b>'
-                         f'<em>{_sg(mvp["adj"], 2)} adjusted · {mvp["W"]}–{mvp["L"]} · {_sg(mvp["diff"])}</em></span></span>' if mvp else '')
+                      + _path(champs)
+                      + (f'<span class="rc-mvp">{av(mvp["player"])}<span><small>Player of the day</small><b>{escape(mvp["player"])}</b>'
+                         f'<em>{mvp["W"]}–{mvp["L"]} · {_sg(mvp["diff"])} points · {_sg(mvp["adj"], 2)} a game above average</em></span></span>' if mvp else '')
                       + (f'<span class="rc-mvp alt">{av(best["player"])}<span><small>Best record</small><b>{escape(best["player"])}</b>'
-                         f'<em>{best["W"]}–{best["L"]} · {_sg(best["diff"])} · {_sg(best["adj"], 2)} adjusted</em></span></span>' if best and mvp and best['player'] != mvp['player'] else '')
+                         f'<em>{best["W"]}–{best["L"]} · {_sg(best["diff"])} points · {_sg(best["adj"], 2)} a game</em></span></span>' if best and mvp and best['player'] != mvp['player'] else '')
                       + '</div>')
 
     # ---------------- day table
@@ -112,7 +174,7 @@ def recap_html(T, P, slug, col, icon):
     absent = [p for p in P if p not in {r['player'] for r in D}]
     table_html = (f'<div class="rc-table ar-reveal"><div class="rc-cap"><h3>Day table</h3><span>Seeded by qualifier · all {len(DM)} matches counted</span></div>'
                   f'<div class="rc-scroll"><table class="rc-t"><thead><tr><th>Seed</th><th>Player</th><th>W–L</th><th>Diff</th><th class="rc-h1">Adjusted</th>'
-                  f'<th title="Change in margin-weighted Elo over the day">Elo ±</th><th class="rc-h2" title="1–5 rating used for the draw, with the change from the player’s previous day">Rating</th><th>Result</th></tr></thead>'
+                  f'<th title="Elo rating change over the day: up for wins, down for losses, more for beating stronger pairs">Elo ±</th><th class="rc-h2" title="1–5 rating used for the draw, with the change from the player’s previous day">Rating</th><th>Result</th></tr></thead>'
                   f'<tbody>{"".join(rows)}</tbody></table></div>'
                   + (f'<p class="rc-foot">Did not play: {escape(", ".join(absent))}.</p>' if absent else '')
                   + '</div>')
@@ -142,11 +204,16 @@ def recap_html(T, P, slug, col, icon):
     matches_html = (f'<div class="rc-matches ar-reveal"><div class="rc-cap"><h3>Every match</h3><span>Winners first</span></div>'
                     f'<ol class="rc-ml">{"".join(ml)}</ol></div>')
 
+    wb_head, wb_summ = _wb_notes(last, M)
+    wb_html = (f'<div class="rc-matches rc-wb ar-reveal"><div class="rc-cap"><h3>From the workbook</h3>'
+               f'<span>{escape(wb_head[:1].upper() + wb_head[1:])}</span></div>'
+               + (f'<p class="rc-wb-p">{escape(wb_summ)}</p>' if wb_summ else '') + '</div>') if (wb_head or wb_summ) else ''
+
     return (f'<section class="ar-block rc" id="latest"><div class="ar-head"><p class="ar-eyebrow">Match day report · {_day_title(last)}</p>'
             f'<h2 class="ar-h">Latest session</h2></div>'
             f'<p class="ar-story rc-story">{" ".join(story)}</p>'
             f'<div class="rc-grid">{champ_html}{table_html}</div>'
-            f'<div class="rc-hl">{"".join(tiles)}</div>{matches_html}</section>')
+            f'<div class="rc-hl">{"".join(tiles)}</div>{matches_html}{wb_html}</section>')
 
 
 RECAP_CSS = r"""
@@ -175,6 +242,14 @@ RECAP_CSS = r"""
 .rc-mvp.alt { background: rgba(0, 217, 255, .06); border-color: rgba(0, 217, 255, .22); }
 .rc-mvp.alt small { color: var(--ar-cyan); }
 .rc-mvp em { font-style: normal; color: var(--ar-mut); font-size: 12.5px; }
+/* road to the title: each champion's seed and record on the day */
+.rc-path { position: relative; width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 8px 0 4px; }
+.rc-pi { position: relative; display: grid; gap: 3px; padding: 11px 12px 11px 15px; border-radius: 14px; text-align: left; overflow: hidden;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--pc) 14%, transparent), rgba(255, 255, 255, .02) 70%); border: 1px solid color-mix(in srgb, var(--pc) 40%, transparent); }
+.rc-pi::before { content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 0 3px 3px 0; background: var(--pc); box-shadow: 0 0 10px var(--pc); }
+.rc-pi small { font: 700 10px/1 var(--ar-h, var(--m-display)); letter-spacing: .16em; text-transform: uppercase; color: var(--pc); }
+.rc-pi b { font-size: 15px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rc-pi em { font-style: normal; font-size: 12px; color: var(--ar-mut); font-variant-numeric: tabular-nums; }
 .rc-table, .rc-matches { padding: 18px 18px 14px; min-width: 0; }
 .rc-cap { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
 .rc-cap h3 { margin: 0; font: 700 16px var(--ar-h, var(--m-display)); letter-spacing: .04em; }
@@ -202,10 +277,12 @@ RECAP_CSS = r"""
 .rc-hl-i small { font-size: 10.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--ar-mut); }
 .rc-hl-i b { font: 800 26px/1.1 var(--ar-h, var(--m-display)); color: var(--ar-lime); text-shadow: 0 0 18px rgba(198, 255, 0, .35); }
 .rc-hl-i.rc-cyan b { color: var(--ar-cyan); text-shadow: 0 0 18px rgba(0, 217, 255, .35); }
-.rc-hl-i > span:last-child { color: var(--ar-mut); font-size: 12.5px; line-height: 1.4; }
+.rc-hl-i > span:nth-last-child(1 of :not(sr-fx)) { color: var(--ar-mut); font-size: 12.5px; line-height: 1.4; }
 .rc-hl-ic { position: absolute; right: 14px; top: 14px; opacity: .35; }
 .rc-hl-ic .ar-ic { width: 22px; height: 22px; }
 .rc-matches { margin-top: 16px; }
+.rc-wb .rc-cap span { color: var(--ar-mut); font-size: 13px; }
+.rc-wb-p { margin: 0; font-size: 14.5px; line-height: 1.6; color: var(--ar-fg); max-width: 92ch; }
 .rc-ml { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; }
 .rc-m { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "l l l" "w s s" "x x x"; gap: 2px 10px; padding: 10px 12px; border-radius: 14px; background: rgba(255, 255, 255, .025); border: 1px solid var(--ar-line); border-left: 3px solid var(--ar-line2); }
 .rc-m.s-e { border-left-color: var(--ar-cyan); } .rc-m.s-f { border-left-color: var(--ar-gold); background: rgba(255, 210, 63, .05); }

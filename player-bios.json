@@ -1,0 +1,47 @@
+{
+  "_about": "Optional player bios, shown on the site exactly as typed here. Fill in any field, leave the rest empty, then rebuild (python -P build/run.py). Only write what the player is happy to share.",
+  "players": {
+    "Anto": {
+      "nickname": "",
+      "style": "",
+      "shot": "",
+      "intro": ""
+    },
+    "Jothi Sai": {
+      "nickname": "",
+      "style": "",
+      "shot": "",
+      "intro": ""
+    },
+    "John": {
+      "nickname": "",
+      "style": "",
+      "shot": "",
+      "intro": ""
+    },
+    "Pawan": {
+      "nickname": "",
+      "style": "",
+      "shot": "",
+      "intro": ""
+    },
+    "Dinesh": {
+      "nickname": "",
+      "style": "",
+      "shot": "",
+      "intro": ""
+    },
+    "Pratap": {
+      "nickname": "",
+      "style": "",
+      "shot": "",
+      "intro": ""
+    },
+    "Bhanu": {
+      "nickname": "",
+      "style": "",
+      "shot": "",
+      "intro": ""
+    }
+  }
+}

@@ -7,9 +7,32 @@ from arena import arena_page, arena_js
 from arena_css import ARENA_CSS
 from fx import FX_CSS, FX_JS
 from recap import RECAP_CSS
+from taglines import TAG_CSS
+from season import SEASON_CSS
+from ceremony import AW_CSS
+from plain import GL_CSS
+from streaks import STREAKS_CSS
+from versus import VERSUS_CSS, VERSUS_JS
+from scores import SCORES_CSS
+from urllib.parse import quote as _q
 from hud import HUD_CSS, HUD_JS
+from victory import VICTORY_CSS, victory_js
+from boost import BOOST_CSS, BOOST_JS
+from polish import POLISH_CSS, POLISH_JS
+from esports import ES_CSS, ES_JS
+from shuttle_reveal import SR_CSS, SR_JS
+from speed import SPEED_CSS
+from readable import READ_CSS
+from rankview import RANK_CSS
+from matchday import matchday_html, MD_NAV_CSS, nav_js as md_nav_js
+from motion3d import M3_CSS, M3_JS
+from hero3d import HX_CSS, HX_JS
+from arena import NAV, icon
 
 D = 'dash'
+ICON_SVG = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#C6FF00"/>'
+            '<g fill="none" stroke="#0A0E14" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" transform="translate(8 8)">'
+            '<path d="M24 42a6 6 0 0 0 6-6H18a6 6 0 0 0 6 6z"/><path d="M18 36 10 8l14 6 14-6-8 28"/><path d="M24 14v22"/></g></svg>')
 page = open(f'{D}/index.html', encoding='utf-8').read()
 page = page.replace('<meta name="dash-one-writer">\n', '').replace('<link rel="stylesheet" href="style.css">\n', '').replace('\n<script src="app.js"></script>', '')
 page = restyle_picker(modernize(page))
@@ -21,14 +44,29 @@ TOGGLE = ('<button type="button" class="bx-theme" aria-label="Switch between lig
           '</button>')
 page = page.replace('<header class="bx-head bx-hero">', '<header class="bx-head bx-hero">' + TOGGLE, 1)
 _pj = json.load(open('parsed.json', encoding='utf-8')); _ex = _pj.get('extra_days', []); _nd = len(_pj['days'])
-foot = ('<footer class="bx-foot"><p>Built from badminton-scores.xlsx (All matches, Season and the day tabs)'
+_lastd = _pj['days'][-1]
+_short = _lastd.replace(' Day ', ' D')
+_weeks = len({(d.split()[0] if d.startswith('W') else 'W1') for d in _pj['days']})
+_players = len({m[k] for m in _pj['matches'] for k in ('a1', 'a2', 'b1', 'b2') if m.get(k)})
+_src = ('Built from badminton-scores.xlsx (All matches, Season and the day tabs)'
         + (f' plus {", ".join(_ex)} from extra-days.json' if _ex else '') + f': {_nd} session days. '
-        'Measured figures are counts from the match records; estimates come from the models described on the Models tab.</p></footer>\n')
+        'Measured figures are counts from the match records; estimates come from the models described on the Models tab.')
+foot = ('<footer class="bx-foot af"><div class="af-card">'
+        '<div class="af-top">'
+        f'<a class="af-brand" href="#overview" data-view="overview"><span class="af-ic">{icon("shuttle")}</span>'
+        f'<span><b>BADMINTON <em>ARENA</em></b><small>Doubles league · through {_short}</small></span></a>'
+        '<nav class="af-links" aria-label="Footer">' + ''.join(f'<a href="#{v}" data-view="{v}">{l}</a>' for v, l in NAV) + '</nav>'
+        '<button type="button" class="af-up" data-af-up><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Back to top</button>'
+        '</div>'
+        f'<div class="af-stats"><span><b>{len(_pj["matches"])}</b><small>Matches</small></span><span><b>{_nd}</b><small>Session days</small></span>'
+        f'<span><b>{_weeks}</b><small>Weeks</small></span><span><b>{_players}</b><small>Players</small></span></div>'
+        f'<p class="af-src">{_src}</p>'
+        '</div></footer>\n')
 i = page.rstrip().rfind('</div>')
 page = page[:i] + foot + page[i:]
 app = open(f'{D}/app.js', encoding='utf-8').read()
 css = open(f'{D}/style.css', encoding='utf-8').read()
-data = {os.path.basename(f)[:-5]: json.load(open(f, encoding='utf-8')) for f in glob.glob(f'{D}/data/*.json')}
+data = {os.path.basename(f)[:-5]: json.load(open(f, encoding='utf-8')) for f in sorted(glob.glob(f'{D}/data/*.json'))}   # sorted: Windows and Linux (GitHub) list folders in different orders
 data_json = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
 
 LIGHT = """
@@ -177,11 +215,14 @@ html = f"""<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>Badminton Arena</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,{_q(ICON_SVG)}">
+<meta name="theme-color" content="#0A0E14">
 <meta name="description" content="Player-by-player analysis of {len(json.load(open('tables.json', encoding='utf-8'))['matches'])} doubles matches over {_nd} session days: results, form, partnerships, opponents, pressure and adjusted strength models.">
 <script>{HEAD_THEME}</script>
+<link rel="preload" as="script" fetchpriority="low" href="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..800&family=Geist+Mono:wght@400..600&family=Inter:wght@400..800&family=Orbitron:wght@500..900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&family=Orbitron:wght@500..900&display=swap">
 <style>{TOKENS}
 {css}
 {MODERN}
@@ -191,24 +232,57 @@ html = f"""<!doctype html>
 {PHOTO_CSS}
 {ARENA_CSS}
 {RECAP_CSS}
+{TAG_CSS}
+{SEASON_CSS}
+{AW_CSS}
+{GL_CSS}
+{STREAKS_CSS}
+{VERSUS_CSS}
+{SCORES_CSS}
 {FX_CSS}
-{HUD_CSS}</style>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+{HUD_CSS}
+{VICTORY_CSS}
+{POLISH_CSS}
+{BOOST_CSS}
+{ES_CSS}
+{SR_CSS}
+{SPEED_CSS}
+{MD_NAV_CSS}
+{READ_CSS}{RANK_CSS}
+{M3_CSS}
+{HX_CSS}</style>
 </head>
 <body class="bx-web">
+{page}
 <script type="application/json" id="bx-data">{data_json}</script>
 <script>{open('web_shim.js', encoding='utf-8').read()}</script>
-{page}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script>{app}</script>
 <script>dash.start();</script>
 <script>{AFTER}</script>
-<script>{photo_js(PHOTOS)}</script>
 <script>{arena_js(ARENA_CFG)}</script>
 <script>{FX_JS}</script>
 <script>{HUD_JS}</script>
+<script>{POLISH_JS}</script>
+<script>{VERSUS_JS}</script>
+<script>{BOOST_JS}</script>
+<script>{ES_JS}</script>
+<script>{SR_JS}</script>
+<script>{photo_js(PHOTOS)}</script>
+<script>{md_nav_js()}</script>
+<script>{victory_js()}</script>
+<script>{M3_JS}</script>
+<script>{HX_JS}</script>
 </body>
 </html>
 """
 out = os.environ.get('BX_OUT') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'badminton-season-report.html')
 open(out, 'w', encoding='utf-8').write(html)
 print(out, len(html.encode('utf-8')))
+
+# Match Day page (schedule, live scores, knockout, PDF) next to the report
+_md_out = os.path.join(os.path.dirname(os.path.abspath(out)), 'matchday.html')
+_last = json.load(open('tables.json', encoding='utf-8'))['matches'][-1]['day']
+_md = matchday_html(PHOTOS, json.load(open(f'{D}/data/estimates.json', encoding='utf-8')), _last, ICON_SVG)
+open(_md_out, 'w', encoding='utf-8').write(_md)
+print(_md_out, len(_md.encode('utf-8')))

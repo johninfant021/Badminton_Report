@@ -258,11 +258,7 @@ body.bx-web::after {
 .ar-adjt-t td { padding: 9px 10px; background: rgba(8, 11, 18, .55); }
 .ar-adjt-t td:first-child { border-radius: 12px 0 0 12px; } .ar-adjt-t td:last-child { border-radius: 0 12px 12px 0; }
 .ar-at-n { width: 36px; text-align: center; font: 800 13px/1 var(--ar-h); color: var(--ar-mut); }
-<<<<<<< HEAD
 .ar-at-p .ar-pw { display: flex; align-items: center; gap: 10px; } .ar-at-p img { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; border: 2px solid var(--pc); }
-=======
-.ar-at-p { display: flex; align-items: center; gap: 10px; } .ar-at-p img { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; border: 2px solid var(--pc); }
->>>>>>> b8e4f2d55cd180a8699998f5c5288ec8bc085cdf
 .ar-at-p b { font-weight: 700; }
 .ar-at-v, .ar-at-f { font: 800 14px/1 var(--ar-h); font-variant-numeric: tabular-nums; } .ar-adjt .pos { color: var(--ar-lime); } .ar-adjt .neg { color: #FF6B81; }
 .ar-at-r { min-width: 170px; } .ar-at-r small { display: block; margin-top: 5px; font-size: 12px; color: var(--ar-mut); }

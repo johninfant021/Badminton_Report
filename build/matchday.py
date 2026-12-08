@@ -147,16 +147,21 @@ def nav_js():
     ch = channel()
     pub = ch.get('pub') or {}
     try:
-        site_last = json.load(open('tables.json', encoding='utf-8'))['matches'][-1]['day']
+        _M = json.load(open('tables.json', encoding='utf-8'))['matches']
+        site_last = _M[-1]['day']
+        # the site's last final: a live day with the same champions and score is that day under another name
+        # (the workbook may rename a day after it was scored live), so it is not shown as a new result
+        _f = next((m for m in reversed(_M) if m['stage'] == 'Final' and m['winner']), None)
+        site_fin = dict(c=sorted(_f['winner'].split(' + ')), w=max(_f['score_a'], _f['score_b']), l=min(_f['score_a'], _f['score_b'])) if _f else None
     except Exception:
-        site_last = ''
+        site_last, site_fin = '', None
     roster = ['Anto', 'Jothi Sai', 'John', 'Pawan', 'Dinesh', 'Pratap', 'Bhanu']
     try:
         from photos import FILES
         roster = list(FILES)
     except Exception:
         pass
-    cfg = json.dumps(dict(t=ch['t'], k=ch.get('k', ''), x=pub.get('x', ''), y=pub.get('y', ''), hb=ch.get('hide_before', 0), roster=roster, sl=site_last, pop0=popup_setting()))
+    cfg = json.dumps(dict(t=ch['t'], k=ch.get('k', ''), x=pub.get('x', ''), y=pub.get('y', ''), hb=ch.get('hide_before', 0), roster=roster, sl=site_last, sf=site_fin, pop0=popup_setting()))
     return "(() => {\nconst CH = " + cfg + r""";
 let resolveFirst = null;
 window.bxLiveResult = new Promise((r) => { resolveFirst = r; });
@@ -267,7 +272,8 @@ const check = async () => {
     let res = null;
     if (tg.includes('done')) res = await findResult([top]);
     else if (tg.includes('off')) res = await findResult(await get('12h'));   // live was ended after the final: the result is just before
-    if (res && res.day !== CH.sl) { first(res); dispatchEvent(new CustomEvent('bx-live-result', { detail: res })); }
+    const onSite = (x) => x.day === CH.sl || (CH.sf && x.champs.slice().sort().join('+') === CH.sf.c.join('+') && x.ws === CH.sf.w && x.ls === CH.sf.l);
+    if (res && !onSite(res)) { first(res); dispatchEvent(new CustomEvent('bx-live-result', { detail: res })); }
     else first(null);
   } catch (e) { first(null); /* offline: leave things as they are */ }
 };

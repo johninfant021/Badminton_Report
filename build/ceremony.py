@@ -84,13 +84,13 @@ def compute(T, P):
 
     def why_pots(w, ru):
         a = w[0]
-        s = (f'{_names(a["who"])} has the highest adjusted strength in the league: {_sg(a["adj"])} points a game against the group average once '
-             f'partners and opponents are taken out, {_f(a["adj"] - ru["adj"])} ahead of {_names(ru["who"])} ({_sg(ru["adj"])}).')
-        s += (' The two 95% ranges do not overlap, so the lead is clear, not luck of the draw.' if a['lo'] > ru['hi']
-              else ' The two 95% ranges overlap, so the order between them is not certain.')
+        s = (f'{_names(a["who"])} is the strongest player in the league: their side gains {_sg(a["adj"])} points a game on an average player, '
+             f'after allowing for who they played with and against. That is {_f(a["adj"] - ru["adj"])} more than {_names(ru["who"])} ({_sg(ru["adj"])}).')
+        s += (' The gap is too big to be luck of the draw.' if a['lo'] > ru['hi']
+              else ' The two are close enough that the order could still change.')
         return s
-    award('pots', 'Player of the Season', 'crown', 'Adjusted strength', 'points a game', 'Highest adjusted strength over the whole season '
-          '(the site’s partner- and opponent-adjusted rating). Tie-break: Elo.', rows, [('adj', True), ('elo', True)], 'adj', lambda v: f'{_f(v)} points a game',
+    award('pots', 'Player of the Season', 'crown', 'Adjusted strength', 'points a game', 'Highest adjusted strength over the whole season: '
+          'the points a game a player adds to their side, after allowing for the partners and opponents they were drawn with. Tie-break: Elo rating.', rows, [('adj', True), ('elo', True)], 'adj', lambda v: f'{_f(v)} points a game',
           why_pots, lambda a: [('Adjusted', _sg(a['adj'])), ('Record', a['rec']), ('Win %', _pct(a['win'])), ('Elo', f'{a["elo"]:,}'), ('Titles', a['titles'])],
           f'{min_matches:.0f}+ matches')
 
@@ -100,11 +100,11 @@ def compute(T, P):
 
     def why_mvp(w, ru):
         a = w[0]
-        return (f'{_names(a["who"])} had the best adjusted score of the day on {a["mvp"]} of {a["days"]} days played ({_pct(a["rate"], 0)}), '
-                f'{a["mvp"] - ru["mvp"]} more than {_names(ru["who"])} ({ru["mvp"]} of {ru["days"]}).'
-                + (f' Best single day: {_sg(a["best"][1])} on {a["best"][0]}.' if a['best'] else ''))
-    award('mvp', 'Most Valuable Player', 'star', 'Daily MVP awards', 'MVP days', 'Most days with the best adjusted score of the day (the MVP on the '
-          'Final streaks board). Tie-break: MVP rate, then adjusted strength.', rows, [('mvp', True), ('rate', True), ('adj', True)], 'mvp',
+        return (f'{_names(a["who"])} was the best player on court on {a["mvp"]} of {a["days"]} match days ({_pct(a["rate"], 0)}), '
+                f'{a["mvp"] - ru["mvp"]} more days than {_names(ru["who"])} ({ru["mvp"]} of {ru["days"]}). The day\u2019s best is judged after allowing for partners and opponents, so a lucky draw does not win it.'
+                + (f' Best single day: {_sg(a["best"][1])} points a game on {a["best"][0]}.' if a['best'] else ''))
+    award('mvp', 'Most Valuable Player', 'star', 'Daily MVP awards', 'MVP days', 'Most days as the best player on court (the MVP on the '
+          'Final streaks board: the best adjusted score of the day). Tie-break: share of days as MVP, then adjusted strength.', rows, [('mvp', True), ('rate', True), ('adj', True)], 'mvp',
           lambda v: f'{v:.0f} MVP day{"s" if v != 1 else ""}', why_mvp,
           lambda a: [('MVP days', a['mvp']), ('Days played', a['days']), ('MVP rate', _pct(a['rate'], 0))], f'{min_days:.0f}+ match days')
 
@@ -126,11 +126,11 @@ def compute(T, P):
 
     def why_con(w, ru):
         a = w[0]
-        tie = ' Level to two decimals on the daily spread; the steadier weekly spread decides it.' if a['sd'] == ru['sd'] else ''
-        return (f'{_names(a["who"])}’s daily adjusted score varied the least: a spread of {_f(a["sd"])} points across {a["days"]} days, '
-                f'against {_f(ru["sd"])} for {_names(ru["who"])}. Week to week the spread is {_f(a["wsd"])}.{tie}')
-    award('steady', 'Most Consistent Player', 'shield', 'Day-to-day spread', 'points', 'Lowest standard deviation of the daily adjusted score '
-          '(partners and opponents taken out). Tie-break: weekly spread.', rows, [('sd', False), ('wsd', False)], 'sd', lambda v: f'{_f(v)} points steadier',
+        tie = ' Level on the daily figure; the steadier week-to-week figure decides it.' if a['sd'] == ru['sd'] else ''
+        return (f'{_names(a["who"])} is the steadiest player: their level moves by only about {_f(a["sd"])} points a game from one match day to the next '
+                f'({a["days"]} days), against {_f(ru["sd"])} for {_names(ru["who"])}. Week to week it moves by just {_f(a["wsd"])}. A smaller number means fewer bad days.{tie}')
+    award('steady', 'Most Consistent Player', 'shield', 'Day-to-day spread', 'points', 'Smallest change in the daily adjusted score from one match day to the next '
+          '(the standard deviation; partners and opponents allowed for). Tie-break: the same measure week to week.', rows, [('sd', False), ('wsd', False)], 'sd', lambda v: f'{_f(v)} points steadier',
           why_con, lambda a: [('Daily spread', _f(a['sd'])), ('Weekly spread', _f(a['wsd'])), ('Days', a['days'])], f'{min_days:.0f}+ match days')
 
     # 5. Best finisher: knockout win rate
@@ -164,7 +164,7 @@ def compute(T, P):
     def why_pair(w, ru):
         a = w[0]
         return (f'{_names(a["who"])} are {a["rec"]} together ({_pct(a["win"], 0)}, {_sg(a["dpm"])} points a match; qualifier rounds {a["q"]}, '
-                f'finals {a["f"]}). Even at the bottom of its 95% range the pair wins {_pct(a["lo"], 0)} of matches, against {_pct(ru["lo"], 0)} for '
+                f'finals {a["f"]}). Even on a cautious estimate that allows for the number of matches, the pair wins {_pct(a["lo"], 0)} of the time, against {_pct(ru["lo"], 0)} for '
                 f'{_names(ru["who"])} ({ru["rec"]}).')
     award('pair', 'Best Partnership', 'hand', 'Pair win rate, low end of its 95% range', '', f'Pairs with {PAIR_MIN}+ matches together, ranked on '
           f'the low end of the win-rate range so a short perfect run does not beat a long strong one by default. Tie-break: win rate, then points '
@@ -179,10 +179,10 @@ def compute(T, P):
 
     def why_rise(w, ru):
         a = w[0]
-        return (f'{_names(a["who"])} is playing {_f(a["rise"])} points a game above their season level: {_sg(a["rec"])} on the recency-weighted '
-                f'adjusted strength (recent days count most) against {_sg(a["adj"])} for the season, the biggest rise in the league; '
+        return (f'{_names(a["who"])} is playing {_f(a["rise"])} points a game above their season level: {_sg(a["rec"])} lately (recent days count most) '
+                f'against {_sg(a["adj"])} for the whole season, the biggest rise in the league; '
                 f'{_names(ru["who"])} is next at {_sg(ru["rise"])}. Last 20 matches: {a["rrec"]}.'
-                + (f' Recent form is measured on fewer matches (about ±{_f(a["half"])} either way), so the rise is a lean rather than a certainty.'
+                + (f' Recent form rests on fewer matches (it could be about {_f(a["half"])} either way), so it is a good sign rather than a sure thing.'
                    if a['rise'] < a['half'] else ''))
     award('rise', 'Rising Star', 'up', 'Recent v season adjusted strength', 'points a game', f'Biggest rise of the recency-weighted adjusted '
           f'strength over the season figure. Tie-break: last-20 points difference against the season. Must have played {RECENT_MIN} of the last '
@@ -329,7 +329,7 @@ def every_player(T, P, A=None):
         ('pots', 'Player of the Season', 'crown', 'highest adjusted strength', from_award('pots', lambda v: f'{_sg(v)} a game')),
         ('mvp', 'Most Valuable Player', 'star', 'most days as the day’s best player', from_award('mvp', lambda v: f'{v} MVP days')),
         ('finish', 'Best Finisher', 'target', 'best knockout win rate', from_award('finish', _pct)),
-        ('steady', 'Mr Consistent', 'shield', 'smallest day-to-day spread', from_award('steady', lambda v: f'{_f(v)} spread')),
+        ('steady', 'Mr Consistent', 'shield', 'smallest change from day to day', from_award('steady', lambda v: f'±{_f(v)} a day')),
         ('attack', 'Best Attacker', 'bolt', 'most points scored per match', from_award('attack', lambda v: f'{_f(v)} a match')),
         ('rise', 'Rising Star', 'up', 'biggest rise of recent form over the season level', from_award('rise', lambda v: f'{_sg(v)} a game')),
         ('back', 'Comeback Player', 'fire', 'biggest climb after the worst run of days', from_award('back', lambda v: f'{_sg(v)} a game')),
@@ -390,7 +390,7 @@ def _every_html(EV, col, slug, bios):
 # Award names and lines for the page: (name on the card, tagline, what the player did, in plain words).
 # The measure behind each award is in every_player(); these only say it the way a trophy would.
 STORY = {
-    'pots': ('Player of the Season', 'The final boss', 'The strongest player in the league once partners and opponents are taken out.'),
+    'pots': ('Player of the Season', 'The final boss', 'The strongest player in the league, after allowing for who they played with and against.'),
     'mvp': ('Day Dominator', 'Owns the day', 'Best player on court on more match days than anyone.'),
     'finish': ('Knockout King', 'Closes it out', 'The best win rate in the league once the knockout starts.'),
     'steady': ('Mr Consistent', 'Same level, every day', 'Varies least from one match day to the next.'),
@@ -398,11 +398,11 @@ STORY = {
     'rise': ('Rising Star', 'Hottest form right now', 'Recent form is further above the season level than anyone else’s.'),
     'back': ('Comeback King', 'Back from the brink', 'The biggest climb after the worst run of days of the season.'),
     'improved': ('Most Improved', 'Levelled up', 'The biggest step up from the first half of the season to the second.'),
-    'bigmatch': ('Big-Match Player', 'Lives for the knockout', 'The most knockout wins above what the pairings predicted: most dangerous when it matters.'),
-    'clutch': ('Ice Cold', 'Wins the tight ones', 'The most wins above expectation in matches decided by 3 points or fewer.'),
-    'over': ('Overachiever', 'Beats the odds', 'The most wins above what partners and opponents predicted.'),
-    'reliable': ('Mr Reliable', 'Never drops the easy ones', 'Wins the matches that should be won: the most wins above expectation against lower-rated pairs.'),
-    'giant': ('Giant Killer', 'Topples the favourites', 'Wins against the strongest pairs that the pairings did not see coming.'),
+    'bigmatch': ('Big-Match Player', 'Lives for the knockout', 'Wins more knockout matches than their teams were expected to: most dangerous when it matters.'),
+    'clutch': ('Ice Cold', 'Wins the tight ones', 'Wins more of the close ones (3 points or fewer) than expected.'),
+    'over': ('Overachiever', 'Beats the odds', 'Wins more often than their partners and opponents would suggest.'),
+    'reliable': ('Mr Reliable', 'Never drops the easy ones', 'Wins the matches that should be won, against lower-rated pairs, more often than anyone.'),
+    'giant': ('Giant Killer', 'Topples the favourites', 'Beats the strongest pairs more often than anyone expected.'),
     'work': ('Workhorse', 'Always on court', 'More matches played than anyone.'),
     'wins': ('Win Machine', 'Racks up the wins', 'More matches won than anyone.'),
 }
@@ -442,7 +442,7 @@ MAJOR = [
     ('pots', 'Highest adjusted strength', lambda v: f'{_sg(v)} a game', '#FFD23F'),
     ('mvp', 'Most daily MVP awards', lambda v: f'{v} MVP days', '#C6FF00'),
     ('attack', 'Highest points contribution', lambda v: f'{_f(v)} a match', '#FF6B4A'),
-    ('steady', 'Lowest performance variation', lambda v: f'{_f(v)} spread', '#7EB6FF'),
+    ('steady', 'Lowest performance variation', lambda v: f'±{_f(v)} points a day', '#7EB6FF'),
     ('finish', 'Best knockout performance', lambda v: _pct(v), '#FF4D9A'),
     ('pair', 'Strongest qualifying pair', lambda v: f'{_pct(v, 0)} low-end win rate', '#B57BFF'),
 ]

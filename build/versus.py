@@ -97,8 +97,9 @@ def versus_html(T, P, slug, col, sigma):
         '<div class="pr-actions"><button type="button" class="ar-cta" data-act="balance">Balance teams</button>'
         '<button type="button" class="ar-cta ghost" data-act="random">Random four</button><button type="button" class="ar-cta ghost" data-act="clear">Clear</button></div>'
         '<div class="pr-splits" data-k="splits"></div>'
-        f'<p class="pr-note">Season model built from all {data["n"]} matches: a team’s expected margin is the sum of its two players’ values minus the other pair’s; '
-        f'margins still vary by about {data["sigma"]:.1f} points a game around that, which sets the win chance. “Current form” uses the recency-weighted values.</p>'
+        f'<p class="pr-note">How it works: each player has a strength in points a game, learned from all {data["n"]} matches. A team’s strength is its two players added together, '
+        f'and the stronger team is expected to win by the difference. Real games still swing by about {data["sigma"]:.1f} points either way, so even the weaker team has a chance; '
+        f'that sets the win %. “Current form” counts recent days more.</p>'
         '</div>\n'
         f'<script type="application/json" id="vs-data">{blob}</script>\n'
         '</section>\n')
@@ -266,10 +267,10 @@ let A = D.order[0], B = D.order[1];
 const ROWS = [
   ['Overall score', (p) => p.ov, (v) => v.toFixed(1), 60, null, 'Official ranking score out of 100'],
   ['Win rate · season', (p) => p.win, (v) => pct(v), .3, 'win_pct', 'Share of all matches won, every day (30%)'],
-  ['Elo · season', (p) => p.elo, (v) => String(v), 700, 'elo', 'Margin-weighted Elo after every match (30%)'],
+  ['Elo · season', (p) => p.elo, (v) => String(v), 700, 'elo', 'Elo rating: up with wins, down with losses; bigger gains for beating stronger pairs (30%)'],
   ['Adjusted strength · season', (p) => p.adj, (v) => sg(v), 6, 'adj', 'Points per match with partners and opponents taken out (20%)'],
   ['Titles · season', (p) => p.titles, (v) => String(v), 12, 'titles', 'Finals won all season (10%)'],
-  ['Recent form · last 10', (p) => p.f10, (v) => sg(v), 6, 'form10', 'Last 10 matches: points per match above expected (10%)'],
+  ['Recent form · last 10', (p) => p.f10, (v) => sg(v), 6, 'form10', 'Last 10 matches: points a match better or worse than partner and opponents suggested (10%)'],
   ['Points per match', (p) => p.dpm, (v) => sg(v), 6],
   ['Last 20, per match', (p) => p.r20d, (v) => sg(v), 6],
   ['Finals won', (p) => (p.fw + p.fl ? p.fw / (p.fw + p.fl) : 0), (v) => pct(v), .6],

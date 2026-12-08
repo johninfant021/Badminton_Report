@@ -233,11 +233,11 @@ def streaks_html(T, P, slug, col, icon):
             f'</div>'
             f'<div class="sk-grid sk-pane" data-pane="days" role="tabpanel">'
             f'<div class="sk-card ar-reveal m"><div class="sk-card-hd"><span class="sk-ic">{icon("bolt")}</span><div><h3>MVP count</h3>'
-            f'<p>Days with the best adjusted score: each day’s margins with partners’ and opponents’ strength taken out, so a hard draw does not count against anyone. {ndays} days so far.</p></div></div>'
+            f'<p>Days as the best player on court. It is judged after allowing for who each player was drawn with and against, so a strong partner does not hand anyone the MVP and a tough draw does not cost it. {ndays} days so far.</p></div></div>'
             f'{mvp_html}'
             f'<p class="sk-foot"><b>{escape(mvp_order[0])}</b> has been MVP most often: {len(H[mvp_order[0]]["mvp"])} of {H[mvp_order[0]]["days"]} days.</p></div>'
             f'<div class="sk-card ar-reveal x"><div class="sk-card-hd"><span class="sk-ic">{icon("down")}</span><div><h3>Worst-day count</h3>'
-            f'<p>Days with the lowest adjusted score, on the same basis.</p></div></div>'
+            f'<p>Days as the weakest player on court, judged the same fair way.</p></div></div>'
             f'{wst_html}'
             f'<p class="sk-foot"><b>{escape(wst_order[0])}</b> has had the most worst days: {len(H[wst_order[0]]["worst"])} of {H[wst_order[0]]["days"]}.</p></div>'
             f'</div></section>')

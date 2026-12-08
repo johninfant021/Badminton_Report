@@ -10,6 +10,7 @@ from recap import RECAP_CSS
 from taglines import TAG_CSS
 from season import SEASON_CSS
 from ceremony import AW_CSS
+from plain import GL_CSS
 from streaks import STREAKS_CSS
 from versus import VERSUS_CSS, VERSUS_JS
 from scores import SCORES_CSS
@@ -234,6 +235,7 @@ html = f"""<!doctype html>
 {TAG_CSS}
 {SEASON_CSS}
 {AW_CSS}
+{GL_CSS}
 {STREAKS_CSS}
 {VERSUS_CSS}
 {SCORES_CSS}

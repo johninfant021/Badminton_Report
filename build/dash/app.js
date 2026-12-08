@@ -551,7 +551,7 @@
       g.append('text').attr('class', 'bx-tx bx-val').attr('x', W - 2).attr('y', y1).attr('dy', '0.35em').attr('text-anchor', 'end').text(texts[i]);
       g.on('mousemove', (ev) => {
         const [px, py] = d3.pointer(ev, el);
-        tip.show([r.player, `Season ${fmt(r.adj, 's2')} (${fmt(r.adj_lo, 's2')} to ${fmt(r.adj_hi, 's2')})`, `Recent ${fmt(r.recent_adj, 's2')} (${fmt(r.recent_lo, 's2')} to ${fmt(r.recent_hi, 's2')})`, `Ranked first in ${fmt(r.p_first, 'pct0')} of resamples`], px, py);
+        tip.show([r.player, `Season ${fmt(r.adj, 's2')} (${fmt(r.adj_lo, 's2')} to ${fmt(r.adj_hi, 's2')})`, `Recent ${fmt(r.recent_adj, 's2')} (${fmt(r.recent_lo, 's2')} to ${fmt(r.recent_hi, 's2')})`, `Ranked first in ${fmt(r.p_first, 'pct0')} of simulated seasons`], px, py);
       }).on('mouseleave', () => tip.hide());
     });
   });

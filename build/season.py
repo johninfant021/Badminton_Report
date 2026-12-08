@@ -296,8 +296,8 @@ def _how():
          'a surprise win and a little more for a big margin (a 5-point win counts normally). Both partners move by the same amount. Elo is updated match by match, '
          'in the order they were played.'),
         ('target', 'Adjusted strength',
-         'How many points a match a player adds to a team once partners and opponents are taken out. A fair answer to “was it him or his partner?”: playing with '
-         'strong partners or against weak opponents is accounted for, using every match of the season. +2 means about 2 points a game better than an average player.'),
+         'How many points a game a player adds to a team, after allowing for partners and opponents. A fair answer to “was it the player or the partner?”: playing with '
+         'strong partners or against weak opponents is accounted for, using every match of the season. +2 means about 2 points a game better than an average player; 0 is average.'),
         ('flag', 'Knockout seeding',
          'After the qualifier rounds the players are seeded by points difference, ties split by points scored. In the usual format seeds 1 and 2 go straight to '
          'the final; the next seeds play the eliminator, its points are added to their qualifier totals, and the best of them join the final. With fewer players '

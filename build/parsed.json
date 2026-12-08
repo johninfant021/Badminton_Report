@@ -3815,6 +3815,90 @@
    "b1": "Jothi Sai",
    "b2": "Pawan",
    "proj": null
+  },
+  {
+   "day": "W12 Day 1",
+   "row": 5,
+   "label": "Round 1",
+   "a1": "Anto",
+   "a2": "John",
+   "sa": 21,
+   "sb": 14,
+   "b1": "Pawan",
+   "b2": "Pratap",
+   "proj": 6.29
+  },
+  {
+   "day": "W12 Day 1",
+   "row": 6,
+   "label": "Round 2",
+   "a1": "Anto",
+   "a2": "Bhanu",
+   "sa": 17,
+   "sb": 21,
+   "b1": "John",
+   "b2": "Pratap",
+   "proj": 1.12
+  },
+  {
+   "day": "W12 Day 1",
+   "row": 7,
+   "label": "Round 3",
+   "a1": "John",
+   "a2": "Pawan",
+   "sa": 21,
+   "sb": 15,
+   "b1": "Pratap",
+   "b2": "Bhanu",
+   "proj": 7.38
+  },
+  {
+   "day": "W12 Day 1",
+   "row": 8,
+   "label": "Round 4",
+   "a1": "Anto",
+   "a2": "Pratap",
+   "sa": 21,
+   "sb": 14,
+   "b1": "Pawan",
+   "b2": "Bhanu",
+   "proj": 7.29
+  },
+  {
+   "day": "W12 Day 1",
+   "row": 9,
+   "label": "Round 5",
+   "a1": "John",
+   "a2": "Bhanu",
+   "sa": 3,
+   "sb": 21,
+   "b1": "Anto",
+   "b2": "Pawan",
+   "proj": 9.5
+  },
+  {
+   "day": "W12 Day 1",
+   "row": 31,
+   "label": "Eliminator",
+   "a1": "Pawan",
+   "a2": "Bhanu",
+   "sa": 15,
+   "sb": 21,
+   "b1": "John",
+   "b2": "Pratap",
+   "proj": null
+  },
+  {
+   "day": "W12 Day 1",
+   "row": 49,
+   "label": "Final",
+   "a1": "Anto",
+   "a2": "Pawan",
+   "sa": 23,
+   "sb": 21,
+   "b1": "John",
+   "b2": "Pratap",
+   "proj": null
   }
  ],
  "notes": {
@@ -4060,6 +4144,12 @@
    "r2: Fixture as played. Nine rounds, six matches each, Dinesh from round 2 so round 1 ran with five. Head starts were designed for this day and were not used \u2014 the day was played straight, and the sheet records it straight. Nine rounds forces every player onto a play-play-rest rotation, so the six split into three duos that rest together. Seeds 1 and 2 go straight to the final on opposite sides and umpire the eliminator; seeds 3-6 play one eliminator, its points are added to the qualifier table, the four are re-ranked, and the top two join them \u2014 seed 1 taking the lower of the two and seed 2 the higher. Jothi Sai and Pawan finished the qualifier identical on difference, points for, points against AND wins, and split 2-2 head to head, so second and third seed were separated only by name order \u2014 the rank key carries a listed-order term to make that explicit.",
    "r35: Standing format for six players. Seeds 1 and 2 go straight to the final on opposite sides and umpire the eliminator. Seeds 3-6 play one eliminator; its points are added to their qualifier totals, the four are re-ranked below, and the top two join the final \u2014 seed 1 takes the lower of the two, seed 2 the higher. The other two umpire.",
    "r59: Eleven matches: nine qualifier rounds, one eliminator, one final. Champions Anto + John, 21-11 over Jothi Sai + Pawan \u2014 Anto\u2019s 24th title and John\u2019s 14th. Head starts were designed for this day and not used; the day was played straight. Jothi Sai and Pawan tied the qualifier on every measure the table holds \u2014 difference +18, 120 points for, 102 against, four wins each \u2014 and split 2-2 head to head, so second and third seed came down to name order. It mattered: Pawan went to the eliminator, won it 23-21, topped the recount and reached the final anyway, where he lost to the man who had been seeded above him. Pratap and Dinesh were beaten 21-5 in round 6, the heaviest margin of the day."
+  ],
+  "W12 Day 1": [
+   "r1: Week 12, Day 1 \u2014 five players, no Jothi Sai or Dinesh, four matches each  \u00b7  played",
+   "r2: Fixture as played. Five rounds, four matches each, everyone in from round 1. A perfect five-player rotation: all ten partnerships appear exactly once, so every player partners every other once and opposes each of them twice \u2014 the draw is identically fair to all five, with a draw spread of exactly zero. Seed 1 goes straight to the final and umpires the eliminator; seeds 2-5 play one eliminator, its points are added to their qualifier totals, the four are re-ranked, and the top three join \u2014 the first two pair up and the third partners seed 1.",
+   "r29: Five-player format. Seed 1 goes straight to the final and umpires the eliminator. Seeds 2-5 play one eliminator; its points are added to their qualifier totals, the four are re-ranked below, and the top three join the final \u2014 the first two pair up and the third partners seed 1. The fourth umpires.",
+   "r52: Seven matches: five qualifier rounds, one eliminator, one final. Champions Anto + Pawan, 23-21 over John + Pratap \u2014 Anto\u2019s 25th title and Pawan\u2019s 11th, and the closest final since week 10. The qualifier was a perfect five-player rotation, all ten partnerships appearing once, so the draw was identically fair to all five. The day turned on the recount: Pratap and Pawan finished level at +4 and were split only by points scored, 92 to 85. That put Pratap second, pairing him with John, and dropped Pawan to third, pairing him with top seed Anto \u2014 and Pawan won the title from the lower slot. Bhanu lost all five of his matches, including a 21-3 in round 5 that equals the second-heaviest defeat of the season."
   ]
  },
  "ratings": {
@@ -4359,6 +4449,13 @@
    "Pawan": 2,
    "Pratap": 2,
    "Dinesh": 1
+  },
+  "W12 Day 1": {
+   "Anto": 5,
+   "John": 3,
+   "Pawan": 3,
+   "Pratap": 2,
+   "Bhanu": 1
   }
  },
  "days": [
@@ -4399,7 +4496,8 @@
   "W11 Day 2",
   "W11 Day 3",
   "W11 Day 4",
-  "W11 Day 5"
+  "W11 Day 5",
+  "W12 Day 1"
  ],
  "extra_days": []
 }

@@ -20,10 +20,10 @@ FORM_N = 10
 
 HELP = {
     'win_pct': 'Share of all matches won, every day of the season.',
-    'elo': 'Margin-weighted Elo rating after every match of the season (start 1500).',
-    'adj': 'Points per match the player adds to a team once partners and opponents are taken out (season model, all matches).',
+    'elo': 'Elo rating: goes up with every win and down with every loss; beating a stronger pair earns more, and a big win a little extra (everyone started at 1500).',
+    'adj': 'Points a game the player adds to a team compared with an average player, after allowing for partners and opponents (whole season).',
     'titles': 'Finals won over the whole season.',
-    'form10': 'Latest 10 matches only: points per match above what partner and opponents predict.',
+    'form10': 'Last 10 matches only: points a match better (+) or worse (−) than partner and opponents suggested.',
 }
 
 

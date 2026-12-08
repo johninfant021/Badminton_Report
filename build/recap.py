@@ -123,7 +123,7 @@ def recap_html(T, P, slug, col, icon):
         r0 = D[0]
         story.append(f'{escape(seed1)} topped the qualifier and went in as seed 1.')
     if mvp:
-        story.append(f'Best adjusted day: <b>{escape(mvp["player"])}</b> ({_sg(mvp["adj"], 2)} per match once partners and opponents are taken out, {mvp["W"]}–{mvp["L"]})'
+        story.append(f'Player of the day: <b>{escape(mvp["player"])}</b> ({mvp["W"]}–{mvp["L"]}, {_sg(mvp["adj"], 2)} points a game above an average player once partners and opponents are allowed for)'
                      + (f'; best record: <b>{escape(best["player"])}</b> ({best["W"]}–{best["L"]}, {_sg(best["diff"])}).' if best and best['player'] != mvp['player'] else '.'))
     s, w, l = wscore(big)
     story.append(f'Biggest win: {escape(w)} {s} over {escape(l)}.')
@@ -150,10 +150,10 @@ def recap_html(T, P, slug, col, icon):
                       f'<span class="rc-champ-n">{escape(" + ".join(champs))}</span>'
                       f'<span class="rc-champ-s"><b>{fscore}</b> in the final against {escape(" + ".join(runners))}</span>'
                       + _path(champs)
-                      + (f'<span class="rc-mvp">{av(mvp["player"])}<span><small>Top adjusted</small><b>{escape(mvp["player"])}</b>'
-                         f'<em>{_sg(mvp["adj"], 2)} adjusted · {mvp["W"]}–{mvp["L"]} · {_sg(mvp["diff"])}</em></span></span>' if mvp else '')
+                      + (f'<span class="rc-mvp">{av(mvp["player"])}<span><small>Player of the day</small><b>{escape(mvp["player"])}</b>'
+                         f'<em>{mvp["W"]}–{mvp["L"]} · {_sg(mvp["diff"])} points · {_sg(mvp["adj"], 2)} a game above average</em></span></span>' if mvp else '')
                       + (f'<span class="rc-mvp alt">{av(best["player"])}<span><small>Best record</small><b>{escape(best["player"])}</b>'
-                         f'<em>{best["W"]}–{best["L"]} · {_sg(best["diff"])} · {_sg(best["adj"], 2)} adjusted</em></span></span>' if best and mvp and best['player'] != mvp['player'] else '')
+                         f'<em>{best["W"]}–{best["L"]} · {_sg(best["diff"])} points · {_sg(best["adj"], 2)} a game</em></span></span>' if best and mvp and best['player'] != mvp['player'] else '')
                       + '</div>')
 
     # ---------------- day table
@@ -174,7 +174,7 @@ def recap_html(T, P, slug, col, icon):
     absent = [p for p in P if p not in {r['player'] for r in D}]
     table_html = (f'<div class="rc-table ar-reveal"><div class="rc-cap"><h3>Day table</h3><span>Seeded by qualifier · all {len(DM)} matches counted</span></div>'
                   f'<div class="rc-scroll"><table class="rc-t"><thead><tr><th>Seed</th><th>Player</th><th>W–L</th><th>Diff</th><th class="rc-h1">Adjusted</th>'
-                  f'<th title="Change in margin-weighted Elo over the day">Elo ±</th><th class="rc-h2" title="1–5 rating used for the draw, with the change from the player’s previous day">Rating</th><th>Result</th></tr></thead>'
+                  f'<th title="Elo rating change over the day: up for wins, down for losses, more for beating stronger pairs">Elo ±</th><th class="rc-h2" title="1–5 rating used for the draw, with the change from the player’s previous day">Rating</th><th>Result</th></tr></thead>'
                   f'<tbody>{"".join(rows)}</tbody></table></div>'
                   + (f'<p class="rc-foot">Did not play: {escape(", ".join(absent))}.</p>' if absent else '')
                   + '</div>')

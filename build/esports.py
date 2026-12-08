@@ -207,7 +207,7 @@ function mount(title, html) {
     + T[k].map((p) => `<div class="es-tile" style="--pc:${col(p)}">${av(p)}<span><b>${esc(p)}</b><small>${esc(C[p]?.trend || '')} · halves ${sg(E[p].change)} · trend ${sg(E[p].trend21, 1)}</small></span>`
       + `<span class="v" style="color:${now(p) > 0.05 ? 'var(--ar-lime)' : now(p) < -0.05 ? '#FF8FA3' : 'var(--ar-fg)'}" title="Current level minus season level">${sg(now(p))}</span></div>`).join('')
     + (T[k].length ? '' : '<p class="bx-note">Nobody right now.</p>') + '</div>';
-  mount('Who is improving, declining or holding steady', `<div class="es-tiers">${box('up', 'RISING', '▲')}${box('dn', 'FALLING', '▼')}${box('eq', 'STEADY', '●')}</div><p class="bx-note" style="margin-top:10px">Columns follow each player’s trend label in the report. The big number is current form (recency-weighted estimate) minus season level, in points per match; halves is the change between the first and second half of the season.</p>`);
+  mount('Who is improving, declining or holding steady', `<div class="es-tiers">${box('up', 'RISING', '▲')}${box('dn', 'FALLING', '▼')}${box('eq', 'STEADY', '●')}</div><p class="bx-note" style="margin-top:10px">Columns follow each player’s trend label in the report. The big number is current form (recent days count most) minus season level, in points per match; halves is the change between the first and second half of the season.</p>`);
 })();
 
 /* 4. best and worst partner */

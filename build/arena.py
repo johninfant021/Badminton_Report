@@ -14,6 +14,7 @@ from streaks import streaks_html
 from versus import versus_html
 from scores import scores_html
 from boost import jump_html
+from plain import glossary_html
 from victory import winner_html
 from matchday import nav_link as md_link
 import ranking as RK
@@ -230,9 +231,9 @@ def arena_page(page, photos):
         _stat_tile('best', 'Best win rate', f'{PL[best]["win_pct"] * 100:.1f}%', f'{escape(best)} · {PL[best]["record"]}', ring(PL[best]['win_pct'] * 100), round(PL[best]['win_pct'] * 100, 1), 'pct1'),
         (f'<button type="button" class="ar-stat ar-reveal ar-perf" data-goto-player="{SLUG[top]}" style="--pc:{col(top)}"><p class="ar-stat-l">Top performer</p>'
          f'<span class="ar-perf-ph"><img data-ph-avatar="{escape(top)}" alt=""></span><p class="ar-stat-v">{escape(top)}</p>'
-         f'<p class="ar-stat-s">Overall #1 · {e0["overall"]:.1f}/100 · {sg(e0["adj"])} adjusted per match</p></button>'),
+         f'<p class="ar-stat-s">Overall #1 · {e0["overall"]:.1f}/100 · {sg(e0["adj"])} points a game above average</p></button>'),
         _stat_tile('close', 'Decided by 3 or fewer', f'{le3p:.0f}%', f'{F["g.le3"]} of {N} matches', ring(le3p), le3p, 'pct0', 'cyan'),
-        _stat_tile('acc', 'Winner predicted', f'{acc:.0f}%', f'out of sample · margin error {F["m.cvmae"]} points', ring(acc), acc, 'pct0'),
+        _stat_tile('acc', 'Winner predicted', f'{acc:.0f}%', f'called before each day counted · score off by {F["m.cvmae"]} points on average', ring(acc), acc, 'pct0'),
     ]
     dash_html = (f'<section class="ar-block" id="dashboard"><div class="ar-head"><p class="ar-eyebrow">Season control room</p>'
                  f'<h2 class="ar-h">Dashboard</h2></div>{lede}<div class="ar-stats">{"".join(tiles)}</div></section>')
@@ -290,8 +291,9 @@ def arena_page(page, photos):
         + '</tr>'
         for p in sorted(P, key=lambda p: E[p]['overall_rank']))
     ov_html = (f'<div class="ar-adjt ar-ovt"><div class="ar-adjt-h"><h3>Overall score breakdown</h3>'
-               f'<p>Win %, Elo, adjusted strength and titles count every match of every day ({len(T["matches"])} matches). Recent form is each player\'s last 10 matches only: '
-               f'won–lost, and points per match above what partner and opponents predict. Under each value: the measure on the 0–100 scale (group lowest 0, highest 100) and the points it adds, which sum to the overall score. ▲▼ show rank movement since {E[P[0]].get("rank_prev_day", "the previous day")}. Tap a row for the full breakdown.</p></div>'
+               f'<p>How each player’s score out of 100 is built. Win %, Elo, adjusted strength and titles use all {len(T["matches"])} matches; recent form uses only the last 10 '
+               f'(won–lost, and points a match better or worse than partner and opponents suggested). Under each figure: its score in the group (best 100, lowest 0) and the points it adds. '
+               f'The points add up to the overall score. ▲▼ show moves since {E[P[0]].get("rank_prev_day", "the previous day")}. Tap a row for the full breakdown.</p></div>'
                f'<div class="ar-adjt-w"><table class="ar-adjt-t"><thead><tr><th>#</th><th>Player</th><th>Overall</th><th title="{RK.HELP["win_pct"]}">Win % · 30%<small>season</small></th><th title="{RK.HELP["elo"]}">Elo · 30%<small>season</small></th><th title="{RK.HELP["adj"]}">Adjusted · 20%<small>season</small></th>'
                f'<th title="{RK.HELP["titles"]}">Titles · 10%<small>season</small></th><th title="{RK.HELP["form10"]}">Recent form · 10%<small>last 10 matches</small></th></tr></thead><tbody>{ov_rows}</tbody></table></div></div>')
     # adjusted strength on its own: points per match once partners and opponents are taken out
@@ -304,7 +306,9 @@ def arena_page(page, photos):
         f'<td class="ar-at-f {"pos" if E[p]["recent_adj"] > 0 else "neg" if E[p]["recent_adj"] < 0 else ""}">{sg(E[p]["recent_adj"])}</td></tr>'
         for p in sorted(P, key=lambda p: E[p]['adj_rank']))
     adj_html = (f'<div class="ar-adjt"><div class="ar-adjt-h"><h3>Adjusted strength</h3>'
-                f'<p>Points per match a player is worth once partners and opponents are taken out (season model). Near-ties within 0.25 go to the better win %.</p></div>'
+                f'<p>How many points a game a player adds to their side compared with an average player, after allowing for the partners and opponents they were drawn with. '
+                f'0 is average, plus is better, minus is below. The range is where the true value most likely lies; “Recent” counts the latest days most. '
+                f'Players within 0.25 of each other are ordered by win %.</p></div>'
                 f'<div class="ar-adjt-w"><table class="ar-adjt-t"><thead><tr><th>#</th><th>Player</th><th>Adjusted</th><th>Likely range (90%)</th><th>Recent adjusted</th></tr></thead>'
                 f'<tbody>{adj_rows}</tbody></table></div></div>')
     lb_html = (f'<section class="ar-block" id="board"><div class="ar-head ar-head-row"><div><p class="ar-eyebrow">Ranked by overall score</p>'
@@ -312,8 +316,8 @@ def arena_page(page, photos):
                f'<div class="ar-seg-ctl" role="group" aria-label="Sort leaderboard">'
                + ''.join(f'<button type="button" data-sort="{k}" aria-pressed="{"true" if k == "rank" else "false"}" title="{_sort_help[k]}">{l}</button>' for k, l in sorts)
                + f'</div></div><div class="ar-lb">{"".join(cards)}</div>'
-               f'<p class="ar-note"><b>Overall score</b> (out of 100) = win % 30% · Elo 30% · adjusted strength 20% · titles 10% · recent form 10%. The first four use every match of every day; recent form uses the last 10 matches. Each is scaled from the group\'s lowest (0) to highest (100). Elo is the margin-weighted rating; the coloured bar shows how the five measures build the score; ▲▼ is rank movement since the previous day; the strip is the last five results. Tap a card for the full profile.</p>'
-               f'{ov_html}{adj_html}{scores_html(T, P, col, icon)}</section>')
+               f'<p class="ar-note"><b>Overall score</b> (out of 100) mixes five things: win % 30% · Elo rating 30% · adjusted strength 20% · titles 10% · recent form 10%. Recent form is the last 10 matches; the rest is the whole season. In each, the best player gets 100 and the lowest 0. The coloured bar shows what each part adds; ▲▼ is the move since the previous day; the strip is the last five results. Tap a card for the full profile.</p>'
+               f'{glossary_html(T, P, col)}{ov_html}{adj_html}{scores_html(T, P, col, icon)}</section>')
 
     # ---------------------------------------------------------------- awards: the season awards, one for every player
     NXT = None   # rating chips show the Excel's last-day rating only, not the fitted next-day estimate (user, 2026-12-08)

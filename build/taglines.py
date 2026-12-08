@@ -110,7 +110,7 @@ def tagline(p, r, pr, games, titles, top_adj):
         tone = 'red'
         head = 'Tough day at the office'
     if r['adj'] == top_adj and tone != 'gold':
-        line += ' Best adjusted player of the day.'
+        line += ' Player of the day once partners and opponents are allowed for.'
     return head, line, tone
 
 

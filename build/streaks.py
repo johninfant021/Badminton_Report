@@ -205,10 +205,10 @@ def streaks_html(T, P, slug, col, icon):
     w_lead = max(P, key=lambda p: (S[p]['wbest'][0], S[p]['w']))
     return (f'<section class="ar-block st" id="streaks"><div class="ar-head"><p class="ar-eyebrow">Finals, partnerships and the best and worst of each day</p>'
             f'<h2 class="ar-h">Final streaks</h2></div>'
-            f'<div class="sk-tabs" role="tablist" aria-label="Final streaks views">'
+            f'<div class="stk sk-stk"><span class="stk-l">Final streaks</span><div class="sk-tabs" role="tablist" aria-label="Final streaks views">'
             f'<button type="button" role="tab" data-pane="finals" aria-selected="true">Finals</button>'
             f'<button type="button" role="tab" data-pane="pairs" aria-selected="false">Pairs</button>'
-            f'<button type="button" role="tab" data-pane="days" aria-selected="false">MVP &amp; worst</button></div>'
+            f'<button type="button" role="tab" data-pane="days" aria-selected="false">MVP &amp; worst</button></div></div>'
             f'<div class="sk-grid sk-pane on" data-pane="finals" role="tabpanel">'
             f'<div class="sk-card ar-reveal f"><div class="sk-card-hd"><span class="sk-ic">{icon("trend")}</span><div><h3>Most finals entered</h3>'
             f'<p>Total finals each player has reached this season, with the share of the days they played.</p></div></div>'

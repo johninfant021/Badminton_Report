@@ -318,11 +318,13 @@ def arena_page(page, photos):
                 f'Players within 0.25 of each other are ordered by win %.</p></div>'
                 f'<div class="ar-adjt-w"><table class="ar-adjt-t"><thead><tr><th>#</th><th>Player</th><th>Adjusted</th><th>Likely range (90%)</th><th>Recent adjusted</th></tr></thead>'
                 f'<tbody>{adj_rows}</tbody></table></div></div>')
-    lb_html = (f'<section class="ar-block" id="board"><div class="ar-head ar-head-row"><div><p class="ar-eyebrow">Ranked by overall score</p>'
+    # the sort bar sticks under the top menus while the cards scroll past (it lives in .stz, which ends with the cards)
+    lb_html = (f'<section class="ar-block" id="board"><div class="ar-head"><p class="ar-eyebrow">Ranked by overall score</p>'
                f'<h2 class="ar-h">Leaderboard</h2></div>'
+               f'<div class="stz"><div class="stk"><span class="stk-l">Leaderboard</span><span class="stk-k">Sort by</span>'
                f'<div class="ar-seg-ctl" role="group" aria-label="Sort leaderboard">'
                + ''.join(f'<button type="button" data-sort="{k}" aria-pressed="{"true" if k == "rank" else "false"}" title="{_sort_help[k]}">{l}</button>' for k, l in sorts)
-               + f'</div></div><div class="ar-lb">{"".join(cards)}</div>'
+               + f'</div></div><div class="ar-lb">{"".join(cards)}</div></div>'
                f'<p class="ar-note"><b>Overall score</b> (out of 100) mixes five things: win % 30% · Elo rating 30% · adjusted strength 20% · titles 10% · recent form 10%. Recent form is the last 10 matches; the rest is the whole season. In each, the best player gets 100 and the lowest 0. The coloured bar shows what each part adds; ▲▼ is the move since the previous day; the strip is the last five results. Tap a card for the full profile.</p>'
                f'{glossary_html(T, P, col)}{ov_html}{adj_html}{scores_html(T, P, col, icon)}</section>')
 

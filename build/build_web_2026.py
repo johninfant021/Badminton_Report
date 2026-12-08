@@ -18,6 +18,7 @@ from urllib.parse import quote as _q
 from hud import HUD_CSS, HUD_JS
 from victory import VICTORY_CSS, victory_js
 from boost import BOOST_CSS, BOOST_JS
+from navux import NAV_CSS, NAV_JS
 from polish import POLISH_CSS, POLISH_JS
 from esports import ES_CSS, ES_JS
 from shuttle_reveal import SR_CSS, SR_JS
@@ -244,6 +245,7 @@ html = f"""<!doctype html>
 {VICTORY_CSS}
 {POLISH_CSS}
 {BOOST_CSS}
+{NAV_CSS}
 {ES_CSS}
 {SR_CSS}
 {SPEED_CSS}
@@ -266,6 +268,7 @@ html = f"""<!doctype html>
 <script>{POLISH_JS}</script>
 <script>{VERSUS_JS}</script>
 <script>{BOOST_JS}</script>
+<script>{NAV_JS}</script>
 <script>{ES_JS}</script>
 <script>{SR_JS}</script>
 <script>{photo_js(PHOTOS)}</script>

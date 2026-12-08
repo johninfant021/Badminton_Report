@@ -419,7 +419,17 @@ th[aria-sort=ascending] .bx-sort, th[aria-sort=descending] .bx-sort { color: var
 .bx-pk-cta { font-size: 11px !important; letter-spacing: .08em; text-transform: uppercase; color: var(--pc) !important; }
 .bx-pick-b[aria-pressed=true] .bx-pk-cta { color: var(--ar-fg) !important; }
 @media (max-width: 1100px) { .bx-pick { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; } }
-@media (max-width: 560px) { .bx-pick { display: flex !important; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; } .bx-pick-b { flex: 0 0 31% !important; scroll-snap-align: start; } .bx-pk-av.has-ph { width: 52px !important; height: 52px !important; } .bx-pk-cta { display: none; } }
+/* phones: every player on screen, four to a row, the last row centred (no swipe strip, no empty column) */
+@media (max-width: 560px) {
+  .bx-sec .bx-pick { display: flex !important; flex-wrap: wrap !important; justify-content: center !important; gap: 8px !important; overflow: visible !important; padding-bottom: 0 !important; }
+  .bx-sec .bx-pick .bx-pick-b { flex: 0 0 calc((100% - 24px) / 4) !important; min-width: 0 !important; padding: 12px 4px 10px !important; gap: 6px !important; }
+  .bx-sec .bx-pick .bx-pk-av.has-ph { width: 46px !important; height: 46px !important; }
+  .bx-sec .bx-pick .bx-pk-name { font-size: 11px !important; overflow-wrap: anywhere; }
+  .bx-sec .bx-pick .bx-pk-stat { white-space: normal !important; font-size: 10px !important; line-height: 1.35 !important; }
+  .bx-sec .bx-pick .bx-pk-stat b { white-space: nowrap !important; font-size: 10.5px !important; }
+  .bx-pk-cta { display: none; }
+}
+@media (max-width: 340px) { .bx-sec .bx-pick .bx-pick-b { flex-basis: calc((100% - 16px) / 3) !important; } }
 
 .bx-pr-head { position: relative; display: grid !important; grid-template-columns: auto minmax(0, 1fr); gap: 28px !important; padding: 24px !important; border-radius: 26px !important; overflow: hidden;
   background: radial-gradient(70% 140% at 0% 0%, color-mix(in srgb, var(--pc) 30%, transparent), transparent 60%), linear-gradient(135deg, #141B28, #0C1119) !important;

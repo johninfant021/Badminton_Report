@@ -1,14 +1,15 @@
 {
   "note": "Today's fixed Match Day fixture. On this date the organiser's Match Day opens with exactly these players, format and rounds, ready to start. Other dates ignore it.",
-  "date": "2026-12-08",
-  "players": ["Anto", "John", "Pawan", "Pratap", "Bhanu"],
-  "per": 4,
-  "elims": 1,
+  "date": "2026-12-09",
+  "players": ["Anto", "John", "Pawan", "Pratap"],
+  "per": 6,
+  "elims": 0,
   "rounds": [
+    ["Anto", "Pawan", "John", "Pratap"],
+    ["Anto", "Pratap", "John", "Pawan"],
     ["Anto", "John", "Pawan", "Pratap"],
-    ["Anto", "Bhanu", "John", "Pratap"],
-    ["John", "Pawan", "Pratap", "Bhanu"],
-    ["Anto", "Pratap", "Pawan", "Bhanu"],
-    ["John", "Bhanu", "Anto", "Pawan"]
+    ["Anto", "Pawan", "John", "Pratap"],
+    ["Anto", "Pratap", "John", "Pawan"],
+    ["Anto", "John", "Pawan", "Pratap"]
   ]
 }

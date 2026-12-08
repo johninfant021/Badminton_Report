@@ -1515,7 +1515,10 @@ function shape(s = S) {
   // no partner pair twice in the qualifier: every round uses two pairs and n players make only n(n-1)/2,
   // so the day stops at that many rounds and the matches are shared out (some play one more than others)
   const pairs = ps.length * (ps.length - 1) / 2, Rmax = Math.floor(pairs / 2);
-  const capped = R > Rmax;
+  // ...unless today's fixed fixture (build/today-fixture.json) asks for more matches than that: the organiser
+  // chose the repeats, so the day keeps that fixture's matches each while it is the one set up
+  const fixed = CFG.preset && s.preset === CFG.preset.id && s.per === CFG.preset.per && CFG.preset.repeats;
+  const capped = R > Rmax && !fixed;
   if (capped) R = Rmax;
   const per = capped ? Math.floor(4 * R / ps.length) : s.per;
   const cap = Object.fromEntries(ps.map((n) => [n, Math.max(0, R - from[n] + 1)]));
@@ -2774,9 +2777,12 @@ def today_fixture(names):
     assert all(n in names for n in ps), 'today-fixture.json: unknown player'
     assert all(len(r) == 4 and len(set(r)) == 4 and all(n in ps for n in r) for r in rounds), 'today-fixture.json: each round is four different players from the list'
     pairs = [tuple(sorted(r[i:i + 2])) for r in rounds for i in (0, 2)]
-    assert len(pairs) == len(set(pairs)), 'today-fixture.json: a partner pair repeats'
+    # no partner pair twice, unless there are more teams than different pairs; then repeats are shared out evenly
+    n_pairs = len(ps) * (len(ps) - 1) // 2
+    most = max(pairs.count(q) for q in set(pairs))
+    assert most == 1 or (len(pairs) > n_pairs and most <= -(-len(pairs) // n_pairs)), 'today-fixture.json: a partner pair repeats more than it has to'
     pid = f"{f['date']}:{hashlib.sha1(json.dumps(rounds).encode()).hexdigest()[:10]}"
-    out = dict(id=pid, date=f['date'], players=ps, per=int(f['per']), elims=int(f['elims']), rounds=rounds)
+    out = dict(id=pid, date=f['date'], players=ps, per=int(f['per']), elims=int(f['elims']), rounds=rounds, repeats=most > 1)
     if f.get('week') and f.get('day'):
         out.update(week=int(f['week']), day=int(f['day']))
     return out

@@ -1,5 +1,5 @@
 XLSX = __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)), '..', 'badminton-scores.xlsx')
-import json, os, math
+import json, os
 import numpy as np
 from html import escape
 
@@ -108,16 +108,6 @@ def _title_run(p, since):
             miss.append(SH(m['day']))
     # dicts keep insertion order, so partners come in the order of their first title ('W10' would sort before 'W8')
     return sum(len(v) for v in won.values()), n, ', '.join(f'{_and(v)} with {q}' for q, v in won.items()), miss
-
-
-def _fin_streak(p):
-    """Days of the finals run a player is on now (days played only), oldest first."""
-    out = []
-    for r in reversed([r for r in _DLY if r['player'] == p and r['played']]):
-        if not r['final']:
-            break
-        out.append(r['day'])
-    return out[::-1]
 
 
 def _upl(p):
@@ -229,16 +219,6 @@ def _pr_since():
         if _seed('Pratap', d) == 1:
             bits[i] = f'topped the {d} qualifier before {"winning" if won else "losing"} the final with {q} ({sc})'
     return ('; since then Pratap ' + _and(bits)) if bits else ''
-
-
-def _pr_last():
-    # 'topped the qualifier and lost the final with John (17–21)' for Pratap on the latest day, if anything
-    d = SH(LAST); f = [x for x in _finals('Pratap') if x[0] == d]; parts = []
-    if _seed('Pratap', d) == 1:
-        parts.append('topped the qualifier')
-    if f:
-        parts.append(f'{"won" if f[0][1] else "lost"} the final with {f[0][2]} ({f[0][3]})')
-    return _and(parts) if parts else ''
 
 
 def _dayline(p, d):
@@ -428,25 +408,9 @@ _an = next((re.search(_ANTO_RE, c) for c in _sn if re.search(_ANTO_RE, c)), None
 # 'Jothi Sai returns to 5 and passes Anto on raw strength, +3.45 a game to +3.27'
 _PASS_RE = r'([A-Z][a-z]+(?: [A-Z][a-z]+)?) (?:returns to \d+ and )?passes ([A-Z][a-z]+(?: [A-Z][a-z]+)?) on raw strength, ([+\-−]?\d+\.\d+) a game to ([+\-−]?\d+\.\d+)'
 WB_PASS = next((re.search(_PASS_RE, c) for c in _sn if re.search(_PASS_RE, c)), None)
-# the workbook's ratings for the next day ('Ratings for the next day: Anto 5, Jothi Sai 4, ...'); else each player's latest
-_nr = next((c for c in _sn if c.startswith('Ratings for the next day')), '')
-NEXT_R = {n_: int(v_) for n_, v_ in re.findall(r'([A-Z][a-z]+(?: [A-Z][a-z]+)?) (\d)\b', _nr.split(':', 1)[-1].split('.')[0])}
 _err = re.search(r'error is (\d+(?:\.\d+)?) points', _fit)
 WB_NOTE = dict(anto=(('+' if _an and not _an.group(1).startswith(('-', '−', '+')) else '') + _an.group(1).replace('-', '−')) if _an else '—',
                err=_err.group(1) if _err else None, n=(re.search(r'Fitted on (\d+) matches', _fit) or [None, None])[1])
-def final_streak(p):
-    n = 0
-    for m in reversed([m for m in M if m['stage'] == 'Final' and (p in m['A'] or p in m['B'])]):
-        if (m['sa'] > m['sb']) == (p in m['A']): n += 1
-        else: break
-    return n
-def day_rec(p, day):
-    w = l = 0
-    for m in M:
-        if m['day'] != day: continue
-        if p in m['A']: w += m['sa'] > m['sb']; l += m['sa'] < m['sb']
-        elif p in m['B']: w += m['sb'] > m['sa']; l += m['sb'] < m['sa']
-    return f'{w}\u2013{l}'
 LAST = days[-1]
 # whole-number ratings to compare with the model: the workbook's ratings for the next day, else each player's latest
 RATE = {q: PL[q]['wb_now'] for q in P}   # the Excel's last-day rating (Season tab "Rating now"), as on the site and Match Day (user, 2026-12-08)
@@ -467,10 +431,6 @@ def wk_finals(p, wk):
             if p in m['A']: w += m['sa'] > m['sb']; l += m['sa'] < m['sb']
             elif p in m['B']: w += m['sb'] > m['sa']; l += m['sb'] < m['sa']
     return w, l
-def last_champs():
-    m = [m for m in M if m['day'] == LAST and m['stage'] == 'Final']
-    if not m: return None
-    m = m[0]; return m['A'] if m['sa'] > m['sb'] else m['B']
 allm = [abs(m['sa'] - m['sb']) for m in M]
 le3 = sum(x <= 3 for x in allm); le5 = sum(x <= 5 for x in allm)
 deuce = sum(max(m['sa'], m['sb']) > 21 for m in M)

@@ -1,4 +1,4 @@
-import json, glob, os, re
+import json, glob, os
 from modern import modernize, MODERN
 from glass import GLASS
 from picker import restyle_picker, PICKER

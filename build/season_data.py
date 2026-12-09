@@ -74,40 +74,6 @@ def _next(v, step):
     return (v // step + 1) * step
 
 
-def milestones(T, P, horizon=3.0, limit=8):
-    """Milestones within reach, closest first.
-
-    For each player and measure: the next round number (matches every 50; wins every 10 up to 50, then every 25;
-    titles every 5; points every 500), how many are left, and how many match days that takes at the player's
-    season pace (per day played). Kept when it is within `horizon` match days; at most `limit`, at most two per player.
-    """
-    C = career(T, P)
-    played = Counter(r['player'] for r in T['daily'] if r['played'])
-    rows = []
-    for p in P:
-        for k, (label, unit, unit1, nxt) in LADDERS.items():
-            cur = C[p].get(k, 0)
-            if cur <= 0:
-                continue
-            tgt = nxt(cur)
-            prev = tgt - (tgt - (_prev_step(k, tgt)))
-            left = tgt - cur
-            pace = cur / max(1, played[p])            # per match day played
-            eta = left / pace if pace else 99
-            rows.append(dict(player=p, key=k, label=label, unit=unit if left != 1 else unit1, cur=cur, target=tgt, left=left,
-                             prev=prev, pct=max(0.0, min(1.0, (cur - prev) / (tgt - prev))), pace=pace, eta=eta))
-    rows = [r for r in rows if r['eta'] <= horizon]
-    # matches, wins and titles first; points milestones fill the rest (at most two of those)
-    rows.sort(key=lambda r: (r['key'] == 'PF', r['eta'], r['left']))
-    out, per, pts = [], Counter(), 0
-    for r in rows:
-        if per[r['player']] < 2 and (r['key'] != 'PF' or pts < 2):
-            out.append(r); per[r['player']] += 1; pts += r['key'] == 'PF'
-        if len(out) == limit:
-            break
-    return out
-
-
 def milestones_each(T, P):
     """One milestone for every player: the nearest round number at the player's season pace (points milestones
     only when nothing else is nearer). Soonest first, so the home page has a card for everyone."""
@@ -334,7 +300,6 @@ if __name__ == '__main__':
             bad.append(f'{p} streak {R["streak"]["per"][p][0]} vs table {PL[p]["best_win_streak"]}')
     print('CHECK:', 'all agree with the season tables' if not bad else bad)
     print('career', C)
-    print('milestones'); [print(' ', r['player'], r['label'], r['cur'], '->', r['target'], 'left', r['left'], f"eta {r['eta']:.1f} days") for r in milestones(T, P)]
     print('titles', H['titles'], 'pairs', H['pairs'][:3])
     for r in H['roll'][:3] + H['roll'][-2:]:
         print(' ', r)

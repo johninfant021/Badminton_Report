@@ -1,7 +1,0 @@
-# Python packages the site build needs (python -P build/run.py). GitHub Actions installs these;
-# versions are the ones the site has been built with on the organiser's PC.
-numpy==2.5.1
-openpyxl==3.1.5
-opencv-python-headless==5.0.0.93
-pillow==12.3.0
-cryptography==49.0.0

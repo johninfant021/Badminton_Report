@@ -1,4 +1,4 @@
-import openpyxl, re, json
+import openpyxl, json
 p = __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)), '..', 'badminton-scores.xlsx')
 wb = openpyxl.load_workbook(p, data_only=True)
 P = ['Anto','Jothi Sai','John','Pawan','Dinesh','Pratap','Bhanu']

@@ -22,7 +22,6 @@
 6. Starting a day: 'Live on site' sends the day to watching phones; 'PDF only' keeps it on this phone.
 """
 import json, re, os, secrets, base64, hashlib
-from html import escape
 from urllib.parse import quote
 
 MD_NAV_CSS = r"""
@@ -55,9 +54,6 @@ def nav_link(menu=False):
     return f'<a class="ar-mdlink" href="matchday.html">{MD_ICON}<i class="ar-mddot" aria-hidden="true"></i><span>Match Day</span></a>'
 
 
-SITE_URL = 'https://johninfant021.github.io/Badminton_Report/'
-
-
 def channel():
     """The site's own live channel, kept in build/live-channel.json so every build and every phone agrees:
     relay topic, AES key (scrambles updates; it is in the site, so it is not a secret), the PUBLIC half of the
@@ -76,7 +72,6 @@ def channel():
     if not ch.get('pub'):
         print('==> Match Day has no organiser passcode yet: run  python build/set_passcode.py  (scoring stays off until then)')
     return ch
-
 
 
 def finals_list():

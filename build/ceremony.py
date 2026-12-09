@@ -255,43 +255,9 @@ def _val(a, r):
     return {'adj': _sg(v), 'mvp': f'{v} MVP', 'ppm': _f(v), 'sd': _f(v), 'ko': _pct(v), 'lo': _pct(v, 0), 'rise': _sg(v), 'back': _sg(v)}[k]
 
 
-def _place_row(a, r, medal, col, slug):
-    p = r['who'][0]
-    avs = ''.join(f'<img class="aw-av sm" data-ph-avatar="{escape(q)}" alt="" style="--pc:{col(q)}">' for q in r['who'])
-    return (f'<li class="aw-pl {medal}"><span class="aw-medal">{r["place"]}</span><span class="aw-avs">{avs}</span>'
-            f'<span class="aw-pl-n">{escape(_names(r["who"]))}</span><b>{_val(a, r)}</b></li>')
-
-
 def _nick(p, bios):
     n = bios.get(p, {}).get('nickname', '')
     return f'<span class="aw-nick">“{escape(n)}”</span>' if n else ''
-
-
-def _card(a, col, slug, bios, hero=False):
-    if not a['winners']:
-        return (f'<article class="aw-card aw-none"><div class="aw-top">{ic(a["icon"], "aw-tro")}<h3>{a["title"]}</h3></div>'
-                f'<p class="aw-why">Not awarded: no player meets the minimum ({escape(a["eligible"])}), so there is no reliable winner.</p></article>')
-    w = a['winners']
-    shared = len(w) > 1
-    who = [p for r in w for p in r['who']]
-    p0 = who[0]
-    stats = ''.join(f'<span><small>{escape(str(k))}</small><b>{escape(str(v))}</b></span>' for k, v in a['stats'])
-    ph = ''.join(f'<span class="aw-ph"><img data-ph-portrait="{escape(q)}" alt="" style="--pc:{col(q)}"></span>' for q in who)
-    names = ''.join(f'<button type="button" class="aw-name" data-goto-player="{slug[q]}">{escape(q)}{_nick(q, bios)}</button>' for q in who)
-    podium = [r for r in a['order'] if r['place'] > 1][:2]
-    plist = ''.join(_place_row(a, r, 'silver' if r['place'] == podium[0]['place'] else 'bronze', col, slug) for r in podium)
-    gap = (f'<p class="aw-gap">{ic("trophy")}<span>Margin over {escape(_names(a["runner"]["who"]))}: <b>{escape(a["gap"])}</b></span></p>'
-           if a['runner'] and not shared else '')
-    sh = f'<p class="aw-shared">Shared award: level on every tie-break.</p>' if shared else ''
-    cls = 'aw-hero' if hero else 'aw-card'
-    return (f'<article class="{cls}{" pair" if a["key"] == "pair" else ""}" style="--pc:{col(p0)}">'
-            f'<div class="aw-top">{ic(a["icon"], "aw-tro")}<div><p class="aw-kind">{escape(a["measure"])}</p><h3>{a["title"]}</h3></div></div>'
-            f'<div class="aw-win"><div class="aw-phs">{ph}</div><div class="aw-who">{names}{sh}<div class="aw-stats">{stats}</div></div></div>'
-            f'<p class="aw-why">{escape(a["why"])}</p>{gap}'
-            + (f'<ol class="aw-pod" aria-label="Next places">{plist}</ol>' if plist else '')
-            + f'<details class="aw-rule"><summary>{ic("info")}How it is decided</summary><p>{escape(a["rule"])} Eligibility: {escape(a["eligible"])}.'
-            + (f' Not eligible: {escape(", ".join(_names(r["who"]) for r in a["excluded"]))}.' if a['excluded'] and a['key'] != 'pair' else '')
-            + '</p></details></article>')
 
 
 # ================================================================== one award for every player
@@ -369,22 +335,6 @@ def every_player(T, P, A=None):
                                   ahead=[(q, fmt(w)) for q, w in ahead], after=(after[0], fmt(after[1])) if after else None)
                     break
     return [out[p] for p in P if p in out]
-
-
-def _every_html(EV, col, slug, bios):
-    cards = ''.join(
-        f'<button type="button" class="aw-ep{" first" if e["place"] == 1 else ""}" data-goto-player="{slug[e["player"]]}" style="--pc:{col(e["player"])}">'
-        f'<span class="aw-ep-ph"><img data-ph-portrait="{escape(e["player"])}" alt=""></span>'
-        f'<span class="aw-ep-tx"><span class="aw-ep-t">{ic(e["icon"], "aw-ep-ic")}{escape(e["title"])}</span>'
-        f'<b class="aw-ep-n">{escape(e["player"])}</b>{_nick(e["player"], bios)}'
-        f'<span class="aw-ep-v"><b>{escape(e["value"])}</b><small>{"1st in the league" if e["place"] == 1 else _ordinal(e["place"]) + " in the league"}</small></span>'
-        f'<span class="aw-ep-w">{escape(e["why"])}</span></span></button>'
-        for e in EV)
-    return (f'<div class="aw-every"><div class="aw-sum-h">{ic("medal")}<h3>One award for every player</h3></div>'
-            '<p class="aw-every-p">Each player’s best showing of the whole season. Every player gets one award and no award is given twice: '
-            'awards go out place by place (every table’s leader first, then the runners-up), in the order listed under “How it is decided”, '
-            'and when a table’s leader already holds an award the next player in that table takes it.</p>'
-            f'<div class="aw-ep-grid">{cards}</div></div>')
 
 
 # Award names and lines for the page: (name on the card, tagline, what the player did, in plain words).

@@ -312,24 +312,6 @@ MODERN = r"""
 }
 """
 
-# Dashboard: surfaces follow the dashboard's own theme; fonts stay the dashboard's.
-DASH_ADAPTER = """
-.bx {
-  --m-panel: var(--color-panel); --m-fg: var(--color-fg); --m-muted: var(--color-fg-muted); --m-line: var(--color-border-line);
-  --m-soft: color-mix(in srgb, var(--color-fg) 5%, transparent); --m-ok: var(--color-ok); --m-bad: var(--color-bad);
-  --m-shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 12px 30px -20px rgba(16, 24, 40, .28);
-  --m-shadow-sm: 0 1px 2px rgba(16, 24, 40, .06);
-  --m-shadow-hover: 0 2px 4px rgba(16, 24, 40, .06), 0 18px 40px -22px rgba(16, 24, 40, .38);
-  --m-display: var(--font-anthropic-sans); --m-body: var(--font-anthropic-sans); --m-mono: var(--font-anthropic-sans);
-  --g-fill: color-mix(in srgb, var(--color-panel) 74%, transparent);
-  --g-edge: color-mix(in srgb, var(--color-fg) 9%, transparent);
-  --g-hi: color-mix(in srgb, var(--color-panel) 72%, #ffffff);
-  --c-coral: #f0603c; --c-violet: #7c5cff; --c-blue: #2f80ff; --c-amber: #e39a12; --c-green: #16a765;
-  --c-pink: #e8479f; --c-cyan: #0aa9c2; --c-lime: #79b511; --c-indigo: #5146e5; --c-slate: #6b7a90; --gold: #f2b400;
-  max-width: 1320px;
-}
-"""
-
 
 # 2026 layer: liquid-glass surfaces, bento headline tiles, mono labels, motion on section change and scroll.
 GLASS = r"""

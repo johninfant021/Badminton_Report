@@ -1,6 +1,6 @@
 import json, math, openpyxl
 import numpy as np
-from math import erf, sqrt
+from math import sqrt
 
 rng = np.random.default_rng(7)
 P = ['Anto', 'Jothi Sai', 'John', 'Pawan', 'Dinesh', 'Pratap', 'Bhanu']

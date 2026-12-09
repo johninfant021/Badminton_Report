@@ -3,7 +3,6 @@
 apply_photos(page) adds the squad markup; PHOTO_CSS and photo_js() are added to the page by build_web_2026.py.
 """
 import json, os
-from html import escape
 from photos import all_photos
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -14,42 +13,6 @@ MINUS = '−'
 
 def _sg(x):
     return (f'{x:+.2f}').replace('-', MINUS)
-
-
-def _squad(photos):
-    T = json.load(open(os.path.join(HERE, 'tables.json'), encoding='utf-8'))
-    E = {e['player']: e for e in T['estimates']}
-    PL = {x['player']: x for x in T['players']}
-    CMP = {x['player']: x for x in json.load(open(os.path.join(HERE, 'dash', 'data', 'comparison.json'), encoding='utf-8'))}
-    order = sorted(P, key=lambda p: E[p].get('overall_rank', E[p]['adj_rank']))
-    cards = []
-    for p in order:
-        e, x = E[p], PL[p]
-        last = []
-        for m in reversed(T['matches']):
-            a, b = m['team_a'].split(' + '), m['team_b'].split(' + ')
-            if p in a or p in b:
-                last.append(m['winner'] == m['team_a'] if p in a else m['winner'] == m['team_b'])
-            if len(last) == 5:
-                break
-        dots = ''.join(f'<i class="{"w" if w else "l"}" title="{"Won" if w else "Lost"}"></i>' for w in reversed(last))
-        move = e['recent_adj'] - e['adj']
-        arrow = ('up', '↗') if move > 0.25 else (('down', '↘') if move < -0.25 else ('flat', '→'))
-        cards.append(
-            f'<button type="button" class="bx-sq" data-goto-player="{SLUG[p]}" style="--pc: var(--series-{P.index(p) + 1})" aria-label="Open {escape(p)}’s report">'
-            f'<span class="bx-sq-ph"><img data-ph-portrait="{escape(p)}" alt="" decoding="async"></span>'
-            f'<span class="bx-sq-rank">{e.get("overall_rank", e["adj_rank"])}</span>'
-            f'<span class="bx-sq-tt">{x["titles"]} title{"s" if x["titles"] != 1 else ""}</span>'
-            f'<span class="bx-sq-body">'
-            f'<span class="bx-sq-name">{escape(p)}</span>'
-            f'<span class="bx-sq-rec">{x["record"]} <em>·</em> {x["win_pct"] * 100:.0f}%</span>'
-            f'<span class="bx-sq-row"><span class="bx-sq-adj"><b>{_sg(e["adj"])}</b><small>adjusted</small></span>'
-            f'<span class="bx-sq-mv bx-mv-{arrow[0]}" title="Recent level {_sg(e["recent_adj"])}">{arrow[1]} {escape(CMP[p]["trend"])}</span></span>'
-            f'<span class="bx-sq-form" aria-label="Last five results">{dots}</span>'
-            f'</span></button>')
-    return ('<div class="bx-squad-wrap"><div class="bx-squad-head"><h2 id="squad">The squad</h2>'
-            '<p>Ranked by adjusted strength · last five results · tap a player for the full report</p></div>'
-            f'<div class="bx-squad">{"".join(cards)}</div></div>')
 
 
 def apply_photos(page):

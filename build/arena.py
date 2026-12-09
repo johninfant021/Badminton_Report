@@ -4,7 +4,7 @@ Adds a sticky top navigation, a full-screen hero, a season dashboard, an esports
 season awards and richer player profiles. Every number comes from the same tables the report is
 built from (tables.json and dash/data/*.json); nothing here changes the analysis.
 """
-import json, math, os
+import json, os
 from recap import recap_html
 from taglines import taglines_html
 import season as SN
@@ -155,16 +155,6 @@ def _stat_tile(key, label, value, sub, extra='', count=None, fmt='int', accent='
     c = f' data-count="{count}" data-fmt="{fmt}"' if count is not None else ''
     return (f'<div class="ar-stat ar-reveal ar-{accent}" data-k="{key}"><p class="ar-stat-l">{label}</p>'
             f'<p class="ar-stat-v"{c}>{value}</p><p class="ar-stat-s">{sub}</p>{extra}</div>')
-
-
-def _next_ratings():
-    """Ratings for the next day (workbook method), for the taglines' rating chips; None if they cannot be fitted."""
-    try:
-        import rating_fit
-        return rating_fit.next_ratings()[0]
-    except Exception as e:
-        print('taglines: no next ratings:', e)
-        return None
 
 
 def arena_page(page, photos):

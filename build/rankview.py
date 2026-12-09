@@ -65,13 +65,6 @@ RANK_CSS = """
 .ob-chips span.up { color: #0b1400; background: color-mix(in srgb, var(--ar-lime) 85%, transparent); }
 .ob-chips span.dn { color: #fff; background: rgba(255, 77, 106, .75); }
 
-/* compare view: score points under each ranking measure */
-.vs-pts { display: block; margin-top: 4px; font: 700 11px/1 var(--m-body, Inter, sans-serif); color: var(--ar-mut); letter-spacing: 0; }
-.vs-row-ov { padding: 10px 0 12px; border-bottom: 1px solid rgba(137, 147, 164, .2); }
-.vs-row-ov > b { font-size: 22px !important; }
-.vs-sep { margin: 14px 0 2px; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--ar-mut); }
-.vs-row[title] { cursor: help; }
-
 @media (max-width: 720px) {
   .ob-top { grid-template-columns: auto minmax(0, 1fr); }
   .ob-spark { grid-column: 1 / -1; }

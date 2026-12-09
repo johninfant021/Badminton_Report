@@ -103,7 +103,7 @@ bars.forEach((b) => b.addEventListener('click', (e) => { if (e.target.closest('b
 
 /* ---------- page bar ---------- */
 const box = $('.bx');
-const NAMES = { 'hs-honours-h': 'Finals', 'hs-rivals-h': 'Rivalries', 'hs-records-h': 'Records', 'hs-story-h': 'Week by week', 'hs-how-h': 'How it works',
+const NAMES = { 'vs-h2h-h': 'Head to head', 'vs-pred-h': 'Match predictor', 'hs-weeks-h': 'Week by week', 'hs-records-h': 'Records', 'hs-how-h': 'How it works',
   'hs-bios-h': 'Meet the players', weekly: 'Weekly', pressure: 'Pressure', model: 'Advanced stats', rankings: 'Rankings', strengths: 'Strengths',
   outlook: 'Outlook', data: 'Data checks', partners: 'Partnerships', opponents: 'Opponents' };
 let pb = null, items = [], mode = '', spyTops = [], spyAt = -1e9;

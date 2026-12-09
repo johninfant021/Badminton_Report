@@ -8,6 +8,8 @@ turns that margin into a win chance.
 import json
 from html import escape
 
+import ranking as RK
+
 
 def _team(s):
     return [x.strip() for x in s.split(' + ')]
@@ -51,7 +53,11 @@ def versus_data(T, P, slug, col, sigma):
     fin = next((m for m in reversed(T['matches']) if m['stage'] == 'Final'), None)
     start = dict(a=_team(fin['team_a']), b=_team(fin['team_b']), day=fin['day']) if fin else None
     return dict(players=players, order=sorted(P, key=lambda q: rank[q]), vs=vs, sigma=round(sigma, 3), start=start,
-                n=len(T['matches']))
+                n=len(T['matches']), weights={k: round(w * 100) for k, _, w, _ in RK.WEIGHTS}, help={k: RK.HELP[k] for k, _, _, _ in RK.WEIGHTS})
+
+
+SWAP = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+        '<path d="M7 4 3 8l4 4"/><path d="M3 8h14"/><path d="m17 20 4-4-4-4"/><path d="M21 16H7"/></svg>')
 
 
 def versus_html(T, P, slug, col, sigma):
@@ -59,193 +65,241 @@ def versus_html(T, P, slug, col, sigma):
     blob = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
     order = data['order']
     av = lambda p: f'<img class="vs-av" data-ph-avatar="{escape(p)}" alt="" style="--pc:{col(p)}">'
-    chips = lambda side: ''.join(f'<button type="button" class="vs-chip" data-side="{side}" data-p="{escape(p)}" style="--pc:{col(p)}" aria-pressed="false">{av(p)}<span>{escape(p)}</span></button>' for p in order)
-    ports = lambda side: ''.join(f'<img class="vs-ph" data-ph-portrait="{escape(p)}" data-p="{escape(p)}" alt="" style="--pc:{col(p)}">' for p in order)
-    pool = ''.join(f'<button type="button" class="pr-chip" data-p="{escape(p)}" style="--pc:{col(p)}">{av(p)}<span>{escape(p)}</span><i class="pr-tag"></i></button>' for p in order)
-    slot = lambda k, lab: f'<button type="button" class="pr-slot" data-slot="{k}"><span class="pr-slot-e">{lab}</span></button>'
+    chips = lambda side: ''.join(f'<button type="button" class="vx-c vs-chip" data-side="{side}" data-p="{escape(p)}" style="--pc:{col(p)}" aria-pressed="false">{av(p)}<span>{escape(p)}</span></button>' for p in order)
+    ports = ''.join(f'<img class="vs-ph" data-ph-portrait="{escape(p)}" data-p="{escape(p)}" alt="" style="--pc:{col(p)}">' for p in order)
+    pool = ''.join(f'<button type="button" class="vx-c pr-chip" data-p="{escape(p)}" style="--pc:{col(p)}" aria-pressed="false">{av(p)}<span>{escape(p)}</span><i class="pr-tag" aria-hidden="true"></i></button>' for p in order)
+    side = lambda s: (f'<div class="vs-side {s}"><div class="vs-frame">{ports}</div>'
+                      f'<div class="vs-who"><small data-k="{s}-rank"></small><b data-k="{s}-name"></b><span data-k="{s}-rec"></span></div></div>')
+    pick = lambda s, n: f'<div class="vs-pick {s}" role="group" aria-label="Player {n}"><small>Player {n}</small><div class="vx-cs">{chips(s)}</div></div>'
+    slot = lambda k: f'<button type="button" class="pr-slot" data-slot="{k}"></button>'
     return (
         '<section class="bx-sec vs" id="versus" data-panel="versus" hidden>\n'
-        '<h2>Head to head</h2>\n'
-        '<p class="bx-prose vs-brief">Pick any two players to see how they do against each other, how they do as partners and how their season numbers compare. '
-        'Below, put any four players into two teams and the season model predicts the game; it can also find the fairest way to split them.</p>\n'
-        # ---------------- compare
-        '<div class="vs-card">'
-        '<div class="vs-picks"><div class="vs-pick a"><small>Player 1</small><div class="vs-chips">' + chips('a') + '</div></div>'
-        '<div class="vs-pick b"><small>Player 2</small><div class="vs-chips">' + chips('b') + '</div></div></div>'
-        '<div class="vs-stage">'
-        '<div class="vs-side a"><div class="vs-frame">' + ports('a') + '</div><div class="vs-who"><b data-k="a-name"></b><small data-k="a-sub"></small></div></div>'
-        '<div class="vs-mid"><span class="vs-vs">VS</span><div class="vs-score"><b data-k="a-w">0</b><i>–</i><b data-k="b-w">0</b></div><small data-k="h2h-sub"></small>'
-        '<button type="button" class="vs-swap" aria-label="Swap the two players"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4 3 8l4 4"/><path d="M3 8h14"/><path d="m17 20 4-4-4-4"/><path d="M21 16H7"/></svg>Swap</button></div>'
-        '<div class="vs-side b"><div class="vs-frame">' + ports('b') + '</div><div class="vs-who"><b data-k="b-name"></b><small data-k="b-sub"></small></div></div>'
+        '<h2 id="vs-h2h-h">Head to head</h2>\n'
+        # ---------------- compare two players
+        '<div class="vx">'
+        '<p class="vx-lede">Pick any two players to compare them.</p>'
+        '<div class="vs-card vx-hero">' + side('a')
+        + '<div class="vs-mid"><div class="vs-score"><b data-k="a-w">0</b><i>–</i><b data-k="b-w">0</b></div>'
+        '<div class="vx-split" data-k="share" aria-hidden="true"><i class="a"></i><i class="b"></i></div>'
+        '<small data-k="h2h-sub" aria-live="polite"></small>'
+        f'<button type="button" class="vs-swap" aria-label="Swap the two players">{SWAP}Swap</button></div>'
+        + side('b') + pick('a', 1) + pick('b', 2) + '</div>'
+        '<div class="vx-duo">'
+        '<div class="vs-card vx-box"><h3>Against each other</h3><div data-k="against"></div></div>'
+        '<div class="vs-card vx-box"><h3>As partners</h3><div data-k="together"></div></div>'
+        '<div class="vs-card vx-box vx-last"><h3>Latest meetings</h3><div data-k="meets"></div></div>'
         '</div>'
-        '<div class="vs-boxes">'
-        '<div class="vs-box"><h3>Against each other</h3><div data-k="against"></div></div>'
-        '<div class="vs-box"><h3>As partners</h3><div data-k="together"></div></div>'
-        '</div>'
-        '<div class="vs-bars" data-k="bars"></div>'
+        '<div class="vs-card vx-nums"><div class="vx-nh"><h3>Season numbers</h3><p data-k="leads"></p></div>'
+        '<div class="vx-cols"><div><h4>Counts for the ranking</h4><div data-k="rank-rows"></div></div><div><h4>Other season stats</h4><div data-k="other-rows"></div></div></div>'
+        '<details class="vx-help"><summary>What these numbers mean</summary><dl data-k="help"></dl></details></div>'
         '</div>\n'
         # ---------------- predictor
+        '<div class="ar-block vx-pred" id="vs-pred"><div class="ar-head"><h2 class="ar-h" id="vs-pred-h">Match predictor</h2></div>'
+        '<p class="vx-lede">Choose four players to see who should win, and the fairest way to split them.</p>'
         '<div class="pr-card">'
-        '<div class="pr-hd"><div><h3>Match predictor</h3><p>Tap four players to fill the two teams; tap a slot to empty it.</p></div>'
+        '<div class="pr-hd"><p data-k="pr-tip"></p>'
         '<div class="pr-mode" role="group" aria-label="Strength used"><button type="button" data-mode="adj" aria-pressed="true">Season</button><button type="button" data-mode="radj" aria-pressed="false">Current form</button></div></div>'
-        '<div class="pr-pool">' + pool + '</div>'
+        '<div class="vx-cs pr-pool">' + pool + '</div>'
         '<div class="pr-court">'
-        '<div class="pr-team a"><small>Team A</small><div class="pr-slots">' + slot('a0', 'Player') + slot('a1', 'Player') + '</div></div>'
-        '<div class="pr-res" data-k="res"><span class="pr-hint">Pick four players</span></div>'
-        '<div class="pr-team b"><small>Team B</small><div class="pr-slots">' + slot('b0', 'Player') + slot('b1', 'Player') + '</div></div>'
+        '<div class="pr-team a"><small>Team A</small><div class="pr-slots">' + slot('a0') + slot('a1') + '</div></div>'
+        '<div class="pr-res" data-k="res" aria-live="polite"></div>'
+        '<div class="pr-team b"><small>Team B</small><div class="pr-slots">' + slot('b0') + slot('b1') + '</div></div>'
         '</div>'
-        '<div class="pr-actions"><button type="button" class="ar-cta" data-act="balance">Balance teams</button>'
-        '<button type="button" class="ar-cta ghost" data-act="random">Random four</button><button type="button" class="ar-cta ghost" data-act="clear">Clear</button></div>'
+        '<div class="pr-acts"><button type="button" class="pr-b go" data-act="balance">Balance teams</button>'
+        '<button type="button" class="pr-b" data-act="random">Random four</button><button type="button" class="pr-b" data-act="clear">Clear</button></div>'
         '<div class="pr-splits" data-k="splits"></div>'
-        f'<p class="pr-note">How it works: each player has a strength in points a game, learned from all {data["n"]} matches. A team’s strength is its two players added together, '
-        f'and the stronger team is expected to win by the difference. Real games still swing by about {data["sigma"]:.1f} points either way, so even the weaker team has a chance; '
-        f'that sets the win %. “Current form” counts recent days more.</p>'
-        '</div>\n'
+        '<details class="vx-help"><summary>How the prediction works</summary>'
+        f'<p>Each player has a strength in points a game, learned from all {data["n"]} matches. A team’s strength is its two players added together, '
+        f'and the stronger team is expected to win by the difference. Real games still swing by about {data["sigma"]:.1f} points either way, so the weaker team always has a chance; '
+        'that sets the win %. “Current form” counts recent days more.</p></details>'
+        '</div></div>\n'
         f'<script type="application/json" id="vs-data">{blob}</script>\n'
         '</section>\n')
 
 
 VERSUS_CSS = r"""
 /* ================= versus page ================= */
-.vs-brief { max-width: 80ch; }
-.vs-card, .pr-card { position: relative; display: grid; gap: 18px; padding: 20px; border-radius: 24px; background: var(--ar-glass); border: 1px solid var(--ar-line); box-shadow: var(--ar-shadow); min-width: 0; }
-.pr-card { margin-top: 22px; }
-.vs-card, .pr-card { grid-template-columns: minmax(0, 1fr); }
-.vs-pick, .vs-box, .pr-team, .pr-res, .pr-pool, .vs-chips { min-width: 0; }
-.vs-picks { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.vs-pick small, .pr-team small { display: block; margin-bottom: 8px; font: 700 10.5px/1 var(--ar-h, var(--m-display)); letter-spacing: .18em; text-transform: uppercase; color: var(--ar-mut); }
-.vs-pick.a small { color: var(--ar-lime); } .vs-pick.b small { color: var(--ar-cyan); }
-.vs-chips, .pr-pool { display: flex; flex-wrap: wrap; gap: 6px; }
-.vs-chip, .pr-chip { position: relative; display: inline-flex; align-items: center; gap: 7px; padding: 4px 11px 4px 4px; border-radius: 999px; cursor: pointer; font: 600 13px var(--m-body); color: var(--ar-fg);
-  background: rgba(255, 255, 255, .03); border: 1px solid var(--ar-line); transition: border-color .2s ease, background-color .2s ease, transform .2s ease; }
-.vs-chip:hover, .pr-chip:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--pc) 60%, transparent); }
-.vs-chip[aria-pressed="true"] { border-color: var(--pc); background: color-mix(in srgb, var(--pc) 18%, transparent); box-shadow: 0 0 16px color-mix(in srgb, var(--pc) 35%, transparent); }
-.vs-chip:disabled { opacity: .35; cursor: not-allowed; transform: none; }
-.vs-av { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; border: 2px solid var(--pc); background: #0D121B; flex: none; }
+.vs { --ca: var(--ar-lime); --cb: var(--ar-cyan); }
+.vx { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.vx-lede { margin: 0; font-size: 16px; line-height: 1.5; color: var(--ar-fg); }
+.vs-card, .pr-card { position: relative; min-width: 0; padding: 22px; border-radius: 20px; background: var(--ar-glass); border: 1px solid var(--ar-line); box-shadow: var(--ar-shadow); }
+.vs h3 { margin: 0; font: 700 15px/1.2 var(--ar-h, var(--m-display)); letter-spacing: .03em; color: var(--ar-fg); }
 
-.vs-stage { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 18px; padding: 8px 0; }
-.vs-side { display: flex; align-items: center; gap: 16px; min-width: 0; }
-.vs-side.b { flex-direction: row-reverse; text-align: right; }
-.vs-frame { position: relative; flex: none; width: clamp(96px, 12vw, 150px); aspect-ratio: 3 / 4; border-radius: 16px; overflow: hidden; background: #0D121B;
-  border: 2px solid var(--cur, var(--ar-line2)); box-shadow: 0 0 26px color-mix(in srgb, var(--cur, transparent) 45%, transparent); transition: border-color .3s ease, box-shadow .3s ease; }
-.vs-ph { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.06); transition: opacity .35s ease, transform .5s var(--ar-ease); }
-.vs-ph.on { opacity: 1; transform: none; }
-.vs-who { display: grid; gap: 4px; min-width: 0; }
-.vs-who b { font: 800 clamp(20px, 2.6vw, 30px)/1.05 var(--ar-h, var(--m-display)); letter-spacing: .03em; color: var(--cur, var(--ar-fg)); overflow-wrap: anywhere; }
-.vs-who small { color: var(--ar-mut); font-size: 12.5px; line-height: 1.45; }
-.vs-mid { display: grid; justify-items: center; gap: 6px; text-align: center; }
-.vs-vs { font: 900 clamp(26px, 3vw, 38px)/1 var(--ar-h, var(--m-display)); font-style: italic; letter-spacing: .06em;
-  background: linear-gradient(180deg, #FFF6C8, var(--ar-gold) 60%, #C98A00); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 14px rgba(255, 210, 63, .35)); }
-.vs-score { display: flex; align-items: baseline; gap: 8px; font: 800 clamp(30px, 3.6vw, 44px)/1 var(--ar-h, var(--m-display)); font-variant-numeric: tabular-nums; }
-.vs-score b:first-child { color: var(--ar-lime); } .vs-score b:nth-last-child(1 of :not(sr-fx)) { color: var(--ar-cyan); }
-.vs-score i { font-style: normal; color: rgba(255, 255, 255, .25); }
-.vs-mid small { color: var(--ar-mut); font-size: 12px; max-width: 22ch; }
-.vs-swap { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; padding: 7px 12px; border-radius: 10px; cursor: pointer; font: 700 11px/1 var(--ar-h, var(--m-display)); letter-spacing: .14em; text-transform: uppercase;
-  color: var(--ar-fg); background: rgba(255, 255, 255, .03); border: 1px solid var(--ar-line); transition: border-color .2s ease, color .2s ease; }
-.vs-swap svg { width: 15px; height: 15px; }
-.vs-swap:hover { color: var(--ar-gold); border-color: rgba(255, 210, 63, .5); }
+/* the two players */
+.vx-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(200px, 260px) minmax(0, 1fr); grid-template-areas: "sa mid sb" "pa mid pb"; gap: 20px 28px; align-items: center;
+  background: radial-gradient(60% 90% at 0% 0%, color-mix(in srgb, var(--ca) 15%, transparent), transparent 70%), radial-gradient(60% 90% at 100% 0%, color-mix(in srgb, var(--cb) 15%, transparent), transparent 70%), var(--ar-glass); }
+.vs-side { --cur: var(--ca); grid-area: sa; display: flex; align-items: flex-end; gap: 20px; min-width: 0; }
+.vs-side.b { --cur: var(--cb); grid-area: sb; flex-direction: row-reverse; text-align: right; }
+.vs-frame { position: relative; flex: none; width: clamp(140px, 15vw, 200px); aspect-ratio: 4 / 5; border-radius: 16px; overflow: hidden; background: #0D121B; border: 2px solid var(--cur); }
+.vs-ph { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; opacity: 0; transition: opacity .3s ease; }
+.vs-ph.on { opacity: 1; }
+.vs-who { display: grid; gap: 6px; min-width: 0; padding-bottom: 4px; }
+.vs-who b { font: 800 clamp(22px, 2.5vw, 34px)/1.05 var(--ar-h, var(--m-display)); letter-spacing: .02em; color: var(--ar-fg); }
+.vs-who small { font-size: 14px; font-weight: 700; color: var(--cur); }
+.vs-who span i { font-style: normal; }
+.vs-who span { font-size: 14px; color: var(--ar-mut); font-variant-numeric: tabular-nums; }
+.vs-mid { grid-area: mid; display: grid; justify-items: center; gap: 12px; text-align: center; }
+.vs-score { display: flex; align-items: baseline; justify-content: center; gap: 10px; font: 800 clamp(38px, 4.2vw, 56px)/1 var(--ar-h, var(--m-display)); font-variant-numeric: tabular-nums; }
+.vs-score [data-k="a-w"] { color: var(--ca); } .vs-score [data-k="b-w"] { color: var(--cb); }
+.vs-score i { font-style: normal; color: rgba(255, 255, 255, .3); }
+.vs-mid small { font-size: 14px; line-height: 1.45; color: var(--ar-mut); }
+.vx-split { display: flex; gap: 3px; width: 100%; height: 8px; }
+.vx-split i { display: block; height: 100%; min-width: 4px; border-radius: 4px; transition: flex-grow .5s var(--ar-ease); }
+.vx-split .a { background: var(--ca); } .vx-split .b { background: var(--cb); }
+.vs-swap { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 12px; cursor: pointer; font: 700 14px/1 var(--m-body); color: var(--ar-fg); background: rgba(255, 255, 255, .04); border: 1px solid var(--ar-line2); }
+.vs-swap svg { width: 17px; height: 17px; }
+.vs-swap:hover { border-color: var(--ar-cyan); }
 
-.vs-boxes { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.vs-box { padding: 16px; border-radius: 18px; background: rgba(5, 8, 13, .45); border: 1px solid rgba(255, 255, 255, .06); min-width: 0; }
-.vs-box h3 { margin: 0 0 10px; font: 700 11px/1 var(--ar-h, var(--m-display)); letter-spacing: .18em; text-transform: uppercase; color: var(--ar-gold); }
-.vs-big { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-.vs-big b { font: 800 30px/1 var(--ar-h, var(--m-display)); font-variant-numeric: tabular-nums; }
-.vs-big span { color: var(--ar-mut); font-size: 13px; }
-.vs-line { margin: 8px 0 0; color: var(--ar-mut); font-size: 13px; line-height: 1.5; }
-.vs-line b { color: var(--ar-fg); }
-.vs-meets { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
-.vs-m { display: grid; justify-items: center; gap: 3px; padding: 6px 8px; min-width: 56px; border-radius: 10px; font-size: 11px; color: var(--ar-mut); background: rgba(255, 255, 255, .03); border: 1px solid var(--ar-line); }
-.vs-m b { font: 700 13px/1 var(--ar-h, var(--m-display)); }
-.vs-m.w { border-color: rgba(198, 255, 0, .45); } .vs-m.w b { color: var(--ar-lime); }
-.vs-m.l { border-color: rgba(0, 217, 255, .4); } .vs-m.l b { color: var(--ar-cyan); }
+/* player buttons: one row of seven (two rows on the narrowest phones) */
+.vs-pick { min-width: 0; align-self: start; } .vs-pick.a { grid-area: pa; } .vs-pick.b { grid-area: pb; }
+.vs-pick small { display: block; margin: 0 0 8px; font-size: 13px; font-weight: 700; color: var(--ar-mut); }
+.vs-pick.b small { text-align: right; }
+.vx-cs { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.vx-c { position: relative; display: grid; justify-items: center; align-content: start; gap: 6px; min-width: 0; padding: 8px 2px; border-radius: 12px; cursor: pointer; font: 600 12.5px/1.15 var(--m-body); text-align: center; color: var(--ar-mut);
+  background: transparent; border: 1px solid transparent; transition: background-color .2s ease, border-color .2s ease; }
+.vx-c:hover { background: rgba(255, 255, 255, .05); color: var(--ar-fg); }
+.vx-c[aria-pressed="true"] { color: var(--ar-fg); border-color: var(--pc); background: color-mix(in srgb, var(--pc) 16%, transparent); }
+.vx-c.other .vs-av { opacity: .4; }
+.vs-av { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 2px solid var(--pc); background: #0D121B; flex: none; }
+.vs button:focus-visible, .vs summary:focus-visible { outline: 2px solid var(--ar-cyan); outline-offset: 2px; }
 
-.vs-bars { display: grid; gap: 10px; width: 100%; max-width: 900px; margin: 0 auto; }
-.vs-row { display: grid; grid-template-columns: minmax(70px, 1fr) minmax(0, 2.4fr) minmax(70px, 1fr); align-items: center; gap: 12px; }
-.vs-row > b { font: 800 16px/1 var(--ar-h, var(--m-display)); font-variant-numeric: tabular-nums; color: var(--ar-mut); }
-.vs-row > b:nth-last-child(1 of :not(sr-fx)) { text-align: right; }
-.vs-row > b.win:first-child { color: var(--ar-lime); } .vs-row > b.win:nth-last-child(1 of :not(sr-fx)) { color: var(--ar-cyan); }
-.vs-rm { display: grid; gap: 6px; }
-.vs-rm small { text-align: center; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--ar-mut); font-weight: 700; }
-.vs-tug { position: relative; display: flex; height: 8px; border-radius: 6px; overflow: hidden; background: rgba(255, 255, 255, .05); }
-.vs-tug i { display: block; height: 100%; transition: width .6s var(--ar-ease); }
-.vs-tug i.a { background: linear-gradient(90deg, rgba(198, 255, 0, .35), var(--ar-lime)); }
-.vs-tug i.b { background: linear-gradient(90deg, var(--ar-cyan), rgba(0, 217, 255, .35)); }
-.vs-tug::after { content: ""; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 2px; margin-left: -1px; background: rgba(8, 11, 18, .9); }
+/* against each other, as partners, latest meetings */
+.vx-duo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.45fr); gap: 16px; }
+.vx-box { display: grid; align-content: start; gap: 12px; }
+.vx-box .vx-say { margin: 0; padding-bottom: 12px; font-size: 15px; line-height: 1.5; color: var(--ar-fg); }
+.vx-f { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--ar-line); font-size: 14px; color: var(--ar-mut); }
+.vx-f b { font-size: 16px; font-weight: 700; color: var(--ar-fg); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.vx-m { display: grid; grid-template-columns: 62px minmax(0, 1fr) auto; align-items: center; gap: 2px 12px; padding: 9px 0; border-top: 1px solid var(--ar-line); font-size: 14px; }
+.vx-m:first-child { border-top: 0; padding-top: 0; }
+.vx-m > span { color: var(--ar-mut); font-size: 13px; }
+.vx-m p { margin: 0; line-height: 1.35; color: var(--ar-mut); font-size: 13px; }
+.vx-m p b { display: block; color: var(--ar-fg); font-size: 14.5px; font-weight: 700; }
+.vx-m > b { font: 700 16px/1 var(--ar-h, var(--m-display)); font-variant-numeric: tabular-nums; }
+.vx-m.w > b { color: var(--ca); } .vx-m.l > b { color: var(--cb); }
+
+/* season numbers: bars grow outwards from the middle */
+.vx-nums { display: grid; gap: 18px; }
+.vx-nh { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 20px; }
+.vx-nh p { margin: 0; font-size: 14px; color: var(--ar-mut); }
+.vx-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 48px; }
+.vx-cols > div { min-width: 0; }
+.vx-cols h4 { margin: 0 0 8px; font: 600 13px/1.3 var(--m-body); color: var(--ar-mut); }
+.vx-r { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: start; gap: 8px 10px; padding: 12px 0; border-top: 1px solid var(--ar-line); }
+.vx-v { display: grid; gap: 3px; font: 700 18px/1.1 var(--ar-h, var(--m-display)); font-variant-numeric: tabular-nums; color: var(--ar-mut); }
+.vx-v.b { text-align: right; }
+.vx-v.a.win { color: var(--ca); } .vx-v.b.win { color: var(--cb); }
+.vx-v small, .vx-l small { font: 500 12.5px/1.2 var(--m-body); color: var(--ar-mut); }
+.vx-l { display: grid; gap: 3px; text-align: center; font: 600 14px/1.25 var(--m-body); color: var(--ar-fg); }
+.vx-bar { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; height: 8px; }
+.vx-bar span { display: flex; border-radius: 4px; overflow: hidden; background: rgba(255, 255, 255, .06); }
+.vx-bar span:first-child { justify-content: flex-end; }
+.vx-bar i { display: block; border-radius: 4px; transition: width .5s var(--ar-ease); }
+.vx-bar .a { background: var(--ca); } .vx-bar .b { background: var(--cb); }
+.vx-bar i:not(.win) { opacity: .45; }
+.vx-help { border-top: 1px solid var(--ar-line); }
+.vx-help summary { display: flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 600; color: var(--ar-cyan); cursor: pointer; list-style: none; }
+.vx-help summary::-webkit-details-marker { display: none; }
+.vx-help summary::after { content: ""; width: 7px; height: 7px; margin: -4px 0 0 10px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.vx-help[open] summary::after { margin-top: 4px; transform: rotate(225deg); }
+.vx-help p { margin: 0; max-width: 75ch; font-size: 14px; line-height: 1.6; color: var(--ar-mut); }
+.vx-help dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 48px; margin: 4px 0 0; }
+.vx-help dt { font-size: 14px; font-weight: 700; color: var(--ar-fg); }
+.vx-help dd { margin: 2px 0 0; font-size: 14px; line-height: 1.5; color: var(--ar-mut); }
 
 /* ---------------- predictor ---------------- */
-.pr-hd { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
-.pr-hd h3 { margin: 0; font: 800 20px/1.1 var(--ar-h, var(--m-display)); letter-spacing: .04em; }
-.pr-hd p { margin: 4px 0 0; color: var(--ar-mut); font-size: 13px; }
+.vs .vx-pred { margin-top: 46px; gap: 16px; scroll-margin-top: 130px; }
+.vx-pred { --ca: var(--ar-lime); --cb: var(--ar-cyan); }
+.pr-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.pr-hd { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; }
+.pr-hd p { margin: 0; font-size: 14px; color: var(--ar-mut); }
 .pr-mode { display: inline-flex; padding: 4px; border-radius: 12px; background: rgba(5, 8, 13, .55); border: 1px solid var(--ar-line); }
-.pr-mode button { padding: 8px 14px; border: 0; border-radius: 9px; cursor: pointer; font: 700 12px/1 var(--m-body); color: var(--ar-mut); background: none; }
-.pr-mode button[aria-pressed="true"] { color: #0A0E14; background: var(--ar-cyan); box-shadow: 0 0 16px rgba(0, 217, 255, .4); }
-.pr-chip.in { opacity: .45; }
-.pr-chip .pr-tag { position: absolute; top: -6px; right: -4px; padding: 2px 5px; border-radius: 6px; font: 800 9px/1 var(--ar-h, var(--m-display)); font-style: normal; color: #0A0E14; display: none; }
-.pr-chip.in-a .pr-tag { display: block; background: var(--ar-lime); } .pr-chip.in-a .pr-tag::before { content: "A"; }
-.pr-chip.in-b .pr-tag { display: block; background: var(--ar-cyan); } .pr-chip.in-b .pr-tag::before { content: "B"; }
-.pr-court { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
-.pr-team { padding: 14px; border-radius: 18px; background: rgba(5, 8, 13, .45); border: 1px solid rgba(198, 255, 0, .25); }
-.pr-team.b { border-color: rgba(0, 217, 255, .25); }
-.pr-team.a small { color: var(--ar-lime); } .pr-team.b small { color: var(--ar-cyan); }
+.pr-mode button { min-height: 40px; padding: 0 16px; border: 0; border-radius: 9px; cursor: pointer; font: 700 14px/1 var(--m-body); color: var(--ar-mut); background: none; }
+.pr-mode button[aria-pressed="true"] { color: #0A0E14; background: var(--ar-cyan); }
+.pr-tag { position: absolute; top: 4px; left: calc(50% + 10px); min-width: 18px; padding: 3px 4px; border-radius: 6px; font: 800 11px/1.1 var(--m-body); font-style: normal; color: #0A0E14; display: none; }
+.pr-chip.in-a .pr-tag { display: block; background: var(--ca); } .pr-chip.in-a .pr-tag::before { content: "A"; }
+.pr-chip.in-b .pr-tag { display: block; background: var(--cb); } .pr-chip.in-b .pr-tag::before { content: "B"; }
+.pr-court { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr); gap: 20px 32px; align-items: center; padding: 20px 0; border: solid var(--ar-line); border-width: 1px 0; }
+.pr-team { min-width: 0; }
+.pr-team small { display: block; margin-bottom: 8px; font-size: 14px; font-weight: 700; color: var(--ca); }
+.pr-team.b small { color: var(--cb); }
 .pr-slots { display: grid; gap: 8px; }
-.pr-slot { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 10px; border-radius: 14px; cursor: pointer; text-align: left; color: var(--ar-fg); font: 700 15px var(--m-body);
-  background: rgba(255, 255, 255, .02); border: 1.5px dashed rgba(137, 147, 164, .35); transition: border-color .2s ease, background-color .2s ease; }
-.pr-slot { min-width: 0; }
-.pr-slot > span:not(.pr-slot-e) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pr-slot .pr-slot-e { color: var(--ar-mut); font-weight: 500; font-size: 13px; }
-.pr-slot.full { border-style: solid; border-color: color-mix(in srgb, var(--pc) 70%, transparent); background: color-mix(in srgb, var(--pc) 12%, transparent); }
-.pr-slot .vs-av { width: 34px; height: 34px; }
-.pr-slot small { margin-left: auto; color: var(--ar-mut); font-size: 12px; font-weight: 600; }
-.pr-res { display: grid; align-content: center; justify-items: center; gap: 10px; padding: 14px; border-radius: 18px; text-align: center;
-  background: radial-gradient(90% 90% at 50% 0%, rgba(255, 210, 63, .1), transparent 70%), rgba(5, 8, 13, .45); border: 1px solid rgba(255, 210, 63, .22); }
-.pr-hint { color: var(--ar-mut); font-size: 13px; }
-.pr-sc { font: 900 clamp(32px, 4vw, 48px)/1 var(--ar-h, var(--m-display)); font-variant-numeric: tabular-nums; }
-.pr-sc .a { color: var(--ar-lime); } .pr-sc .b { color: var(--ar-cyan); } .pr-sc i { font-style: normal; color: rgba(255, 255, 255, .25); margin: 0 6px; }
-.pr-verdict { font: 700 11.5px/1.2 var(--ar-h, var(--m-display)); letter-spacing: .16em; text-transform: uppercase; color: var(--ar-gold); }
-.pr-prob { width: 100%; display: grid; gap: 6px; }
-.pr-prob .vs-tug { height: 12px; border-radius: 8px; }
-.pr-prob div:nth-last-child(1 of :not(sr-fx)) { display: flex; justify-content: space-between; font: 700 13px/1 var(--ar-h, var(--m-display)); }
-.pr-prob .pa { color: var(--ar-lime); } .pr-prob .pb { color: var(--ar-cyan); }
-.pr-res small { color: var(--ar-mut); font-size: 12px; }
-.pr-actions { display: flex; flex-wrap: wrap; gap: 10px; }
-.pr-actions .ar-cta { margin: 0; }
-.pr-splits { display: grid; gap: 8px; }
+.pr-slot { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 56px; padding: 8px 12px; border-radius: 14px; cursor: pointer; text-align: left; color: var(--ar-mut); font: 600 15px/1.2 var(--m-body); background: none; border: 1.5px dashed var(--ar-line2); }
+.pr-slot.full { color: var(--ar-fg); border-style: solid; border-color: color-mix(in srgb, var(--pc) 60%, transparent); background: color-mix(in srgb, var(--pc) 12%, transparent); }
+.pr-slot .vs-av { width: 36px; height: 36px; }
+.pr-slot em { margin-left: auto; font-style: normal; font-size: 14px; color: var(--ar-mut); font-variant-numeric: tabular-nums; }
+.pr-res { display: grid; justify-items: center; gap: 12px; min-width: 0; text-align: center; }
+.pr-hint { color: var(--ar-mut); font-size: 15px; }
+.pr-verdict { font: 700 15px/1.3 var(--m-body); color: var(--ar-gold); }
+.pr-sc { font: 800 clamp(40px, 4.4vw, 58px)/1 var(--ar-h, var(--m-display)); font-variant-numeric: tabular-nums; }
+.pr-sc .a { color: var(--ca); } .pr-sc .b { color: var(--cb); } .pr-sc i { font-style: normal; color: rgba(255, 255, 255, .3); margin: 0 8px; }
+.pr-prob { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; font: 700 16px/1 var(--m-body); font-variant-numeric: tabular-nums; }
+.pr-prob .qa { color: var(--ca); } .pr-prob .qb { color: var(--cb); }
+.pr-say { margin: 0; font-size: 14px; line-height: 1.45; color: var(--ar-mut); }
+.pr-acts { display: flex; flex-wrap: wrap; gap: 10px; }
+.pr-b { min-height: 46px; padding: 0 20px; border-radius: 12px; cursor: pointer; font: 700 15px/1.1 var(--m-body); color: var(--ar-fg); background: rgba(255, 255, 255, .04); border: 1px solid var(--ar-line2); }
+.pr-b:hover { border-color: var(--ar-cyan); }
+.pr-b.go { color: #0A0E14; background: var(--ar-lime); border-color: var(--ar-lime); }
+.pr-splits { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .pr-splits:empty { display: none; }
-.pr-splits > small { font: 700 10.5px/1 var(--ar-h, var(--m-display)); letter-spacing: .18em; text-transform: uppercase; color: var(--ar-mut); }
-.pr-split { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 14px; cursor: pointer; text-align: left;
-  color: var(--ar-fg); font: 600 13.5px var(--m-body); background: rgba(255, 255, 255, .02); border: 1px solid var(--ar-line); transition: border-color .2s ease; }
-.pr-split:hover { border-color: rgba(255, 210, 63, .45); }
-.pr-split.cur { border-color: rgba(0, 217, 255, .55); background: rgba(0, 217, 255, .06); }
-.pr-split em { font-style: normal; color: var(--ar-mut); font-size: 12.5px; white-space: nowrap; }
-.pr-split .tag { padding: 3px 8px; border-radius: 999px; font: 800 10px/1 var(--ar-h, var(--m-display)); letter-spacing: .1em; text-transform: uppercase; color: #241A00; background: var(--ar-gold); white-space: nowrap; }
-.pr-split .tag.no { visibility: hidden; }
-.pr-note { margin: 0; color: var(--ar-mut); font-size: 12px; line-height: 1.55; }
+.pr-splits > h3 { grid-column: 1 / -1; }
+.pr-split { display: grid; align-content: start; gap: 6px; min-width: 0; padding: 14px; border-radius: 14px; cursor: pointer; text-align: left; color: var(--ar-mut); font: 500 14.5px/1.3 var(--m-body); background: rgba(255, 255, 255, .02); border: 1px solid var(--ar-line); }
+.pr-split:hover { border-color: var(--ar-line2); background: rgba(255, 255, 255, .05); }
+.pr-split.cur { border-color: var(--ar-cyan); }
+.pr-split > span { display: flex; justify-content: space-between; gap: 10px; font-variant-numeric: tabular-nums; }
+.pr-split > span.fav { color: var(--ar-fg); font-weight: 700; }
+.pr-split em { font-style: normal; font-size: 13px; font-weight: 700; min-height: 1.3em; color: var(--ar-gold); }
 
-@media (max-width: 860px) {
-  .vs-picks, .vs-boxes { grid-template-columns: minmax(0, 1fr); }
-  .vs-chips, .pr-pool { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
-  .vs-chips::-webkit-scrollbar, .pr-pool::-webkit-scrollbar { display: none; }
-  .vs-chip, .pr-chip { flex: none; }
-  .vs-stage { grid-template-columns: 1fr auto 1fr; gap: 8px; }
-  .vs-side, .vs-side.b { flex-direction: column; text-align: center; gap: 8px; }
-  .vs-frame { width: 92px; }
-  .vs-who b { font-size: 17px; }
-  .vs-who small { font-size: 11px; }
-  .vs-row { grid-template-columns: 58px minmax(0, 1fr) 58px; gap: 8px; }
-  .vs-row > b { font-size: 14px; }
-  .pr-court { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
-  .pr-team { padding: 10px; }
-  .pr-slot { gap: 7px; min-height: 46px; padding: 6px 8px; font-size: 13.5px; }
-  .pr-slot .vs-av { width: 28px; height: 28px; }
-  .pr-slot small { display: none; }
-  .pr-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  .pr-actions .ar-cta { width: auto; min-width: 0; padding: 12px 4px; font-size: 10px; letter-spacing: .04em; white-space: nowrap; }
-  .pr-res { grid-column: 1 / -1; grid-row: 2; }
-  .pr-split { grid-template-columns: minmax(0, 1fr) auto; }
-  .pr-split .tag { grid-column: 1 / -1; justify-self: start; }
-  .pr-split .tag.no { display: none; }
-  .vs-card, .pr-card { padding: 14px; }
+@media (max-width: 1000px) {
+  .vx-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "sa sb" "mid mid" "pa pb"; gap: 18px 24px; }
+  .vx-duo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .vx-last { grid-column: 1 / -1; }
+  .vx-cols { gap: 24px 28px; }
+  .vs-pick .vs-av { width: 34px; height: 34px; }
+  .pr-court { gap: 20px; }
 }
+@media (max-width: 760px) {
+  .vs-card, .pr-card { padding: 14px; border-radius: 18px; }
+  .vx-hero { gap: 14px 10px; grid-template-areas: "sa sb" "mid mid" "pa pa" "pb pb"; }
+  /* the name sits on the photo, so both players and the score fit on one phone screen */
+  .vs-side, .vs-side.b { position: relative; display: block; }
+  .vs-frame { width: 100%; aspect-ratio: 1 / 1.12; max-height: 300px; }
+  .vs-who { position: absolute; inset: auto 2px 2px; gap: 3px; padding: 34px 10px 10px; border-radius: 0 0 14px 14px; background: linear-gradient(180deg, transparent, rgba(5, 8, 13, .72) 34px, rgba(5, 8, 13, .92)); }
+  .vs-who b { font-size: clamp(16px, 5vw, 22px); }
+  .vs-who small, .vs-who span { font-size: 13px; }
+  .vs-who span { color: #C3CBD7; }
+  /* score on its own line, then the sentence with Swap beside it */
+  .vs-mid { grid-template-columns: minmax(0, 1fr) auto; gap: 10px 14px; justify-items: start; align-items: center; text-align: left; }
+  .vs-score, .vs-mid .vx-split { grid-column: 1 / -1; justify-self: center; }
+  .vs-pick.b small { text-align: left; }
+  .vs-pick .vs-av, .pr-pool .vs-av { width: 36px; height: 36px; }
+  .vx-cs { gap: 2px; }
+  .vx-c { padding: 6px 0; font-size: 12px; }
+  .vx-duo, .vx-cols, .vx-help dl { grid-template-columns: minmax(0, 1fr); }
+  .vx-duo, .vx { gap: 12px; }
+  .vx-fs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; padding-top: 10px; border-top: 1px solid var(--ar-line); }
+  .vx-f { display: flex; flex-direction: column-reverse; justify-content: flex-end; align-items: flex-start; gap: 3px; padding: 0; border: 0; font-size: 13px; line-height: 1.3; }
+  .vx-f b { font-size: 18px; }
+  .vx-m { grid-template-columns: 54px minmax(0, 1fr) auto; gap: 2px 10px; }
+  .vx-r { padding: 10px 0; }
+  .vs .vx-pred { margin-top: 34px; }
+  .pr-mode { width: 100%; } .pr-mode button { flex: 1; }
+  .pr-court { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 10px; padding: 16px 0; }
+  .pr-res { grid-column: 1 / -1; grid-row: 2; }
+  .pr-slot { gap: 8px; padding: 6px 8px; font-size: 14.5px; }
+  .pr-slot .vs-av { width: 32px; height: 32px; }
+  .pr-slot em { display: none; }
+  .pr-acts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pr-b { padding: 0 8px; } .pr-b.go { grid-column: 1 / -1; }
+  .pr-splits { grid-template-columns: minmax(0, 1fr); }
+  .pr-split em:empty { display: none; }
+}
+@media (max-width: 350px) {
+  /* seven names no longer fit on one line: two rows */
+  .vx-cs { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+  .vs-frame { aspect-ratio: 1 / 1.3; }
+  .vs-who span i { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .vs-ph, .vx-split i, .vx-bar i { transition: none; } }
 """
 
 VERSUS_JS = r"""
@@ -263,59 +317,77 @@ const av = (p) => `<img class="vs-av" src="${avSrc(p)}" alt="" style="--pc:${PLR
 
 /* ---------------- compare ---------------- */
 let A = D.order[0], B = D.order[1];
-// the five ranking measures first (with the points each adds to the overall score), then the other stats
-const ROWS = [
-  ['Overall score', (p) => p.ov, (v) => v.toFixed(1), 60, null, 'Official ranking score out of 100'],
-  ['Win rate · season', (p) => p.win, (v) => pct(v), .3, 'win_pct', 'Share of all matches won, every day (30%)'],
-  ['Elo · season', (p) => p.elo, (v) => String(v), 700, 'elo', 'Elo rating: up with wins, down with losses; bigger gains for beating stronger pairs (30%)'],
-  ['Adjusted strength · season', (p) => p.adj, (v) => sg(v), 6, 'adj', 'Points per match with partners and opponents taken out (20%)'],
-  ['Titles · season', (p) => p.titles, (v) => String(v), 12, 'titles', 'Finals won all season (10%)'],
-  ['Recent form · last 10', (p) => p.f10, (v) => sg(v), 6, 'form10', 'Last 10 matches: points a match better or worse than partner and opponents suggested (10%)'],
-  ['Points per match', (p) => p.dpm, (v) => sg(v), 6],
-  ['Last 20, per match', (p) => p.r20d, (v) => sg(v), 6],
-  ['Finals won', (p) => (p.fw + p.fl ? p.fw / (p.fw + p.fl) : 0), (v) => pct(v), .6],
-  ['Under pressure', (p) => p.clutch, (v) => sg(v, 1), 10],
+const W = D.weights;
+// [label, value, format, ranking measure (its points count towards the overall score), meaning]
+const RANK = [
+  ['Overall score', (p) => p.ov, (v) => v.toFixed(1), null, 'The official ranking score: the five measures below it added up, out of 100.'],
+  ['Win rate', (p) => p.win, pct, 'win_pct'], ['Elo', (p) => p.elo, String, 'elo'], ['Adjusted strength', (p) => p.adj, (v) => sg(v), 'adj'],
+  ['Titles', (p) => p.titles, String, 'titles'], ['Recent form', (p) => p.f10, (v) => sg(v), 'form10'],
 ];
+const OTHER = [
+  ['Points a match', (p) => p.dpm, (v) => sg(v), null, 'Average winning or losing margin over the whole season.'],
+  ['Last 20 matches', (p) => p.r20d, (v) => sg(v), null, 'The same average over the player’s last 20 matches.'],
+  ['Finals won', (p) => (p.fw + p.fl ? p.fw / (p.fw + p.fl) : 0), pct, null, 'Share of the finals they played that they won.'],
+  ['Under pressure', (p) => p.clutch, (v) => sg(v, 1), null, 'Wins above what was expected, in close games (3 points or fewer) and knockout games.'],
+];
+const everyone = Object.values(PLR);
+// bar length: where the player sits between the lowest and the highest value in the group
+const len = (f, v) => { const all = everyone.map(f), lo = Math.min(...all), hi = Math.max(...all); return hi > lo ? Math.max(3, (v - lo) / (hi - lo) * 100) : 100; };
+const row = ([lab, f, fmt, ock]) => {
+  const a = PLR[A], b = PLR[B], x = f(a), y = f(b);
+  const under = (p) => (ock ? `<small>${p.oc[ock].toFixed(1)} pts</small>` : lab === 'Finals won' ? `<small>${p.fw} of ${p.fw + p.fl}</small>` : '');
+  const sub = ock ? `<small>up to ${W[ock]} pts</small>` : lab === 'Overall score' ? '<small>out of 100</small>' : '';
+  const cell = (s, p, v, win) => `<span class="vx-v ${s}${win ? ' win' : ''}">${fmt(v)}${under(p)}</span>`;
+  return `<div class="vx-r">${cell('a', a, x, x > y)}<span class="vx-l">${lab}${sub}</span>${cell('b', b, y, y > x)}`
+    + `<div class="vx-bar" aria-hidden="true"><span><i class="a${x >= y ? ' win' : ''}" style="width:${len(f, x).toFixed(1)}%"></i></span><span><i class="b${y >= x ? ' win' : ''}" style="width:${len(f, y).toFixed(1)}%"></i></span></div></div>`;
+};
+const facts = (...fs) => `<div class="vx-fs">${fs.map(([lab, v]) => `<div class="vx-f"><span>${lab}</span><b>${v}</b></div>`).join('')}</div>`;
 function draw() {
-  const a = PLR[A], b = PLR[B];
+  const a = PLR[A], b = PLR[B], v = D.vs[`${A}|${B}`];
+  root.style.setProperty('--ca', a.col); root.style.setProperty('--cb', b.col);
   $$('.vs-chip').forEach((c) => {
-    const mine = c.dataset.side === 'a' ? A : B, other = c.dataset.side === 'a' ? B : A;
-    c.setAttribute('aria-pressed', String(c.dataset.p === mine)); c.disabled = c.dataset.p === other;
+    const [mine, other] = c.dataset.side === 'a' ? [A, B] : [B, A];
+    c.setAttribute('aria-pressed', String(c.dataset.p === mine)); c.classList.toggle('other', c.dataset.p === other);
   });
-  $$('.vs-side.a .vs-ph').forEach((i) => i.classList.toggle('on', i.dataset.p === A));
-  $$('.vs-side.b .vs-ph').forEach((i) => i.classList.toggle('on', i.dataset.p === B));
-  $('.vs-side.a').style.setProperty('--cur', a.col); $('.vs-side.b').style.setProperty('--cur', b.col);
-  K('a-name').textContent = A; K('b-name').textContent = B;
-  const mvTxt = (p) => (p.mv > 0 ? ` ▲${p.mv}` : p.mv < 0 ? ` ▼${-p.mv}` : '');
-  K('a-sub').textContent = `#${a.rank}${mvTxt(a)} · ${a.ov.toFixed(1)}/100 · ${a.rec} · ${a.titles} titles`; K('b-sub').textContent = `#${b.rank}${mvTxt(b)} · ${b.ov.toFixed(1)}/100 · ${b.rec} · ${b.titles} titles`;
-  const v = D.vs[`${A}|${B}`];
+  [['a', A, a], ['b', B, b]].forEach(([s, n, p]) => {
+    $$(`.vs-side.${s} .vs-ph`).forEach((i) => i.classList.toggle('on', i.dataset.p === n));
+    K(s + '-name').textContent = n; K(s + '-rank').textContent = `Rank ${p.rank}${p.mv > 0 ? ` ▲${p.mv}` : p.mv < 0 ? ` ▼${-p.mv}` : ''}`; K(s + '-rec').innerHTML = `${esc(p.rec)}<i> this season</i>`;
+  });
   K('a-w').textContent = v.W; K('b-w').textContent = v.L;
-  K('h2h-sub').textContent = v.P ? `${v.P} meetings on opposite sides` : 'Never on opposite sides';
-  // against each other
-  if (v.P) {
-    const exp = v.expW, d = v.W - exp;
-    const meets = v.last.slice().reverse().map((m) => `<span class="vs-m ${m[4] > m[5] ? 'w' : 'l'}" title="${esc(m[2])} ${m[4]}–${m[5]} ${esc(m[3])} · ${esc(m[1])}"><b>${m[4]}–${m[5]}</b>${esc(m[0])}</span>`).join('');
-    K('against').innerHTML = `<div class="vs-big"><b>${v.W}–${v.L}</b><span>${esc(A)}’s record against ${esc(B)} · ${pct(v.W / v.P)}</span></div>`
-      + `<p class="vs-line">${esc(A)} averages <b>${sg(v.dpm)}</b> points a match in these meetings. Team strength predicted <b>${exp.toFixed(1)}</b> wins for ${esc(A)}; `
-      + (Math.abs(d) < 1.5 ? 'the record is about what strength predicts.' : `that is <b>${sg(d, 1)}</b> ${d > 0 ? 'above' : 'below'} what strength predicts.`) + '</p>'
-      + `<div class="vs-meets" aria-label="Last meetings, newest first">${meets}</div>`;
-  } else K('against').innerHTML = '<p class="vs-line">These two have never played on opposite sides.</p>';
-  // as partners
-  if (v.tP) {
-    K('together').innerHTML = `<div class="vs-big"><b>${v.tW}–${v.tL}</b><span>together · ${v.tP} matches · ${pct(v.tW / v.tP)}</span></div>`
-      + `<p class="vs-line">As a pair they average <b>${sg(v.tdpm)}</b> points a match, <b>${sg(v.tvs)}</b> against what their separate levels predict`
-      + (Math.abs(v.tvs) < 1 ? ' — no special chemistry either way.' : (v.tvs > 0 ? ' — they do better together than expected.' : ' — they do worse together than expected.')) + '</p>';
-  } else K('together').innerHTML = '<p class="vs-line">The draw has never put these two on the same side.</p>';
-  // stat bars
-  K('bars').innerHTML = ROWS.map(([lab, f, fmt, sc, ock, help], i) => {
-    const x = f(a), y = f(b); const share = Math.max(6, Math.min(94, 50 + (x - y) / sc * 50));
-    const pts = (p) => (ock ? `<small class="vs-pts">+${p.oc[ock].toFixed(1)} pts</small>` : '');
-    return `${i === 6 ? '<p class="vs-sep">Other season stats (not in the ranking)</p>' : ''}<div class="vs-row${i === 0 ? ' vs-row-ov' : ''}"${help ? ` title="${esc(help)}"` : ''}><b class="${x > y ? 'win' : ''}">${fmt(x)}${pts(a)}</b><div class="vs-rm"><small>${lab}</small><div class="vs-tug"><i class="a" style="width:${share}%"></i><i class="b" style="width:${100 - share}%"></i></div></div><b class="${y > x ? 'win' : ''}">${fmt(y)}${pts(b)}</b></div>`;
-  }).join('');
+  K('share').style.visibility = v.P ? '' : 'hidden';
+  $('.a', K('share')).style.flexGrow = v.W; $('.b', K('share')).style.flexGrow = v.L;
+  K('h2h-sub').textContent = !v.P ? 'Never on opposite sides' : v.W === v.L ? `Level after ${v.P} meetings` : `${v.W > v.L ? A : B} won ${pct(Math.max(v.W, v.L) / v.P)} of ${v.P} meetings`;
+
+  const d = v.W - v.expW, nA = esc(A);
+  K('against').innerHTML = v.P
+    ? `<p class="vx-say">${Math.abs(d) < 1.5 ? `${nA}’s record is about what team strength predicts.` : `${nA} has won ${Math.abs(d).toFixed(1)} ${d > 0 ? 'more' : 'fewer'} matches than team strength predicts.`}</p>`
+      + facts([`${nA}’s expected wins`, v.expW.toFixed(1)], [`${nA}’s points a match`, sg(v.dpm)])
+    : '<p class="vx-say">These two have never played on opposite sides.</p>';
+  K('together').innerHTML = v.tP
+    ? `<p class="vx-say">${Math.abs(v.tvs) < 1 ? 'They do about as well together as expected.' : v.tvs > 0 ? 'They do better together than expected.' : 'They do worse together than expected.'}</p>`
+      + facts(['Record together', `${v.tW}–${v.tL}`], ['Points a match', sg(v.tdpm)], ['Against expected', sg(v.tvs)])
+    : '<p class="vx-say">These two have never been on the same side.</p>';
+  // [day, stage, A's pair, B's pair, A's points, B's points]: the winning pair is named first
+  K('meets').innerHTML = v.last.slice(-5).reverse().map((m) => {
+    const w = m[4] > m[5]; const [win, lose, hi, lo] = w ? [m[2], m[3], m[4], m[5]] : [m[3], m[2], m[5], m[4]];
+    return `<div class="vx-m ${w ? 'w' : 'l'}"><span>${esc(m[0])}</span><p><b>${esc(win)}</b>beat ${esc(lose)}${m[1] === 'Final' ? ' in the final' : ''}</p><b>${hi}–${lo}</b></div>`;
+  }).join('') || '<p class="vx-say">No meetings yet.</p>';
+
+  K('rank-rows').innerHTML = RANK.map(row).join(''); K('other-rows').innerHTML = OTHER.map(row).join('');
+  const five = RANK.slice(1), la = five.filter((r) => r[1](a) > r[1](b)).length, lb = five.filter((r) => r[1](b) > r[1](a)).length;
+  const [ln, lc, on, oc] = la >= lb ? [A, la, B, lb] : [B, lb, A, la];
+  K('leads').textContent = la === lb ? `Each leads ${la} of the five ranking measures.` : `${ln} leads ${lc === 5 ? 'all five' : `${lc} of the five`} ranking measures${oc ? `, ${on} leads ${oc}` : ''}.`;
 }
+K('help').innerHTML = [...RANK, ...OTHER].map(([lab, , , ock, help]) => `<div><dt>${lab}</dt><dd>${esc(ock ? D.help[ock] : help)}</dd></div>`).join('')
+  + '<div><dt>Bars</dt><dd>A longer bar is better. A full bar is the best in the group; the shortest is the lowest.</dd></div>';
 root.addEventListener('click', (e) => {
   const c = e.target.closest('.vs-chip');
-  if (c && !c.disabled) { if (c.dataset.side === 'a') A = c.dataset.p; else B = c.dataset.p; draw(); return; }
+  if (c) {
+    const p = c.dataset.p, s = c.dataset.side;
+    if (p === (s === 'a' ? B : A)) [A, B] = [B, A];   // the other side's player: the two change places
+    else if (s === 'a') A = p; else B = p;
+    draw(); return;
+  }
   if (e.target.closest('.vs-swap')) { [A, B] = [B, A]; draw(); }
 });
 
@@ -327,10 +399,9 @@ const erf = (x) => { const t = 1 / (1 + .3275911 * Math.abs(x)); const y = 1 - (
 const phi = (z) => .5 * (1 + erf(z / Math.SQRT2));
 const val = (p) => PLR[p][mode];
 const margin = (ta, tb) => val(ta[0]) + val(ta[1]) - val(tb[0]) - val(tb[1]);
-const score = (m) => { const l = Math.max(0, Math.round(21 - Math.abs(m))); return Math.abs(m) < .5 ? [21, 20] : (m > 0 ? [21, Math.min(l, 19)] : [Math.min(l, 19), 21]); };
+const score = (m) => { const l = Math.min(19, Math.max(0, Math.round(21 - Math.abs(m)))); return m >= 0 ? [21, l] : [l, 21]; };   // a game is won by two or more, so 21–19 is the closest
 const verdict = (pa) => { const x = Math.max(pa, 1 - pa); return x < .58 ? 'Coin flip' : x < .7 ? 'Slight favourite' : x < .85 ? 'Clear favourite' : 'Heavy favourite'; };
 function teams() { return [[S.a0, S.a1], [S.b0, S.b1]]; }
-function full() { return Object.values(S).every(Boolean); }
 function splits(four) {
   const [p, q, r, s] = four;
   return [[[p, q], [r, s]], [[p, r], [q, s]], [[p, s], [q, r]]].map(([x, y]) => ({ x, y, m: margin(x, y) }));
@@ -339,28 +410,31 @@ function drawPr() {
   const used = Object.entries(S).filter(([, p]) => p);
   $$('.pr-chip').forEach((c) => {
     const at = used.find(([, p]) => p === c.dataset.p);
-    c.classList.toggle('in', !!at); c.classList.toggle('in-a', !!at && at[0][0] === 'a'); c.classList.toggle('in-b', !!at && at[0][0] === 'b');
+    c.setAttribute('aria-pressed', String(!!at)); c.classList.toggle('in-a', !!at && at[0][0] === 'a'); c.classList.toggle('in-b', !!at && at[0][0] === 'b');
   });
   $$('.pr-slot').forEach((s) => {
     const p = S[s.dataset.slot];
     s.classList.toggle('full', !!p);
-    if (p) { s.style.setProperty('--pc', PLR[p].col); s.innerHTML = `${av(p)}<span>${esc(p)}</span><small>${sg(val(p))}</small>`; }
-    else { s.style.removeProperty('--pc'); s.innerHTML = '<span class="pr-slot-e">Player</span>'; }
+    if (p) { s.style.setProperty('--pc', PLR[p].col); s.innerHTML = `${av(p)}<span>${esc(p)}</span><em>${sg(val(p))}</em>`; s.setAttribute('aria-label', `Remove ${p}`); }
+    else { s.style.removeProperty('--pc'); s.innerHTML = '<span>Empty</span>'; s.setAttribute('aria-label', 'Empty place: choose a player above'); }
   });
   const res = K('res'), sp = K('splits');
-  if (!full()) { res.innerHTML = `<span class="pr-hint">Pick ${4 - used.length} more player${4 - used.length === 1 ? '' : 's'}</span>`; sp.innerHTML = ''; return; }
+  const left = 4 - used.length;
+  K('pr-tip').textContent = left ? `Tap ${left}${left < 4 ? ' more' : ''} player${left === 1 ? '' : 's'}.` : 'Tap a chosen player to take them out.';
+  if (left) { res.innerHTML = '<span class="pr-hint">The prediction shows once both teams are full.</span>'; sp.innerHTML = ''; return; }
   const [ta, tb] = teams(); const m = margin(ta, tb); const pa = phi(m / D.sigma); const [sa, sb] = score(m);
+  const pA = Math.round(pa * 100);
   res.innerHTML = `<span class="pr-verdict">${verdict(pa)}</span><div class="pr-sc"><span class="a">${sa}</span><i>–</i><span class="b">${sb}</span></div>`
-    + `<div class="pr-prob"><div class="vs-tug"><i class="a" style="width:${(pa * 100).toFixed(1)}%"></i><i class="b" style="width:${((1 - pa) * 100).toFixed(1)}%"></i></div>`
-    + `<div><span class="pa">A ${pct(pa)}</span><span class="pb">${pct(1 - pa)} B</span></div></div>`
-    + `<small>Expected margin ${sg(m, 1)} for Team A</small>`;
+    + `<div class="pr-prob"><span class="qa">${pA}%</span><div class="vx-split" aria-hidden="true"><i class="a" style="flex-grow:${pA}"></i><i class="b" style="flex-grow:${100 - pA}"></i></div><span class="qb">${100 - pA}%</span></div>`
+    + `<p class="pr-say">${Math.abs(m) < .05 ? 'The two teams are level.' : `${esc((m > 0 ? ta : tb).join(' + '))} expected to win by ${Math.abs(m).toFixed(1)} points`}</p>`;
   const all = splits([S.a0, S.a1, S.b0, S.b1]); const best = Math.min(...all.map((o) => Math.abs(o.m))) + .05;   // ties within 0.05 a game count as equally balanced
   const key = (t) => t.slice().sort().join('+');
   const cur = key(ta);
-  sp.innerHTML = '<small>All three ways to split these four</small>' + all.map((o) => {
-    const isCur = key(o.x) === cur || key(o.y) === cur; const p1 = phi(o.m / D.sigma);
-    return `<button type="button" class="pr-split${isCur ? ' cur' : ''}" data-x="${esc(o.x.join('|'))}" data-y="${esc(o.y.join('|'))}"><span>${esc(o.x.join(' + '))} <em>vs</em> ${esc(o.y.join(' + '))}</span>`
-      + `<em>${sg(o.m, 1)} · ${pct(Math.max(p1, 1 - p1))} for ${o.m >= 0 ? 'the first pair' : 'the second pair'}</em><span class="tag${Math.abs(o.m) <= best ? '' : ' no'}">Most balanced</span></button>`;
+  sp.innerHTML = '<h3>All three ways to split these four</h3>' + all.map((o) => {
+    const isCur = key(o.x) === cur || key(o.y) === cur; const p1 = Math.round(phi(o.m / D.sigma) * 100);
+    const line = (t, p) => `<span${p > 50 ? ' class="fav"' : ''}><span>${esc(t.join(' + '))}</span><span>${p}%</span></span>`;
+    return `<button type="button" class="pr-split${isCur ? ' cur' : ''}" aria-pressed="${isCur}" data-x="${esc(o.x.join('|'))}" data-y="${esc(o.y.join('|'))}">${line(o.x, p1)}${line(o.y, 100 - p1)}`
+      + `<em>${[Math.abs(o.m) <= best ? 'Most balanced' : '', isCur ? 'Shown above' : ''].filter(Boolean).join(' · ')}</em></button>`;
   }).join('');
 }
 root.addEventListener('click', (e) => {

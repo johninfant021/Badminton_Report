@@ -38,11 +38,8 @@ html body .ar-ovr small,
 html body .wp-fab small,
 html body .ar-form10 i,
 html body .bx-callout span,
-html body .pr-actions button,
 html body .ar-topcard-tx span,
-html body .bx-pn-b span,
-html body .vs-pick small,
-html body .pr-team small { font-size: 11px !important; }
+html body .bx-pn-b span { font-size: 11px !important; }
 /* ordinary small text: at least 12px */
 html body .sk-tot small,
 html body .sk-n small,
@@ -51,15 +48,13 @@ html body .ar-bdg,
 html body .bx-pk-stat b,
 html body .ar-aw-why,
 html body .es-key,
-html body .es-tile small,
-html body .vs-meets { font-size: 12px !important; }
+html body .es-tile small { font-size: 12px !important; }
 
 /* touch screens: comfortable tap targets */
 @media (pointer: coarse), (max-width: 760px) {
   .bx-sort { min-height: 40px; }
   .ar-seg-ctl button, .fold-b, .jb-in button { min-height: 40px; }
   .rc-pl button { min-height: 36px; }
-  .pr-mode button, .vs-swap { min-height: 40px; }
   .bx-jump { display: inline-flex; align-items: center; min-height: 36px; }
   .sk-more > summary { min-height: 40px; display: flex; align-items: center; }
   .ar-burger { width: 44px !important; height: 44px !important; }
@@ -74,7 +69,14 @@ html body .vs-meets { font-size: 12px !important; }
 @media (max-width: 380px) {
   .ar-logo { letter-spacing: .08em; gap: 8px; }
 }
+@media (max-width: 420px) {
+  .ar-nav-in:has(> .ar-mdlink.is-live) .ar-logo { font-size: clamp(9.5px, 3vw, 12.5px) !important; letter-spacing: .02em !important; gap: 8px; }
+}
+.ar-logo-ic { flex: none; }
+@media (max-width: 350px) {
+  .ar-nav-in:has(> .ar-mdlink.is-live) .ar-logo span { display: none; }   /* no room beside Live now: the mark alone */
+}
 @media (max-width: 340px) {
-  .ar-logo { font-size: 12.5px; letter-spacing: .05em; }
+  .ar-logo { font-size: 11px; letter-spacing: .03em; }
 }
 """

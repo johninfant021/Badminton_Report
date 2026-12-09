@@ -738,7 +738,7 @@ main { max-width: 980px; margin: 0 auto; padding: 18px 16px 0; display: grid; ga
 /* champions */
 .rv-champ .rv-kick { color: #FFE27A; }
 .rv-champ .rv-t { background-image: linear-gradient(90deg, #FFF5CC, #FFE27A 40%, #FF9F1C); }
-.rv-rays { position: absolute; left: 50%; top: 34%; width: 900px; height: 900px; margin: -450px 0 0 -450px; border-radius: 50%; pointer-events: none;
+.rv-rays { position: fixed; left: 50%; top: 34%; width: 900px; height: 900px; margin: -450px 0 0 -450px; border-radius: 50%; pointer-events: none;
   background: repeating-conic-gradient(rgba(255, 226, 122, .13) 0 8deg, transparent 8deg 22deg); animation: rv-rays 24s linear infinite, rv-in 1s ease-out both;
   -webkit-mask: radial-gradient(closest-side, #000 25%, transparent); mask: radial-gradient(closest-side, #000 25%, transparent); }
 .rv-crown { display: block; width: 46px; height: 46px; margin: 0 auto 6px; color: #FFE27A; animation: rv-pop .6s cubic-bezier(.2, .9, .25, 1.5) .3s both; }
@@ -767,11 +767,36 @@ main { max-width: 980px; margin: 0 auto; padding: 18px 16px 0; display: grid; ga
 @keyframes rv-slide { from { opacity: 0; transform: translateY(40px); } }
 @keyframes rv-rays { to { transform: rotate(360deg); } }
 @keyframes rv-fall { from { transform: translate3d(0, 0, 0) rotate(0); } to { transform: translate3d(var(--x, 0), 110vh, 0) rotate(var(--r, 540deg)); } }
+/* the reveal never pans sideways: rays are fixed (no overflow), the content clips its own width */
+.rv { overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: none; }
+.rv::-webkit-scrollbar { display: none; }
+.rv-in { overflow-x: clip; }
 @media (max-width: 560px) {
-  .rv { padding: 14px 10px; }
+  .rv { padding: 14px 12px; }
   .rv-m { gap: 8px; }
   .rv-team .rv-cards { gap: 4px; }
-  .rv-mvp { grid-template-columns: 104px minmax(0, 1fr); }
+  .rv-in { padding: 4px 0 12px; }
+  .rv-kick { font-size: 10.5px; letter-spacing: .24em; }
+  .rv-t { margin: 8px 0 14px; font-size: clamp(26px, 9vw, 40px); overflow-wrap: anywhere; }
+  .rv-crown { width: 36px; height: 36px; margin-bottom: 4px; }
+  .rv-pair { gap: 10px; }
+  .rv-pair .pk { width: min(170px, 41vw); }
+  .rv-score { margin-top: 12px; }
+  .rv-score small { margin-top: 6px; font-size: 13px; }
+  .rv-mvp { grid-template-columns: 76px minmax(0, 1fr); gap: 12px; margin-top: 16px; padding: 10px; border-radius: 16px; }
+  .rv-mvp em { font-size: 10.5px; letter-spacing: .2em; }
+  .rv-mvp > div > b { margin: 6px 0 3px; font-size: 20px; }
+  .rv-mvp > div > span { font-size: 12.5px; line-height: 1.35; }
+  .rv-mvp .pk-badge { display: none; }
+  .rv-btns { flex-wrap: nowrap; gap: 8px; margin-top: 14px; }
+  .rv-btns .md-btn { flex: 1 1 0; min-width: 0; padding-left: 10px; padding-right: 10px; white-space: nowrap; }
+}
+/* short phone screens (browser bars showing): smaller cards so the buttons stay on screen */
+@media (max-width: 560px) and (max-height: 760px) {
+  .rv-crown { width: 30px; height: 30px; }
+  .rv-t { margin: 6px 0 10px; }
+  .rv-pair .pk { width: min(150px, 38vw, 22svh); }
+  .rv-mvp { grid-template-columns: 60px minmax(0, 1fr); margin-top: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .pk-ring, .pk-sheen, .rv-rays, .rv-conf { animation: none !important; }

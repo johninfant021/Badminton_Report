@@ -414,6 +414,10 @@ html.hud-modal-open .wp-fab { opacity: 0; pointer-events: none; }
   .vc-edge, .vc-plate, .vc-thick { border-radius: 16px; } .vc-plate { border-radius: 14px; } .vc-name { border-radius: 0 0 14px 14px; padding: 30px 10px 13px; gap: 6px; }
   .vc-name b { font-size: 13px; letter-spacing: .08em; } .vc-stats { gap: 12px; } .vc-stats em { font-size: 13px; } .vc-stats > span { font-size: 8.5px; letter-spacing: .1em; }
   .vc-badge { right: 9px; top: 9px; font-size: 9px; padding: 5px 8px 4px; } .vc-crown { top: 10px; }
+  /* week/day and "Final result" on two short lines, clear of the close button */
+  .wp-k { flex-direction: column; align-items: center; gap: 7px; margin: 2px 46px 12px; }
+  .wp-k span + span::before { display: none; }
+  .wp-k span { letter-spacing: .2em; }
 }
 @media (prefers-reduced-motion: reduce) { .wp *, .wp *::before, .wp *::after { animation: none !important; transition: none !important; } }
 """

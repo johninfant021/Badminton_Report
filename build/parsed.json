@@ -3899,6 +3899,90 @@
    "b1": "John",
    "b2": "Pratap",
    "proj": null
+  },
+  {
+   "day": "W12 Day 2",
+   "row": 5,
+   "label": "Round 1",
+   "a1": "Pratap",
+   "a2": "Anto",
+   "sa": 16,
+   "sb": 21,
+   "b1": "Pawan",
+   "b2": "John",
+   "proj": 2.61
+  },
+  {
+   "day": "W12 Day 2",
+   "row": 6,
+   "label": "Round 2",
+   "a1": "Anto",
+   "a2": "Pawan",
+   "sa": 21,
+   "sb": 11,
+   "b1": "Pratap",
+   "b2": "John",
+   "proj": 6.09
+  },
+  {
+   "day": "W12 Day 2",
+   "row": 7,
+   "label": "Round 3",
+   "a1": "John",
+   "a2": "Anto",
+   "sa": 14,
+   "sb": 21,
+   "b1": "Pawan",
+   "b2": "Pratap",
+   "proj": 5.77
+  },
+  {
+   "day": "W12 Day 2",
+   "row": 8,
+   "label": "Round 4",
+   "a1": "Pawan",
+   "a2": "John",
+   "sa": 11,
+   "sb": 21,
+   "b1": "Anto",
+   "b2": "Pratap",
+   "proj": 2.61
+  },
+  {
+   "day": "W12 Day 2",
+   "row": 9,
+   "label": "Round 5",
+   "a1": "Pratap",
+   "a2": "John",
+   "sa": 19,
+   "sb": 21,
+   "b1": "Anto",
+   "b2": "Pawan",
+   "proj": 6.09
+  },
+  {
+   "day": "W12 Day 2",
+   "row": 10,
+   "label": "Round 6",
+   "a1": "Pawan",
+   "a2": "Pratap",
+   "sa": 13,
+   "sb": 21,
+   "b1": "Anto",
+   "b2": "John",
+   "proj": 5.77
+  },
+  {
+   "day": "W12 Day 2",
+   "row": 53,
+   "label": "Final",
+   "a1": "Anto",
+   "a2": "John",
+   "sa": 21,
+   "sb": 14,
+   "b1": "Pawan",
+   "b2": "Pratap",
+   "proj": null
   }
  ],
  "notes": {
@@ -4150,6 +4234,13 @@
    "r2: Fixture as played. Five rounds, four matches each, everyone in from round 1. A perfect five-player rotation: all ten partnerships appear exactly once, so every player partners every other once and opposes each of them twice \u2014 the draw is identically fair to all five, with a draw spread of exactly zero. Seed 1 goes straight to the final and umpires the eliminator; seeds 2-5 play one eliminator, its points are added to their qualifier totals, the four are re-ranked, and the top three join \u2014 the first two pair up and the third partners seed 1.",
    "r29: Five-player format. Seed 1 goes straight to the final and umpires the eliminator. Seeds 2-5 play one eliminator; its points are added to their qualifier totals, the four are re-ranked below, and the top three join the final \u2014 the first two pair up and the third partners seed 1. The fourth umpires.",
    "r52: Seven matches: five qualifier rounds, one eliminator, one final. Champions Anto + Pawan, 23-21 over John + Pratap \u2014 Anto\u2019s 25th title and Pawan\u2019s 11th, and the closest final since week 10. The qualifier was a perfect five-player rotation, all ten partnerships appearing once, so the draw was identically fair to all five. The day turned on the recount: Pratap and Pawan finished level at +4 and were split only by points scored, 92 to 85. That put Pratap second, pairing him with John, and dropped Pawan to third, pairing him with top seed Anto \u2014 and Pawan won the title from the lower slot. Bhanu lost all five of his matches, including a 21-3 in round 5 that equals the second-heaviest defeat of the season."
+  ],
+  "W12 Day 2": [
+   "r1: Week 12, Day 2 \u2014 four players, no Jothi Sai, Dinesh or Bhanu, six matches each  \u00b7  played",
+   "r2: Fixture as played. Four players, so nobody ever rests and only three fixtures exist. All three were played exactly twice \u2014 a complete four-player round robin. Every player partners every other exactly twice and opposes every other exactly four times, so the draw is identical for all four and nothing in the table can be put down to who you were given. No eliminator: the qualifier alone seeds the final, seeds 1 and 4 against seeds 2 and 3.",
+   "r32: No eliminator today. With four players the qualifier table alone decides the final, seeds 1 and 4 against seeds 2 and 3.",
+   "r46: Seeds 1 to 4 \u2014 all four players \u2014 straight from the qualifier table. Nobody is eliminated and nobody umpires.",
+   "r56: Seven matches: six qualifier rounds and one final, no eliminator. Champions Anto + John, 21-14 over Pawan + Pratap \u2014 Anto\u2019s 26th title and John\u2019s 15th. The first four-player day of the season. With four players only three fixtures exist, and all three were played exactly twice, so every player partnered every other twice and faced every other four times: a draw that is mathematically identical for all four, and the only format so far where the table owes nothing to the fixture list. Anto and Pawan both finished on four wins from six, split by difference, +18 to +6. John came last in the qualifier on -16 and won the title from seed 4."
   ]
  },
  "ratings": {
@@ -4456,6 +4547,12 @@
    "Pawan": 3,
    "Pratap": 2,
    "Bhanu": 1
+  },
+  "W12 Day 2": {
+   "Anto": 5,
+   "Pawan": 3,
+   "John": 3,
+   "Pratap": 2
   }
  },
  "days": [
@@ -4497,7 +4594,8 @@
   "W11 Day 3",
   "W11 Day 4",
   "W11 Day 5",
-  "W12 Day 1"
+  "W12 Day 1",
+  "W12 Day 2"
  ],
  "extra_days": []
 }

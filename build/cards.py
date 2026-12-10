@@ -136,7 +136,7 @@ def cards_html(T, P, slug, col):
         f'<span class="tr-who">' + ''.join(f'<img data-ph-avatar="{escape(p)}" alt="{escape(p)}" title="{escape(p)} · {E[p]["elo"]:,}" style="--pc:{col(p)}">' for p in order if tier_i(E[p]['elo']) == i)
         + '</span></li>' for i, t in reversed(list(enumerate(TIERS))))
     return (f'<section class="ar-block pks" id="cards"><div class="ar-head"><p class="ar-eyebrow">Rank tiers · through {escape(last)}</p><h2 class="ar-h">Player cards</h2></div>'
-            f'<p class="ar-story">Tap a card to turn it over. The tier comes from the Elo rating: win to climb, lose and you can drop.</p>'
+            f'<p class="ar-story">Tap a card to turn it over, tap again to turn it back. The tier comes from the Elo rating: win to climb, lose and you can drop.</p>'
             f'<div class="pk-row">{"".join(cards)}</div>'
             f'<ol class="tr-lad" aria-label="Rank tiers">{ladder}</ol>'
             f'<p class="ar-note">Everyone started the season on 1,500 Elo, in Gold. In each skill the best player in the group gets {TOP} and the lowest {LOW}; the back of the card has the real figures. '
@@ -156,7 +156,7 @@ CARDS_CSS = r"""
   -webkit-backface-visibility: hidden; backface-visibility: hidden; border: 2px solid transparent;
   background: linear-gradient(170deg, color-mix(in srgb, var(--tc2) 46%, #0B0F17), #0B0F17 62%) padding-box, linear-gradient(150deg, var(--tc), var(--tc2) 45%, #18202F 60%, var(--tc)) border-box;
   box-shadow: 0 26px 44px -30px var(--tc), 0 18px 34px -24px #000; }
-.pk-front { display: block; cursor: pointer; }
+.pk-front { display: block; cursor: pointer; } .pk-back { cursor: pointer; }
 .pk-f:focus-visible, .pk-bt button:focus-visible { outline: 3px solid var(--ar-cyan); outline-offset: 3px; }
 .pk-back { display: flex; flex-direction: column; gap: 9px; padding: 16px 15px 14px; transform: rotateY(180deg); }
 .pk-ph { position: absolute; inset: 0 0 auto 0; height: 66%; background: radial-gradient(70% 60% at 62% 40%, color-mix(in srgb, var(--tc) 42%, transparent), transparent 75%);
@@ -225,10 +225,10 @@ CARDS_CSS = r"""
 
 CARDS_JS = r"""
 (() => {
-  // turn a card over; the face that is turned away cannot be tabbed to or read out
+  // a click anywhere on a card turns it over, the next click turns it back; the face that is turned away cannot be tabbed to or read out
   document.addEventListener('click', (ev) => {
-    const b = ev.target.closest('[data-pk-flip]'); if (!b) return;
-    const c = b.closest('.pk'); const on = c.classList.toggle('on');
+    const c = ev.target.closest('.pk'); if (!c || ev.target.closest('[data-goto-player]')) return;   // Full report opens the report
+    const on = c.classList.toggle('on');
     const [front, back] = [c.querySelector('.pk-front'), c.querySelector('.pk-back')];
     front.inert = on; back.inert = !on;
     (on ? back.querySelector('button') : front).focus({ preventScroll: true });

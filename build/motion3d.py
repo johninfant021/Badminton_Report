@@ -42,8 +42,6 @@ M3_CSS = r"""
   animation: m3-deal .95s cubic-bezier(.2, .8, .25, 1) var(--d, 0ms) backwards; transform-origin: 50% 100%; }
 .ar-js .ar-reveal.is-in.sr-r, .ar-js .bx-card.is-in.sr-r { --sr-x: 1; }
 """ + _DEAL + r"""
-/* section titles flip up when a page opens */
-.bx.ar-swap > .bx-sec:not([hidden]) > h2 { animation: m3-title .8s cubic-bezier(.2, .85, .3, 1.15) both; transform-origin: 0 100%; }
 @keyframes m3-title { from { opacity: 0; transform: perspective(700px) rotateX(-85deg) translateY(-6px); } }
 /* a page opening: the whole page comes forward out of the screen (phones get the lighter version: cards still deal in) */
 .bx.ar-swap > .bx-sec:not([hidden]) { animation: m3-swap .6s cubic-bezier(.16, .84, .3, 1) both; transform-origin: 50% 0; }
@@ -68,8 +66,14 @@ M3_CSS = r"""
 }
 @keyframes m3-away { from { scale: 1; rotate: x 0deg; translate: 0 0; } to { scale: .9; rotate: x 16deg; translate: 0 -18px; } }
 @media (prefers-reduced-motion: reduce) {
-  .ar-js .ar-reveal.is-in, .ar-js .bx-card.is-in, .ar-js .bx-findings li.is-in, .bx.ar-swap > .bx-sec:not([hidden]), .bx.ar-swap > .bx-sec:not([hidden]) > h2 { animation: none !important; }
+  .ar-js .ar-reveal.is-in, .ar-js .bx-card.is-in, .ar-js .bx-findings li.is-in, .bx.ar-swap > .bx-sec:not([hidden]) { animation: none !important; }
 }
+/* section titles flip up and intro lines slide up as they scroll into view (arena.py marks them .rv-t) */
+@media (prefers-reduced-motion: no-preference) {
+  .ar-js .ar-reveal.rv-t.is-in { animation: m3-line .6s cubic-bezier(.2, .8, .25, 1) var(--d, 0ms) backwards; }
+  .ar-js .ar-reveal.ar-head.rv-t.is-in, .ar-js .bx-sec > h2.ar-reveal.rv-t.is-in { animation: m3-title .8s cubic-bezier(.2, .85, .3, 1.15) backwards; transform-origin: 0 100%; }
+}
+@keyframes m3-line { from { opacity: 0; transform: translateY(26px); } }
 """ + M3_PAGE_CSS
 
 M3_JS = r"""

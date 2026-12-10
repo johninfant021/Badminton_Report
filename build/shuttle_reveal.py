@@ -138,7 +138,7 @@ const flush = () => {
 };
 const add = (el) => {
   // one overlay per block: charts and blocks inside a card that is itself revealed are left to the card
-  if (!(el instanceof Element) || el.matches('li, tr, .ar-hero-stats, .bx-chart') || el.parentElement?.closest('.bx-card, .a7, .ar-card')) return;
+  if (!(el instanceof Element) || el.matches('li, tr, .rv-t, .ar-hero-stats, .bx-chart') || el.parentElement?.closest('.bx-card, .a7, .ar-card')) return;
   queue.push(el);
   if (!flushT) flushT = setTimeout(flush, 0);
 };

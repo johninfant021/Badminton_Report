@@ -587,6 +587,10 @@ function observeAll() {
   // every page gets the home page's entrance: section intros, Head to head, Awards and History blocks too
   $$('.bx-sec > p.bx-prose, .bx-pick, .vs-card, .pr-card, .aw-hero, .aw-card, .aw-ep, .aw-sum, .aw-every > .aw-sum-h, .aw-every-p, .a7, .a7-roll')
     .forEach((el) => el.classList.add('ar-reveal'));
+  // blocks, then titles and intro lines (.rv-t: a lighter entrance). Anything inside a block that already comes in is left to that block
+  const join = (sel, cls) => $$(sel).forEach((el) => { if (!el.classList.contains('ar-reveal') && !el.parentElement.closest('.ar-reveal, .bx-card')) el.classList.add(...cls); });
+  join('.ac-row, .ac-t, .tr-lad > li, .ar-adjt, .ar-gl, .mj, .hx-w, .hw, .bx-pr-head, .bx-pr-verdict, .bx-pn, .bx-callout, .bx-plain', ['ar-reveal']);
+  join('.bx-sec > h2, .ar-head, .ar-story, .ar-note, .rc-head, .aw-lede, .vx-lede, .ac-key, .ac-wh, .hx-fs, .hx-bar, .mj-wrap > .aw-sum-h', ['ar-reveal', 'rv-t']);
   const els = $$('.ar-reveal, .bx-card, .bx-chart, .bx-findings li, .ar-hero-stats, .bx-kpi');
   let k = 0;
   els.forEach((el) => {

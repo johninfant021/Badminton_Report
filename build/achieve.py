@@ -121,8 +121,8 @@ def _lv(a):
     return f'l{a["level"]}'
 
 
-def _medal(a, new=False, title=''):
-    return f'<span class="ac-m {_lv(a)}{" new" if new else ""}"{title}>{ic(a["icon"])}</span>'
+def _medal(a, new=False, title='', i=0):
+    return f'<span class="ac-m {_lv(a)}{" new" if new else ""}" style="--i:{i}"{title}>{ic(a["icon"])}</span>'
 
 
 def achieve_html(T, P, slug, col):
@@ -132,7 +132,7 @@ def achieve_html(T, P, slug, col):
     gold = {p: sum(a['level'] == 3 for a in A[p]) for p in P}
     rows = []
     for p in sorted(P, key=lambda p: (-n[p], -gold[p], P.index(p))):
-        med = ''.join(_medal(a, last in a['days'], f' title="{escape(a["name"])}: {LEVELS[a["level"] - 1][0] if a["level"] else "locked"} · {a["what"]}: {a["cur"]:,}"') for a in A[p])
+        med = ''.join(_medal(a, last in a['days'], f' title="{escape(a["name"])}: {LEVELS[a["level"] - 1][0] if a["level"] else "locked"} · {a["what"]}: {a["cur"]:,}"', i) for i, a in enumerate(A[p]))
         near = max((a for a in A[p] if _next(a)), key=lambda a: _next(a)[2], default=None)
         fresh = [f'{a["name"]} ({LEVELS[i][0]})' for a in A[p] for i, d in enumerate(a['days']) if d == last]
         nx = (f'<span class="ac-nx"><small>Closest</small><b>{escape(near["name"])} · {LEVELS[near["level"]][0]}</b><em>{near["cur"]:,} / {_next(near)[0]:,}</em></span>' if near else '')
@@ -218,6 +218,12 @@ ACH_CSS = r"""
 .ac-p u { display: block; height: 100%; border-radius: 9px; background: var(--ar-lime); } .ac-p.max u { background: var(--l3); }
 .ac-p small { font-size: 12.5px; color: #A9B3C3; font-variant-numeric: tabular-nums; } .ac-p small b { color: var(--ar-fg); }
 .ac-n { position: absolute; left: 10px; top: -8px; padding: 3px 8px; border-radius: 999px; font: 800 11px/1.1 var(--m-body); color: #0A0E14; background: var(--ar-lime); z-index: 1; }
+/* as a row or tile comes in, its badges pop up one after another and its bar fills */
+.ar-js .ac-row.is-in .ac-m:not(.new) { animation: ac-in .45s cubic-bezier(.2, .9, .3, 1.4) calc(var(--d, 0ms) + var(--i) * 35ms + .25s) backwards; }
+.ar-js .ac-row.is-in .ac-bar u, .ar-js .ac-t.is-in .ac-p u { transform-origin: 0 50%; animation: ac-fill 1s cubic-bezier(.2, .8, .25, 1) calc(var(--d, 0ms) + .3s) backwards; }
+.ar-js .ac-t.is-in .ac-m { animation: ac-in .5s cubic-bezier(.2, .9, .3, 1.4) calc(var(--d, 0ms) + .3s) backwards; }
+@keyframes ac-in { from { opacity: 0; transform: scale(.3) rotate(-40deg); } }
+@keyframes ac-fill { from { transform: scaleX(0); } }
 @media (max-width: 1100px) { .ac-wall ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ac-row { grid-template-columns: 170px minmax(0, 1fr); } .ac-nx { grid-column: 1 / -1; grid-row: auto; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; } }
 @media (max-width: 640px) {
   .ac-row { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 14px; }
@@ -227,5 +233,5 @@ ACH_CSS = r"""
   .ac-t .ac-m { width: 38px; height: 42px; }
   .ac-tx b { padding-right: 0; }
 }
-@media (prefers-reduced-motion: reduce) { .ac-m.new { animation: none; } .ac-row { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .ac .ac-m, .ac-wall .ac-m, .ac-bar u, .ac-p u { animation: none !important; } .ac-row { transition: none; } }
 """

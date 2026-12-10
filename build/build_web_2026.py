@@ -8,6 +8,8 @@ from arena_css import ARENA_CSS
 from fx import FX_CSS, FX_JS
 from recap import RECAP_CSS
 from taglines import TAG_CSS
+from cards import CARDS_CSS, CARDS_JS
+from achieve import ACH_CSS
 from season import SEASON_CSS
 from ceremony import AW_CSS
 from plain import GL_CSS
@@ -252,7 +254,9 @@ html = f"""<!doctype html>
 {MD_NAV_CSS}
 {READ_CSS}{RANK_CSS}
 {M3_CSS}
-{HX_CSS}</style>
+{HX_CSS}
+{CARDS_CSS}
+{ACH_CSS}</style>
 </head>
 <body class="bx-web">
 {page}
@@ -276,6 +280,7 @@ html = f"""<!doctype html>
 <script>{victory_js()}</script>
 <script>{M3_JS}</script>
 <script>{HX_JS}</script>
+<script>{CARDS_JS}</script>
 </body>
 </html>
 """

@@ -7,6 +7,8 @@ built from (tables.json and dash/data/*.json); nothing here changes the analysis
 import json, os
 from recap import recap_html
 from taglines import taglines_html
+from cards import cards_html, tier_badge
+from achieve import achieve_html, wall_html
 import season as SN
 import ceremony as CR
 import season_data as SND
@@ -251,7 +253,7 @@ def arena_page(page, photos):
             f'<span class="ar-ovr" title="Overall score {e["overall"]:.1f}/100 = {parts}"><b>{e["overall"]:.1f}</b><small>Overall</small></span></span>'
             f'<span class="ar-card-body">'
             f'<span class="ar-card-n">{escape(p)}</span>'
-            f'<span class="ar-bdgs">{bd}</span>'
+            f'<span class="ar-bdgs">{tier_badge(e["elo"])}{bd}</span>'
             f'<span class="ar-card-g">'
             f'<span title="{RK.HELP["win_pct"]}"><b>{x["win_pct"] * 100:.1f}%</b><small>Win rate</small></span>'
             f'<span><b>{x["record"]}</b><small>W–L</small></span>'
@@ -325,7 +327,7 @@ def arena_page(page, photos):
 
     old = '<section class="bx-sec" id="summary" data-panel="summary">\n'
     assert page.count(old) == 1
-    page = page.replace(old, old + jump_html() + recap_html(T, P, SLUG, col, icon) + taglines_html(T, P, SLUG, col, icon, NXT) + SN.milestones_html(T, P, SLUG, col) + dash_html + lb_html + streaks_html(T, P, SLUG, col, icon) + aw_html, 1)
+    page = page.replace(old, old + jump_html() + recap_html(T, P, SLUG, col, icon) + cards_html(T, P, SLUG, col) + taglines_html(T, P, SLUG, col, icon, NXT) + SN.milestones_html(T, P, SLUG, col) + achieve_html(T, P, SLUG, col) + dash_html + lb_html + streaks_html(T, P, SLUG, col, icon) + aw_html, 1)
     # Versus page: a panel of its own, after the last report panel so the section numbers before it stay put
     i = page.index('<section class="bx-sec" id="data" data-panel="data"')
     j = page.index('</section>', i) + len('</section>\n')
@@ -342,7 +344,7 @@ def arena_page(page, photos):
         # identity stats in the header
         fx = lambda k: f'<b data-draw="f" data-source="facts" data-field="text" data-where="key={s}.{k}">—</b>'
         bd = ''.join(f'<span class="ar-bdg b-{k}" title="{escape(B[k]["why"])}">{icon(B[k]["icon"])}{B[k]["label"]}</span>' for k in pbadge[p])
-        idstats = (f'<div class="ar-bdgs">{bd}</div><div class="ar-id">'
+        idstats = (f'<div class="ar-bdgs">{tier_badge(E[p]["elo"])}{bd}</div><div class="ar-id">'
                    f'<span title="Official overall ranking: {E[p]["overall"]:.1f}/100"><small>Overall rank</small><b>#{E[p]["overall_rank"]}</b></span><span><small>Win rate</small>{fx("pct")}</span>'
                    f'<span><small>Matches</small>{fx("P")}</span><span><small>Won–lost</small>{fx("rec")}</span>'
                    f'<span><small>Titles</small>{fx("titles")}</span><span><small>Elo rating</small>{fx("elo")}</span>'
@@ -359,7 +361,7 @@ def arena_page(page, photos):
                  f'<div class="bx-card ar-reveal"><div class="bx-card-head"><h3>Match history</h3><span class="bx-tag bx-tag-m">Measured</span></div>'
                  f'<p class="bx-note">Every match {escape(p)} played, newest first. Score is {escape(p)}’s side first.</p>'
                  f'<div class="ar-mh" data-ar-history="{escape(p)}"></div></div></div>')
-        art = art[:v1] + extra + art[v1:]
+        art = art[:v1] + wall_html(T, P, p, SLUG) + extra + art[v1:]
         # strengths, weaknesses and training, copied from the Strengths and targets section
         k0 = page.find(f'<div class="bx-card" id="sw-{s}">')
         depth, k = 0, k0
@@ -474,7 +476,7 @@ window.addEventListener('click', (ev) => {
   const slug = c.dataset.gotoPlayer;
   show('players', { scroll: false, hash: 'p-' + slug });
   $(`.bx-pick-b[data-player="${slug}"]`)?.click();
-  scrollToEl(document.getElementById('p-' + slug), false);
+  scrollToEl(document.getElementById(c.dataset.gotoEl || 'p-' + slug), false);
 }, true);
 
 /* scroll spy between Overview and Leaderboard, nav shadow */

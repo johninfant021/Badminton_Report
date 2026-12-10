@@ -79,4 +79,13 @@ html body .es-tile small { font-size: 12px !important; }
 @media (max-width: 340px) {
   .ar-logo { font-size: 11px; letter-spacing: .03em; }
 }
+/* phones: labels stay inside their tiles, and the score chip stays inside the two-across leaderboard cards */
+@media (max-width: 560px) {
+  html body .ar-id > span { min-width: 0; padding-inline: 10px; }
+  html body .ar-id small { letter-spacing: .02em; white-space: normal; overflow-wrap: anywhere; }
+  html body .ar-card:not(.is-champ) .ar-card-top { left: 8px; right: 8px; gap: 4px; }
+  html body .ar-card:not(.is-champ) .ar-rank { padding: 5px 7px; gap: 4px; font-size: 12px; }
+  html body .ar-card:not(.is-champ) .ar-ovr { min-width: 0; padding: 5px 7px; }
+  html body .ar-card:not(.is-champ) .ar-ovr small { letter-spacing: .02em; }
+}
 """

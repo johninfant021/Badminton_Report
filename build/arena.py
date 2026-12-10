@@ -60,15 +60,16 @@ def _badges(T, R, CMP):
     champ = min(P, key=lambda p: E[p]['overall_rank'])
     improved = [r['player'] for r in sorted([r for r in R if r['category'] == 'improved'], key=lambda r: r['rank'])]
     most_imp = improved[0]
-    rising = max([p for p in P if p not in (champ, most_imp)], key=lambda p: PL[p]['recent_dpm'] - PL[p]['dpm'])
+    _up = lambda p: E[p]['recent_adj'] - E[p]['adj']   # the measure behind the Rising Star award
+    rising = max(P, key=_up)
     streak = max(P, key=lambda p: PL[p]['best_win_streak'])
     slump = min(P, key=lambda p: PL[p]['recent_dpm'] - PL[p]['dpm'])
     pair = max([x for x in T['pairs'] if x['P'] >= 10], key=lambda x: x['dpm'])
     B = {
         'champion': dict(player=champ, icon='crown', label='Champion', stat=sg(E[champ]['adj']), unit='adjusted',
                          why=f'Ranked first on adjusted strength; first in {E[champ]["p_first"] * 100:.0f}% of resamples.'),
-        'rising': dict(player=rising, icon='bolt', label='Rising Player', stat=sg(PL[rising]['recent_dpm']), unit='last 20, per match',
-                       why=f'Biggest jump in points difference per match over the last 20 matches ({sg(PL[rising]["recent_dpm"])}) against the season ({sg(PL[rising]["dpm"])}).'),
+        'rising': dict(player=rising, icon='bolt', label='Rising Player', stat=sg(_up(rising)), unit='recent form vs season',
+                       why=f'Recent form ({sg(E[rising]["recent_adj"])}) is further above the season level ({sg(E[rising]["adj"])}) than anyone else’s.'),
         'improved': dict(player=most_imp, icon='trend', label='Most Improved', stat=sg(E[most_imp]['change']), unit='between halves',
                          why=f'First on the Most improved ranking: {sg(E[most_imp]["change"])} between halves, trend {sg(E[most_imp]["trend21"], 1)}.'),
         'streak': dict(player=streak, icon='fire', label='Winning Streak', stat=str(PL[streak]['best_win_streak']), unit='wins in a row',

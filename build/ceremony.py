@@ -268,10 +268,10 @@ def _ordinal(n):
 def every_player(T, P, A=None):
     """One season award for each player, from whole-season measures the site already computes.
 
-    Measures are listed in a fixed priority order. Going through the places (all firsts, then all seconds, ...) and, within a
-    place, the priority order, each measure is given to the player in that place if neither the measure nor the player has an
-    award yet. So every player gets exactly one award, each award goes to one player, and where the leader of a table already
-    holds another award the next player in that table takes it (the card says so).
+    Player of the Season goes to its leader. The other awards are shared out so that the players' places in their tables are as
+    high as possible overall (the smallest sum of squared places; on a tie, table leaders take the earlier-listed awards). Every player gets
+    exactly one award and each award goes to one player. Only a value above zero can win, so nobody takes 'most MVP days' with
+    none, and a player who is not first in the table is shown with the real place.
     """
     A = A or compute(T, P)
     by = {a['key']: a for a in A}
@@ -283,7 +283,7 @@ def every_player(T, P, A=None):
 
     def from_award(k, fmt):
         a = by[k]
-        return [(r['who'][0], r[a['metric']], r['place']) for r in a['order'] if len(r['who']) == 1], fmt
+        return [(r['who'][0], r[a['metric']], r['place']) for r in a['order'] if len(r['who']) == 1 and (k == 'pots' or round(r[a['metric']], 2) > 0)], fmt
 
     def table(get, fmt, higher=True, tie=None, positive=False):
         # positive: an 'above expectation' or 'improvement' award needs a value above zero to be an achievement at all
@@ -293,7 +293,7 @@ def every_player(T, P, A=None):
 
     M = [  # key, title, icon, what it measures, (order, value format)
         ('pots', 'Player of the Season', 'crown', 'highest adjusted strength', from_award('pots', lambda v: f'{_sg(v)} a game')),
-        ('mvp', 'Most Valuable Player', 'star', 'most days as the day’s best player', from_award('mvp', lambda v: f'{v} MVP days')),
+        ('mvp', 'Most Valuable Player', 'star', 'most days as the day’s best player', from_award('mvp', lambda v: f'{v} MVP day{"" if v == 1 else "s"}')),
         ('finish', 'Best Finisher', 'target', 'best knockout win rate', from_award('finish', _pct)),
         ('steady', 'Mr Consistent', 'shield', 'smallest change from day to day', from_award('steady', lambda v: f'±{_f(v)} a day')),
         ('attack', 'Best Attacker', 'bolt', 'most points scored per match', from_award('attack', lambda v: f'{_f(v)} a match')),
@@ -314,26 +314,32 @@ def every_player(T, P, A=None):
         ('work', 'Workhorse', 'shield', 'most matches played', table(lambda p: PL[p]['P'], lambda v: f'{v} matches', tie=lambda p: PL[p]['W'])),
         ('wins', 'Win Machine', 'trophy', 'most matches won', table(lambda p: PL[p]['W'], lambda v: f'{v} wins', tie=lambda p: PL[p]['win_pct'])),
     ]
-    got, used, out = {}, set(), {}
-    places = sorted({pl for *_, (rows, _f2) in M for _p, _v, pl in rows})
-    for place in places:
-        for key, title, icon, what, (rows, fmt) in M:
-            if key in used:
-                continue
-            for p, v, pl in rows:
-                if pl == place and p not in got:
-                    got[p] = key; used.add(key)
-                    ahead = [(q, w) for q, w, ql in rows if ql < pl]
-                    after = next(((q, w) for q, w, ql in rows if ql > pl), None)
-                    if pl == 1:
-                        how = (f'Best in the league for {what}: {fmt(v)}' + (f', ahead of {after[0]} ({fmt(after[1])}).' if after else '.'))
-                    else:
-                        how = (f'{_ordinal(pl)} in the league for {what}: {fmt(v)}. '
-                               + f'{_names([q for q, _ in ahead])} {"is" if len(ahead) == 1 else "are"} ahead ({", ".join(fmt(w) for _, w in ahead)}) '
-                               + f'but already {"holds" if len(ahead) == 1 else "hold"} another award, so this one passes to {p}.')
-                    out[p] = dict(player=p, key=key, title=title, icon=icon, what=what, value=fmt(v), place=pl, why=how,
-                                  ahead=[(q, fmt(w)) for q, w in ahead], after=(after[0], fmt(after[1])) if after else None)
-                    break
+    place = {(p, i): pl for i, (*_, (rows, _f2)) in enumerate(M) for p, _v, pl in rows}
+    star = M[0][4][0][0][0]   # the leader of the Player of the Season table
+    # best = {awards given so far (bit set): (players left without one, sum of squared places, (list positions of the awards won by their table leader, all list positions), {player: award})}
+    best = {1: (0, 1, (0, 0), {star: 0})}
+    for p in [q for q in P if q != star]:
+        nxt = {}
+        for used, (miss, cost, pos, got) in best.items():
+            opts = [(used | 1 << i, (miss, cost + place[p, i] ** 2, (pos[0] + (i if place[p, i] == 1 else 0), pos[1] + i), {**got, p: i})) for i in range(1, len(M)) if (p, i) in place and not used >> i & 1]
+            for k, c in opts + [(used, (miss + 1, cost, pos, got))]:
+                if k not in nxt or c[:3] < nxt[k][:3]:
+                    nxt[k] = c
+        best = nxt
+    out = {}
+    for p, i in min(best.values(), key=lambda c: c[:3])[3].items():
+        key, title, icon, what, (rows, fmt) = M[i]
+        v, pl = next((v, pl) for q, v, pl in rows if q == p)
+        ahead = [(q, w) for q, w, ql in rows if ql < pl]
+        after = next(((q, w) for q, w, ql in rows if ql > pl), None)
+        if pl == 1:
+            how = (f'Best in the league for {what}: {fmt(v)}' + (f', ahead of {after[0]} ({fmt(after[1])}).' if after else '.'))
+        else:
+            how = (f'{_ordinal(pl)} in the league for {what}: {fmt(v)}. '
+                   + f'{_names([q for q, _ in ahead])} {"is" if len(ahead) == 1 else "are"} ahead ({", ".join(fmt(w) for _, w in ahead)}) '
+                   + f'but {"holds" if len(ahead) == 1 else "hold"} another award, so this one passes to {p}.')
+        out[p] = dict(player=p, key=key, title=title, icon=icon, what=what, value=fmt(v), place=pl, why=how,
+                      ahead=[(q, fmt(w)) for q, w in ahead], after=(after[0], fmt(after[1])) if after else None)
     return [out[p] for p in P if p in out]
 
 
@@ -345,16 +351,29 @@ STORY = {
     'finish': ('Knockout King', 'Closes it out', 'The best win rate in the league once the knockout starts.'),
     'steady': ('Mr Consistent', 'Same level, every day', 'Varies least from one match day to the next.'),
     'attack': ('Point Machine', 'Points on demand', 'The side scores more points a match with this player on court than with anyone else.'),
-    'rise': ('Rising Star', 'Hottest form right now', 'Recent form is further above the season level than anyone else’s.'),
+    'rise': ('Rising Star', 'On the way up', 'Recent form is further above the season level than anyone else’s.'),
     'back': ('Comeback King', 'Back from the brink', 'The biggest climb after the worst run of days of the season.'),
     'improved': ('Most Improved', 'Levelled up', 'The biggest step up from the first half of the season to the second.'),
     'bigmatch': ('Big-Match Player', 'Lives for the knockout', 'Wins more knockout matches than their teams were expected to: most dangerous when it matters.'),
     'clutch': ('Ice Cold', 'Wins the tight ones', 'Wins more of the close ones (3 points or fewer) than expected.'),
     'over': ('Overachiever', 'Beats the odds', 'Wins more often than their partners and opponents would suggest.'),
-    'reliable': ('Mr Reliable', 'Never drops the easy ones', 'Wins the matches that should be won, against lower-rated pairs, more often than anyone.'),
-    'giant': ('Giant Killer', 'Topples the favourites', 'Beats the strongest pairs more often than anyone expected.'),
+    'reliable': ('Mr Reliable', 'Takes care of business', 'Wins more of the matches against lower-rated pairs than the pairings predicted.'),
+    'giant': ('Giant Killer', 'Topples the favourites', 'Beats the strongest pairs more often than the pairings predicted.'),
     'work': ('Workhorse', 'Always on court', 'More matches played than anyone.'),
     'wins': ('Win Machine', 'Racks up the wins', 'More matches won than anyone.'),
+}
+
+# The same awards when the winner is not first in the table: no "more than anyone".
+STORY_NEXT = {
+    'mvp': 'Among the players with the most days as the best on court.',
+    'finish': 'One of the better win rates in the league once the knockout starts.',
+    'steady': 'Varies little from one match day to the next.',
+    'attack': 'The side scores well with this player on court.',
+    'rise': 'Recent form is above the season level.',
+    'back': 'A big climb after the worst run of days of the season.',
+    'improved': 'A step up from the first half of the season to the second.',
+    'work': 'Among the players with the most matches.',
+    'wins': 'Among the players with the most wins.',
 }
 
 
@@ -362,12 +381,16 @@ def _aw_card(e, k, n, PL, E, col, slug, bios, hero=False):
     p = e['player']
     name, tag, line = STORY.get(e['key'], (e['title'], '', e['why']))
     x, est = PL[p], E[p]
+    what = e['what']
+    if e['place'] > 1:
+        line = STORY_NEXT.get(e['key'], line)
+        what = f'{_ordinal(e["place"])} in the league for: {what}'
     if e['place'] == 1:
         nxt = (f'Next best: <b>{escape(e["after"][0])}</b> ({escape(e["after"][1])})' if e['after'] else 'Nobody else qualifies.')
     else:
         led = _names([q for q, _ in e['ahead']])
         nxt = (f'<b>{escape(led)}</b> {"led" if len(e["ahead"]) == 1 else "were ahead in"} this table ({escape(", ".join(w for _, w in e["ahead"]))}) '
-               f'but already {"has" if len(e["ahead"]) == 1 else "have"} an award, so it goes to {escape(p)}, '
+               f'but {"has" if len(e["ahead"]) == 1 else "have"} another award, so it goes to {escape(p)}, '
                f'{_ordinal(e["place"])} in the league.')
     chips = [('Record', x['record']), ('Win %', _pct(x['win_pct'], 0)), ('Titles', x['titles']), ('Adjusted', _sg(est['adj']))]
     chip = ''.join(f'<span><small>{escape(str(a))}</small><b>{escape(str(b))}</b></span>' for a, b in chips)
@@ -379,7 +402,7 @@ def _aw_card(e, k, n, PL, E, col, slug, bios, hero=False):
             f'<p class="a7-kick">{ic(e["icon"], "a7-ic")}<span>{escape(tag)}</span></p>'
             f'<h3 class="a7-t">{escape(name)}</h3>'
             f'<button type="button" class="a7-n" data-goto-player="{slug[p]}">{escape(p)}</button>{_nick(p, bios)}'
-            f'<p class="a7-v"><b>{escape(e["value"])}</b><small>{escape(e["what"])}</small></p>'
+            f'<p class="a7-v"><b>{escape(e["value"])}</b><small>{escape(what)}</small></p>'
             f'<p class="a7-w">{escape(line)}</p>'
             f'<p class="a7-nx">{nxt}</p>'
             f'<div class="a7-st">{chip}</div>'
@@ -390,7 +413,7 @@ def _aw_card(e, k, n, PL, E, col, slug, bios, hero=False):
 # key: (what it is for, how the value reads, colour)
 MAJOR = [
     ('pots', 'Highest adjusted strength', lambda v: f'{_sg(v)} a game', '#FFD23F'),
-    ('mvp', 'Most daily MVP awards', lambda v: f'{v} MVP days', '#C6FF00'),
+    ('mvp', 'Most daily MVP awards', lambda v: f'{v} MVP day{"" if v == 1 else "s"}', '#C6FF00'),
     ('attack', 'Highest points contribution', lambda v: f'{_f(v)} a match', '#FF6B4A'),
     ('steady', 'Lowest performance variation', lambda v: f'±{_f(v)} points a day', '#7EB6FF'),
     ('finish', 'Best knockout performance', lambda v: _pct(v), '#FF4D9A'),
@@ -459,9 +482,9 @@ def awards_html(T, P, slug, col):
             f'<div class="a7-roll"><div class="aw-sum-h">{ic("medal")}<h3>Award roll</h3><span class="a7-roll-k">{n} players · {n} awards</span></div>'
             f'<div class="a7-rolls">{roll}</div>'
             f'<details class="aw-rule"><summary>{ic("info")}How the awards are decided</summary>'
-            '<p>Every award is a whole-season measure of performance, and each player needs a minimum amount of play to be eligible. The awards are handed out in the order below: '
-            'first to every table’s leader, then to the runners-up, and so on. Each player can win only one award and each award goes to only one player, '
-            'so when a table’s leader already holds an award, the next player in that table takes it (the card says so).</p>'
+            '<p>Every award is a whole-season measure of performance, and each player needs a minimum amount of play to be eligible. Player of the Season goes to the top of its table. '
+            'The other awards are shared out so that everyone gets one they rank as high as possible in. Each player can win only one award and each award goes to only one player, '
+            'so an award can pass to the next player in its table; the card then shows the real place and who was ahead.</p>'
             f'<ol class="a7-order">{order}</ol></details></div>'
             '</section>')
 

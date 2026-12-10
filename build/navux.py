@@ -73,6 +73,12 @@ html.hud-modal-open .btt { opacity: 0; pointer-events: none; }
 @media (max-width: 620px) { .btt { left: 12px; bottom: 12px; width: 44px; height: 44px; } }
 @media (prefers-reduced-motion: reduce) { .btt, .stk { transition: none; } }
 @media print { .stk, .pb, .btt { position: static; display: none; } }
+/* phones: the name on two lines, so it is not cut by the Match Day / Today's result button */
+@media (max-width: 480px) {
+  .ar-logo > span { white-space: normal; font-size: 10.5px; line-height: 1.25; letter-spacing: .03em; } .ar-logo > span b { display: block; margin: 0; }
+  .ar-nav-in .ar-mdlink { font-size: 10.5px; letter-spacing: .04em; }
+}
+@media (max-width: 359px) { .ar-logo > span { display: none; } }
 """
 
 NAV_JS = r"""

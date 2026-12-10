@@ -340,7 +340,9 @@ a.md-btn { color: inherit; }
 @media (max-width: 560px) { .md-live small { display: none; } }
 /* phones: the top bar must fit the screen, or the whole page (and every pop-up on it) gets wider than the phone and is cut on the right */
 body { overflow-x: hidden; }
-@supports (overflow: clip) { body { overflow-x: clip; } }
+/* both, not body alone: a clip on body only is handed to the window, and a card or shuttle that slides in from the side
+   then widens the phone's page for a moment, with every full-screen show laid out on that wider page and cut off */
+@supports (overflow: clip) { html, body { overflow-x: clip; } }
 .md-top-in > * { min-width: 0; flex-shrink: 0; } .md-top .md-sp { flex-shrink: 1; }
 @media (max-width: 560px) { .md-top-in { gap: 8px; padding: 0 12px; } .md-brand { font-size: 12px; letter-spacing: .1em; } .md-prog { gap: 6px; } }
 @media (max-width: 430px) { .md-prog-bar { display: none; } }
@@ -349,7 +351,7 @@ body { overflow-x: hidden; }
 .md-prog { display: flex; align-items: center; gap: 10px; font: 700 12px/1 var(--h); letter-spacing: .08em; color: var(--mut); }
 .md-prog-bar { width: 90px; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .08); overflow: hidden; }
 .md-prog-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--cyan), var(--lime)); border-radius: 3px; }
-main { max-width: 980px; margin: 0 auto; padding: 18px 16px 0; display: grid; gap: 18px; }
+main { max-width: 980px; margin: 0 auto; padding: 18px 16px 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
 .md-hero h1 { margin: 6px 0 4px; font: 900 clamp(26px, 6vw, 40px)/1.05 var(--h); letter-spacing: .04em; text-transform: uppercase; }
 .md-hero h1 span { color: var(--lime); }
 .md-hero p { margin: 0; color: var(--mut); }
@@ -578,6 +580,10 @@ main { max-width: 980px; margin: 0 auto; padding: 18px 16px 0; display: grid; ga
 .md-step-cta p { margin: 0 0 4px; font-size: 14px; color: var(--fg); }
 .md-step-cta .md-btn { margin-top: 10px; }
 .md-step-cta .md-btns .md-btn { margin-top: 0; }
+@media (max-width: 560px) {
+  .md-now .md-btns .md-btn.go, .md-step-cta .md-btn.go { flex: 1 1 100%; width: 100%; padding: 0 10px; font-size: clamp(10.5px, 3.1vw, 13px); letter-spacing: .03em; white-space: nowrap; }
+  .md-now .md-btns .md-btn:not(.go), .md-step-cta .md-btns .md-btn:not(.go) { flex: 1 1 auto; height: 44px; }
+}
 .md-step-cta.gold { border-color: rgba(255, 210, 63, .45); background: rgba(255, 210, 63, .07); }
 .md-next b { color: var(--fg); font-weight: 700; }
 .md-next em { font: 700 10.5px/1 var(--h); font-style: normal; letter-spacing: .16em; text-transform: uppercase; color: var(--cyan); margin-right: 8px; }
@@ -764,15 +770,25 @@ main { max-width: 980px; margin: 0 auto; padding: 18px 16px 0; display: grid; ga
 @keyframes rv-fall { from { transform: translate3d(0, 0, 0) rotate(0); } to { transform: translate3d(var(--x, 0), 110vh, 0) rotate(var(--r, 540deg)); } }
 /* the reveal never pans sideways: rays are fixed (no overflow), the content clips its own width */
 .rv { overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: none; }
+html.rv-on { overflow: hidden; }                       /* the page behind stays still while a show is on */
+html.rv-on .sr-fx, html.rv-on .md-toast { display: none !important; }
+.rv-t span { white-space: nowrap; }                    /* a long pair breaks at the +, never inside a name */
 .rv::-webkit-scrollbar { display: none; }
 .rv-in { overflow-x: clip; }
 @media (max-width: 560px) {
-  .rv { padding: 14px 12px; }
+  .rv { padding: calc(14px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom)); }
   .rv-m { gap: 8px; }
   .rv-team .rv-cards { gap: 4px; }
+  .rv-team .pk-nm { font-size: clamp(8px, 2.3vw, 10px); letter-spacing: 0; overflow-wrap: normal; }
+  /* one match (the final, a single eliminator): the two pairs one above the other, with cards big enough to read */
+  .rv-one .rv-m { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .rv-one .rv-team .rv-cards { grid-template-columns: repeat(2, min(132px, 34vw, 19vh)); justify-content: center; gap: 10px; }
+  .rv-one .rv-team .pk-nm { font-size: 12px; letter-spacing: .03em; }
+  .rv-one .rv-team > span { display: none; }
+  .rv-one .rv-x { margin-top: 12px; }
   .rv-in { padding: 4px 0 12px; }
   .rv-kick { font-size: 10.5px; letter-spacing: .24em; }
-  .rv-t { margin: 8px 0 14px; font-size: clamp(26px, 9vw, 40px); overflow-wrap: anywhere; }
+  .rv-t { margin: 8px 0 14px; font-size: clamp(24px, 8.6vw, 40px); line-height: 1.04; text-wrap: balance; }
   .rv-crown { width: 36px; height: 36px; margin-bottom: 4px; }
   .rv-pair { gap: 10px; }
   .rv-pair .pk { width: min(170px, 41vw); }
@@ -784,7 +800,31 @@ main { max-width: 980px; margin: 0 auto; padding: 18px 16px 0; display: grid; ga
   .rv-mvp > div > span { font-size: 12.5px; line-height: 1.35; }
   .rv-mvp .pk-badge { display: none; }
   .rv-btns { flex-wrap: nowrap; gap: 8px; margin-top: 14px; }
-  .rv-btns .md-btn { flex: 1 1 0; min-width: 0; padding-left: 10px; padding-right: 10px; white-space: nowrap; }
+  .rv-btns .md-btn { flex: 1 1 0; min-width: 0; padding-left: 8px; padding-right: 8px; font-size: clamp(10.5px, 3.1vw, 13px); letter-spacing: .04em; white-space: nowrap; }
+}
+/* a phone held sideways: champions on the left, score, MVP and buttons on the right */
+/* laptops: cards sized from the window height, so the buttons show without scrolling */
+@media (min-width: 761px) and (min-height: 481px) and (max-height: 920px) {
+  .rv-champ .rv-in { padding: 0; }
+  .rv-champ .rv-pair .pk { width: clamp(104px, calc((100vh - 490px) / 1.45), 220px); }
+  .rv-champ .rv-t { font-size: clamp(30px, 6vh, 52px); margin: 8px 0 12px; }
+  .rv-champ .rv-mvp { grid-template-columns: 76px minmax(0, 1fr); margin-top: 14px; padding: 10px; } .rv-champ .rv-mvp .pk-badge, .rv-champ .rv-mvp .pk-plate { display: none; }
+  .rv-champ .rv-btns { margin-top: 14px; }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .rv { padding: 10px calc(16px + env(safe-area-inset-right)) 10px calc(16px + env(safe-area-inset-left)); }
+  .rv-champ .rv-in { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 24px; align-items: center; justify-items: start; text-align: left; padding: 0; }
+  .rv-champ .rv-crown { display: none; }
+  .rv-champ .rv-pair { grid-column: 1; grid-row: 1 / 6; gap: 8px; }
+  .rv-champ .rv-pair .pk { width: min(150px, 20vw, 56vh); }
+  .rv-champ .rv-kick, .rv-champ .rv-t, .rv-champ .rv-score, .rv-champ .rv-mvp, .rv-champ .rv-btns { grid-column: 2; }
+  .rv-champ .rv-kick { font-size: 10.5px; letter-spacing: .2em; }
+  .rv-champ .rv-t { margin: 6px 0; font-size: clamp(20px, 4vw, 34px); line-height: 1.04; }
+  .rv-champ .rv-score { margin: 0; font-size: 24px; } .rv-champ .rv-score small { display: inline; margin: 0 0 0 10px; font-size: 13px; }
+  .rv-champ .rv-mvp { grid-template-columns: 46px minmax(0, 1fr); gap: 10px; margin: 8px 0 0; padding: 7px 12px 7px 7px; border-radius: 12px; }
+  .rv-champ .rv-mvp .pk-badge, .rv-champ .rv-mvp .pk-plate { display: none; }
+  .rv-champ .rv-mvp > div > b { margin: 3px 0 1px; font-size: 16px; } .rv-champ .rv-mvp > div > span { font-size: 12px; line-height: 1.3; }
+  .rv-champ .rv-btns { margin-top: 8px; } .rv-champ .rv-btns .md-btn { height: 40px; }
 }
 /* short phone screens (browser bars showing): smaller cards so the buttons stay on screen */
 @media (max-width: 560px) and (max-height: 760px) {
@@ -2300,11 +2340,12 @@ function rvOpen(cls, html, auto) {
   el.innerHTML = `<div class="rv-bg"></div>${html}`;
   // the show sits outside the page's own button handling: its PDF button is handled here; anything else closes it
   el.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && b.dataset.act === 'pdf') { downloadPDF(S); return; } closeReveal(); });
+  document.documentElement.classList.add('rv-on');
   document.body.appendChild(el); el.querySelector('.rv-x, .md-btn')?.focus({ preventScroll: true });
   if (auto) rvTimer = setTimeout(() => closeReveal(), auto);
 }
 function closeReveal(now) {
-  clearTimeout(rvTimer); const el = document.querySelector('.rv'); if (!el) return;
+  clearTimeout(rvTimer); document.documentElement.classList.remove('rv-on'); const el = document.querySelector('.rv'); if (!el) return;
   if (now) { el.remove(); return; }
   el.classList.add('gone'); setTimeout(() => el.remove(), 300);
 }
@@ -2318,7 +2359,7 @@ function showVersus(kind) {
       <div class="rv-team"><div class="rv-cards">${m.b.map((n, j) => pcard(n, { cls: kind === 'fin' ? 'gold' : 'tb', badge: '#' + (k.seeds.indexOf(n) + 1), d: base + 560 + j * 180 })).join('')}</div><span style="--d2:${base + 1000}ms">${esc(tname(m.b))}</span></div></div>`; };
   const sub = kind === 'fin' ? `Game to ${S.target}. The winners are ${esc(dayLabel())} champions.`
     : (k.direct.length ? `${esc(k.direct.join(' & '))} ${k.direct.length > 1 ? 'wait' : 'waits'} in the final. ` : 'Nobody is through yet. ') + `${k.elim.length > 1 ? 'The eliminators decide' : 'The eliminator decides'} who ${k.direct.length ? 'joins' : 'plays in'} the final.`;
-  rvOpen(kind === 'fin' ? 'rv-final' : 'rv-ko', `<div class="rv-in"><div class="rv-kick">${kind === 'fin' ? esc(dayLabel()) + ' · the decider' : 'Knockout'}</div>
+  rvOpen((kind === 'fin' ? 'rv-final' : 'rv-ko') + (ms.length === 1 ? ' rv-one' : ''), `<div class="rv-in"><div class="rv-kick">${kind === 'fin' ? esc(dayLabel()) + ' · the decider' : 'Knockout'}</div>
     <h2 class="rv-t">${kind === 'fin' ? 'The Final' : ms.length > 1 ? 'Eliminators' : 'Eliminator'}</h2>${ms.map(row).join('')}
     <p class="rv-sub">${sub}</p><button type="button" class="rv-x">Continue</button></div>`, 9000 + ms.length * 900);
 }
@@ -2329,7 +2370,7 @@ function showChamp() {
   const conf = Array.from({ length: 42 }, (_, i) => `<i style="left:${(i * 37) % 100}%;--c:${cols[i % cols.length]};--d:${(i % 14) * 140}ms;--t:${2.6 + (i % 5) * .35}s;--x:${((i * 53) % 120) - 60}px;--r:${360 + (i % 4) * 180}deg"></i>`).join('');
   rvOpen('rv-champ', `<div class="rv-conf" aria-hidden="true">${conf}</div><div class="rv-rays" aria-hidden="true"></div>
     <div class="rv-in"><svg class="rv-crown" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 12H5z"/></svg>
-      <div class="rv-kick">Champions · ${esc(dayLabel())}</div><h2 class="rv-t">${esc(tname(ch))}</h2>
+      <div class="rv-kick">Champions · ${esc(dayLabel())}</div><h2 class="rv-t">${ch.map((n) => `<span>${esc(n)}</span>`).join(' + ')}</h2>
       <div class="rv-pair">${ch.map((n, i) => pcard(n, { cls: 'gold', sub: recTxt(n), badge: mvp && mvp.n === n ? 'MVP' : '', d: 400 + i * 260 })).join('')}</div>
       <div class="rv-score">${Math.max(f.sa, f.sb)}–${Math.min(f.sa, f.sb)}<small>won the final over ${esc(tname(other))}</small></div>
       ${mvp ? `<div class="rv-mvp">${pcard(mvp.n, { cls: 'mvp', badge: 'MVP' })}<div><em>MVP of the day</em><b>${esc(mvp.n)}</b><span>${mvp.W}–${mvp.L} today, ${sg(mvp.D)} points: the best points difference of the day.</span></div></div>` : ''}

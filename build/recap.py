@@ -74,6 +74,23 @@ def _team(s):
     return s.split(' + ')
 
 
+def _ord(n):
+    return f'{n}{"th" if 10 <= n % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")}'
+
+
+def _titles(M, p):
+    """(titles won, titles in a row up to the last day played, partners in that run, the title before the last day)."""
+    days = list(dict.fromkeys(m['day'] for m in M if p in _team(m['team_a']) + _team(m['team_b'])))
+    won = {m['day']: next(q for q in _team(m['winner']) if q != p) for m in M if m['stage'] == 'Final' and p in _team(m['winner'])}
+    run = []
+    for d in reversed(days):
+        if d not in won:
+            break
+        run.append(won[d])
+    before = [d for d in days[:-1] if d in won]
+    return len(won), len(run), len(set(run)), (before[-1] if before else None)
+
+
 def recap_html(T, P, slug, col, icon):
     M = T['matches']
     last = M[-1]['day']
@@ -95,7 +112,7 @@ def recap_html(T, P, slug, col, icon):
     mvp = max(D, key=lambda r: (r['adj'], r['diff'], r['W'])) if D else None
     best = max(D, key=lambda r: (r['W'] - r['L'], r['diff'])) if D else None
     big = max(DM, key=lambda m: (m['margin'], -DM.index(m)))
-    close = min(DM, key=lambda m: (m['margin'], -max(m['score_a'], m['score_b'])))
+    close = min(DM, key=lambda m: (m['margin'], -max(m['score_a'], m['score_b']), m['stage'] != 'Final'))
     ups = []
     for m in DM:
         if m.get('pred_margin') is None:
@@ -115,18 +132,62 @@ def recap_html(T, P, slug, col, icon):
     def av(p, cls='rc-av'):
         return f'<img class="{cls}" data-ph-avatar="{escape(p)}" alt="" style="--pc:{col(p)}">'
 
-    # ---------------- story line
-    story = []
+    def port(p):
+        return f'<img data-ph-portrait="{escape(p)}" alt="{escape(p)}">'
+
+    # ---------------- headline and the two or three facts that explain the day
+    NUM = {1: 'one', 2: 'two', 3: 'three'}
+    both = lambda ps: escape(' + '.join(ps))
+    head, story = '', []
     if fin:
-        story.append(f'<b>{escape(" + ".join(champs))}</b> won {escape(last)}, beating {escape(" + ".join(runners))} {fscore} in the final.')
+        by = f'by {NUM[fin["margin"]]}' if fin['margin'] in NUM else fscore
+        if seed1 in runners:
+            head = f'<b>{both(champs)}</b> beat top seed {escape(seed1)} {by}'
+        elif seed1 in champs:
+            head = f'Top seed <b>{escape(seed1)}</b> wins it with <b>{both([p for p in champs if p != seed1])}</b>, {fscore}'
+        else:
+            head = f'<b>{both(champs)}</b> take the title {by if fin["margin"] in NUM else fscore}'
     if seed1:
-        r0 = D[0]
-        story.append(f'{escape(seed1)} topped the qualifier and went in as seed 1.')
-    if mvp:
-        story.append(f'Player of the day: <b>{escape(mvp["player"])}</b> ({mvp["W"]}–{mvp["L"]}, {_sg(mvp["adj"], 2)} points a game above an average player once partners and opponents are allowed for)'
-                     + (f'; best record: <b>{escape(best["player"])}</b> ({best["W"]}–{best["L"]}, {_sg(best["diff"])}).' if best and best['player'] != mvp['player'] else '.'))
-    s, w, l = wscore(big)
-    story.append(f'Biggest win: {escape(w)} {s} over {escape(l)}.')
+        qd = sum((m['score_a'] - m['score_b']) * (1 if seed1 in _team(m['team_a']) else -1)
+                 for m in DM if m['stage'] == 'Qualifier' and seed1 in _team(m['team_a']) + _team(m['team_b']))
+        story.append(f'<b>{escape(seed1)}</b> led the qualifier with a points difference of {_sg(qd) if qd else "0"}.')
+    if fin:
+        el = [p for p in champs if any(m['stage'] == 'Eliminator' and p in _team(m['team_a']) + _team(m['team_b']) for m in DM)]
+        if len(el) == 2:
+            story.append('Both champions had to play the eliminator first.')
+        elif el:
+            story.append(f'{escape(el[0])} had to play the eliminator first.')
+        if best and best['player'] in champs:
+            story.append(f'<b>{escape(best["player"])}</b> won {best["W"]} of {best["W"] + best["L"]} games, the best record of the day.')
+
+    # ---------------- what the day changed: title counts and the biggest Elo moves
+    DR0 = {r['player'] for r in D}
+    elo = [(r['elo'] - prev[r['player']]['elo'], r) for r in D if r['player'] in prev]
+
+    def imp(p, big, lab, sub, cls=''):
+        return (f'<button type="button" class="rc-im ar-reveal {cls}" data-goto-player="{slug[p]}" style="--pc:{col(p)}"><img class="rc-im-ph" data-ph-portrait="{escape(p)}" alt="">'
+                f'<span class="rc-im-t"><small>{escape(p)}</small><b>{big}</b><strong>{lab}</strong><em>{sub}</em></span></button>')
+    ims = []
+    for p in champs:
+        n, run, mates, before = _titles(M, p)
+        sub = (f'{run} in a row' + (f', with {mates} different partners' if mates > 1 else '') if run > 1 else
+               (f'First since {escape(before)}' if before else 'A first title this season'))
+        ims.append(imp(p, _ord(n), 'title this season', sub, 'gold'))
+    if elo:
+        (u, ru), (d, rd) = max(elo, key=lambda x: x[0]), min(elo, key=lambda x: x[0])
+        # a place gained in the overall ranking says more than the Elo points behind it
+        ER = {e['player']: e for e in T['estimates']}
+        ups_ = [p for p in ER if (ER[p].get('rank_move') or 0) > 0 and p in DR0]
+        if ups_:
+            c = min(ups_, key=lambda p: (-ER[p]['rank_move'], ER[p]['overall_rank'])); k = ER[c]['overall_rank']; was = k + ER[c]['rank_move']
+            past = [p for p in ER if k < ER[p]['overall_rank'] <= was and (ER[p].get('rank_move') or 0) < 0]
+            de = next((x for x, r in elo if r['player'] == c), 0)
+            ims.append(imp(c, f'#{k}', f'overall, up from #{was}', (f'Passed {escape(" and ".join(past))} · ' if past else '') + f'{_sg(de)} Elo' + (', the most of the day' if c == ru['player'] else ''), 'up'))
+        elif round(u) > 0:
+            ims.append(imp(ru['player'], _sg(u), 'biggest Elo gain', f'Now {ru["elo"]:,.0f} · {ru["W"]}–{ru["L"]} on the day', 'up'))
+        if round(d) < 0:
+            ims.append(imp(rd['player'], _sg(d), 'biggest Elo drop', f'Now {rd["elo"]:,.0f} · {rd["W"]}–{rd["L"]} on the day', 'down'))
+    impact_html = f'<div class="rc-ims">{"".join(ims)}</div>' if ims else ''
 
     # ---------------- champions card
     DR = {r['player']: r for r in D}
@@ -146,7 +207,7 @@ def recap_html(T, P, slug, col, icon):
     if fin:
         champ_html = (f'<div class="rc-champ ar-reveal" style="--pc:{col(champs[0])}">'
                       f'<span class="rc-champ-k">{icon("crown")}Champions · {escape(last)}</span>'
-                      f'<span class="rc-champ-av">{"".join(av(p, "rc-av lg") for p in champs)}</span>'
+                      f'<span class="rc-champ-ph">{"".join(port(p) for p in champs)}</span>'
                       f'<span class="rc-champ-n">{escape(" + ".join(champs))}</span>'
                       f'<span class="rc-champ-s"><b>{fscore}</b> in the final against {escape(" + ".join(runners))}</span>'
                       + _path(champs)
@@ -158,6 +219,7 @@ def recap_html(T, P, slug, col, icon):
 
     # ---------------- day table
     rows = []
+    top = max([abs(r['diff']) for r in D] or [1]) or 1
     for r in D:
         p = r['player']
         de = r['elo'] - prev[p]['elo'] if p in prev else 0
@@ -167,7 +229,8 @@ def recap_html(T, P, slug, col, icon):
                ('<span class="rc-res f">Final</span>' if r['final'] else '<span class="rc-res o">Out</span>'))
         rows.append(f'<tr style="--pc:{col(p)}"><td class="rc-seed">{r["seed"] or "–"}</td>'
                     f'<td class="rc-pl"><button type="button" data-goto-player="{slug[p]}">{av(p)}<span>{escape(p)}</span></button></td>'
-                    f'<td>{r["W"]}–{r["L"]}</td><td class="{"pos" if r["diff"] > 0 else ("neg" if r["diff"] < 0 else "")}">{_sg(r["diff"]) if r["diff"] else "0"}</td>'
+                    f'<td>{r["W"]}–{r["L"]}</td><td class="{"pos" if r["diff"] > 0 else ("neg" if r["diff"] < 0 else "")}">{_sg(r["diff"]) if r["diff"] else "0"}'
+                    f'<span class="rc-db" aria-hidden="true"><i class="{"p" if r["diff"] >= 0 else "n"}" style="width:{50 * abs(r["diff"]) / top:.0f}%"></i></span></td>'
                     f'<td class="rc-h1">{_sg(r["adj"], 2)}</td>'
                     f'<td class="{"pos" if de > 0 else ("neg" if de < 0 else "")}">{_sg(de) if round(de) else "0"}</td>'
                     f'<td class="rc-h2">{r1 if r1 is not None else "–"}{mv}</td><td>{res}</td></tr>')
@@ -199,25 +262,51 @@ def recap_html(T, P, slug, col, icon):
     for m in DM:
         s, w, l = wscore(m)
         stage = 'q' if m['stage'] == 'Qualifier' else ('f' if m['stage'] == 'Final' else 'e')
-        ml.append(f'<li class="rc-m s-{stage}"><span class="rc-m-l">{escape(m["label"])}</span>'
-                  f'<span class="rc-m-w">{escape(w)}</span><span class="rc-m-s">{s}</span><span class="rc-m-x">{escape(l)}</span></li>')
-    matches_html = (f'<div class="rc-matches ar-reveal"><div class="rc-cap"><h3>Every match</h3><span>Winners first</span></div>'
+        tag = next((t for x, t in ((big, 'Biggest win'), (close, 'Closest'), (upset[1] if upset and upset[0] >= 1.5 else None, 'Upset')) if x is m), '')
+        hi, lo = max(m['score_a'], m['score_b']), min(m['score_a'], m['score_b'])
+        ml.append(f'<li class="rc-m s-{stage}"><span class="rc-m-l">{escape(m["label"])}{f"<i>{tag}</i>" if tag else ""}</span>'
+                  f'<span class="rc-m-w">{escape(w)}</span><span class="rc-m-s">{s}</span><span class="rc-m-x">{escape(l)}</span>'
+                  f'<span class="rc-m-b" aria-hidden="true"><i style="width:{100 * lo / hi:.0f}%"></i></span></li>')
+    matches_html = (f'<div class="rc-matches ar-reveal"><div class="rc-cap"><h3>Every match</h3><span>Winners first · the bar is how close the losing pair got</span></div>'
                     f'<ol class="rc-ml">{"".join(ml)}</ol></div>')
 
     wb_head, wb_summ = _wb_notes(last, M)
-    wb_html = (f'<div class="rc-matches rc-wb ar-reveal"><div class="rc-cap"><h3>From the workbook</h3>'
-               f'<span>{escape(wb_head[:1].upper() + wb_head[1:])}</span></div>'
-               + (f'<p class="rc-wb-p">{escape(wb_summ)}</p>' if wb_summ else '') + '</div>') if (wb_head or wb_summ) else ''
+    wb_html = (f'<div class="rc-matches rc-wb ar-reveal"><div class="rc-cap"><h3>From the workbook</h3></div>'
+               f'<p class="rc-wb-p">{escape(wb_summ)}</p></div>') if wb_summ else ''
+    who = f'<p class="rc-who">{escape(wb_head[:1].upper() + wb_head[1:])}</p>' if wb_head else ''
 
     return (f'<section class="ar-block rc" id="latest"><div class="ar-head"><p class="ar-eyebrow">Match day report · {_day_title(last)}</p>'
             f'<h2 class="ar-h">Latest session</h2></div>'
-            f'<p class="ar-story rc-story">{" ".join(story)}</p>'
+            + (f'<p class="rc-head">{head}</p>' if head else '')
+            + f'<p class="ar-story rc-story">{" ".join(story)}</p>{who}{impact_html}'
             f'<div class="rc-grid">{champ_html}{table_html}</div>'
             f'<div class="rc-hl">{"".join(tiles)}</div>{matches_html}{wb_html}</section>')
 
 
 RECAP_CSS = r"""
 /* ---------------- latest-session recap ---------------- */
+.rc-head { margin: 0 0 10px; max-width: 24ch; font: 800 clamp(24px, 4.2vw, 46px)/1.1 var(--ar-h, var(--m-display)); color: var(--ar-fg); text-wrap: balance; }
+.rc-head b { font-weight: 900; color: var(--ar-gold); }
+.rc .rc-story { margin-bottom: 6px; } .rc-who { margin: 0 0 18px; font-size: 13px; color: var(--ar-mut); }
+/* what the day changed */
+.rc-ims { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 0 0 16px; }
+.rc-im { --k: var(--ar-gold); position: relative; overflow: hidden; min-height: 168px; display: flex; align-items: flex-end; padding: 16px; border-radius: 22px; text-align: left; cursor: pointer; color: var(--ar-fg); font-family: inherit;
+  background: #0D121B; border: 1px solid color-mix(in srgb, var(--k) 38%, transparent); }
+.rc-im.up { --k: var(--ar-lime); } .rc-im.down { --k: var(--ar-red); }
+.rc-im-ph { position: absolute; right: 0; top: 0; width: 62%; height: 100%; object-fit: cover; object-position: 50% 18%; -webkit-mask: linear-gradient(90deg, transparent, #000 60%); mask: linear-gradient(90deg, transparent, #000 60%); opacity: .8; }
+.rc-im-t { position: relative; display: grid; gap: 3px; max-width: 78%; text-shadow: 0 1px 8px #0D121B, 0 0 3px #0D121B; }
+.rc-im small { font-size: 13px; font-weight: 700; }
+.rc-im b { font: 900 clamp(30px, 3.2vw, 42px)/1 var(--ar-h, var(--m-display)); color: var(--k); font-variant-numeric: tabular-nums; }
+.rc-im strong { font-size: 13px; font-weight: 700; } .rc-im em { font-style: normal; font-size: 12.5px; line-height: 1.35; color: #C3CBD8; }
+.rc-im:hover { border-color: var(--k); } .rc-im:focus-visible { outline: 2px solid var(--k); outline-offset: 2px; }
+.rc-champ-ph { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+.rc-champ-ph img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 15%; border-radius: 16px; border: 2px solid var(--ar-gold); background: #0D121B; }
+/* points difference as a bar from the middle */
+.rc-db { position: relative; display: block; width: 64px; height: 4px; margin-top: 4px; border-radius: 4px; background: rgba(255, 255, 255, .08); }
+.rc-t .rc-db i { position: absolute; top: 0; bottom: 0; margin: 0; border-radius: 4px; } .rc-db i.p { left: 50%; background: var(--ar-lime); } .rc-db i.n { right: 50%; background: var(--ar-red); }
+.rc-m-b { grid-area: b; height: 3px; margin-top: 6px; border-radius: 3px; overflow: hidden; background: rgba(255, 255, 255, .08); }
+.rc-m-b i { display: block; height: 100%; border-radius: 3px; background: var(--ar-mut); } .rc-m.s-e .rc-m-b i { background: var(--ar-cyan); } .rc-m.s-f .rc-m-b i { background: var(--ar-gold); }
+.rc-m-l i { margin-left: 8px; padding: 2px 7px; border-radius: 999px; font-style: normal; font-size: 10px; letter-spacing: .04em; text-transform: none; color: var(--ar-lime); background: rgba(198, 255, 0, .1); }
 .rc .ar-story { margin-bottom: 18px; }
 .rc-grid { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 16px; align-items: stretch; }
 .rc-champ, .rc-table, .rc-hl-i, .rc-matches { border-radius: 22px; background: var(--ar-glass); border: 1px solid var(--ar-line); box-shadow: var(--ar-shadow);
@@ -284,15 +373,20 @@ RECAP_CSS = r"""
 .rc-wb .rc-cap span { color: var(--ar-mut); font-size: 13px; }
 .rc-wb-p { margin: 0; font-size: 14.5px; line-height: 1.6; color: var(--ar-fg); max-width: 92ch; }
 .rc-ml { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; }
-.rc-m { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "l l l" "w s s" "x x x"; gap: 2px 10px; padding: 10px 12px; border-radius: 14px; background: rgba(255, 255, 255, .025); border: 1px solid var(--ar-line); border-left: 3px solid var(--ar-line2); }
+.rc-m { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "l l l" "w s s" "x x x" "b b b"; gap: 2px 10px; padding: 10px 12px; border-radius: 14px; background: rgba(255, 255, 255, .025); border: 1px solid var(--ar-line); border-left: 3px solid var(--ar-line2); }
 .rc-m.s-e { border-left-color: var(--ar-cyan); } .rc-m.s-f { border-left-color: var(--ar-gold); background: rgba(255, 210, 63, .05); }
 .rc-m-l { grid-area: l; font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--ar-mut); }
 .rc-m-w { grid-area: w; font-weight: 700; font-size: 13.5px; }
 .rc-m-s { grid-area: s; justify-self: end; font: 800 15px var(--ar-h, var(--m-display)); color: var(--ar-lime); }
 .rc-m.s-f .rc-m-s { color: var(--ar-gold); }
 .rc-m-x { grid-area: x; color: var(--ar-mut); font-size: 12.5px; }
-@media (max-width: 980px) { .rc-grid { grid-template-columns: 1fr; } .rc-hl { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 560px) { .rc-h1, .rc-h2 { display: none; } .rc-hl { grid-template-columns: 1fr; } .rc-t { font-size: 12.5px; } .rc-t td, .rc-t th { padding: 6px 4px; }
+@media (max-width: 359px) { #latest .rc-t td img, #latest .rc-t td .rc-av { display: none; } html body #latest .rc-db { width: 24px; } html body #latest .rc-t td, html body #latest .rc-t th { padding-left: 2px; padding-right: 2px; } html body #latest .rc-res { font-size: 9.5px !important; padding: 2px 4px; } }
+/* beside the champions card the table's rows share the full height */
+@media (min-width: 981px) { .rc-table { display: flex; flex-direction: column; } .rc-scroll { flex: 1; display: grid; } .rc-t { height: 100%; } .rc-t thead tr { height: 30px; } }
+@media (max-width: 980px) { .rc-ims { grid-template-columns: repeat(2, minmax(0, 1fr)); } .rc-grid { grid-template-columns: minmax(0, 1fr); } .rc-hl { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .rc-ims { gap: 10px; } .rc-im { min-height: 176px; padding: 12px; border-radius: 18px; } .rc-im-ph { width: 100%; opacity: .5; } .rc-im-t { max-width: 100%; } #latest .rc-db { width: 32px; } #latest .rc-hl-i b { font-size: clamp(15px, 4.7vw, 21px); } #latest .rc-t td, #latest .rc-t th { padding-left: 3px; padding-right: 3px; } #latest .rc-res { padding: 2px 5px; letter-spacing: 0; } #latest .rc-t th { letter-spacing: .02em; }
+  #latest .rc-m { grid-template-areas: "l" "s" "w" "x" "b"; } #latest .rc-m-l i { display: inline-block; margin-left: 5px; padding: 2px 5px; font-size: 9.5px; letter-spacing: 0; white-space: nowrap; } #latest .rc-m-l { letter-spacing: .04em; white-space: nowrap; }
+  .rc-h1, .rc-h2 { display: none; } .rc-hl { grid-template-columns: 1fr; } .rc-t { font-size: 12.5px; } .rc-t td, .rc-t th { padding: 6px 4px; }
   .rc-table { padding: 14px 10px 10px; } .rc-t th { font-size: 9.5px; letter-spacing: .06em; } .rc-pl button { gap: 6px; font-size: 13px; } .rc-pl .rc-av { width: 24px; height: 24px; }
   .rc-res { padding: 2px 6px; font-size: 9px; letter-spacing: .03em; } }
 """

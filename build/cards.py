@@ -9,6 +9,7 @@ Nothing is set by hand: every figure comes from tables.json, so cards and tiers 
 - Best partner and toughest rival: the same rule as the Partnerships and Opponents pages (10+ matches together, 15+ meetings).
 """
 from html import escape
+import season_data as SD
 
 # (name, lowest Elo, colour, second colour)
 TIERS = [('Bronze', 0, '#E0965A', '#8A4B22'), ('Silver', 1200, '#CFD8E6', '#76859C'), ('Gold', 1400, '#FFD23F', '#B77F00'),
@@ -87,7 +88,7 @@ def _elo_days(T, P):
 def cards_html(T, P, slug, col):
     PL = {x['player']: x for x in T['players']}; E = {x['player']: x for x in T['estimates']}
     SK = skills(T, P); ED = _elo_days(T, P)
-    last = T['matches'][-1]['day']
+    last = T['matches'][-1]['day']; OFF = SD.offline(T)
     order = sorted(P, key=lambda p: -E[p]['elo'])
     cards = []
     for p in order:
@@ -102,7 +103,7 @@ def cards_html(T, P, slug, col):
         else:
             fill, prog = 100, 'Top tier reached'
         # tier change on the latest day
-        mv = ''
+        mv = SD.offline_tag(OFF, p)   # same corner: a tier change only shows on a day the player was there
         if ED[p] and ED[p][-1][0] == last and len(ED[p]) > 1:
             was = tier_i(ED[p][-2][1])
             if was != i:
@@ -117,7 +118,7 @@ def cards_html(T, P, slug, col):
         who = lambda r, k, t, cls: (f'<span class="pk-w {cls}"><img data-ph-avatar="{escape(r[k])}" alt=""><span><small>{t}</small><b>{escape(r[k])}</b></span><em>{r["record"]}</em></span>' if r else '')
         cards.append(
             f'<article class="pk ar-reveal tr-{name.lower()}" style="--pc:{col(p)};{tier_style(i)}" data-pk="{slug[p]}"><div class="pk-in">'
-            f'<button type="button" class="pk-f pk-front" data-pk-flip aria-label="{escape(p)}: {name} tier, Elo {elo:,}. '
+            f'<button type="button" class="pk-f pk-front" data-pk-flip aria-label="{escape(p)}: {"offline, " if p in OFF else ""}{name} tier, Elo {elo:,}. '
             + ', '.join(f'{lab} {sc}' for lab, sc, _r, _w in SK[p]) + '. Turn the card over">'
             f'<span class="pk-ph"><img data-ph-portrait="{escape(p)}" alt=""></span><span class="pk-foil" aria-hidden="true"></span>'
             f'<span class="pk-top"><b>{elo:,}</b><small>Elo</small>{emblem(i)}<span class="pk-rk">#{e["overall_rank"]}</span></span>{mv}'

@@ -374,6 +374,7 @@ main { max-width: 980px; margin: 0 auto; padding: 18px 16px 0; display: grid; gr
 .md-p .md-av { width: 64px; height: 64px; }
 .md-p b { font-size: 14.5px; }
 .md-p em { font-style: normal; font-size: 12px; color: var(--mut); }
+.md-off { padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #DCE3EE; background: #2A3342; border: 1px solid #5B6880; }
 .md-p .md-rt { display: grid; justify-items: center; gap: 2px; min-height: 30px; }
 .md-star { color: #FFD23F; letter-spacing: 1px; font-size: 13px; }
 .md-star s { text-decoration: none; color: rgba(255, 255, 255, .15); }
@@ -2052,7 +2053,7 @@ function renderSetup() {
     <div class="md-pl">${CFG.players.map((p) => {
       const a = S.avail[p.n];
       return `<div class="md-p${a.on ? ' on' : ''}"><button type="button" class="md-tog" data-tog="${esc(p.n)}" aria-pressed="${a.on}" aria-label="${esc(p.n)} playing"></button>
-        <span class="md-chk">${a.on ? '✓' : ''}</span>${av(p.n)}<b>${esc(p.n)}</b>
+        <span class="md-chk">${a.on ? '✓' : ''}</span>${av(p.n)}<b>${esc(p.n)}</b>${p.off ? `<span class="md-off" title="${esc(p.off)}">Offline</span>` : ''}
         <em class="md-rt">${rateTag(p)}</em>
         <select data-from="${esc(p.n)}" aria-label="${esc(p.n)} joins from">${Array.from({ length: Math.max(rounds, a.from) }, (_, i) => `<option value="${i + 1}"${a.from === i + 1 ? ' selected' : ''}>${i ? `Joins round ${i + 1}` : 'From the start'}</option>`).join('')}</select></div>`;
     }).join('')}${(S.guests || []).map((g) => {
@@ -2895,7 +2896,9 @@ def matchday_html(photos, estimates, last_day, icon_svg):
     import motion3d as _m3
     est = {r['player']: r for r in estimates}
     rate, last, rate_note = next_ratings(list(photos))
-    players = sorted(({'n': p, 'adj': round(float(est[p]['adj']), 2), 'r': rate[p], 'last': last.get(p)} for p in photos if p in est),
+    import season_data as _sd
+    off = {p: _sd.offline_text(o) for p, o in _sd.offline(_sd.load()).items()}
+    players = sorted(({'n': p, 'adj': round(float(est[p]['adj']), 2), 'r': rate[p], 'last': last.get(p), **({'off': off[p]} if p in off else {})} for p in photos if p in est),
                      key=lambda r: (-r['r'], -r['adj']))
     from photos import card, data_uri
     # card crops (faces at the same height in every frame), small enough for phones: ~15-20 KB each

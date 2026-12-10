@@ -1,4 +1,5 @@
 import re
+import season_data as SD
 
 ORDER = [('anto', 'Anto', 'AN'), ('jothi', 'Jothi Sai', 'JS'), ('john', 'John', 'JO'), ('pawan', 'Pawan', 'PA'),
          ('dinesh', 'Dinesh', 'DI'), ('pratap', 'Pratap', 'PR'), ('bhanu', 'Bhanu', 'BH')]
@@ -9,12 +10,13 @@ def restyle_picker(page):
     old = '<div class="bx-pick" role="group" aria-label="Choose a player">'
     assert page.count(old) == 1
     page = page.replace(old, '<p class="bx-pick-hint">Choose a player to open their report</p>' + old, 1)
+    OFF = SD.offline(SD.load())
     for slug, name, ini in ORDER:
         m = re.search(rf'<button type="button" class="bx-pick-b" data-player="{slug}" data-initials="{ini}" aria-pressed="(true|false)">{re.escape(name)}</button>', page)
         assert m, slug
         new = (f'<button type="button" class="bx-pick-b" data-player="{slug}" data-initials="{ini}" aria-pressed="{m.group(1)}" aria-controls="p-{slug}">'
                f'<span class="bx-pk-av" aria-hidden="true">{ini}</span>'
-               f'<span class="bx-pk-body"><span class="bx-pk-name">{name}</span>'
+               f'<span class="bx-pk-body"><span class="bx-pk-name">{name}</span>{SD.offline_tag(OFF, name)}'
                f'<span class="bx-pk-stat"><b data-draw="v" data-source="players" data-field="record" data-where="player={name}" data-fmt="text">—</b>'
                f' · <b data-draw="v" data-source="estimates" data-field="adj" data-where="player={name}" data-fmt="s2">—</b></span>'
                f'<span class="bx-pk-cta"><span class="bx-pk-open">View report</span><span class="bx-pk-on">Viewing now</span></span></span></button>')

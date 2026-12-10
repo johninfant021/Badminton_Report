@@ -11,6 +11,7 @@ from taglines import TAG_CSS
 from cards import CARDS_CSS, CARDS_JS
 from achieve import ACH_CSS
 from season import SEASON_CSS
+from season_data import OFF_CSS
 from ceremony import AW_CSS
 from plain import GL_CSS
 from streaks import STREAKS_CSS
@@ -256,7 +257,8 @@ html = f"""<!doctype html>
 {M3_CSS}
 {HX_CSS}
 {CARDS_CSS}
-{ACH_CSS}</style>
+{ACH_CSS}
+{OFF_CSS}</style>
 </head>
 <body class="bx-web">
 {page}

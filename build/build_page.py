@@ -324,6 +324,11 @@ def _perfect_line(p):
             f'{_and([SH(x["day"]) for x in later])}{tt}. ').replace('Anto', p)
 
 
+# Pratap or Dinesh away for several match days (the Offline tag): the lines about the two must not say both are reaching finals
+import season_data as _SD
+_AWAY_T = ' and '.join(f'{q} has not played since {o[0]}' for q, o in _SD.offline(T).items() if q in ('Pratap', 'Dinesh'))
+
+
 def _fifth_li(x):
     """Prediction for fifth place between Pratap and Dinesh, from the resampled rank chances."""
     c = {q: md['rankprob'][q][4] for q in ('Pratap', 'Dinesh')}
@@ -336,8 +341,9 @@ def _fifth_li(x):
     shared = [d for d, won, q, *_ in _finals('Pratap') if q == 'Dinesh' and not won]
     tog = f'; the two lost the {_and(shared)} final{"s" if len(shared) > 1 else ""} together' if shared else ''
     return (f'<li><b>{head}.</b> {seas}; {_cur_ahead("Dinesh", "Pratap")[:-1]}, the last {K("recentN")} are {rec} '
-            f'(Pratap {x["Pratap"]["rrec"]} at {x["Pratap"]["rdpm"]} per match, Dinesh {x["Dinesh"]["rrec"]} at {x["Dinesh"]["rdpm"]}), and both are reaching finals again '
-            f'(Pratap won {_and(_fin_won("Pratap", 9))}, Dinesh {_and(_fin_won("Dinesh", 9))}{tog}). '
+            f'(Pratap {x["Pratap"]["rrec"]} at {x["Pratap"]["rdpm"]} per match, Dinesh {x["Dinesh"]["rrec"]} at {x["Dinesh"]["rdpm"]})'
+            + (f'. {_AWAY_T}. Titles since Week 9: Pratap' if _AWAY_T else ', and both are reaching finals again (Pratap won')
+            + f' {_and(_fin_won("Pratap", 9))}, Dinesh {_and(_fin_won("Dinesh", 9))}{tog}{"" if _AWAY_T else ")"}. '
             f'The simulated seasons give {lead} {pct(c[lead], 0)} and {other} {pct(c[other], 0)} of finishing fifth.</li>')
 
 
@@ -815,7 +821,7 @@ A(f'<li><b>Pawan is {["", "first", "second", "third", "fourth", "fifth", "sixth"
   f'but Weeks 8 and 9 ({week_fact("Pawan", 8, "rec")}, {week_fact("Pawan", 9, "rec")}) turned it round before Week 10 ({week_fact("Pawan", 10, "rec")}) slipped again: the recent-form level is {pw["radj"]} against {pw["adj"]} for the season, the last {K("recentN")} are {pw["rrec"]} at {pw["rdpm"]} per match, '
   f'and Pawan reached the final on {_fin_since8("Pawan")} of the {_pdays("Pawan", W8ON)} days since W8 D1, winning {fm("pawan.w89f", str(_fin_since8("Pawan", 0)), "Finals won since W8 D1.")} including W9 D1 with Anto; W10 D1 ended at seed 7, and Pawan {_and(f'{"won" if won else "lost"} the {d} final with {q} ({sc})' for d, won, q, sc, _ in _finals("Pawan", 10))}{_flop("Pawan")}{"" if _pdays("Pawan", [LW]) else f"; Pawan has not played in Week {LW} yet"}. Finals remain a weak spot overall ({pw["fin"]}, {pw["finv"]} against expectation).</li>')
 _d5, _d6 = sorted(['Dinesh', 'Pratap'], key=lambda q: E[q]['overall_rank'])
-A(f'<li><b>{_d5} is {["", "first", "second", "third", "fourth", "fifth", "sixth", "seventh"][E[_d5]["overall_rank"]]} overall and {_d6} {["", "first", "second", "third", "fourth", "fifth", "sixth", "seventh"][E[_d6]["overall_rank"]]}, and both are reaching finals again.</b> '
+A(f'<li><b>{_d5} is {["", "first", "second", "third", "fourth", "fifth", "sixth", "seventh"][E[_d5]["overall_rank"]]} overall and {_d6} {["", "first", "second", "third", "fourth", "fifth", "sixth", "seventh"][E[_d6]["overall_rank"]]}{"; " + _AWAY_T if _AWAY_T else ", and both are reaching finals again"}.</b> '
   f'Overall scores {E[_d5]["overall"]:.1f} against {E[_d6]["overall"]:.1f}; their adjusted strengths cannot be separated ({pt["adj"]} for Pratap, {di["adj"]} for Dinesh); '
   f'{_cur_ahead("Dinesh", "Pratap")} Pratap won W9 D3 and W9 D4 with Anto (25–23, then 21–9 as seed 1), now {PL["Pratap"]["titles"]} titles, and has {"the biggest recent rise in the group" if _RISE == "Pratap" else "risen lately against the season" if PL["Pratap"]["recent_dpm"] > PL["Pratap"]["dpm"] else "slipped back lately"}{_pr_since()}; '
   f'Dinesh {"reached" if _DS_END else "has reached"} {_NW.get(len(_DS), len(_DS))} finals in a row ({_DS[0]} to {_DS[-1]}){_DS_STOP}, winning {_grouped("Dinesh", _DS_T)} for {PL["Dinesh"]["titles"]} titles{_DS_BACKT}. '

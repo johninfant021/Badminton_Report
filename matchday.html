@@ -443,6 +443,10 @@ main { max-width: 980px; margin: 0 auto; padding: 18px 16px 0; display: grid; gr
 /* champions section on the page (stays after the show) */
 .md-champ .md-cards { display: flex; justify-content: center; gap: 10px; margin: 16px auto 8px; }
 .md-champ .md-cards .pk { width: min(150px, 38vw); }
+.md-kop { margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.md-kop li { padding: 8px 12px; border-radius: 12px; background: rgba(255, 255, 255, .04); font-size: 14px; }
+.md-kop b { display: inline-block; min-width: 150px; color: var(--lime); font-weight: 800; }
+.md-korules { margin-top: 10px; }
 .md-mvp { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 14px; align-items: center; max-width: 360px; margin: 18px auto 4px; padding: 12px; border-radius: 16px; text-align: left;
   background: linear-gradient(90deg, rgba(198, 255, 0, .1), rgba(255, 226, 122, .05)); border: 1px solid rgba(198, 255, 0, .35); }
 .md-mvp .md-kick { color: var(--lime); }
@@ -796,6 +800,23 @@ function dayMVP() {
     .sort((x, y) => y.D - x.D || y.W - x.W || ch.includes(y.n) - ch.includes(x.n))[0];
 }
 const str = (t) => sum(t.map((n) => RATE(n)));
+// Pairs with their own rule in the qualifier draw (user, 2026-12-11): partners at most once, and on opposite sides
+// only as often as the numbers force (both on court in more rounds than one partnership covers). It outranks
+// everything else in the draw. The knockout keeps its seed pairings.
+const PAIR_RULE = [['Anto', 'Bhanu']];
+const RULE_KEYS = new Set(PAIR_RULE.map(([x, y]) => pk(x, y)));
+const opposed = (r) => PAIR_RULE.filter(([x, y]) => (r.a.includes(x) && r.b.includes(y)) || (r.a.includes(y) && r.b.includes(x))).length;
+const ruleNames = () => PAIR_RULE.map((x) => x.join(' and ')).join(', ');
+// the fewest times a rule pair has to face each other: rounds both must be on court, less the one partnership
+function oppFloor(ps, R, from, base) {
+  let f = 0;
+  for (const [x, y] of PAIR_RULE) {
+    if (!ps.includes(x) || !ps.includes(y)) continue;
+    const both = base[x] + base[y] - (R - Math.min(from[x], from[y]) + 1);
+    f += Math.max(0, both - 1);
+  }
+  return f;
+}
 const evenTxt = (a, b) => { const x = str(a), y = str(b); return x === y ? `Even on ratings (${x} v ${y})` : `Ratings ${x} v ${y}: ${tname(x > y ? a : b)} slightly stronger`; };
 const sg = (v, d = 0) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d);
 const todayISO = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
@@ -951,14 +972,14 @@ function pack(s) {
   const extra = squad(s).filter((n) => !ROSTER.includes(n));
   const L = ROSTER.concat(extra), RI = (n) => L.indexOf(n);
   const pm = (m) => [...m.a.map(RI), ...m.b.map(RI), m.sa ?? -1, m.sb ?? -1];
-  return { v: 1, ts: Date.now(), src: DEV, nm: PHONE, st: s.stage, w: s.week, d: s.dayNo, dt: s.date, t: s.target, e: s.elims,
+  return { v: 1, ts: Date.now(), src: DEV, nm: PHONE, st: s.stage, w: s.week, d: s.dayNo, dt: s.date, t: s.target, e: s.elims, di: s.direct ?? undefined, ou: s.out ?? undefined,
     p: L.map((n) => (s.avail[n] && s.avail[n].on ? (s.avail[n].from || 1) : 0)), r: L.map((n) => (s.rate && s.rate[n]) || BASE_RATE[n] || (guestOf(n, s) || {}).r || 3), q: s.qual.map(pm),
     g: extra.length ? extra.map((n) => [n, (guestOf(n, s) || {}).r || BASE_RATE[n] || 3]) : undefined,
     k: s.ko ? { E: s.ko.E, s: s.ko.seeds.map(RI), dr: s.ko.direct.map(RI), pl: s.ko.pool.map(RI), j: s.ko.join, el: s.ko.elim.map(pm), f: s.ko.final ? pm(s.ko.final) : null, x: s.ko.finalStale ? 1 : 0, fg: s.ko.fGo === false ? 0 : 1, cg: s.ko.cGo === false ? 0 : 1 } : null };
 }
 function unpack(o) {
   const s = blank();
-  Object.assign(s, { week: o.w, dayNo: o.d, date: o.dt, target: o.t, elims: o.e, stage: o.st === 'play' && o.q.length ? 'play' : 'wait' });
+  Object.assign(s, { week: o.w, dayNo: o.d, date: o.dt, target: o.t, elims: o.e, direct: o.di ?? null, out: o.ou ?? null, stage: o.st === 'play' && o.q.length ? 'play' : 'wait' });
   const G = (Array.isArray(o.g) ? o.g : []).map(([n, r]) => ({ n: String(n).slice(0, GUEST_MAX), r: Math.max(1, Math.min(5, +r || 3)) }));
   const L = ROSTER.concat(G.map((g) => g.n)), RN = (i) => L[i];
   const um = (r) => ({ a: [RN(r[0]), RN(r[1])], b: [RN(r[2]), RN(r[3])], sa: r[4] < 0 ? null : r[4], sb: r[5] < 0 ? null : r[5] });
@@ -969,7 +990,7 @@ function unpack(o) {
   if (o.r) s.rate = Object.fromEntries(L.map((n, i) => [n, o.r[i]]));
   if (o.k) {
     const seeds = o.k.s.map(RN);
-    s.ko = { E: o.k.E, seeds, direct: o.k.dr.map(RN), pool: o.k.pl.map(RN), join: o.k.j, elim: o.k.el.map(um), final: o.k.f ? um(o.k.f) : null, finalStale: !!o.k.x, fGo: o.k.fg !== 0, cGo: o.k.cg !== 0, text: koPlan(seeds, o.k.E, true, o.k.E ? o.k.dr.length : 0).text };
+    s.ko = { E: o.k.E, seeds, direct: o.k.dr.map(RN), pool: o.k.pl.map(RN), join: o.k.j, elim: o.k.el.map(um), final: o.k.f ? um(o.k.f) : null, finalStale: !!o.k.x, fGo: o.k.fg !== 0, cGo: o.k.cg !== 0, text: koPlan(seeds, o.k.E, true, o.k.E ? o.k.dr.length : 0, o.k.E ? seeds.length - o.k.dr.length - o.k.pl.length : undefined).text };
   }
   return s;
 }
@@ -1441,11 +1462,11 @@ function shape(s = S) {
 
 function evaluate(rounds, ps, from, balance) {
   const part = new Map(), opp = new Map();
-  let gaps = 0, worst = 0, run3 = 0, longRest = 0, maxRun = 0, runPen = 0, restPen = 0, b2b = 0, b2bTop = 0, same4 = 0, sameNext = 0;
+  let gaps = 0, worst = 0, run3 = 0, longRest = 0, maxRun = 0, runPen = 0, restPen = 0, b2b = 0, b2bTop = 0, same4 = 0, sameNext = 0, clash = 0;
   const quad = new Map(); let prevQ = '';
   for (const r of rounds) {
     const q = [...r.a, ...r.b].sort().join('|');
-    if (quad.has(q)) same4++; if (q === prevQ) sameNext++; quad.set(q, 1); prevQ = q;
+    if (quad.has(q)) same4++; if (q === prevQ) sameNext++; quad.set(q, 1); prevQ = q; clash += opposed(r);
     part.set(pk(...r.a), (part.get(pk(...r.a)) || 0) + 1); part.set(pk(...r.b), (part.get(pk(...r.b)) || 0) + 1);
     for (const x of r.a) for (const y of r.b) opp.set(pk(x, y), (opp.get(pk(x, y)) || 0) + 1);
     const g = Math.abs(str(r.a) - str(r.b)); gaps += g; worst = Math.max(worst, g);
@@ -1465,12 +1486,12 @@ function evaluate(rounds, ps, from, balance) {
     });
     b2b += mine; b2bTop = Math.max(b2bTop, mine);
   }
-  let rep = 0; part.forEach((c) => { rep += Math.max(0, c - 1); });
+  let rep = 0, twice = 0; part.forEach((c, k) => { rep += Math.max(0, c - 1); if (RULE_KEYS.has(k)) twice += Math.max(0, c - 1); });
   let oppOver = 0; opp.forEach((c) => { oppOver += Math.max(0, c - 2); });
   // longer runs and longer waits cost more and more: one six-in-a-row is far worse than two threes
   // back-to-back matches: a rest after every match is the aim, so each one costs, and nobody should get many
-  const cost = 1000 * rep + 400 * sameNext + 200 * runPen + 45 * b2b + 25 * b2bTop + 40 * same4 + 14 * restPen + 12 * oppOver + (balance ? 3 * gaps + 6 * worst : 0);
-  return { cost, rep, run3, maxRun, longRest, oppOver, runPen, restPen, b2b, b2bTop, same4, meanGap: rounds.length ? gaps / rounds.length : 0, worst };
+  const cost = 8000 * twice + 5000 * clash + 1000 * rep + 400 * sameNext + 200 * runPen + 45 * b2b + 25 * b2bTop + 40 * same4 + 14 * restPen + 12 * oppOver + (balance ? 3 * gaps + 6 * worst : 0);
+  return { cost, clash, twice, rep, run3, maxRun, longRest, oppOver, runPen, restPen, b2b, b2bTop, same4, meanGap: rounds.length ? gaps / rounds.length : 0, worst };
 }
 
 function attempt(ps, R, from, tgt, balance) {
@@ -1489,7 +1510,8 @@ function attempt(ps, R, from, tgt, balance) {
     const [p, q, u, v] = four;
     let best = null, bc = Infinity;
     for (const [a, b] of [[[p, q], [u, v]], [[p, u], [q, v]], [[p, v], [q, u]]]) {
-      let c = 70 * ((part.get(pk(...a)) || 0) + (part.get(pk(...b)) || 0));
+      const twiceAB = (t) => (RULE_KEYS.has(pk(...t)) && (part.get(pk(...t)) || 0) >= 1 ? 1 : 0);
+      let c = 8000 * (twiceAB(a) + twiceAB(b)) + 5000 * opposed({ a, b }) + 70 * ((part.get(pk(...a)) || 0) + (part.get(pk(...b)) || 0));
       for (const x of a) for (const y of b) { const o = opp.get(pk(x, y)) || 0; c += o >= 2 ? 12 * (o - 1) : o; }
       if (balance) c += 3.5 * Math.abs(str(a) - str(b));
       c += Math.random() * 0.6;
@@ -1571,19 +1593,22 @@ function polish(rounds, ps, from, balance) {
   return { rounds: cur, ev };
 }
 
-function exactDraw(ps, R, from, base, cap, balance, ms = 1200) {
+function exactDraw(ps, R, from, base, cap, balance, ms = 1200, oppMax = Infinity) {
+  const avoid = oppMax === 0, ruleMode = oppMax !== Infinity;
   const t0 = performance.now();
   // exactly the matches asked for; one more only for the few the court total forces (players x matches not a multiple of 4)
   const extra = 4 * R - sum(ps.map((n) => base[n]));
   const up = Object.fromEntries(ps.map((n) => [n, extra > 0 && base[n] < cap[n] ? base[n] + 1 : base[n]]));
-  const pairs = [];
+  let pairs = [];
   for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) pairs.push([ps[i], ps[j]]);
   const all = [];
   for (let i = 0; i < pairs.length; i++) for (let j = i + 1; j < pairs.length; j++) {
     const a = pairs[i], b = pairs[j];
-    if (a.some((x) => b.includes(x))) continue;
+    if (a.some((x) => b.includes(x)) || (avoid && opposed({ a, b }))) continue;
     all.push({ a, b, g: Math.abs(str(a) - str(b)), ka: pk(...a), kb: pk(...b) });
   }
+  if (avoid) pairs = pairs.filter((q) => all.some((m) => m.ka === pk(...q) || m.kb === pk(...q)));
+  if (!all.length) return null;
   const gaps = balance ? [...new Set(all.map((m) => m.g))].sort((x, y) => x - y) : [Infinity];
   const LIMIT = 30000, npairs = pairs.length;
   // repeats allowed: none, unless there are fewer different pairs than the matches need; then as few as possible
@@ -1605,9 +1630,10 @@ function exactDraw(ps, R, from, base, cap, balance, ms = 1200) {
       for (let pass = 0; pass < 40 && sets.length < 60 && misses < 3 && performance.now() - t0 < ms; pass++) {
         const order = shuffle(cand.slice()).sort((x, y) => x.g - y.g);   // closest first; the sort keeps the random order of ties
         const cnt = Object.fromEntries(ps.map((n) => [n, 0])), use = new Map(), pick = [], inSet = new Set();
-        let nodes = 0, found = 0, reps = 0;
+        let nodes = 0, found = 0, reps = 0, oppN = 0;
         const again = (m) => ((use.get(m.ka) || 0) > 0) + ((use.get(m.kb) || 0) > 0);
-        const fits = (m) => !inSet.has(m) && (use.get(m.ka) || 0) < maxUse && (use.get(m.kb) || 0) < maxUse && reps + again(m) <= budget && !m.a.concat(m.b).some((n) => cnt[n] >= up[n]);
+        const lim = (k) => (ruleMode && RULE_KEYS.has(k) ? 1 : maxUse);
+        const fits = (m) => !inSet.has(m) && (use.get(m.ka) || 0) < lim(m.ka) && (use.get(m.kb) || 0) < lim(m.kb) && reps + again(m) <= budget && (!ruleMode || oppN + opposed(m) <= oppMax) && !m.a.concat(m.b).some((n) => cnt[n] >= up[n]);
         const go = () => {
           if (++nodes > LIMIT || found >= 3) return;
           if ((nodes & 511) === 0 && performance.now() - t0 > ms) { nodes = LIMIT + 1; return; }
@@ -1627,9 +1653,9 @@ function exactDraw(ps, R, from, base, cap, balance, ms = 1200) {
           if (!who) opts = open;   // everyone has their matches: the rest are the extra ones
           for (const m of opts) {
             const four = m.a.concat(m.b), rr = again(m);
-            reps += rr; four.forEach((n) => { cnt[n]++; }); use.set(m.ka, (use.get(m.ka) || 0) + 1); use.set(m.kb, (use.get(m.kb) || 0) + 1); pick.push(m); inSet.add(m);
+            reps += rr; oppN += opposed(m); four.forEach((n) => { cnt[n]++; }); use.set(m.ka, (use.get(m.ka) || 0) + 1); use.set(m.kb, (use.get(m.kb) || 0) + 1); pick.push(m); inSet.add(m);
             go();
-            reps -= rr; pick.pop(); inSet.delete(m); four.forEach((n) => { cnt[n]--; }); use.set(m.ka, use.get(m.ka) - 1); use.set(m.kb, use.get(m.kb) - 1);
+            reps -= rr; oppN -= opposed(m); pick.pop(); inSet.delete(m); four.forEach((n) => { cnt[n]--; }); use.set(m.ka, use.get(m.ka) - 1); use.set(m.kb, use.get(m.kb) - 1);
             if (nodes > LIMIT || found >= 3) return;
           }
         };
@@ -1671,9 +1697,12 @@ function exactDraw(ps, R, from, base, cap, balance, ms = 1200) {
 // The day's draw. Rules, in order: (1) every player gets exactly the matches asked for (a few get one more only
 // when players x matches is not a multiple of 4), (2) no partner pair twice unless there are too few pairs,
 // (3) proper rest: nobody three in a row and no long waits when the numbers allow it, (4) teams as even as
-// the ratings (the latest day's, see matchday.next_ratings) allow. Two generators, the better draw wins.
+// the ratings (the latest day's, see matchday.next_ratings) allow. Above all of these: PAIR_RULE.
+// Two generators, the better draw wins.
 function drawDay(sh, balance) {
-  const ex = exactDraw(sh.ps, sh.R, sh.from, sh.base, sh.cap, balance);
+  let ex = null;
+  for (let k = oppFloor(sh.ps, sh.R, sh.from, sh.base), stop = k + 3; !ex && k <= stop; k++) ex = exactDraw(sh.ps, sh.R, sh.from, sh.base, sh.cap, balance, 900, k);
+  if (!ex) ex = exactDraw(sh.ps, sh.R, sh.from, sh.base, sh.cap, balance);
   let se = search(sh.ps, sh.R, sh.from, sh.base, sh.cap, sh.extra, balance);
   if (se) { const p = polish(se.rounds, sh.ps, sh.from, balance); se = { rounds: p.rounds, ev: p.ev, tgt: se.tgt }; }
   if (!ex) return se;
@@ -1706,17 +1735,28 @@ function restAfterQual(rounds) {
 // (1 eliminator with 6+ players: seeds 1 and 2; otherwise seed 1; with 4 players nobody). At least four must be
 // left to play the eliminators, so it is capped at players - 4.
 const autoDirect = (N, E) => (E === 0 ? 0 : E === 1 && N >= 6 ? 2 : N >= 5 ? 1 : 0);
+// The knockout rules (user, 2026-12-11): E eliminator matches, D top seeds straight to the final, O lowest seeds out.
+// The K = N - D - O seeds in between play the eliminators for the other 4 - D places in the final: one eliminator
+// takes exactly four, two or three (with changing partners) take four to six. Set in setup, and they can be changed
+// again once the qualifier is over, before the knockout is seeded (and after, by changing the rules: it re-seeds).
+const outRange = (N, D) => [Math.max(0, N - D - 6), Math.max(0, N - D - 4)];
+const autoOut = (N, E, D) => (E === 1 ? outRange(N, D)[1] : outRange(N, D)[0]);
 function koFormat(N, s = S) {
-  const E = N >= 4 ? Math.max(0, Math.min(3, s.elims || 0)) : 0;
-  const D = E === 0 ? 0 : Math.max(0, Math.min(2, N - 4, s.direct == null ? autoDirect(N, E) : s.direct));
-  return { E, D };
+  let E = N >= 4 ? Math.max(0, Math.min(3, s.elims || 0)) : 0;
+  if (E === 0) return { E: 0, D: 0, O: Math.max(0, N - 4) };
+  const D = Math.max(0, Math.min(2, N - 4, s.direct == null ? autoDirect(N, E) : s.direct));
+  const [lo, hi] = outRange(N, D);
+  const O = s.out == null ? autoOut(N, E, D) : Math.max(lo, Math.min(hi, s.out));
+  if (E === 1 && N - D - O !== 4) E = 2;   // five or six in the eliminator group: one match can't take them all
+  return { E, D, O };
 }
+const planOf = (seeds, kf, textOnly) => koPlan(seeds, kf.E, textOnly, kf.D, kf.O);
 const SEEDS = (a, b) => (a === b ? `Seed ${a + 1}` : `Seeds ${a + 1}${b - a > 1 ? '-' : ' and '}${b + 1}`);
-function koPlan(seeds, E, textOnly, D) {
+function koPlan(seeds, E, textOnly, D, O) {
   const N = seeds.length, s = seeds;
   if (D == null) D = E === 0 ? 0 : autoDirect(N, E);
   D = Math.max(0, Math.min(2, N - 4, D));
-  if (E > 0 && D !== autoDirect(N, E) || (E > 0 && N === 4)) return koGeneral(s, E, D, textOnly);
+  if (E > 0 && (D !== autoDirect(N, E) || N === 4 || (O != null && O !== autoOut(N, E, D)))) return koGeneral(s, E, D, textOnly, O);
   if (E === 0 || N < 5) return { E: 0, direct: s.slice(0, 4), pool: [], join: 0, elim: [], final: { a: [s[0], s[3]], b: [s[1], s[2]], sa: null, sb: null },
     text: 'No eliminator: seeds 1 and 4 take on seeds 2 and 3 in the final.' };
   if (E === 1 && N >= 6) return { E: 1, direct: [s[0], s[1]], pool: s.slice(2, 6), join: 2, elim: [{ a: [s[2], s[5]], b: [s[3], s[4]], sa: null, sb: null }], final: null,
@@ -1735,8 +1775,8 @@ function koPlan(seeds, E, textOnly, D) {
 }
 // any other mix the organiser picks: D seeds straight to the final, the next 4 (one eliminator) or up to 6
 // (two or three, with changing partners) play the eliminators, and the top 4 - D of the recount join the final
-function koGeneral(s, E, D, textOnly) {
-  const N = s.length, k = E === 1 ? 4 : Math.min(6, N - D), pool = s.slice(D, D + k), join = 4 - D;
+function koGeneral(s, E, D, textOnly, O) {
+  const N = s.length, k = O != null ? N - D - O : E === 1 ? 4 : Math.min(6, N - D), pool = s.slice(D, D + k), join = 4 - D;
   let elim;
   if (E === 1) elim = [{ a: [pool[0], pool[3]], b: [pool[1], pool[2]], sa: null, sb: null }];
   else {
@@ -1862,12 +1902,29 @@ async function popKeepAlive() {
     await fetch(popTopic(), { method: 'POST', body: mine });
   } catch (e) { /* offline */ }
 }
+// knockout rules: straight to the final, out, eliminator matches (see koFormat)
+function koControls(N, KF) {
+  const maxE = N >= 4 ? 3 : 0, [lo, hi] = outRange(N, KF.D), on = KF.E > 0;
+  const seg = (lab, key, vals, cur, ok, tip) => `<div class="md-f"><span>${lab}</span><div class="md-seg">${vals.map((v) => `<button type="button" data-${key}="${v}" aria-pressed="${on || key === 'el' ? cur === v : false}"${ok(v) ? '' : ' disabled'} title="${esc(tip(v))}">${v}</button>`).join('')}</div></div>`;
+  return seg('Straight to the final', 'dir', [0, 1, 2], KF.D, (d) => on && d <= N - 4, (d) => (d ? `Seed${d > 1 ? 's 1 and 2' : ' 1'} skip the eliminator` : 'Nobody skips the eliminator'))
+    + seg('Out after the qualifier', 'out', Array.from({ length: Math.max(1, N - 3) }, (_, i) => i), KF.O, (o) => on && o >= lo && o <= hi, (o) => (o ? `The lowest ${o > 1 ? o + ' seeds are' : 'seed is'} out and umpire${o > 1 ? '' : 's'}` : 'Nobody is out'))
+    + seg('Eliminator matches', 'el', [0, 1, 2, 3], KF.E, (e) => e <= maxE, (e) => (e ? `${e} eliminator match${e > 1 ? 'es with changing partners' : ''}` : 'No eliminator: seeds 1 and 4 take on seeds 2 and 3 in the final'));
+}
+// the knockout as it would be seeded now, with names: who goes straight through, who plays the eliminator, who is out
+function koPreview(seeds, KF) {
+  const k = planOf(seeds, KF, true), out = k.E ? seeds.slice(k.direct.length + k.pool.length) : seeds.slice(4);
+  const li = (t, v) => (v ? `<li><b>${t}</b> ${v}</li>` : '');
+  if (!k.E) return `<ul class="md-kop">${li('Final', esc(`${tname(k.final.a)} v ${tname(k.final.b)}`))}${li('Out', esc(out.join(', ')))}</ul>`;
+  return `<ul class="md-kop">${li('Straight to the final', esc(k.direct.join(', ')))}`
+    + li(k.E === 1 ? 'Eliminator' : `${k.E} eliminators`, esc(k.E === 1 ? `${tname(k.elim[0].a)} v ${tname(k.elim[0].b)}` : `${k.pool.join(', ')}, changing partners`))
+    + li('Out', esc(out.join(', '))) + `</ul>`;
+}
 function renderSetup() {
   setTimeout(popUI, 0);
   setTimeout(watchBanner, 0);
   const sh = shape();
   const N = sh.ps.length;
-  const KF = koFormat(N), maxE = N >= 4 ? 3 : 0;
+  const KF = koFormat(N);
   const R = sh.R || 0;
   const counts = sh.err ? '' : (() => {
     const more = sh.extra, late = sh.ps.filter((n) => sh.base[n] < sh.per);
@@ -1878,7 +1935,7 @@ function renderSetup() {
     const ko = KF.E + 1;
     return t + ` · knockout <b>${ko}</b> match${ko > 1 ? 'es' : ''} · <b>${R + ko}</b> matches in all`;
   })();
-  const koText = sh.err || N < 4 ? '' : koPlan(sh.ps.slice(), KF.E, true, KF.D).text;
+  const koText = sh.err || N < 4 ? '' : planOf(sh.ps.slice(), KF, true).text;
   const rounds = Math.max(R, 1);
   const hist = history();
   app.innerHTML = `
@@ -1916,8 +1973,7 @@ function renderSetup() {
   <section class="md-card"><h2>Format</h2>
     <div class="md-row">
       <div class="md-f"><span>Matches each</span><div class="md-step"><button type="button" data-per="-1" aria-label="Fewer">−</button><output>${S.per}</output><button type="button" data-per="1" aria-label="More">+</button></div></div>
-      <div class="md-f"><span>Eliminator matches</span><div class="md-seg">${[0, 1, 2, 3].map((e) => `<button type="button" data-el="${e}" aria-pressed="${KF.E === e}"${e > maxE ? ' disabled' : ''}>${e}</button>`).join('')}</div></div>
-      <div class="md-f"><span>Straight to the final</span><div class="md-seg">${[0, 1, 2].map((d) => `<button type="button" data-dir="${d}" aria-pressed="${KF.E > 0 && KF.D === d}"${KF.E === 0 || d > N - 4 ? ' disabled' : ''} title="${d ? `Seed${d > 1 ? 's 1 and 2' : ' 1'} skip the eliminator` : 'Everyone in the top group plays the eliminator'}">${d}</button>`).join('')}</div></div>
+      ${koControls(N, KF)}
       <label class="md-chkline"><input type="checkbox" data-k="balance"${S.balance ? ' checked' : ''}>Balance teams by today's ratings</label>
     </div>
     ${sh.err ? `<div class="md-err">${esc(sh.err)}</div>` : `<div class="md-sum">${counts}</div>`}
@@ -1987,6 +2043,8 @@ function draftWhy(d) {
   if (ev.b2b) out.push(d.ps.length < 8
     ? `One court, four play: with ${d.ps.length} players every round has to bring back someone from the round before, so some back-to-back matches can't be avoided: ${ev.b2b} in all, at most ${ev.b2bTop} for anyone.`
     : `${ev.b2b} back-to-back ${ev.b2b > 1 ? 'matches' : 'match'}, at most ${ev.b2bTop} for anyone: none at all would keep the same two groups of four all day.`);
+  if (ev.twice) out.push(`${ruleNames()} are partners ${ev.twice + 1} times: with these players and matches it can't be avoided.`);
+  if (ev.clash) out.push(`${ruleNames()} are partners once and face each other in ${ev.clash} match${ev.clash > 1 ? 'es' : ''}: with these players and matches both have to be on court in more rounds than that.`);
   if (ev.maxRun > 2) out.push(`With ${d.ps.length} players some three-in-a-rows cannot be avoided: take a short break where needed.`);
   return out.length ? ' ' + out.join(' ') : '';
 }
@@ -2122,12 +2180,13 @@ function refresh(force) {
     koSig = sigA; finSig = '';
     if (!S.ko) {
       ko.innerHTML = qDone
-        ? (RO ? '<p class="md-note" style="margin-top:0">All qualifier scores are in. The knockout appears here once the scorer seeds it.</p>' : `<p class="md-note" style="margin-top:0">All qualifier scores are in. Lock the standings to seed the knockout.</p><div class="md-btns"><button type="button" class="md-btn go" data-act="lock">Seed the knockout</button></div>`)
-        : `<p class="md-note" style="margin-top:0">${esc((({ E, D }) => koPlan(ps.slice(), E, true, D))(koFormat(ps.length)).text)} It is seeded once every qualifier score is in.</p>`;
+        ? (RO ? '<p class="md-note" style="margin-top:0">All qualifier scores are in. The knockout appears here once the scorer seeds it.</p>' : `<p class="md-note" style="margin-top:0">All qualifier scores are in. Choose the knockout rules for today, then lock the standings to seed it.</p><div class="md-row md-korules">${koControls(ps.length, koFormat(ps.length))}</div>${koPreview(q.map((r) => r.n), koFormat(ps.length))}<p class="md-note">${esc(planOf(q.map((r) => r.n), koFormat(ps.length), true).text)}</p><div class="md-btns"><button type="button" class="md-btn go" data-act="lock">Seed the knockout</button></div>`)
+        : `<p class="md-note" style="margin-top:0">${esc(planOf(ps.slice(), koFormat(ps.length), true).text)} It is seeded once every qualifier score is in.</p>`;
     } else {
       const k = S.ko;
       let h = `<p class="md-note" style="margin-top:0">${esc(k.text)}</p>`;
       h += `<p class="md-note">Seeds: ${k.seeds.map((n, i) => `${i + 1}. ${esc(n)}`).join(' · ')}</p>`;
+      if (!RO && !champion()) h += '<div class="md-btns"><button type="button" class="md-btn" data-act="korules">Change knockout rules</button></div>';
       if (k.elim.length) h += `<div class="md-ms" style="margin-top:12px">${k.elim.map((m, i) => matchHTML(m, 'e' + i, k.elim.length > 1 ? `Eliminator ${i + 1}` : 'Eliminator', (koUmps(k).length ? `<span>${esc(koUmps(k).join(' & '))} umpire${koUmps(k).length > 1 ? '' : 's'}</span>` : ''))).join('')}</div>`;
       if (k.pool.length) h += `<h3 class="md-kick" style="margin:18px 0 6px">Recount: qualifier + eliminator</h3><div id="md-rc"></div>`;
       ko.innerHTML = h + '<div id="md-fin"></div>';
@@ -2344,7 +2403,7 @@ app.addEventListener('change', (e) => {
     const koScores = S.ko.elim.some((x) => x.sa != null || x.sb != null) || (S.ko.final && (S.ko.final.sa != null || S.ko.final.sb != null));
     if (koScores && !confirm('That changes the qualifier order. Re-seed the knockout? Its scores will be cleared.')) return;
     const kf = koFormat(ps.length);
-    S.ko = S.qual.every(scored) ? { ...koPlan(seeds, kf.E, false, kf.D), seeds, cGo: false } : null;
+    S.ko = S.qual.every(scored) ? { ...planOf(seeds, kf, false), seeds, cGo: false } : null;
     if (S.ko) S.ko.fGo = S.ko.E === 0;
     save(); refresh(true); toast('Knockout re-seeded from the new standings.');
   }
@@ -2357,8 +2416,13 @@ app.addEventListener('click', (e) => {
     S.guests = (S.guests || []).filter((g) => g.n !== n); delete S.avail[n]; S.draft = null; save(); renderSetup(); toast(`${n} removed.`); return;
   }
   if (b.dataset.per) { S.per = Math.max(1, Math.min(10, S.per + +b.dataset.per)); S.draft = null; save(); renderSetup(); return; }
-  if (b.dataset.el) { S.elims = +b.dataset.el; save(); renderSetup(); return; }
-  if (b.dataset.dir) { S.direct = +b.dataset.dir; save(); renderSetup(); return; }
+  if (b.dataset.el || b.dataset.dir || b.dataset.out) {
+    if (S.stage === 'play' && (RO || S.ko)) return;
+    if (b.dataset.el) { S.elims = +b.dataset.el; if (S.elims === 1) S.out = null; }   // one eliminator takes exactly four
+    if (b.dataset.dir) { S.direct = +b.dataset.dir; S.out = null; }
+    if (b.dataset.out) S.out = +b.dataset.out;
+    save(); if (S.stage === 'play') refresh(true); else renderSetup(); return;
+  }
   if (b.dataset.hpdf) { const h = history()[+b.dataset.hpdf]; if (h) downloadPDF(h); return; }
   if (b.dataset.edit) {
     if (RO) return;
@@ -2425,11 +2489,18 @@ app.addEventListener('click', (e) => {
     if (!finalWaiting()) return;
     editId = null; S.ko.cGo = true; save(); refresh(true); scrollTo({ top: 0, behavior: 'smooth' }); return;
   }
+  if (act === 'korules') {
+    const n = S.ko ? [...S.ko.elim, S.ko.final].filter((m) => m && (m.sa != null || m.sb != null)).length : 0;
+    if (n && !confirm(`Change the knockout rules? ${n} knockout score${n > 1 ? 's are' : ' is'} cleared and it is seeded again.`)) return;
+    S.ko = null; rvForget('ko'); rvForget('fin'); rvForget('champ'); save(); refresh(true);
+    $('#md-ko')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return;
+  }
   if (act === 'lock') {
     const ps = squad().filter((n) => S.avail[n].on);
     const seeds = table(S.qual, ps).map((r) => r.n);
-    const { E, D } = koFormat(ps.length);
-    S.ko = { ...koPlan(seeds, E, false, D), seeds, fGo: E === 0, cGo: false };
+    const kf = koFormat(ps.length);
+    S.ko = { ...planOf(seeds, kf, false), seeds, fGo: kf.E === 0, cGo: false };
+    rvForget('ko');
     save(); refresh(true); return;
   }
   if (act === 'back') {
@@ -2504,7 +2575,7 @@ app.addEventListener('click', (e) => {
   }
   if (act === 'new') {
     const h = history(); h.unshift(JSON.parse(JSON.stringify({ ...S, champ: champion() }))); try { localStorage.setItem(HKEY, JSON.stringify(h.slice(0, 20))); } catch (err) { /* full */ }
-    const next = { week: S.week, dayNo: (parseInt(S.dayNo, 10) || 0) + 1, avail: S.avail, per: S.per, elims: S.elims, direct: S.direct, target: S.target, balance: S.balance, rate: {} };
+    const next = { week: S.week, dayNo: (parseInt(S.dayNo, 10) || 0) + 1, avail: S.avail, per: S.per, elims: S.elims, direct: S.direct, out: S.out, target: S.target, balance: S.balance, rate: {} };
     const gs = S.guests; S = blank(); Object.assign(S, next); withGuests(S, gs); applyPreset(); save(); scrollTo(0, 0); render(); return;
   }
 });

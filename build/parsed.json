@@ -4079,6 +4079,102 @@
    "b1": "Anto",
    "b2": "Pratap",
    "proj": null
+  },
+  {
+   "day": "W12 Day 4",
+   "row": 5,
+   "label": "Round 1",
+   "a1": "Jothi Sai",
+   "a2": "John",
+   "sa": 19,
+   "sb": 21,
+   "b1": "Anto",
+   "b2": "Pawan",
+   "proj": 3.64
+  },
+  {
+   "day": "W12 Day 4",
+   "row": 6,
+   "label": "Round 2",
+   "a1": "Anto",
+   "a2": "John",
+   "sa": 21,
+   "sb": 17,
+   "b1": "Jothi Sai",
+   "b2": "Pratap",
+   "proj": 2.31
+  },
+  {
+   "day": "W12 Day 4",
+   "row": 7,
+   "label": "Round 3",
+   "a1": "Anto",
+   "a2": "Pratap",
+   "sa": 21,
+   "sb": 14,
+   "b1": "Pawan",
+   "b2": "Bhanu",
+   "proj": 7.09
+  },
+  {
+   "day": "W12 Day 4",
+   "row": 8,
+   "label": "Round 4",
+   "a1": "Pawan",
+   "a2": "John",
+   "sa": 21,
+   "sb": 12,
+   "b1": "Jothi Sai",
+   "b2": "Bhanu",
+   "proj": 4.6
+  },
+  {
+   "day": "W12 Day 4",
+   "row": 9,
+   "label": "Round 5",
+   "a1": "John",
+   "a2": "Pratap",
+   "sa": 21,
+   "sb": 8,
+   "b1": "Anto",
+   "b2": "Bhanu",
+   "proj": 0.77
+  },
+  {
+   "day": "W12 Day 4",
+   "row": 10,
+   "label": "Round 6",
+   "a1": "Jothi Sai",
+   "a2": "Pawan",
+   "sa": 18,
+   "sb": 21,
+   "b1": "Pratap",
+   "b2": "Bhanu",
+   "proj": 8.39
+  },
+  {
+   "day": "W12 Day 4",
+   "row": 34,
+   "label": "Eliminator",
+   "a1": "Pratap",
+   "a2": "Jothi Sai",
+   "sa": 18,
+   "sb": 21,
+   "b1": "Pawan",
+   "b2": "Anto",
+   "proj": null
+  },
+  {
+   "day": "W12 Day 4",
+   "row": 53,
+   "label": "Final",
+   "a1": "John",
+   "a2": "Anto",
+   "sa": 21,
+   "sb": 14,
+   "b1": "Pratap",
+   "b2": "Pawan",
+   "proj": null
   }
  ],
  "notes": {
@@ -4343,6 +4439,12 @@
    "r2: Fixture as played. Six rounds, four matches each; Bhanu arrived for round 3, so rounds 1 and 2 ran with five on court. Seed 1 goes straight to the final; seeds 2-5 play one eliminator, its points are added to the qualifier totals, the four are re-ranked and the top three join \u2014 the first two pairing up and the third partnering seed 1. Seed 6 is out and umpires. This knockout has been used on five-player days before but never on six.",
    "r32: Seed 1 goes straight to the final. Seeds 2-5 play one eliminator; its points are added to their qualifier totals, the four are re-ranked, and the top three join the final \u2014 the first two pair up and the third partners seed 1. Seed 6 is out and umpires.",
    "r56: Eight matches: six qualifier rounds, one eliminator, one final. Champions Anto + Pratap, 21-19 over Pawan + Jothi Sai \u2014 Anto\u2019s 27th title and Pratap\u2019s 6th, his first in ten days of finals and only his second since week 4. Pawan won the qualifier by a distance, +21 where nobody else cleared +5, went straight to the final as seed 1 \u2014 and lost it by two. Anto was only third seed, won the eliminator, topped the recount and took the title: the route the eliminator exists to make possible. This knockout shape \u2014 seed 1 held back, seeds 2-5 in one eliminator, the top three of the recount joining \u2014 had been used on five-player days but never before on six."
+  ],
+  "W12 Day 4": [
+   "r1: Week 12, Day 4 \u2014 six players, Bhanu from round 3, four matches each  \u00b7  played",
+   "r2: Fixture as played. Six rounds, four matches each; Bhanu arrived for round 3, so rounds 1 and 2 ran with five on court. The scorer page in use on the day carried the wrong knockout rule on it \u2014 it read seeds 1 and 2 straight through with seeds 3 to 6 in the eliminator \u2014 but the match actually played was the correct one: seed 2 + seed 5 against seed 3 + seed 4, which is Pratap + Jothi Sai against Pawan + Anto. Nothing was replayed. Recorded here under the correct format: seed 1 straight to the final, seeds 2-5 in one eliminator whose points are added to the qualifier totals, the four re-ranked and the top three joining \u2014 the first two pairing up and the third partnering seed 1, with seed 6 out.",
+   "r32: Seed 1 goes straight to the final. Seeds 2-5 play one eliminator; its points are added to their qualifier totals, the four are re-ranked, and the top three join the final \u2014 the first two pair up and the third partners seed 1. Seed 6 is out and umpires.",
+   "r56: Eight matches: six qualifier rounds, one eliminator, one final. Champions John + Anto, 21-14 over Pratap + Pawan \u2014 John\u2019s 16th title and Anto\u2019s 28th. John had the day: beaten in round 1, then three straight wins to take the qualifier by +24 when nobody else cleared +19, held back as seed 1, and home in the final. Anto finished the qualifier on a dead-level 71-71, the first time all season he has come out of one at exactly zero, was seeded fourth, won the eliminator and came third on the recount \u2014 which is precisely the slot that partners seed 1. Jothi Sai lost all five of his matches. Bhanu, in from round 3, won one and finished last on -26."
   ]
  },
  "ratings": {
@@ -4663,6 +4765,14 @@
    "John": 3,
    "Pratap": 3,
    "Bhanu": 1
+  },
+  "W12 Day 4": {
+   "Anto": 5,
+   "Jothi Sai": 4,
+   "Pawan": 4,
+   "John": 3,
+   "Pratap": 3,
+   "Bhanu": 1
   }
  },
  "days": [
@@ -4706,7 +4816,8 @@
   "W11 Day 5",
   "W12 Day 1",
   "W12 Day 2",
-  "W12 Day 3"
+  "W12 Day 3",
+  "W12 Day 4"
  ],
  "extra_days": []
 }

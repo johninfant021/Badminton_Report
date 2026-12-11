@@ -91,7 +91,7 @@ def winner_html(T, P, col):
             + (f'<div class="wp-mvp" style="--pc:{col(mvp)}"><span class="vr-ph"><img data-ph-avatar="{escape(mvp)}" alt=""></span>'
                f'<span class="wp-mvp-tx"><small>MVP of the day</small><b>{escape(mvp)}</b>'
                f'<em>{D[mvp]["adj"]:+.2f} adjusted · {today(mvp)} today · best player of the day</em></span></div>'
-               if mvp and mvp not in champs else '') +
+               if mvp and mvp in D else '') +
             f'<p class="wp-sub" id="wp-d"><b>{escape(" + ".join(champs))}</b> beat {escape(" + ".join(runners))} {ws}–{ls} to win {escape(day).replace(" ", "&nbsp;")}.</p>'
             f'<div class="wp-ctas"><a class="ar-cta" href="#latest" data-wp-go>Latest session</a>'
             f'<button type="button" class="ar-cta ghost" data-wp-close>Continue</button></div>'
@@ -581,7 +581,7 @@ function applyLive(r) {
   const sc = $('.wp-score', wp); sc.setAttribute('aria-label', `Final score ${r.ws} to ${r.ls}`); const b = $$('b', sc); if (b[0]) b[0].textContent = r.ws; if (b[1]) b[1].textContent = r.ls;
   $('.wp-rs', wp).innerHTML = r.runners.map(mini).join('');
   $('.wp-mvp', wp)?.remove();
-  if (r.mvp && !r.champs.includes(r.mvp)) {
+  if (r.mvp) {
     const m = r.rec[r.mvp] || { W: 0, L: 0, D: 0 };
     $('.wp-run', wp).insertAdjacentHTML('afterend', `<div class="wp-mvp" style="--pc:${col(r.mvp)}"><span class="vr-ph"><img data-ph-avatar="${esc(r.mvp)}" alt=""></span><span class="wp-mvp-tx"><small>MVP of the day</small><b>${esc(r.mvp)}</b><em>${r.past && typeof m.adj === 'number' ? `${(m.adj > 0 ? '+' : m.adj < 0 ? '−' : '') + Math.abs(m.adj).toFixed(2)} adjusted · ${m.W}–${m.L} today · best player of the day` : `${m.W}–${m.L} today · ${sgn(m.D)} points · best points difference of the day`}</em></span></div>`);
   }

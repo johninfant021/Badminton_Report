@@ -58,8 +58,8 @@ def tagline(p, r, pr, games, titles, top_adj):
     bits = [f'seed {seed} of {field} after a {qw}–{ql} qualifier ({_sg(qd)})' if seed else f'{qw}–{ql} in the qualifier ({_sg(qd)})']
     for st, won, mate, f, a in eli:
         bits.append(f'{"won" if won else "lost"} the eliminator with {mate} {_sc(f, a)}'
-                    + (' but went through on the recount' if not won and fin and len(eli) == 1 else '')
-                    + (' but missed the final on the recount' if won and not fin and len(eli) == 1 else ''))
+                    + (' but still reached the final' if not won and fin and len(eli) == 1 else '')
+                    + (' but did not reach the final' if won and not fin and len(eli) == 1 else ''))
     if fin:
         st, won, mate, f, a = fin
         bits.append(f'{"won" if won else "lost"} the final with {mate} {_sc(f, a)}' + (f' for a {_ord(titles)} title' if won else ''))
@@ -203,7 +203,7 @@ def awards(DM, D, P, PL):
         lost_eli = any(g[0] == 'Eliminator' and not g[1] for g in G[p])
         if fin and lost_eli:
             give(p, 'Escape artist' if fin[1] else 'Second chance', 'exit',
-                 f'Lost the eliminator, through on the recount, then {"won the title" if fin[1] else "reached the final"} with {fin[2]} {_sc(fin[3], fin[4])}.',
+                 f'Lost the eliminator, still {"won the title" if fin[1] else "reached the final"} with {fin[2]} {_sc(fin[3], fin[4])}.',
                  'gold' if fin[1] else 'cyan')
     for p in played:
         fin = next((g for g in G[p] if g[0] == 'Final' and g[1]), None)
@@ -232,7 +232,7 @@ def awards(DM, D, P, PL):
     for p in played:
         if any(g[0] == 'Eliminator' and g[1] for g in G[p]) and not any(g[0] == 'Final' for g in G[p]):
             g = next(g for g in G[p] if g[0] == 'Eliminator')
-            give(p, 'Eliminator hero', 'bolt', f'Won the eliminator with {g[2]} {_sc(g[3], g[4])}, missed the final only on the recount.', 'lime')
+            give(p, 'Eliminator hero', 'bolt', f'Won the eliminator with {g[2]} {_sc(g[3], g[4])}, but did not reach the final.', 'lime')
     for p in played:
         g = next((g for g in G[p] if g[0] == 'Final' and not g[1]), None)
         if g:

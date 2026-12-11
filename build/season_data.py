@@ -42,6 +42,40 @@ def days(T):
     return seen
 
 
+OFFLINE_AFTER = 3   # match days missed in a row, up to the latest one, before a player is shown as Offline
+
+
+def offline(T):
+    """{player: (last day played, match days missed since)} for players away for OFFLINE_AFTER match days or more.
+    Display only: ranking, ratings and history do not use it. It clears by itself once the player is back in the workbook."""
+    ds, last = days(T), {}
+    for m in matches(T):
+        for p in m['A'] + m['B']:
+            last[p] = m['day']
+    gone = {p: len(ds) - 1 - ds.index(d) for p, d in last.items()}
+    return {p: (last[p], n) for p, n in gone.items() if n >= OFFLINE_AFTER}
+
+
+def offline_text(o):
+    return f'Last played {o[0]}; missed the last {o[1]} match days'
+
+
+def offline_tag(OFF, p, cls=''):
+    """The grey Offline chip, or nothing for a player who is around."""
+    return f'<span class="off-b{" " + cls if cls else ""}" title="{offline_text(OFF[p])}">Offline</span>' if p in OFF else ''
+
+
+OFF_CSS = r"""
+/* ---------------- Offline: a player who has missed several match days in a row ---------------- */
+.off-b { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px 3px 8px; border-radius: 999px; font: 700 12px/1.3 var(--m-body); letter-spacing: .02em; text-transform: none; white-space: nowrap;
+  color: #DCE3EE; background: #2A3342; border: 1px solid #5B6880; }
+.off-b::before { content: ""; width: 8px; height: 8px; box-sizing: border-box; border-radius: 50%; border: 2px solid #A9B4C6; }
+.pk .off-b { position: absolute; right: 12px; top: 14px; }
+.bx-pick-b .off-b { margin-top: 6px; }
+@media (max-width: 560px) { .bx-pick-b .off-b { margin-top: 2px; padding: 2px 6px; gap: 0; } .bx-pick-b .off-b::before { content: none; } }
+"""
+
+
 def day_name(d):
     """'W3 D2' -> 'Week 3 · Day 2'."""
     w, x = d.split()

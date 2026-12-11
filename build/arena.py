@@ -232,6 +232,7 @@ def arena_page(page, photos):
                  f'<h2 class="ar-h">Dashboard</h2></div>{lede}<div class="ar-stats">{"".join(tiles)}</div></section>')
 
     # ---------------------------------------------------------------- leaderboard
+    OFF = SND.offline(T)
     cards = []
     for p in order:
         e, x = E[p], PL[p]
@@ -253,7 +254,7 @@ def arena_page(page, photos):
             f'<span class="ar-ovr" title="Overall score {e["overall"]:.1f}/100 = {parts}"><b>{e["overall"]:.1f}</b><small>Overall</small></span></span>'
             f'<span class="ar-card-body">'
             f'<span class="ar-card-n">{escape(p)}</span>'
-            f'<span class="ar-bdgs">{tier_badge(e["elo"])}{bd}</span>'
+            f'<span class="ar-bdgs">{SND.offline_tag(OFF, p)}{tier_badge(e["elo"])}{bd}</span>'
             f'<span class="ar-card-g">'
             f'<span title="{RK.HELP["win_pct"]}"><b>{x["win_pct"] * 100:.1f}%</b><small>Win rate</small></span>'
             f'<span><b>{x["record"]}</b><small>W–L</small></span>'
@@ -344,7 +345,7 @@ def arena_page(page, photos):
         # identity stats in the header
         fx = lambda k: f'<b data-draw="f" data-source="facts" data-field="text" data-where="key={s}.{k}">—</b>'
         bd = ''.join(f'<span class="ar-bdg b-{k}" title="{escape(B[k]["why"])}">{icon(B[k]["icon"])}{B[k]["label"]}</span>' for k in pbadge[p])
-        idstats = (f'<div class="ar-bdgs">{tier_badge(E[p]["elo"])}{bd}</div><div class="ar-id">'
+        idstats = (f'<div class="ar-bdgs">{SND.offline_tag(OFF, p)}{tier_badge(E[p]["elo"])}{bd}</div><div class="ar-id">'
                    f'<span title="Official overall ranking: {E[p]["overall"]:.1f}/100"><small>Overall rank</small><b>#{E[p]["overall_rank"]}</b></span><span><small>Win rate</small>{fx("pct")}</span>'
                    f'<span><small>Matches</small>{fx("P")}</span><span><small>Won–lost</small>{fx("rec")}</span>'
                    f'<span><small>Titles</small>{fx("titles")}</span><span><small>Elo rating</small>{fx("elo")}</span>'

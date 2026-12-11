@@ -4,6 +4,7 @@ Everything comes from the match records of that day (tables.json): seed, qualifi
 results and the day before. Rebuilt with the site, so the lines change with every new day.
 """
 from html import escape
+import season_data as SD
 
 
 def _team(s):
@@ -123,6 +124,8 @@ def taglines_html(T, P, slug, col, icon, next_r=None):
     played = [p for p in P if D.get(p) and D[p]['played']]
     top_adj = max(D[p]['adj'] for p in played) if played else None
     AW = awards(DM, D, P, PL)
+    for p, o in SD.offline(T).items():   # away for several days, not just resting today
+        AW[p] = ('Offline', _IC['moon'], SD.offline_text(o) + '.', 'mute')
 
     def rank(p):
         r = D.get(p)

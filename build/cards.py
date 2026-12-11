@@ -9,6 +9,7 @@ Nothing is set by hand: every figure comes from tables.json, so cards and tiers 
 - Best partner and toughest rival: the same rule as the Partnerships and Opponents pages (10+ matches together, 15+ meetings).
 """
 from html import escape
+import season_data as SD
 
 # (name, lowest Elo, colour, second colour)
 TIERS = [('Bronze', 0, '#E0965A', '#8A4B22'), ('Silver', 1200, '#CFD8E6', '#76859C'), ('Gold', 1400, '#FFD23F', '#B77F00'),
@@ -87,7 +88,7 @@ def _elo_days(T, P):
 def cards_html(T, P, slug, col):
     PL = {x['player']: x for x in T['players']}; E = {x['player']: x for x in T['estimates']}
     SK = skills(T, P); ED = _elo_days(T, P)
-    last = T['matches'][-1]['day']
+    last = T['matches'][-1]['day']; OFF = SD.offline(T)
     order = sorted(P, key=lambda p: -E[p]['elo'])
     cards = []
     for p in order:
@@ -102,7 +103,7 @@ def cards_html(T, P, slug, col):
         else:
             fill, prog = 100, 'Top tier reached'
         # tier change on the latest day
-        mv = ''
+        mv = SD.offline_tag(OFF, p)   # same corner: a tier change only shows on a day the player was there
         if ED[p] and ED[p][-1][0] == last and len(ED[p]) > 1:
             was = tier_i(ED[p][-2][1])
             if was != i:
@@ -117,7 +118,7 @@ def cards_html(T, P, slug, col):
         who = lambda r, k, t, cls: (f'<span class="pk-w {cls}"><img data-ph-avatar="{escape(r[k])}" alt=""><span><small>{t}</small><b>{escape(r[k])}</b></span><em>{r["record"]}</em></span>' if r else '')
         cards.append(
             f'<article class="pk ar-reveal tr-{name.lower()}" style="--pc:{col(p)};{tier_style(i)}" data-pk="{slug[p]}"><div class="pk-in">'
-            f'<button type="button" class="pk-f pk-front" data-pk-flip aria-label="{escape(p)}: {name} tier, Elo {elo:,}. '
+            f'<button type="button" class="pk-f pk-front" data-pk-flip aria-label="{escape(p)}: {"offline, " if p in OFF else ""}{name} tier, Elo {elo:,}. '
             + ', '.join(f'{lab} {sc}' for lab, sc, _r, _w in SK[p]) + '. Turn the card over">'
             f'<span class="pk-ph"><img data-ph-portrait="{escape(p)}" alt=""></span><span class="pk-foil" aria-hidden="true"></span>'
             f'<span class="pk-top"><b>{elo:,}</b><small>Elo</small>{emblem(i)}<span class="pk-rk">#{e["overall_rank"]}</span></span>{mv}'
@@ -135,7 +136,7 @@ def cards_html(T, P, slug, col):
         f'<span class="tr-who">' + ''.join(f'<img data-ph-avatar="{escape(p)}" alt="{escape(p)}" title="{escape(p)} · {E[p]["elo"]:,}" style="--pc:{col(p)}">' for p in order if tier_i(E[p]['elo']) == i)
         + '</span></li>' for i, t in reversed(list(enumerate(TIERS))))
     return (f'<section class="ar-block pks" id="cards"><div class="ar-head"><p class="ar-eyebrow">Rank tiers · through {escape(last)}</p><h2 class="ar-h">Player cards</h2></div>'
-            f'<p class="ar-story">Tap a card to turn it over. The tier comes from the Elo rating: win to climb, lose and you can drop.</p>'
+            f'<p class="ar-story">Tap a card to turn it over, tap again to turn it back. The tier comes from the Elo rating: win to climb, lose and you can drop.</p>'
             f'<div class="pk-row">{"".join(cards)}</div>'
             f'<ol class="tr-lad" aria-label="Rank tiers">{ladder}</ol>'
             f'<p class="ar-note">Everyone started the season on 1,500 Elo, in Gold. In each skill the best player in the group gets {TOP} and the lowest {LOW}; the back of the card has the real figures. '
@@ -155,7 +156,7 @@ CARDS_CSS = r"""
   -webkit-backface-visibility: hidden; backface-visibility: hidden; border: 2px solid transparent;
   background: linear-gradient(170deg, color-mix(in srgb, var(--tc2) 46%, #0B0F17), #0B0F17 62%) padding-box, linear-gradient(150deg, var(--tc), var(--tc2) 45%, #18202F 60%, var(--tc)) border-box;
   box-shadow: 0 26px 44px -30px var(--tc), 0 18px 34px -24px #000; }
-.pk-front { display: block; cursor: pointer; }
+.pk-front { display: block; cursor: pointer; } .pk-back { cursor: pointer; }
 .pk-f:focus-visible, .pk-bt button:focus-visible { outline: 3px solid var(--ar-cyan); outline-offset: 3px; }
 .pk-back { display: flex; flex-direction: column; gap: 9px; padding: 16px 15px 14px; transform: rotateY(180deg); }
 .pk-ph { position: absolute; inset: 0 0 auto 0; height: 66%; background: radial-gradient(70% 60% at 62% 40%, color-mix(in srgb, var(--tc) 42%, transparent), transparent 75%);
@@ -224,10 +225,10 @@ CARDS_CSS = r"""
 
 CARDS_JS = r"""
 (() => {
-  // turn a card over; the face that is turned away cannot be tabbed to or read out
+  // a click anywhere on a card turns it over, the next click turns it back; the face that is turned away cannot be tabbed to or read out
   document.addEventListener('click', (ev) => {
-    const b = ev.target.closest('[data-pk-flip]'); if (!b) return;
-    const c = b.closest('.pk'); const on = c.classList.toggle('on');
+    const c = ev.target.closest('.pk'); if (!c || ev.target.closest('[data-goto-player]')) return;   // Full report opens the report
+    const on = c.classList.toggle('on');
     const [front, back] = [c.querySelector('.pk-front'), c.querySelector('.pk-back')];
     front.inert = on; back.inert = !on;
     (on ? back.querySelector('button') : front).focus({ preventScroll: true });

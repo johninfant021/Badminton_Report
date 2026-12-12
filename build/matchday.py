@@ -955,25 +955,38 @@ function dayMVP() {
   return squad().filter((n) => S.avail[n] && S.avail[n].on).map((n) => ({ n, ...dayRec(n) }))
     .sort((x, y) => y.D - x.D || y.W - x.W || ch.includes(y.n) - ch.includes(x.n))[0];
 }
-const str = (t) => sum(t.map((n) => RATE(n)));
-// Pairs with their own rule in the qualifier draw (user, 2026-12-11): partners at most once, and on opposite sides
-// only as often as the numbers force (both on court in more rounds than one partnership covers). It outranks
-// everything else in the draw. The knockout keeps its seed pairings.
-const PAIR_RULE = [['Anto', 'Bhanu']];
-const RULE_KEYS = new Set(PAIR_RULE.map(([x, y]) => pk(x, y)));
-const opposed = (r) => PAIR_RULE.filter(([x, y]) => (r.a.includes(x) && r.b.includes(y)) || (r.a.includes(y) && r.b.includes(x))).length;
-const ruleNames = () => PAIR_RULE.map((x) => x.join(' and ')).join(', ');
-// the fewest times a rule pair has to face each other: rounds both must be on court, less the one partnership
-function oppFloor(ps, R, from, base) {
-  let f = 0;
-  for (const [x, y] of PAIR_RULE) {
-    if (!ps.includes(x) || !ps.includes(y)) continue;
-    const both = base[x] + base[y] - (R - Math.min(from[x], from[y]) + 1);
-    f += Math.max(0, both - 1);
-  }
-  return f;
+// Team strength (user, 2026-12-12): the previous day's rating first (70%), recent form second (30%). Form is each
+// player's recent adjusted points a match (partners and opponents allowed for) put on the 1-5 rating scale
+// (see matchday.form_rating). Both are fixed for the day: nothing scored today changes them.
+const FORM = Object.fromEntries(CFG.players.map((p) => [p.n, p.f]));
+const W_RATE = 0.7, W_FORM = 0.3;
+const STR = (n) => { const r = RATE(n), f = FORM[n]; return f == null ? r : W_RATE * r + W_FORM * f; };
+const str = (t) => Math.round(10 * sum(t.map(STR))) / 10;
+// Pairs with their own rule in the qualifier draw (user, 2026-12-12): never on opposite sides, and partners exactly
+// `together` times (fewer only when one of them plays fewer matches; more only when the numbers put them on court
+// together more often than that). It outranks everything else in the draw. The knockout keeps its seed pairings.
+const PAIR_RULE = [{ p: ['Anto', 'Bhanu'], together: 2 }];
+let ruleOn = true;   // off while the knockout's eliminators are drawn: the rule is for the qualifier only
+const noRules = (f) => { ruleOn = false; try { return f(); } finally { ruleOn = true; } };
+const RULE_KEYS = new Set(PAIR_RULE.map((x) => pk(...x.p)));
+const opposed = (r) => PAIR_RULE.filter(({ p: [x, y] }) => (r.a.includes(x) && r.b.includes(y)) || (r.a.includes(y) && r.b.includes(x))).length;
+const ruleNames = () => PAIR_RULE.map((x) => x.p.join(' and ')).join(', ');
+// how many times a rule pair should partner: its target, kept between the rounds the numbers force them to share
+// (both on court) and the matches the one with fewer plays
+function ruleTarget(x, _, nx, ny, span) {
+  const floor = Math.max(0, nx + ny - span);
+  return Math.max(floor, Math.min(x.together, nx, ny));
 }
-const evenTxt = (a, b) => { const x = str(a), y = str(b); return x === y ? `Even on ratings (${x} v ${y})` : `Ratings ${x} v ${y}: ${tname(x > y ? a : b)} slightly stronger`; };
+function ruleNeed(ps, R, from, base) {
+  const need = new Map();
+  for (const x of PAIR_RULE) {
+    const [a, b] = x.p;
+    if (!ps.includes(a) || !ps.includes(b)) continue;
+    need.set(pk(a, b), ruleTarget(x, null, base[a], base[b], R - Math.min(from[a], from[b]) + 1));
+  }
+  return need;
+}
+const evenTxt = (a, b) => { const x = str(a).toFixed(1), y = str(b).toFixed(1); return x === y ? `Even on rating + form (${x} v ${y})` : `Rating + form ${x} v ${y}: ${tname(+x > +y ? a : b)} slightly stronger`; };
 const sg = (v, d = 0) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d);
 const todayISO = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
 const ICON = {
@@ -1642,12 +1655,21 @@ function evaluate(rounds, ps, from, balance) {
     });
     b2b += mine; b2bTop = Math.max(b2bTop, mine);
   }
-  let rep = 0, twice = 0; part.forEach((c, k) => { rep += Math.max(0, c - 1); if (RULE_KEYS.has(k)) twice += Math.max(0, c - 1); });
+  let rep = 0; part.forEach((c, k) => { if (!RULE_KEYS.has(k)) rep += Math.max(0, c - 1); });   // a rule pair's repeats are wanted
+  let ruleOff = 0, together = 0;
+  for (const x of PAIR_RULE) {
+    const [a, b] = x.p; if (!ps.includes(a) || !ps.includes(b)) continue;
+    const na = rounds.filter((r) => r.a.includes(a) || r.b.includes(a)).length, nb = rounds.filter((r) => r.a.includes(b) || r.b.includes(b)).length;
+    const t = part.get(pk(a, b)) || 0; together += t;
+    ruleOff += Math.abs(t - ruleTarget(x, null, na, nb, rounds.length - Math.min(from[a], from[b]) + 1));
+  }
+  // teams far apart on strength: each one counts, so the draw doesn't settle for a few lopsided matches
+  const lop = rounds.filter((r) => Math.abs(str(r.a) - str(r.b)) > 1).length;
   let oppOver = 0; opp.forEach((c) => { oppOver += Math.max(0, c - 2); });
   // longer runs and longer waits cost more and more: one six-in-a-row is far worse than two threes
   // back-to-back matches: a rest after every match is the aim, so each one costs, and nobody should get many
-  const cost = 8000 * twice + 5000 * clash + 1000 * rep + 400 * sameNext + 200 * runPen + 45 * b2b + 25 * b2bTop + 40 * same4 + 14 * restPen + 12 * oppOver + (balance ? 3 * gaps + 6 * worst : 0);
-  return { cost, clash, twice, rep, run3, maxRun, longRest, oppOver, runPen, restPen, b2b, b2bTop, same4, meanGap: rounds.length ? gaps / rounds.length : 0, worst };
+  const cost = (ruleOn ? 6000 * ruleOff + 5000 * clash : 0) + 1000 * rep + 400 * sameNext + 200 * runPen + 45 * b2b + 25 * b2bTop + 40 * same4 + 14 * restPen + 12 * oppOver + (balance ? 3 * gaps + 6 * worst + 20 * lop : 0);
+  return { cost, clash, ruleOff, together, lop, rep, run3, maxRun, longRest, oppOver, runPen, restPen, b2b, b2bTop, same4, meanGap: rounds.length ? gaps / rounds.length : 0, worst };
 }
 
 function attempt(ps, R, from, tgt, balance) {
@@ -1666,8 +1688,9 @@ function attempt(ps, R, from, tgt, balance) {
     const [p, q, u, v] = four;
     let best = null, bc = Infinity;
     for (const [a, b] of [[[p, q], [u, v]], [[p, u], [q, v]], [[p, v], [q, u]]]) {
-      const twiceAB = (t) => (RULE_KEYS.has(pk(...t)) && (part.get(pk(...t)) || 0) >= 1 ? 1 : 0);
-      let c = 8000 * (twiceAB(a) + twiceAB(b)) + 5000 * opposed({ a, b }) + 70 * ((part.get(pk(...a)) || 0) + (part.get(pk(...b)) || 0));
+      const over = (t) => (RULE_KEYS.has(pk(...t)) && (part.get(pk(...t)) || 0) >= PAIR_RULE.find((x) => pk(...x.p) === pk(...t)).together ? 1 : 0);
+      const reuse = (t) => (RULE_KEYS.has(pk(...t)) ? -40 : 70 * (part.get(pk(...t)) || 0));   // a rule pair is meant to meet as partners
+      let c = ruleOn ? 6000 * (over(a) + over(b)) + 5000 * opposed({ a, b }) + reuse(a) + reuse(b) : 70 * ((part.get(pk(...a)) || 0) + (part.get(pk(...b)) || 0));
       for (const x of a) for (const y of b) { const o = opp.get(pk(x, y)) || 0; c += o >= 2 ? 12 * (o - 1) : o; }
       if (balance) c += 3.5 * Math.abs(str(a) - str(b));
       c += Math.random() * 0.6;
@@ -1749,8 +1772,10 @@ function polish(rounds, ps, from, balance) {
   return { rounds: cur, ev };
 }
 
-function exactDraw(ps, R, from, base, cap, balance, ms = 1200, oppMax = Infinity) {
-  const avoid = oppMax === 0, ruleMode = oppMax !== Infinity;
+function exactDraw(ps, R, from, base, cap, balance, ms = 1200, rule = null) {
+  // rule: { need: Map(pair -> partner count or null for any) }; rule pairs are then never on opposite sides
+  const avoid = !!rule, ruleMode = !!rule;
+  const needOf = (k) => (rule ? rule.need.get(k) : undefined);
   const t0 = performance.now();
   // exactly the matches asked for; one more only for the few the court total forces (players x matches not a multiple of 4)
   const extra = 4 * R - sum(ps.map((n) => base[n]));
@@ -1765,7 +1790,7 @@ function exactDraw(ps, R, from, base, cap, balance, ms = 1200, oppMax = Infinity
   }
   if (avoid) pairs = pairs.filter((q) => all.some((m) => m.ka === pk(...q) || m.kb === pk(...q)));
   if (!all.length) return null;
-  const gaps = balance ? [...new Set(all.map((m) => m.g))].sort((x, y) => x - y) : [Infinity];
+  const gaps = balance ? [...new Set(all.map((m) => Math.ceil(m.g * 2 - 1e-9) / 2))].sort((x, y) => x - y) : [Infinity];
   const LIMIT = 30000, npairs = pairs.length;
   // repeats allowed: none, unless there are fewer different pairs than the matches need; then as few as possible
   const minRep = Math.max(0, 2 * R - npairs);
@@ -1786,15 +1811,16 @@ function exactDraw(ps, R, from, base, cap, balance, ms = 1200, oppMax = Infinity
       for (let pass = 0; pass < 40 && sets.length < 60 && misses < 3 && performance.now() - t0 < ms; pass++) {
         const order = shuffle(cand.slice()).sort((x, y) => x.g - y.g);   // closest first; the sort keeps the random order of ties
         const cnt = Object.fromEntries(ps.map((n) => [n, 0])), use = new Map(), pick = [], inSet = new Set();
-        let nodes = 0, found = 0, reps = 0, oppN = 0;
-        const again = (m) => ((use.get(m.ka) || 0) > 0) + ((use.get(m.kb) || 0) > 0);
-        const lim = (k) => (ruleMode && RULE_KEYS.has(k) ? 1 : maxUse);
-        const fits = (m) => !inSet.has(m) && (use.get(m.ka) || 0) < lim(m.ka) && (use.get(m.kb) || 0) < lim(m.kb) && reps + again(m) <= budget && (!ruleMode || oppN + opposed(m) <= oppMax) && !m.a.concat(m.b).some((n) => cnt[n] >= up[n]);
+        let nodes = 0, found = 0, reps = 0;
+        const again = (m) => (!RULE_KEYS.has(m.ka) && (use.get(m.ka) || 0) > 0) + (!RULE_KEYS.has(m.kb) && (use.get(m.kb) || 0) > 0);
+        const lim = (k) => (ruleMode && RULE_KEYS.has(k) ? (needOf(k) == null ? R : needOf(k)) : maxUse);
+        const fits = (m) => !inSet.has(m) && (use.get(m.ka) || 0) < lim(m.ka) && (use.get(m.kb) || 0) < lim(m.kb) && reps + again(m) <= budget && !m.a.concat(m.b).some((n) => cnt[n] >= up[n]);
+        const ruleMet = () => !rule || [...rule.need].every(([k, v]) => v == null || (use.get(k) || 0) === v);
         const go = () => {
           if (++nodes > LIMIT || found >= 3) return;
           if ((nodes & 511) === 0 && performance.now() - t0 > ms) { nodes = LIMIT + 1; return; }
           const togo = R - pick.length;
-          if (!togo) { if (ps.every((n) => cnt[n] >= base[n])) { sets.push(pick.slice()); found++; } return; }
+          if (!togo) { if (ps.every((n) => cnt[n] >= base[n]) && ruleMet()) { sets.push(pick.slice()); found++; } return; }
           if (sum(ps.map((n) => Math.max(0, base[n] - cnt[n]))) > 4 * togo) return;
           const open = order.filter(fits);
           if (open.length < togo) return;
@@ -1809,9 +1835,9 @@ function exactDraw(ps, R, from, base, cap, balance, ms = 1200, oppMax = Infinity
           if (!who) opts = open;   // everyone has their matches: the rest are the extra ones
           for (const m of opts) {
             const four = m.a.concat(m.b), rr = again(m);
-            reps += rr; oppN += opposed(m); four.forEach((n) => { cnt[n]++; }); use.set(m.ka, (use.get(m.ka) || 0) + 1); use.set(m.kb, (use.get(m.kb) || 0) + 1); pick.push(m); inSet.add(m);
+            reps += rr; four.forEach((n) => { cnt[n]++; }); use.set(m.ka, (use.get(m.ka) || 0) + 1); use.set(m.kb, (use.get(m.kb) || 0) + 1); pick.push(m); inSet.add(m);
             go();
-            reps -= rr; oppN -= opposed(m); pick.pop(); inSet.delete(m); four.forEach((n) => { cnt[n]--; }); use.set(m.ka, use.get(m.ka) - 1); use.set(m.kb, use.get(m.kb) - 1);
+            reps -= rr; pick.pop(); inSet.delete(m); four.forEach((n) => { cnt[n]--; }); use.set(m.ka, use.get(m.ka) - 1); use.set(m.kb, use.get(m.kb) - 1);
             if (nodes > LIMIT || found >= 3) return;
           }
         };
@@ -1853,11 +1879,15 @@ function exactDraw(ps, R, from, base, cap, balance, ms = 1200, oppMax = Infinity
 // The day's draw. Rules, in order: (1) every player gets exactly the matches asked for (a few get one more only
 // when players x matches is not a multiple of 4), (2) no partner pair twice unless there are too few pairs,
 // (3) proper rest: nobody three in a row and no long waits when the numbers allow it, (4) teams as even as
-// the ratings (the latest day's, see matchday.next_ratings) allow. Above all of these: PAIR_RULE.
+// rating + form allow (the previous day's ratings, see matchday.next_ratings, and recent form). Above all of these: PAIR_RULE.
 // Two generators, the better draw wins.
 function drawDay(sh, balance) {
   let ex = null;
-  for (let k = oppFloor(sh.ps, sh.R, sh.from, sh.base), stop = k + 3; !ex && k <= stop; k++) ex = exactDraw(sh.ps, sh.R, sh.from, sh.base, sh.cap, balance, 900, k);
+  const need = ruleNeed(sh.ps, sh.R, sh.from, sh.base);
+  if (need.size) {
+    ex = exactDraw(sh.ps, sh.R, sh.from, sh.base, sh.cap, balance, 1200, { need });   // never opposite, partners exactly as asked
+    if (!ex) ex = exactDraw(sh.ps, sh.R, sh.from, sh.base, sh.cap, balance, 900, { need: new Map([...need].map(([k]) => [k, null])) });   // never opposite
+  }
   if (!ex) ex = exactDraw(sh.ps, sh.R, sh.from, sh.base, sh.cap, balance);
   let se = search(sh.ps, sh.R, sh.from, sh.base, sh.cap, sh.extra, balance);
   if (se) { const p = polish(se.rounds, sh.ps, sh.from, balance); se = { rounds: p.rounds, ev: p.ev, tgt: se.tgt }; }
@@ -1924,7 +1954,7 @@ function koPlan(seeds, E, textOnly, D, O) {
   const from = Object.fromEntries(pool.map((n) => [n, 1]));
   const base = Object.fromEntries(pool.map((n) => [n, b]));
   const cap = Object.fromEntries(pool.map((n) => [n, E]));
-  const best = textOnly ? null : search(pool, E, from, base, cap, slots - b * k, true, 200);
+  const best = textOnly ? null : noRules(() => search(pool, E, from, base, cap, slots - b * k, true, 200));
   const elim = restAfterQual(best ? best.rounds : []).map((r) => ({ a: r.a, b: r.b, sa: null, sb: null }));
   return { E, direct: [s[0]], pool, join: 3, elim, final: null,
     text: `Seed 1 goes straight to the final and umpires. Seeds 2-${k + 1} play ${E} eliminators with changing partners; their points are added to the qualifier totals, the ${k} are re-ranked, and the top three join: the first two pair up and the third partners seed 1.` };
@@ -1938,7 +1968,7 @@ function koGeneral(s, E, D, textOnly, O) {
   else {
     const from = Object.fromEntries(pool.map((n) => [n, 1])), slots = 4 * E, b = Math.floor(slots / k);
     const base = Object.fromEntries(pool.map((n) => [n, b])), cap = Object.fromEntries(pool.map((n) => [n, E]));
-    const best = textOnly ? null : search(pool, E, from, base, cap, slots - b * k, true, 200);
+    const best = textOnly ? null : noRules(() => search(pool, E, from, base, cap, slots - b * k, true, 200));
     elim = restAfterQual(best ? best.rounds : []).map((r) => ({ a: r.a, b: r.b, sa: null, sb: null }));
   }
   const out = N - D - k;
@@ -2105,7 +2135,7 @@ function renderSetup() {
       <label class="md-f"><span>Date</span><input class="md-in" type="date" data-k="date" value="${esc(S.date)}"></label>
       <label class="md-f"><span>Game to</span><select class="md-in" data-k="target">${[21, 15, 11].map((t) => `<option value="${t}"${S.target === t ? ' selected' : ''}>${t} points</option>`).join('')}</select></label>
     </div>
-    <p class="md-note">Last day on the site: ${esc(CFG.last)}. Teams are balanced on each player's rating (★), taken from ${esc(CFG.rateFrom || 'the workbook')}. Nobody gets the same partner twice in the qualifier (the number of rounds is kept to what the players allow), and with balancing on every match is as close on ratings as the draw allows.</p></section>
+    <p class="md-note">Last day on the site: ${esc(CFG.last)}. Teams are balanced on each player's rating (★), taken from ${esc(CFG.rateFrom || 'the workbook')}, with recent form as a second factor (70% rating, 30% form). ${esc(ruleNames())} are always on the same side, partners ${PAIR_RULE[0].together} times. Nobody gets the same partner twice in the qualifier (the number of rounds is kept to what the players allow), and with balancing on every match is as close on ratings as the draw allows.</p></section>
   <section class="md-card"><h2>Who's playing today? <small>${N} of ${squad().length}</small></h2>
     <div class="md-pl">${CFG.players.map((p) => {
       const a = S.avail[p.n];
@@ -2199,8 +2229,8 @@ function draftWhy(d) {
   if (ev.b2b) out.push(d.ps.length < 8
     ? `One court, four play: with ${d.ps.length} players every round has to bring back someone from the round before, so some back-to-back matches can't be avoided: ${ev.b2b} in all, at most ${ev.b2bTop} for anyone.`
     : `${ev.b2b} back-to-back ${ev.b2b > 1 ? 'matches' : 'match'}, at most ${ev.b2bTop} for anyone: none at all would keep the same two groups of four all day.`);
-  if (ev.twice) out.push(`${ruleNames()} are partners ${ev.twice + 1} times: with these players and matches it can't be avoided.`);
-  if (ev.clash) out.push(`${ruleNames()} are partners once and face each other in ${ev.clash} match${ev.clash > 1 ? 'es' : ''}: with these players and matches both have to be on court in more rounds than that.`);
+  if (ev.ruleOff && !ev.clash) out.push(`${ruleNames()} are partners ${ev.together} time${ev.together === 1 ? '' : 's'}, not ${PAIR_RULE[0].together}: with these players and matches that is as close as the draw can get without putting them on opposite sides.`);
+  if (ev.clash) out.push(`${ruleNames()} face each other in ${ev.clash} match${ev.clash > 1 ? 'es' : ''}: no schedule with these players and matches keeps them apart.`);
   if (ev.maxRun > 2) out.push(`With ${d.ps.length} players some three-in-a-rows cannot be avoided: take a short break where needed.`);
   return out.length ? ' ' + out.join(' ') : '';
 }
@@ -2963,13 +2993,23 @@ def today_fixture(names):
     return out
 
 
+# Recent form on the 1-5 rating scale (user, 2026-12-12): the player's recent adjusted points a match (partners
+# and opponents allowed for) around a middle of 3, two points a match to a rating step. The draw weighs it 30%
+# against the previous day's rating (70%).
+def form_rating(e):
+    v = e.get('recent_adj')
+    if v is None:
+        v = e.get('adj', 0)
+    return round(max(1.0, min(5.0, 3 + float(v) / 2)), 2)
+
+
 def matchday_html(photos, estimates, last_day, icon_svg):
     import motion3d as _m3
     est = {r['player']: r for r in estimates}
     rate, last, rate_note = next_ratings(list(photos))
     import season_data as _sd
     off = {p: _sd.offline_text(o) for p, o in _sd.offline(_sd.load()).items()}
-    players = sorted(({'n': p, 'adj': round(float(est[p]['adj']), 2), 'r': rate[p], 'last': last.get(p), **({'off': off[p]} if p in off else {})} for p in photos if p in est),
+    players = sorted(({'n': p, 'adj': round(float(est[p]['adj']), 2), 'r': rate[p], 'f': form_rating(est[p]), 'last': last.get(p), **({'off': off[p]} if p in off else {})} for p in photos if p in est),
                      key=lambda r: (-r['r'], -r['adj']))
     from photos import card, data_uri
     # card crops (faces at the same height in every frame), small enough for phones: ~15-20 KB each

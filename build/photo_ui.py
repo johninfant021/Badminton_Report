@@ -29,7 +29,7 @@ def photo_js(photos):
 // decode each photo once and share it through a short blob: URL, so ~100 <img> tags don't each hold the full data URI
 try {
   const toUrl = (d) => { const b = atob(d.slice(d.indexOf(',') + 1)); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return URL.createObjectURL(new Blob([u], { type: d.slice(5, d.indexOf(';')) })); };
-  for (const n in PH) { PH[n].a = toUrl(PH[n].a); PH[n].p = toUrl(PH[n].p); }
+  for (const n in PH) for (const k of ['a', 'p']) if (String(PH[n][k]).startsWith('data:')) PH[n][k] = toUrl(PH[n][k]);   // photo files (img/) load as they are
 } catch (e) { /* keep the data URIs */ }
 const BY_SLUG = Object.fromEntries(Object.entries(SLUG).map(([n, s]) => [s, n]));
 const NAMES = Object.keys(PH);
@@ -40,11 +40,12 @@ const INITIALS = (n) => {
   const e = (x) => x.replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
   return 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="hsl(${h},50%,28%)"/><text x="50" y="50" dy=".36em" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="38" fill="#fff">${e(t)}</text></svg>`);
 };
-const img = (name, cls, kind = 'a') => { const i = document.createElement('img'); i.className = cls; i.src = PH[name][kind]; i.alt = ''; i.decoding = 'async'; return i; };
+const img = (name, cls, kind = 'a') => { const i = document.createElement('img'); i.className = cls; i.loading = 'lazy'; i.src = PH[name][kind]; i.alt = ''; i.decoding = 'async'; return i; };
 const once = (el) => { if (el.dataset.ph) return false; el.dataset.ph = '1'; return true; };
 function enhance() {
-  document.querySelectorAll('img[data-ph-portrait]:not([src])').forEach((i) => { const n = i.dataset.phPortrait; if (PH[n]) i.src = PH[n].p; else if (n) i.src = INITIALS(n); });
-  document.querySelectorAll('img[data-ph-avatar]:not([src])').forEach((i) => { const n = i.dataset.phAvatar; if (PH[n]) i.src = PH[n].a; else if (n) i.src = INITIALS(n); });
+  // photos below the fold wait until they are scrolled near (loading=lazy); those on screen load straight away
+  document.querySelectorAll('img[data-ph-portrait]:not([src])').forEach((i) => { const n = i.dataset.phPortrait; if (!i.hasAttribute('loading')) i.loading = 'lazy'; if (PH[n]) i.src = PH[n].p; else if (n) i.src = INITIALS(n); });
+  document.querySelectorAll('img[data-ph-avatar]:not([src])').forEach((i) => { const n = i.dataset.phAvatar; if (!i.hasAttribute('loading')) i.loading = 'lazy'; if (PH[n]) i.src = PH[n].a; else if (n) i.src = INITIALS(n); });
   // hero chips
   document.querySelectorAll('.bx-chip').forEach((c) => {
     const n = c.querySelector('.bx-chip-name')?.textContent; if (!PH[n] || !once(c)) return;

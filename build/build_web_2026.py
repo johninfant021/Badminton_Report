@@ -287,6 +287,9 @@ html = f"""<!doctype html>
 </html>
 """
 out = os.environ.get('BX_OUT') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'badminton-season-report.html')
+# photos go out as files in img/ next to the pages, so phones cache them instead of downloading them inside every page
+from assets import externalize
+html = externalize(html, os.path.dirname(os.path.abspath(out)))
 open(out, 'w', encoding='utf-8').write(html)
 print(out, len(html.encode('utf-8')))
 
@@ -294,5 +297,6 @@ print(out, len(html.encode('utf-8')))
 _md_out = os.path.join(os.path.dirname(os.path.abspath(out)), 'matchday.html')
 _last = json.load(open('tables.json', encoding='utf-8'))['matches'][-1]['day']
 _md = matchday_html(PHOTOS, json.load(open(f'{D}/data/estimates.json', encoding='utf-8')), _last, ICON_SVG)
+_md = externalize(_md, os.path.dirname(os.path.abspath(_md_out)))
 open(_md_out, 'w', encoding='utf-8').write(_md)
 print(_md_out, len(_md.encode('utf-8')))

@@ -20,3 +20,8 @@ if not os.environ.get('BX_OUT'):
     rep = os.path.join(here, '..', 'badminton-season-report.html'); idx = os.path.join(here, '..', 'index.html')
     if os.path.exists(idx):
         shutil.copyfile(rep, idx); print('==> also updated index.html')
+    # photos no page uses any more (a replaced picture) leave img/
+    sys.path.insert(0, here); from assets import prune
+    root = os.path.join(here, '..')
+    kept, gone = prune(root, [rep, idx, os.path.join(root, 'matchday.html')])
+    print(f'==> img/: {kept} photos in use' + (f', {gone} old ones removed' if gone else ''))

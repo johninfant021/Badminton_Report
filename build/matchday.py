@@ -965,7 +965,9 @@ const str = (t) => Math.round(10 * sum(t.map(STR))) / 10;
 // Pairs with their own rule in the qualifier draw (user, 2026-12-12): never on opposite sides, and partners exactly
 // `together` times (fewer only when one of them plays fewer matches; more only when the numbers put them on court
 // together more often than that). It outranks everything else in the draw. The knockout keeps its seed pairings.
-const PAIR_RULE = [{ p: ['Anto', 'Bhanu'], together: 2 }];
+// pairs that must always be on the same side, partners `together` times, e.g. { p: ['A', 'B'], together: 2 }.
+// Anto + Bhanu (partners exactly twice) was here from 2026-12-12 until the user removed it on 2026-12-14.
+const PAIR_RULE = [];
 let ruleOn = true;   // off while the knockout's eliminators are drawn: the rule is for the qualifier only
 const noRules = (f) => { ruleOn = false; try { return f(); } finally { ruleOn = true; } };
 const RULE_KEYS = new Set(PAIR_RULE.map((x) => pk(...x.p)));
@@ -986,7 +988,17 @@ function ruleNeed(ps, R, from, base) {
   }
   return need;
 }
-const evenTxt = (a, b) => { const x = str(a).toFixed(1), y = str(b).toFixed(1); return x === y ? `Even on rating + form (${x} v ${y})` : `Rating + form ${x} v ${y}: ${tname(+x > +y ? a : b)} slightly stronger`; };
+// predicted margin: the season model's adjusted points a match (the workbook's Projected margin), team against team,
+// scaled to the day's target; the chance comes from how far the model's margins miss real ones (sigma)
+const ADJ = Object.fromEntries(CFG.players.map((p) => [p.n, p.adj]));
+const phi = (z) => { const t = 1 / (1 + 0.3275911 * Math.abs(z) / Math.SQRT2), e = 1 - t * (0.254829592 + t * (-0.284496736 + t * (1.421413741 + t * (-1.453152027 + t * 1.061405429)))) * Math.exp(-z * z / 2); return z >= 0 ? (1 + e) / 2 : (1 - e) / 2; };
+function predTxt(a, b) {
+  if (![...a, ...b].every((n) => ADJ[n] != null)) return '';   // someone new: the model has no number for them yet
+  const k = (S.target || 21) / 21, d = k * (sum(a.map((n) => ADJ[n])) - sum(b.map((n) => ADJ[n]))), m = Math.round(Math.abs(d));
+  if (m < 1) return 'Predicted: a toss-up';
+  return `Predicted: ${tname(d > 0 ? a : b)} by ${m} (${Math.round(100 * phi(Math.abs(d) / (k * (CFG.sigma || 6))))}% chance)`;
+}
+const evenTxt = (a, b) => { const x = str(a).toFixed(1), y = str(b).toFixed(1), p = predTxt(a, b); return (x === y ? `Even on rating + form (${x} v ${y})` : `Rating + form ${x} v ${y}`) + (p ? ` · ${p}` : ''); };
 const sg = (v, d = 0) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d);
 const todayISO = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
 const ICON = {
@@ -1605,6 +1617,18 @@ function table(ms, players) {
 }
 
 /* ------------------------------------------------------------------ scheduling */
+// every player plays the same number of matches (user, 2026-12-14): a round seats four, so the matches each must
+// make players x matches a multiple of four. 'Matches each' only offers those counts, and a change of players moves
+// it to the nearest one (a tie goes to the one nearer the usual 4).
+// and nobody partners anyone twice in the qualifier (user, 2026-12-14): n players make n-1 partners each, so at most n-1 matches
+const evenOk = (n, k) => n < 4 || ((n * k) % 4 === 0 && k <= n - 1);
+const evenChoices = (n) => Array.from({ length: 10 }, (_, i) => i + 1).filter((k) => evenOk(n, k));
+function evenPer(n, per) {
+  if (evenOk(n, per)) return per;
+  return evenChoices(n).sort((x, y) => Math.abs(x - per) - Math.abs(y - per) || Math.abs(x - 4) - Math.abs(y - 4))[0] || per;
+}
+const onCount = (s = S) => squad(s).filter((n) => s.avail[n].on).length;
+
 function shape(s = S) {
   const ps = squad(s).filter((n) => s.avail[n].on);
   const from = Object.fromEntries(ps.map((n) => [n, Math.max(1, s.avail[n].from || 1)]));
@@ -1668,7 +1692,9 @@ function evaluate(rounds, ps, from, balance) {
   let oppOver = 0; opp.forEach((c) => { oppOver += Math.max(0, c - 2); });
   // longer runs and longer waits cost more and more: one six-in-a-row is far worse than two threes
   // back-to-back matches: a rest after every match is the aim, so each one costs, and nobody should get many
-  const cost = (ruleOn ? 6000 * ruleOff + 5000 * clash : 0) + 1000 * rep + 400 * sameNext + 200 * runPen + 45 * b2b + 25 * b2bTop + 40 * same4 + 14 * restPen + 12 * oppOver + (balance ? 3 * gaps + 6 * worst + 20 * lop : 0);
+  // the teams come from rating + form (user, 2026-12-14): even teams weigh more than rest; rest then comes from the
+  // order of the rounds, which never changes who plays with whom
+  const cost = (ruleOn ? 6000 * ruleOff + 5000 * clash : 0) + 1000 * rep + 400 * sameNext + 200 * runPen + 45 * b2b + 25 * b2bTop + 40 * same4 + 14 * restPen + 12 * oppOver + (balance ? 40 * gaps + 80 * worst + 60 * lop : 0);
   return { cost, clash, ruleOff, together, lop, rep, run3, maxRun, longRest, oppOver, runPen, restPen, b2b, b2bTop, same4, meanGap: rounds.length ? gaps / rounds.length : 0, worst };
 }
 
@@ -1876,10 +1902,10 @@ function exactDraw(ps, R, from, base, cap, balance, ms = 1200, rule = null) {
   return held;
 }
 
-// The day's draw. Rules, in order: (1) every player gets exactly the matches asked for (a few get one more only
-// when players x matches is not a multiple of 4), (2) no partner pair twice unless there are too few pairs,
-// (3) proper rest: nobody three in a row and no long waits when the numbers allow it, (4) teams as even as
-// rating + form allow (the previous day's ratings, see matchday.next_ratings, and recent form). Above all of these: PAIR_RULE.
+// The day's draw. Rules, in order: (1) every player gets exactly the matches asked for (the same for everyone:
+// 'Matches each' only offers counts that split evenly), (2) no partner pair twice (counts above players - 1 are not offered),
+// (3) teams as even as rating + form allow (the last session's ratings, see matchday.next_ratings, and recent form),
+// (4) proper rest from the order of the rounds: nobody three in a row and no long waits when the numbers allow it. Above all of these: PAIR_RULE.
 // Two generators, the better draw wins.
 function drawDay(sh, balance) {
   let ex = null;
@@ -2108,6 +2134,7 @@ function koPreview(seeds, KF) {
 function renderSetup() {
   setTimeout(popUI, 0);
   setTimeout(watchBanner, 0);
+  { const n = onCount(), k = evenPer(n, S.per); if (k !== S.per) { S.per = k; S.draft = null; save(); } }
   const sh = shape();
   const N = sh.ps.length;
   const KF = koFormat(N);
@@ -2115,7 +2142,8 @@ function renderSetup() {
   const counts = sh.err ? '' : (() => {
     const more = sh.extra, late = sh.ps.filter((n) => sh.base[n] < sh.per);
     let t = `<b>${N} players</b> · <b>${R} rounds</b> · `;
-    t += more ? `${N - more} play <b>${sh.per}</b>, ${more} play <b>${sh.per + 1}</b> (${4 * R} places don't split evenly)` : `everyone plays <b>${sh.per}</b>`;
+    t += more ? `${N - more} play <b>${sh.per}</b>, ${more} play <b>${sh.per + 1}</b> (the late starts leave ${4 * R} places, which don't split evenly)` : `everyone plays <b>${sh.per}</b>`;
+    if (N >= 4) t += ` (with ${N} players: ${evenChoices(N).slice(0, 5).join(', ')}${evenChoices(N).length > 5 ? '…' : ''}, so everyone plays the same and nobody has a partner twice)`;
     if (sh.forced) t += ` · <b>${sh.forced} partner repeat${sh.forced > 1 ? 's' : ''}</b> can't be avoided: ${N} players make only ${sh.pairs} different pairs, and the draw keeps it to that`;
     if (late.length) t += ` · late: ${late.map((n) => `${esc(n)} ${sh.base[n]}`).join(', ')}`;
     const ko = KF.E + 1;
@@ -2135,7 +2163,7 @@ function renderSetup() {
       <label class="md-f"><span>Date</span><input class="md-in" type="date" data-k="date" value="${esc(S.date)}"></label>
       <label class="md-f"><span>Game to</span><select class="md-in" data-k="target">${[21, 15, 11].map((t) => `<option value="${t}"${S.target === t ? ' selected' : ''}>${t} points</option>`).join('')}</select></label>
     </div>
-    <p class="md-note">Last day on the site: ${esc(CFG.last)}. Teams are balanced on each player's rating (★), taken from ${esc(CFG.rateFrom || 'the workbook')}, with recent form as a second factor (70% rating, 30% form). ${esc(ruleNames())} are always on the same side, partners ${PAIR_RULE[0].together} times. Nobody gets the same partner twice in the qualifier (the number of rounds is kept to what the players allow), and with balancing on every match is as close on ratings as the draw allows.</p></section>
+    <p class="md-note">Last day on the site: ${esc(CFG.last)}. Teams are balanced on each player's rating (★), taken from ${esc(CFG.rateFrom || 'the workbook')}, with recent form as a second factor (70% rating, 30% form). ${PAIR_RULE.length ? `${esc(ruleNames())} are always on the same side, partners ${PAIR_RULE[0].together} times. ` : ''}Nobody gets the same partner twice in the qualifier (the number of rounds is kept to what the players allow), and every match is as even on rating + form as the draw allows. Today's scores never change the draw: it uses the last session's ratings.</p></section>
   <section class="md-card"><h2>Who's playing today? <small>${N} of ${squad().length}</small></h2>
     <div class="md-pl">${CFG.players.map((p) => {
       const a = S.avail[p.n];
@@ -2160,7 +2188,6 @@ function renderSetup() {
     <div class="md-row">
       <div class="md-f"><span>Matches each</span><div class="md-step"><button type="button" data-per="-1" aria-label="Fewer">−</button><output>${S.per}</output><button type="button" data-per="1" aria-label="More">+</button></div></div>
       ${koControls(N, KF)}
-      <label class="md-chkline"><input type="checkbox" data-k="balance"${S.balance ? ' checked' : ''}>Balance teams by today's ratings</label>
     </div>
     ${sh.err ? `<div class="md-err">${esc(sh.err)}</div>` : `<div class="md-sum">${counts}</div>`}
     ${koText ? `<p class="md-note"><b>Knockout.</b> ${esc(koText)}</p>` : ''}
@@ -2601,7 +2628,12 @@ app.addEventListener('click', (e) => {
     const n = b.dataset.gdel; if (!confirm(`Remove ${n} from today's players?`)) return;
     S.guests = (S.guests || []).filter((g) => g.n !== n); delete S.avail[n]; S.draft = null; save(); renderSetup(); toast(`${n} removed.`); return;
   }
-  if (b.dataset.per) { S.per = Math.max(1, Math.min(10, S.per + +b.dataset.per)); S.draft = null; save(); renderSetup(); return; }
+  if (b.dataset.per) {   // step to the next count that gives everyone the same number of matches
+    const n = onCount(), d = +b.dataset.per; let k = S.per + d;
+    while (k >= 1 && k <= 10 && !evenOk(n, k)) k += d;
+    if (k >= 1 && k <= 10) S.per = k;
+    S.draft = null; save(); renderSetup(); return;
+  }
   if (b.dataset.el || b.dataset.dir || b.dataset.out) {
     if (S.stage === 'play' && (RO || S.ko)) return;
     if (b.dataset.el) { S.elims = +b.dataset.el; if (S.elims === 1) S.out = null; }   // one eliminator takes exactly four
@@ -2638,9 +2670,9 @@ app.addEventListener('click', (e) => {
   if (RO && act !== 'pdf' && !(act === 'takeover' && SCORER)) return;
   if (act === 'draw') {
     const sh = shape(); if (sh.err) return;
-    const best = drawDay(sh, S.balance);
+    const best = drawDay(sh, true);   // teams always balanced on rating + form
     if (!best) { toast('No schedule fits those settings: try fewer matches or move a late start earlier.'); return; }
-    S.draft = { rounds: best.rounds, ev: best.ev, tgt: best.tgt, ps: sh.ps, from: sh.from, base: sh.base, balance: S.balance };
+    S.draft = { rounds: best.rounds, ev: best.ev, tgt: best.tgt, ps: sh.ps, from: sh.from, base: sh.base, balance: true };
     save(); renderSetup(); $('#md-draft')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return;
   }
   if (act === 'start') {
@@ -3014,7 +3046,11 @@ def matchday_html(photos, estimates, last_day, icon_svg):
     from photos import card, data_uri
     # card crops (faces at the same height in every frame), small enough for phones: ~15-20 KB each
     cards = {p: data_uri(card(p, width=300), 66) for p in photos}
-    cfg = dict(live=channel(), finals=finals_list(), pop0=popup_setting(), roster=list(photos), players=players, photos={p: photos[p]['avatar'] for p in photos}, cards=cards, last=last_day, next=_next_day(last_day), rateFrom=rate_note, preset=today_fixture(list(photos)))
+    try:   # the margin model's typical miss, for the win chance next to each predicted margin
+        sigma = round(float(json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'model.json'), encoding='utf-8'))['sigma']), 2)
+    except (OSError, KeyError, ValueError):
+        sigma = 6.0
+    cfg = dict(sigma=sigma, live=channel(), finals=finals_list(), pop0=popup_setting(), roster=list(photos), players=players, photos={p: photos[p]['avatar'] for p in photos}, cards=cards, last=last_day, next=_next_day(last_day), rateFrom=rate_note, preset=today_fixture(list(photos)))
     data = json.dumps(cfg).replace('</', '<\\/')
     back = ('<svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" transform="translate(8 8)">'
             '<path d="M24 42a6 6 0 0 0 6-6H18a6 6 0 0 0 6 6z"/><path d="M18 36 10 8l14 6 14-6-8 28"/><path d="M24 14v22"/></g></svg>')

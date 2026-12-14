@@ -19,6 +19,41 @@ def _wb_clean(t):
     return re.sub(r'\s+', ' ', t).strip()
 
 
+_PRON = re.compile(r'\b(he|him|his|she|her|hers)\b', re.I)
+
+
+def _neutral(t, names):
+    """The site never calls a player he or she: each he/him/his in a workbook note becomes the player it points at
+    (the nearest name before it) or, when that player is the subject of the sentence, their/them.
+    Returns None when a pronoun has no name before it, so the note is left out rather than guessed at."""
+    if not _PRON.search(t):
+        return t
+    rx = re.compile('|'.join(re.escape(n) for n in sorted(names, key=len, reverse=True)))
+    out, pos = [], 0
+    for m in _PRON.finditer(t):
+        before = t[:m.start()]
+        hits = list(rx.finditer(before))
+        if not hits:
+            return None
+        who = hits[-1].group(0)
+        start = max(before.rfind('. '), before.rfind('? '), before.rfind('! '))
+        sent = before[start + 2 if start >= 0 else 0:].lstrip()
+        subject = sent.startswith(who)
+        w = m.group(1).lower()
+        nxt = t[m.end():m.end() + 2]
+        if w in ('he', 'she'):
+            rep = who
+        elif w in ('his', 'hers') or (w == 'her' and re.match(r' [a-z]', nxt)):
+            rep = 'their' if subject else f'{who}’s'
+        else:   # him / her as an object
+            rep = 'them' if subject else who
+        if w != 'hers' and m.group(1)[0].isupper() and not rep[0].isupper():
+            rep = rep[0].upper() + rep[1:]
+        out.append(t[pos:m.start()] + rep); pos = m.end()
+    t = ''.join(out) + t[pos:]
+    return re.sub(r'\bthe (man|woman|guy) (who|that)\b', r'the player \2', t)
+
+
 def _wb_notes(last, M):
     """The workbook's own words on the day: who played and arrived late (first note) and the organiser's summary (last note)."""
     try:
@@ -35,8 +70,9 @@ def _wb_notes(last, M):
     head = re.sub(r'^(Week \d+, )?Day \d+\s*[—–·-]\s*', '', ns[0])
     head = re.sub(r'\s*[—–·]\s*(played|fixture)\s*$', '', head, flags=re.I)
     summ = ns[-1] if len(ns) > 1 and re.match(r'^[A-Z][a-z]+ matches\b', ns[-1]) else ''
-    if re.search(r'\b(he|him|his|she|her|hers)\b', summ, re.I):
-        summ = ''   # the site never calls a player he or she; leave such a note out rather than reword it
+    names = {p for x in M for side in ('team_a', 'team_b') for p in x[side].split(' + ')}
+    summ = _neutral(summ, names) if summ else ''
+    summ = summ or ''   # a pronoun with no name to point at: the note is left out
     # check the one kind of record claim the notes make against the matches themselves
     m = re.search(r'at \+(\d+), the biggest qualifier margin of the season', summ)
     if m:

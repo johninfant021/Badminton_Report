@@ -785,7 +785,8 @@ A('<h1 class="bx-title">Badminton season analytics</h1>')
 A(f'<p class="bx-lede">{g["n"]} doubles matches over {g["days"]} session days and {g["weeks"]} weeks, all re-derived from the match records. '
   f'Anto is the strongest player by every measure, Jothi Sai is a clear second once the hardest draws in the group are accounted for, '
   f'{_and(_IMPR[:3])} {"have" if len(_IMPR[:3]) > 1 else "has"} improved the most between the two halves of the season, Pawan came back from a mid-season slump but Week 10 was slow{"" if _pdays("Pawan", [LW]) else f" and Pawan has not played in Week {LW} yet"}, '
-  f'and {max(P, key=lambda q: PL[q]["dpm"] - PL[q]["recent_dpm"])}’s results have dipped the most lately.</p>')
+  + (lambda q: f'and {q}’s results had dipped the most up to {q}’s last day, {_SD.offline(T)[q][0]}.</p>' if q in _SD.offline(T)
+             else f'and {q}’s results have dipped the most lately.</p>')(max(P, key=lambda q: PL[q]["dpm"] - PL[q]["recent_dpm"])))
 A('<nav class="bx-tabs" aria-label="Report sections">')
 for i, (tid, lbl) in enumerate(TABS):
     A(f'<button type="button" class="bx-tab" data-tab="{tid}" aria-controls="{tid}" aria-selected="{"true" if i == 0 else "false"}">{lbl}</button>')

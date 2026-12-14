@@ -2280,7 +2280,7 @@ function renderDraft() {
       <span class="md-stat ${ev.maxRun > 2 ? 'bad' : 'ok'}">Most in a row <b>${ev.maxRun}</b></span>
       ${ev.b2b != null ? `<span class="md-stat ${ev.b2bTop > 1 ? 'bad' : 'ok'}">Back-to-back <b>${ev.b2b}</b></span>` : ''}
       <span class="md-stat ${ev.longRest ? 'bad' : 'ok'}">Double rests <b>${ev.longRest}</b></span>
-      ${d.balance ? `<span class="md-stat ${ev.worst <= 1 ? 'ok' : ''}">Avg rating gap <b>${ev.meanGap.toFixed(1)}</b></span><span class="md-stat ${ev.worst <= 1 ? 'ok' : 'bad'}">Widest gap <b>${ev.worst}</b></span>` : ''}
+      ${d.balance ? `<span class="md-stat ${ev.worst <= 1 ? 'ok' : ''}">Avg rating gap <b>${ev.meanGap.toFixed(1)}</b></span><span class="md-stat ${ev.worst <= 1 ? 'ok' : 'bad'}">Widest gap <b>${(+ev.worst).toFixed(1)}</b></span>` : ''}
     </div>
     ${d.preset ? '<p class="md-note"><b>Today&rsquo;s fixture</b>, set on the site. Start it as it is; Shuffle again only if you want a different draw.</p>' : ''}
     <p class="md-note">Matches: ${counts}.${draftWhy(d)}</p>

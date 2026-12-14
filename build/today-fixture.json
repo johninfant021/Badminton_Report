@@ -1,15 +1,17 @@
 {
   "note": "Today's fixed Match Day fixture. On this date the organiser's Match Day opens with exactly these players, format and rounds, ready to start. Other dates ignore it.",
-  "date": "2026-12-10",
-  "players": ["Anto", "Jothi Sai", "John", "Pawan", "Pratap"],
+  "date": "2026-12-14",
+  "players": ["Anto", "Jothi Sai", "John", "Pratap", "Bhanu"],
   "per": 4,
   "elims": 1,
   "direct": 1,
   "rounds": [
-    ["Jothi Sai", "John", "Pawan", "Pratap"],
-    ["Anto", "Pawan", "John", "Pratap"],
-    ["Anto", "Jothi Sai", "John", "Pawan"],
-    ["Anto", "Pratap", "Jothi Sai", "Pawan"],
-    ["Anto", "John", "Jothi Sai", "Pratap"]
-  ]
+    ["Anto", "Jothi Sai", "John", "Pratap"],
+    ["Jothi Sai", "John", "Pratap", "Bhanu"],
+    ["Anto", "Bhanu", "Jothi Sai", "Pratap"],
+    ["Anto", "John", "Jothi Sai", "Bhanu"],
+    ["Anto", "Pratap", "John", "Bhanu"]
+  ],
+  "week": 13,
+  "day": 1
 }

@@ -43,7 +43,8 @@ def winner_html(T, P, col):
             for q in m['winner'].split(' + '):
                 titles[q] = titles.get(q, 0) + 1
     # MVP of the day = best adjusted score of everyone who played (same rule as the MVP count table and the recap)
-    mvp = max(D, key=lambda q: (D[q]['adj'], D[q]['diff'], D[q]['W'])) if D else None
+    import mvp as MV   # the rule, or the organiser's pick for this day (mvp.PICKS)
+    mvp = MV.day_mvp(day, D.values()); mvp_why = MV.why(day)
     def pic(q):
         # a crop made for the card (faces line up across the pair); the shared portrait if there is no photo file
         try:
@@ -55,7 +56,7 @@ def winner_html(T, P, col):
     today = lambda q: f'{D[q]["W"]}–{D[q]["L"]}' if q in D else '–'
 
     def card(q, i):
-        badge = (f'<span class="vc-badge" title="MVP of the day: best adjusted score of everyone who played, {D[q]["adj"]:+.2f} per match">MVP</span>'
+        badge = (f'<span class="vc-badge" title="MVP of the day: {escape(mvp_why) + ", " + today(q) if mvp_why else "best adjusted score of everyone who played"}, {D[q]["adj"]:+.2f} per match">MVP</span>'
                  if q == mvp and q in D else '')
         return (f'<div class="vc" style="--pc:{col(q)};--i:{i}"><div class="vc-fly"><div class="vc-tilt"><div class="vc-flip">'
                 f'<div class="vc-thick" aria-hidden="true"></div>'
@@ -90,7 +91,8 @@ def winner_html(T, P, col):
             f'<div class="wp-run"><small class="wp-rl">Runners-up</small><div class="wp-rs">{"".join(mini(q) for q in runners)}</div></div>'
             + (f'<div class="wp-mvp" style="--pc:{col(mvp)}"><span class="vr-ph"><img data-ph-avatar="{escape(mvp)}" alt=""></span>'
                f'<span class="wp-mvp-tx"><small>MVP of the day</small><b>{escape(mvp)}</b>'
-               f'<em>{D[mvp]["adj"]:+.2f} adjusted · {today(mvp)} today · best player of the day</em></span></div>'
+               + (f'<em>{today(mvp)} today · {D[mvp]["diff"]:+d} points · {escape(mvp_why)}</em></span></div>'.replace('-', '−') if mvp_why else
+                  f'<em>{D[mvp]["adj"]:+.2f} adjusted · {today(mvp)} today · best player of the day</em></span></div>')
                if mvp and mvp in D else '') +
             f'<p class="wp-sub" id="wp-d"><b>{escape(" + ".join(champs))}</b> beat {escape(" + ".join(runners))} {ws}–{ls} to win {escape(day).replace(" ", "&nbsp;")}.</p>'
             f'<div class="wp-ctas"><a class="ar-cta" href="#latest" data-wp-go>Latest session</a>'
@@ -440,7 +442,8 @@ html.hud-modal-open .wp-fab { opacity: 0; pointer-events: none; }
 """
 
 def victory_js():
-    return (VICTORY_JS.replace('__CARDS__', json.dumps(CARD_SRC)).replace('__P__', json.dumps(list(photos.FILES)))
+    import mvp as MV
+    return (VICTORY_JS.replace('__CARDS__', json.dumps(CARD_SRC)).replace('__MVPPICK__', json.dumps(MV.picks_js())).replace('__P__', json.dumps(list(photos.FILES)))
             .replace('__EMB__', json.dumps(EMBLEM)).replace('__CRW__', json.dumps(CROWN)))
 
 
@@ -455,6 +458,7 @@ if (!wp) return;
 const key = 'bx-wp-seen';
 const lite = matchMedia('(max-width: 760px), (pointer: coarse)').matches;
 const CARDS = __CARDS__;
+const MVP_PICK = __MVPPICK__;
 $$('img[data-wp-card]', wp).forEach((i) => { if (CARDS[i.dataset.wpCard]) i.src = CARDS[i.dataset.wpCard]; });
 const cv = $('.wp-confetti', wp); const ctx = cv.getContext('2d');
 let parts = [], craf = 0, lastFocus = null, timers = [];
@@ -572,6 +576,7 @@ function dayResult(day) {
     const k = [r.adj, r.diff, r.W];
     if (!best || k[0] > best[0] || (k[0] === best[0] && (k[1] > best[1] || (k[1] === best[1] && k[2] > best[2])))) { best = k; mvp = r.player; }
   });
+  if (MVP_PICK[day] && rec[MVP_PICK[day]]) mvp = MVP_PICK[day];   // the organiser's pick for this day (build/mvp.py)
   const titles = {};
   for (const m of M) { if (m.stage === 'Final' && m.winner) m.winner.split(' + ').forEach((q) => { titles[q] = (titles[q] || 0) + 1; }); if (m === fin) break; }
   const wd = day.match(/W(\d+) D(\d+)/) || [0, '?', '?'];
@@ -600,7 +605,7 @@ function applyLive(r) {
   $('.wp-mvp', wp)?.remove();
   if (r.mvp) {
     const m = r.rec[r.mvp] || { W: 0, L: 0, D: 0 };
-    $('.wp-run', wp).insertAdjacentHTML('afterend', `<div class="wp-mvp" style="--pc:${col(r.mvp)}"><span class="vr-ph"><img data-ph-avatar="${esc(r.mvp)}" alt=""></span><span class="wp-mvp-tx"><small>MVP of the day</small><b>${esc(r.mvp)}</b><em>${r.past && typeof m.adj === 'number' ? `${(m.adj > 0 ? '+' : m.adj < 0 ? '−' : '') + Math.abs(m.adj).toFixed(2)} adjusted · ${m.W}–${m.L} today · best player of the day` : `${m.W}–${m.L} today · ${sgn(m.D)} points · best points difference of the day`}</em></span></div>`);
+    $('.wp-run', wp).insertAdjacentHTML('afterend', `<div class="wp-mvp" style="--pc:${col(r.mvp)}"><span class="vr-ph"><img data-ph-avatar="${esc(r.mvp)}" alt=""></span><span class="wp-mvp-tx"><small>MVP of the day</small><b>${esc(r.mvp)}</b><em>${r.past && MVP_PICK[r.day] === r.mvp ? `${m.W}–${m.L} today · ${sgn(m.D)} points · best record of the day` : r.past && typeof m.adj === 'number' ? `${(m.adj > 0 ? '+' : m.adj < 0 ? '−' : '') + Math.abs(m.adj).toFixed(2)} adjusted · ${m.W}–${m.L} today · best player of the day` : `${m.W}–${m.L} today · ${sgn(m.D)} points · best points difference of the day`}</em></span></div>`);
   }
   $('#wp-d', wp).innerHTML = `<b>${esc(champs)}</b> beat ${esc(runners)} ${r.ws}–${r.ls} to win ${esc(label)}${r.past ? '' : ', live on Match Day'}.`;
   const go = $('.wp-ctas a', wp);

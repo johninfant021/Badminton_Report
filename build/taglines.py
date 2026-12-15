@@ -198,9 +198,15 @@ def awards(DM, D, P, PL):
         return (m['team_a'], m['team_b'], f'{a}–{b}') if m['winner'] == m['team_a'] else (m['team_b'], m['team_a'], f'{b}–{a}')
 
     if played:
-        mvp = max(played, key=lambda p: (D[p]['adj'], D[p]['diff']))
-        give(mvp, 'MVP', 'star', f'Best on court: {_sg(D[mvp]["adj"])} a match once partners and opponents are counted, {D[mvp]["W"]}–{D[mvp]["L"]}'
-             + (', and the title.' if D[mvp]['title'] else '.'), 'gold')
+        import mvp as MV   # the organiser can name the day's MVP (mvp.PICKS), the same pick as the popup and the recap
+        day = DM[0]['day'] if DM else None
+        mvp = MV.day_mvp(day, [dict(D[p], player=p) for p in played])
+        if MV.why(day):
+            give(mvp, 'MVP', 'star', f'{MV.why(day)[0].upper() + MV.why(day)[1:]}: {D[mvp]["W"]}–{D[mvp]["L"]}, {_sg(D[mvp]["diff"])} points'
+                 + (', and the title.' if D[mvp]['title'] else '.'), 'gold')
+        else:
+            give(mvp, 'MVP', 'star', f'Best on court: {_sg(D[mvp]["adj"])} a match once partners and opponents are counted, {D[mvp]["W"]}–{D[mvp]["L"]}'
+                 + (', and the title.' if D[mvp]['title'] else '.'), 'gold')
     for p in played:
         fin = next((g for g in G[p] if g[0] == 'Final'), None)
         lost_eli = any(g[0] == 'Eliminator' and not g[1] for g in G[p])

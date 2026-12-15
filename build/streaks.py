@@ -76,12 +76,14 @@ def day_honours(T, P):
     """Each played day's MVP (best adjusted score: partners and opponents taken out) and worst (lowest adjusted score)."""
     D = [r for r in T['daily'] if r['played']]
     out = {p: dict(days=0, mvp=[], worst=[]) for p in P}
+    import mvp as MV   # the organiser can name a day's MVP (mvp.PICKS); every other day keeps the rule
     for i in sorted({r['day_index'] for r in D}):
         rs = [r for r in D if r['day_index'] == i]
         hi = max(r['adj'] for r in rs); lo = min(r['adj'] for r in rs)
+        pick = MV.PICKS.get(rs[0]['day'], (None,))[0] if any(r['player'] == MV.PICKS.get(rs[0]['day'], (None,))[0] for r in rs) else None
         for r in rs:
             out[r['player']]['days'] += 1
-            if r['adj'] == hi:
+            if (r['player'] == pick) if pick else (r['adj'] == hi):
                 out[r['player']]['mvp'].append((r['day'], r['adj']))
             if r['adj'] == lo:
                 out[r['player']]['worst'].append((r['day'], r['adj']))

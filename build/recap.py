@@ -145,8 +145,13 @@ def recap_html(T, P, slug, col, icon):
     runners = (_team(fin['team_b']) if fin['winner'] == fin['team_a'] else _team(fin['team_a'])) if fin else []
     fscore = (f'{max(fin["score_a"], fin["score_b"])}–{min(fin["score_a"], fin["score_b"])}') if fin else ''
     seed1 = D[0]['player'] if D else None
-    mvp = max(D, key=lambda r: (r['adj'], r['diff'], r['W'])) if D else None
+    import mvp as MV   # the rule, or the organiser's pick for this day (mvp.PICKS)
+    _mv = MV.day_mvp(last, D)
+    mvp = next((r for r in D if r['player'] == _mv), None)
     best = max(D, key=lambda r: (r['W'] - r['L'], r['diff'])) if D else None
+    top_adj = max(D, key=lambda r: (r['adj'], r['diff'], r['W'])) if D else None
+    # the second tile: the best record, or (when the organiser picked the MVP) the best adjusted score instead
+    alt = top_adj if (MV.why(last) and top_adj and mvp and top_adj['player'] != mvp['player']) else best
     big = max(DM, key=lambda m: (m['margin'], -DM.index(m)))
     close = min(DM, key=lambda m: (m['margin'], -max(m['score_a'], m['score_b']), m['stage'] != 'Final'))
     ups = []
@@ -248,9 +253,9 @@ def recap_html(T, P, slug, col, icon):
                       f'<span class="rc-champ-s"><b>{fscore}</b> in the final against {escape(" + ".join(runners))}</span>'
                       + _path(champs)
                       + (f'<span class="rc-mvp">{av(mvp["player"])}<span><small>Player of the day</small><b>{escape(mvp["player"])}</b>'
-                         f'<em>{mvp["W"]}–{mvp["L"]} · {_sg(mvp["diff"])} points · {_sg(mvp["adj"], 2)} a game above average</em></span></span>' if mvp else '')
-                      + (f'<span class="rc-mvp alt">{av(best["player"])}<span><small>Best record</small><b>{escape(best["player"])}</b>'
-                         f'<em>{best["W"]}–{best["L"]} · {_sg(best["diff"])} points · {_sg(best["adj"], 2)} a game</em></span></span>' if best and mvp and best['player'] != mvp['player'] else '')
+                         f'<em>{mvp["W"]}–{mvp["L"]} · {_sg(mvp["diff"])} points · {escape(MV.why(last)) if MV.why(last) else _sg(mvp["adj"], 2) + " a game above average"}</em></span></span>' if mvp else '')
+                      + (f'<span class="rc-mvp alt">{av(alt["player"])}<span><small>{"Best adjusted" if alt is not best else "Best record"}</small><b>{escape(alt["player"])}</b>'
+                         f'<em>{alt["W"]}–{alt["L"]} · {_sg(alt["diff"])} points · {_sg(alt["adj"], 2)} a game</em></span></span>' if alt and mvp and alt['player'] != mvp['player'] else '')
                       + '</div>')
 
     # ---------------- day table

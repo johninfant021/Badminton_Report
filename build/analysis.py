@@ -146,7 +146,7 @@ def run_elo(K=32, mov=True, score_from=3):
                 R[p] += dlt
             for p in m['B']:
                 R[p] -= dlt
-        hist.append({p: round(R[p], 1) for p in P})
+        hist.append({p: round(R[p], 4) for p in P})   # shown as whole numbers: rounding twice put some a point off
     return R, hist, float(np.mean(br)), float(np.mean(acc))
 
 

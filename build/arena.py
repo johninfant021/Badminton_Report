@@ -608,8 +608,8 @@ function observeAll() {
 
 /* ---------------- leaderboard sorting (FLIP) ---------------- */
 const lb = $('.ar-lb');
-$$('.ar-seg-ctl button').forEach((b) => b.addEventListener('click', () => {
-  $$('.ar-seg-ctl button').forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+$$('.ar-seg-ctl [data-sort]').forEach((b) => b.addEventListener('click', () => {
+  $$('.ar-seg-ctl [data-sort]').forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
   const k = b.dataset.sort; const cards = $$('.ar-card', lb);
   const first = new Map(cards.map((c) => [c, c.getBoundingClientRect()]));
   const champ = cards.find((c) => c.classList.contains('is-champ'));

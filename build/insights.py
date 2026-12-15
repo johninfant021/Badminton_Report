@@ -57,11 +57,12 @@ def form_guide(T, P):
 
 def form_guide_html(T, P, slug, col):
     rows = form_guide(T, P)
-    lo, hi = min(min(r['elo']) for r in rows), max(max(r['elo']) for r in rows)
-    y = lambda v: 2 + (hi - v) / (hi - lo) * 32
     out = []
     for r in rows:
         p, n = r['p'], len(r['elo'])
+        # each line on its own scale (at least 200 points tall, so a quiet season looks quiet): it shows the direction, the number beside it the level
+        mid, half = (min(r['elo']) + max(r['elo'])) / 2, max(100, (max(r['elo']) - min(r['elo'])) / 2)
+        y = lambda v: 18 - (v - mid) / half * 16
         pts = ' '.join(f'{i / (n - 1) * 100:.1f},{y(v):.1f}' for i, v in enumerate(r['elo']))
         dif = round(r['wr'] * 100) - round(r['season'] * 100)
         dots = ''.join(f'<i class="{"w" if w else "l"}">{"W" if w else "L"}</i>' for w in r['l10'])
@@ -69,7 +70,7 @@ def form_guide_html(T, P, slug, col):
             f'<li><button type="button" class="fg-r" data-goto-player="{slug[p]}" style="--pc:{col(p)}" aria-label="{escape(p)}: Elo {r["now"]:,}, {sg(r["chg"])} over the last {FORM_DAYS} days played. '
             f'Won {sum(r["l10"])} of the last {len(r["l10"])}. Win rate {r["wr"]:.0%} over the last {LAST_N} matches, {r["season"]:.0%} for the season. Open profile">'
             f'<span class="fg-p">{av(p, col)}<b>{escape(p)}</b></span>'
-            f'<span class="fg-s"><svg viewBox="0 0 100 36" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="100" y1="{y(1500):.1f}" y2="{y(1500):.1f}"/><polyline points="{pts}"/></svg>'
+            f'<span class="fg-s"><svg viewBox="0 0 100 36" preserveAspectRatio="none" aria-hidden="true"><polyline points="{pts}"/></svg>'
             f'<i style="top:{y(r["elo"][-1]) / 36 * 100:.1f}%"></i></span>'
             f'<span class="fg-e"><b>{r["now"]:,}</b><em class="{trend(r["chg"])}">{sg(r["chg"])}</em></span>'
             f'<span class="fg-d">{dots}</span>'
@@ -146,7 +147,7 @@ def rivalry_html(T, P, slug, col):
             f'<span class="ri-l"><small>Last {len(r["last"])} winners</small>{dots}</span></button></li>')
     lead = (f'<b>{escape(top["a"])}</b> and <b>{escape(top["b"])}</b> have faced each other the most, {top["P"]} times. The closest record belongs to '
             f'<b>{escape(near["a"])}</b> and <b>{escape(near["b"])}</b>: {near["W"]}–{near["L"]}. Tap a pair for the full comparison.')
-    return (f'<div class="ar-block ri" id="rivalries"><div class="ar-head"><h3 class="ar-h">Rivalry tracker</h3></div><p class="ar-story">{lead}</p>'
+    return (f'<div class="ar-block ri" id="rivalries"><div class="ar-head"><h2 class="ar-h">Rivalry tracker</h2></div><p class="ar-story">{lead}</p>'
             f'<div class="ar-seg-ctl ri-k" role="group" aria-label="Order of the rivalries"><button type="button" data-ri="n" aria-pressed="true">Most played</button><button type="button" data-ri="near" aria-pressed="false">Closest</button></div>'
             f'<ul class="ri-g">{"".join(cards)}</ul>'
             + (f'<button type="button" class="in-more" data-ri-all aria-expanded="false">Show all {len(rows)} pairs</button>' if len(rows) > FIRST else '') + '</div>')
@@ -254,5 +255,5 @@ def insert(page, T, P, slug, col):
     page = page[:j] + '\n' + rivalry_html(T, P, slug, col) + page[j:]
     i = page.index('id="data" data-panel'); j = page.index('</p>', i) + 4
     page = page[:j] + '\n' + checks_html() + page[j:]
-    i = page.index('id="weekly"'); j = page.index('<h3>Best and worst week</h3>', i); j = page.rindex('<div class="bx-card', i, j)
+    i = page.index('id="weekly"'); j = page.index('<h3>Best and worst week</h3>', i); j = page.rindex('<div class="bx-grid">', i, j)
     return page[:j] + parts_html(T, P, col) + '\n' + page[j:]

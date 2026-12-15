@@ -19,7 +19,6 @@ INSIGHTS_CSS = r"""
 .fg-s { position: relative; height: 36px; margin-right: 5px; }
 .fg-s svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .fg-s polyline { fill: none; stroke: var(--pc); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.fg-s line { stroke: rgba(137, 147, 164, .3); stroke-width: 1; stroke-dasharray: 3 4; vector-effect: non-scaling-stroke; }
 .fg-s i { position: absolute; right: -4px; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: var(--pc); }
 .fg-e, .fg-w { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
 .fg-e b, .fg-w b { font: 800 16px/1 var(--ar-h); font-variant-numeric: tabular-nums; }
@@ -30,8 +29,9 @@ INSIGHTS_CSS = r"""
 .fg-d .w { color: #0a0f00; background: var(--ar-lime); } .fg-d .l { color: #FFB3B3; background: rgba(255, 77, 109, .2); }
 @media (max-width: 1060px) {
   .fg-h { display: none; }
-  .fg-r { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "p e" "s w" "d d"; gap: 8px 16px; padding: 13px 4px; }
-  .fg-p { grid-area: p; } .fg-s { grid-area: s; } .fg-e { grid-area: e; justify-self: end; } .fg-w { grid-area: w; justify-self: end; } .fg-d { grid-area: d; }
+  .fg-e, .fg-w { justify-content: flex-end; } .fg-e::before, .fg-w::before { font-size: 13px; color: var(--ar-mut); } .fg-e::before { content: "Elo"; } .fg-w::before { content: "Last 20"; }
+  .fg-r { grid-template-columns: minmax(0, 1fr) 206px; grid-template-areas: "p e" "s w" "d d"; gap: 8px 16px; padding: 13px 4px; }
+  .fg-p { grid-area: p; } .fg-s { grid-area: s; } .fg-e { grid-area: e; } .fg-w { grid-area: w; } .fg-d { grid-area: d; }
 }
 @media (max-width: 620px) { .fg { padding: 16px 12px; } .fg-d i { flex: 1; width: auto; max-width: 32px; } }
 
@@ -39,8 +39,7 @@ INSIGHTS_CSS = r"""
 .in-more:hover { border-color: var(--ar-cyan); }
 
 /* Opponents: rivalry tracker */
-.ri { margin-bottom: 26px; }
-.ri h3.ar-h { margin: 0; }
+.ri { margin: 40px 0 30px; }
 .ri-k { justify-self: start; }
 .ri-g { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
 .ri-g > li[hidden] { display: none; }

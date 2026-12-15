@@ -226,7 +226,7 @@
     const n = labels.size;
     const endTxt = series.map((s) => `${s.name} ${o.endFmt(s.vals[s.vals.length - 1].v)}`);
     const ml = measure(svg, o.yTickTexts || ['0000']) + 10;
-    const mr = measure(svg, endTxt) + 12;
+    const mr = measure(svg, endTxt) + 20;
     const mt = 10; const mb = 24;
     const x = d3.scaleLinear().domain([0, n - 1]).range([ml, W - mr]);
     const all = series.flatMap((s) => s.vals.map((v) => v.v));
@@ -239,8 +239,11 @@
     const wt = weekTicks(daily);
     const xg = svg.append('g').attr('transform', `translate(0,${H - mb})`).attr('class', 'bx-axis');
     xg.append('line').attr('x1', ml).attr('x2', W - mr).attr('y1', 0).attr('y2', 0);
+    let used = -Infinity;   // a week with one or two days leaves no room for the next label: keep its tick, skip the text
     wt.forEach((t) => {
       xg.append('line').attr('x1', x(t.i)).attr('x2', x(t.i)).attr('y1', 0).attr('y2', 5);
+      if (x(t.i) < used) return;
+      used = x(t.i) + measure(svg, [t.label]) + 5;
       xg.append('text').attr('class', 'bx-tx').attr('x', x(t.i)).attr('y', 17).attr('text-anchor', 'start').text(t.label);
     });
     if (o.ref !== undefined) svg.append('line').attr('class', 'bx-ref').attr('x1', ml).attr('x2', W - mr).attr('y1', y(o.ref)).attr('y2', y(o.ref));

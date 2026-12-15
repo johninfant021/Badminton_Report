@@ -1,9 +1,9 @@
 """Match Day: a phone-friendly page for running one session day, built next to the report as matchday.html.
 
 1. Setup: who is available (and from which round), matches per player, eliminator matches, game length.
-2. Schedule: one court, doubles rounds. The optimizer in fixtures.js weighs every possible set of matches:
-   everyone gets their number of matches, then even teams, new partners and new opponents (today and
-   over the season), then the rests. Every draw is checked again before it is shown and before it starts.
+2. Schedule: one court, doubles rounds. The Smart Fixture Generator in fixtures.js weighs every possible set of
+   matches: everyone gets their number of matches, then even teams 40, new partners 30, new opponents 20 and fair
+   playing time 10. Every draw is checked again before it is shown and before it starts.
 3. Scores: typed in per game and kept in this browser (localStorage), standings update live.
 4. Knockout, following the formats used in the workbook:
    0 eliminators  - final straight away: seeds 1 + 4 against seeds 2 + 3.
@@ -428,10 +428,20 @@ main { max-width: 980px; margin: 0 auto; padding: 18px 16px 0; display: grid; gr
 .md-stat b { color: var(--fg); font-family: var(--h); }
 .md-stat.ok b { color: var(--lime); }
 .md-stat.bad b { color: var(--amber); }
-/* fixture optimizer: quality, strength line, history chips, checks */
-.fo-q { display: flex; align-items: center; gap: 14px; margin-top: 12px; padding: 12px 16px; border-radius: 14px; background: var(--card2); border: 1px solid var(--line); border-left: 4px solid var(--lime); }
+/* smart fixtures: quality, strength line, history chips, the four views */
+.fo-q { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 16px; padding: 12px 16px; border-radius: 14px; background: var(--card2); border: 1px solid var(--line); }
 .fo-q > b { font: 900 34px/1 var(--h); color: var(--lime); font-variant-numeric: tabular-nums; } .fo-q strong { display: block; font: 800 15px/1.3 var(--h); } .fo-q small { color: var(--mut); font-size: 12.5px; }
-.fo-q.fair, .fo-q.poor, .fo-q.not-valid { border-left-color: var(--amber); } .fo-q.fair > b, .fo-q.poor > b, .fo-q.not-valid > b { color: var(--amber); }
+.fo-q .fo-c { margin-left: auto; } .fo-q.mid > b { color: var(--amber); } .fo-q.bad > b { color: #ff8fa3; }
+.fo-ps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 18px; margin: 14px 2px 4px; }
+.fo-ps > div { display: grid; grid-template-columns: 1fr auto; gap: 6px 8px; align-items: baseline; font-size: 13px; } .fo-ps small { color: var(--mut); font-size: 12px; } .fo-ps b { font: 800 14px/1 var(--h); font-variant-numeric: tabular-nums; }
+.fo-ps i { grid-column: 1 / -1; height: 5px; border-radius: 3px; background: linear-gradient(90deg, var(--lime) var(--v), rgba(255, 255, 255, .09) var(--v)); }
+.md-pv .md-m-h > b, .md-m-h > .fo-mq { white-space: nowrap; flex: none; } .md-pv .md-m-h > span:last-child { text-align: right; } .md-m-h > .fo-mq { margin-left: 10px; font-weight: 700; font-variant-numeric: tabular-nums; } .md-m-h > .fo-mq.ok { color: var(--lime); } .md-m-h > .fo-mq.mid { color: var(--amber); } .md-m-h > .fo-mq.bad { color: #ff8fa3; }
+.fo-v { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.fo-v button { min-height: 44px; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--card2); color: var(--fg); font: 600 13px/1.25 var(--b); cursor: pointer; }
+.fo-v button:hover { border-color: var(--cyan); } .fo-v button:focus-visible, .fo-tw:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; } .fo-v button[aria-pressed=true] { background: var(--cyan); border-color: var(--cyan); color: #001318; } .fo-v button:disabled { opacity: .45; cursor: not-allowed; }
+#fo-panel .fo-tw { margin-top: 14px; } .fo-tw.tall { max-height: 420px; overflow: auto; } .fo-tw.tall thead th { position: sticky; top: 0; background: var(--card2); } .fo-tw.wide table { min-width: 820px; }
+.fo-t td small { display: block; color: var(--amber); font-size: 12px; } .fo-t .fo-n { font-family: var(--h); color: var(--cyan); }
+@media (max-width: 700px) { .fo-v, .fo-ps { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fo-q .fo-c { margin-left: 0; } }
 .fo-s { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; padding: 10px 14px 0; }
 .fo-s small { display: block; color: var(--mut); font-size: 11px; } .fo-s > span > b { font: 800 18px/1.2 var(--h); font-variant-numeric: tabular-nums; } .fo-s .r { text-align: right; } .fo-s .up > b { color: var(--cyan); }
 .fo-s .fo-g { text-align: center; padding: 5px 14px; border-radius: 10px; border: 1px solid rgba(198, 255, 0, .4); background: rgba(198, 255, 0, .08); } .fo-s .fo-g > b { font-size: 12.5px; color: var(--lime); }
@@ -440,8 +450,7 @@ main { max-width: 980px; margin: 0 auto; padding: 18px 16px 0; display: grid; gr
 .fo-c { padding: 4px 9px; border-radius: 8px; border: 1px solid var(--line); background: rgba(255, 255, 255, .03); color: var(--mut); font-size: 12px; line-height: 1.35; } .fo-c b { color: var(--fg); font-weight: 700; }
 .fo-c.ok { border-color: rgba(198, 255, 0, .3); color: #d7f58a; } .fo-c.mid { border-color: rgba(255, 179, 0, .3); } .fo-c.bad { border-color: rgba(255, 179, 0, .6); color: var(--amber); }
 .fo-w { margin-top: 12px; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(255, 179, 0, .4); background: rgba(255, 179, 0, .06); font-size: 13.5px; } .fo-w > b { color: var(--amber); } .fo-w ul { margin: 6px 0 0; padding-left: 18px; } .fo-w li + li { margin-top: 4px; }
-.fo-d { margin-top: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--card2); } .fo-d summary { padding: 12px 14px; cursor: pointer; font-weight: 700; font-size: 14px; } .fo-d > .md-note { margin: 0; padding: 0 14px 12px; }
-.fo-tw { overflow-x: auto; padding: 0 14px 10px; } .fo-t { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; } .fo-t th { text-align: left; color: var(--mut); font-weight: 600; font-size: 12px; } .fo-t th, .fo-t td { padding: 7px 10px 7px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.fo-tw { overflow-x: auto; } .fo-t { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; } .fo-t th { text-align: left; color: var(--mut); font-weight: 600; font-size: 12px; } .fo-t th, .fo-t td { padding: 7px 10px 7px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
 .fo-t .ok { color: var(--lime); } .fo-t .mid, .fo-t .bad { color: var(--amber); }
 /* matches */
 .md-ms { display: grid; gap: 10px; }
@@ -968,10 +977,10 @@ function dayMVP() {
   return squad().filter((n) => S.avail[n] && S.avail[n].on).map((n) => ({ n, ...dayRec(n) }))
     .sort((x, y) => y.D - x.D || y.W - x.W || ch.includes(y.n) - ch.includes(x.n))[0];
 }
-// Team strength (user's optimizer brief, 2026-12-15): last session's rating, Elo, last-10 form and the leaderboard's
-// overall score, all on the 1-5 scale (see fixtures.py). Fixed for the day: nothing scored today changes it.
+// Team strength (user's brief, 2026-12-15): last session's rating, Elo, adjusted strength, win % and last-10 form, each on
+// the 1-5 scale and averaged (see fixtures.py). Fixed for the day: nothing scored today changes it.
 const PW = CFG.weights;
-const BASE_STR = Object.fromEntries(CFG.players.map((p) => [p.n, sum(PW.map(([k, w]) => w * p[k])) / sum(PW.map((x) => x[1]))]));
+const BASE_STR = Object.fromEntries(CFG.players.map((p) => { const k = PW.filter(([q]) => p[q] != null); return [p.n, k.length ? sum(k.map(([q, w]) => w * p[q])) / sum(k.map((x) => x[1])) : 3]; }));
 const STR = (n) => BASE_STR[n] ?? RATE(n);   // someone new has only the rating given here
 const str = (t) => Math.round(10 * sum(t.map(STR))) / 10;
 // Pairs with their own rule in the qualifier draw (user, 2026-12-12): never on opposite sides, and partners exactly
@@ -1001,7 +1010,7 @@ function predTxt(a, b) {
   if (m < 1) return 'Predicted: a toss-up';
   return `Predicted: ${tname(d > 0 ? a : b)} by ${m} (${Math.round(100 * phi(Math.abs(d) / (k * (CFG.sigma || 6))))}% chance)`;
 }
-const evenTxt = (a, b) => { const x = str(a).toFixed(1), y = str(b).toFixed(1), p = predTxt(a, b); return `Strength ${x} v ${y} · ${gapWord(shownGap(a, b))[1].toLowerCase()}` + (p ? ` · ${p}` : ''); };
+const evenTxt = (a, b) => { const x = str(a).toFixed(1), y = str(b).toFixed(1), p = predTxt(a, b); return `Strength ${x} v ${y} · ${gapWord(gapOf(a, b))[1].toLowerCase()}` + (p ? ` · ${p}` : ''); };
 const sg = (v, d = 0) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d);
 const todayISO = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
 const ICON = {
@@ -1623,8 +1632,8 @@ function table(ms, players) {
 // every player plays the same number of matches (user, 2026-12-14): a round seats four, so the matches each must
 // make players x matches a multiple of four. 'Matches each' only offers those counts, and a change of players moves
 // it to the nearest one (a tie goes to the one nearer the usual 4).
-// n players make n-1 partners each, so at most n-1 matches: past that repeats are forced (user, 2026-12-14; the draw itself
-// may repeat one pair for closer teams, user, 2026-12-15: see REPEATS in fixtures.js)
+// n players make n-1 partners each, so at most n-1 matches: past that repeats are forced (user, 2026-12-14)
+let rnd = Math.random;   // the fixture search swaps in a repeatable one (see seeded in fixtures.js)
 const evenOk = (n, k) => n < 4 || ((n * k) % 4 === 0 && k <= n - 1);
 const evenChoices = (n) => Array.from({ length: 10 }, (_, i) => i + 1).filter((k) => evenOk(n, k));
 function evenPer(n, per) {
@@ -1764,7 +1773,7 @@ function orderRounds(set, ps, R, from) {
     left.forEach((m, i) => {
       const four = m.a.concat(m.b);
       if (four.some((n) => from[n] > r)) return;
-      let sc = Math.random() * 1.5;
+      let sc = rnd() * 1.5;
       for (const n of four) sc += (run[n] >= 2 ? -8 : run[n] === 1 ? -0.8 : 0) + 0.9 * rest[n] + 4 * rem[n] / togo;
       // anyone who must play every round left has to be in this one
       for (const n of ps) if (from[n] <= r && rem[n] >= togo && !four.includes(n)) sc -= 1000;
@@ -1772,7 +1781,7 @@ function orderRounds(set, ps, R, from) {
     });
     if (bi < 0) return null;
     const m = left.splice(bi, 1)[0], four = m.a.concat(m.b);
-    rounds.push(Math.random() < 0.5 ? { a: m.a, b: m.b } : { a: m.b, b: m.a });
+    rounds.push(rnd() < 0.5 ? { a: m.a, b: m.b } : { a: m.b, b: m.a });
     for (const n of ps) {
       if (from[n] > r) continue;
       if (four.includes(n)) { run[n]++; rest[n] = 0; rem[n]--; } else { run[n] = 0; rest[n]++; }
@@ -2039,7 +2048,7 @@ function renderSetup() {
       <label class="md-f"><span>Date</span><input class="md-in" type="date" data-k="date" value="${esc(S.date)}"></label>
       <label class="md-f"><span>Game to</span><select class="md-in" data-k="target">${[21, 15, 11].map((t) => `<option value="${t}"${S.target === t ? ' selected' : ''}>${t} points</option>`).join('')}</select></label>
     </div>
-    <p class="md-note">Last day on the site: ${esc(CFG.last)}. The draw weighs every possible set of matches and picks the best one: even teams first, then new partners, then new opponents. Strength comes from the last session's rating (★), Elo, the last 10 matches and the leaderboard. Partners change every match; one pair may play together twice when that makes the teams much closer. Today's scores never change the draw.</p></section>
+    <p class="md-note">Last day on the site: ${esc(CFG.last)}.</p></section>
   <section class="md-card"><h2>Who's playing today? <small>${N} of ${squad().length}</small></h2>
     <div class="md-pl">${CFG.players.map((p) => {
       const a = S.avail[p.n];
@@ -2067,9 +2076,8 @@ function renderSetup() {
     </div>
     ${sh.err ? `<div class="md-err">${esc(sh.err)}</div>` : `<div class="md-sum">${counts}</div>`}
     ${koText ? `<p class="md-note"><b>Knockout.</b> ${esc(koText)}</p>` : ''}
-    <div class="md-btns"><button type="button" class="md-btn go" data-act="draw"${sh.err ? ' disabled' : ''}>${ICON.shuffle} Make the schedule</button></div>
   </section>
-  ${S.draft ? renderDraft() : ''}
+  ${renderFixtures(sh)}
   <section class="md-card" id="md-popcard"><h2>Winner popup on the site <small id="md-popnow">checking…</small></h2>
     <div class="md-popopts">
       <label class="md-popo"><input type="radio" name="md-pop" value="latest" checked><span><b>Latest result</b><em>The newest final, or a live Match Day as soon as its final is in (automatic).</em></span></label>
@@ -2138,31 +2146,42 @@ function draftWhy(d) {
 }
 
 let OPTS = null;   // the last search's draws, best first (this visit only)
+// The generator's section: make, remake or clear the fixtures, and look at the numbers behind them. A draft is only a plan:
+// it becomes today's matches on Start, and only typed scores count as results.
+function renderFixtures(sh) {
+  const d = S.draft; if (fxView === 'quality' && !d) fxView = '';
+  return `<section class="md-card" id="md-fix"><h2>Smart fixtures <small>${d ? `${d.rounds.length} matches${d.opt && d.opt.n > 1 ? ` · choice ${d.opt.i + 1} of ${d.opt.n}` : ''}` : 'not generated yet'}</small></h2>
+    <p class="md-note" style="margin-top:0">Every possible set of matches is weighed: even teams 40%, new partners 30%, new opponents 20%, fair playing time 10%. No pair plays together twice unless the numbers force it.</p>
+    <div class="md-btns">${d ? `<button type="button" class="md-btn" data-act="draw" data-next="1">${ICON.shuffle} Regenerate fixtures</button><button type="button" class="md-btn warn" data-act="undraw">Reset fixtures</button>`
+      : `<button type="button" class="md-btn go" data-act="draw"${sh.err ? ' disabled' : ''}>${ICON.shuffle} Generate smart fixtures</button>`}</div>
+    ${sh.ps.length > 1 ? `${viewBar(!!d)}<div id="fo-panel">${viewHTML(sh.ps, d)}</div>` : ''}
+    ${d ? renderDraft() : ''}</section>`;
+}
 const setSig = (rounds) => rounds.map((r) => clashKey(r.a, r.b)).sort().join(' ');
 function renderDraft() {
   const d = S.draft, ev = d.ev, A = auditDraw(d.rounds, d.ps, d.from, d.base);
   const rows = d.rounds.map((r, i) => {
     const rest = d.ps.filter((n) => !r.a.includes(n) && !r.b.includes(n) && d.from[n] <= i + 1);
-    return `<div class="md-m md-pv"><div class="md-m-h"><b>Match ${i + 1}</b><span class="md-sp"></span>${rest.length ? `<span>Rest: ${esc(rest.join(', '))}</span>` : ''}</div>
+    return `<div class="md-m md-pv"><div class="md-m-h"><b>Match ${i + 1}</b><span class="fo-mq ${qualWord(A.rows[i].q)[2]}">Quality ${A.rows[i].q}</span><span class="md-sp"></span>${rest.length ? `<span>Rest: ${esc(rest.join(', '))}</span>` : ''}</div>
       <div class="md-m-b"><div class="md-t">${avs(r.a)}<span class="md-nm">${r.a.map((n) => `<span>${esc(n)}</span>`).join('')}</span></div>
       <span class="md-vs">VS</span><div class="md-t r">${avs(r.b)}<span class="md-nm">${r.b.map((n) => `<span>${esc(n)}</span>`).join('')}</span></div></div>
       ${fixtureInfo(r, A.rows[i])}</div>`;
   }).join('');
   const counts = d.ps.map((n) => `${esc(n)} ${d.tgt[n]}`).join(' · ');
   const stat = (cls, t, v) => `<span class="md-stat ${cls}">${t} <b>${v}</b></span>`;
-  return `<section class="md-card" id="md-draft"><h2>Schedule <small>${d.rounds.length} matches${d.opt && d.opt.n > 1 ? ` · choice ${d.opt.i + 1} of ${d.opt.n}` : ''}</small></h2>
-    <div class="fo-q ${A.qWord.toLowerCase().replace(' ', '-')}"><b>${A.q}</b><span><strong>${A.qWord} draw</strong><small>Fixture quality out of 100</small></span></div>
+  const each = Object.values(A.cnt), lo = Math.min(...each), hi = Math.max(...each);
+  return `<div id="md-draft">${qualityHead(A)}
     <div class="md-stats">
-      ${stat('', 'Matches', A.R)}${stat('ok', 'Different pairs', `${A.pairs} of ${2 * A.R}`)}${stat(A.partRep > A.partMin + REPEATS ? 'bad' : 'ok', 'Partner repeats', A.partRep)}
+      ${stat('', 'Matches', A.R)}${stat(lo === hi ? 'ok' : 'bad', 'Matches each', lo === hi ? lo : `${lo}–${hi}`)}${stat('ok', 'Different pairs', `${A.pairs} of ${2 * A.R}`)}${stat(A.partRep > A.partMin ? 'bad' : 'ok', 'Partner repeats', A.partRep)}
       ${stat(A.most > 2 ? 'bad' : 'ok', 'Opponent repeats', A.oppRep)}${stat(A.worst <= 2.5 ? 'ok' : 'bad', 'Average gap', A.gap.toFixed(1))}${stat(A.worst <= 2.5 ? 'ok' : 'bad', 'Widest gap', A.worst.toFixed(1))}
       ${stat(ev.maxRun > 2 ? 'bad' : 'ok', 'Most in a row', ev.maxRun)}${ev.b2b != null ? stat(ev.b2bTop > 1 ? 'bad' : 'ok', 'Back-to-back', ev.b2b) : ''}${stat(ev.longRest ? 'bad' : 'ok', 'Double rests', ev.longRest)}
     </div>
-    ${d.preset ? '<p class="md-note"><b>Today&rsquo;s fixture</b>, set on the site. Start it as it is, or make the schedule again for a different draw.</p>' : ''}
+    ${d.preset ? '<p class="md-note"><b>Today&rsquo;s fixture</b>, set on the site. Start it as it is, or regenerate for a different draw.</p>' : ''}
     ${drawReport(d, A)}
     <p class="md-note">Matches: ${counts}.${draftWhy(d)}</p>
     <div class="md-ms" style="margin-top:12px">${rows}</div>
-    <div class="md-btns"><button type="button" class="md-btn" data-act="draw" data-next="1">${ICON.shuffle} Next best draw</button>${canLive() && CFG.live.pub ? `<button type="button" class="md-btn go" data-act="start" data-live="1">${ICON.play} Start · live on site</button><button type="button" class="md-btn cy" data-act="start" data-live="0">${ICON.play} Start · PDF only</button>` : `<button type="button" class="md-btn go" data-act="start" data-live="0">${ICON.play} Start the day</button>`}</div>
-    <p class="md-note">Live on site: everyone watching follows the scores. PDF only: nothing leaves this phone; download the PDF at the end. Either way the season report does not change.</p></section>`;
+    <div class="md-btns">${A.errs.length ? '' : canLive() && CFG.live.pub ? `<button type="button" class="md-btn go" data-act="start" data-live="1">${ICON.play} Start · live on site</button><button type="button" class="md-btn cy" data-act="start" data-live="0">${ICON.play} Start · PDF only</button>` : `<button type="button" class="md-btn go" data-act="start" data-live="0">${ICON.play} Start the day</button>`}</div>
+    <p class="md-note">Live on site: everyone watching follows the scores. PDF only: nothing leaves this phone; download the PDF at the end. Either way the season report does not change: fixtures are only a plan until you type real scores.</p></div>`;
 }
 
 /* ------------------------------------------------------------------ rendering: the day */
@@ -2540,21 +2559,27 @@ app.addEventListener('click', (e) => {
     if (id[0] === 'q' && S.ko && final_(m)) app.querySelector(`input[data-m="${id}"]`)?.dispatchEvent(new Event('change', { bubbles: true }));
     return;
   }
+  if (b.dataset.fx) {
+    fxView = fxView === b.dataset.fx ? '' : b.dataset.fx;
+    document.querySelectorAll('[data-fx]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.fx === fxView)));
+    $('#fo-panel').innerHTML = viewHTML(shape().ps, S.draft); return;
+  }
   const act = b.dataset.act; if (!act) return;
   if (act === 'login') { showLogin(); return; }
   if (act === 'replay') { if (champion()) showChamp(); return; }
   if (RO && act !== 'pdf' && !(act === 'takeover' && SCORER)) return;
+  if (act === 'undraw') { S.draft = null; OPTS = null; save(); renderSetup(); $('#md-fix')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); toast('Fixtures cleared. Players and settings stay.'); return; }
   if (act === 'draw') {
     const sh = shape(); if (sh.err) return;
-    // 'Next best draw' walks down the list the search already made; anything else searches again
+    // 'Regenerate' walks down the list the search already made; anything else searches again
     const key = JSON.stringify([sh.ps, sh.from, S.per, S.guests]), next = b.dataset.next && OPTS && OPTS.key === key;
     const show = () => {
       const x = OPTS.list[OPTS.i];
       S.draft = { rounds: x.rounds, ev: x.ev, tgt: x.tgt, ps: sh.ps, from: sh.from, base: sh.base, balance: true, opt: { i: OPTS.i, n: OPTS.list.length, proven: OPTS.proven, alone: OPTS.alone } };
-      save(); renderSetup(); $('#md-draft')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      save(); renderSetup(); $('#md-fix')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
     if (next) {
-      if (OPTS.list.length < 2) { toast('This is the only good draw for these players.'); return; }
+      if (OPTS.list.length < 2) { toast('No other draw comes close for these players: this is the best one.'); return; }
       OPTS.i = (OPTS.i + 1) % OPTS.list.length; if (!OPTS.i) toast('Back to the best draw.');
       show(); return;
     }
@@ -2562,7 +2587,7 @@ app.addEventListener('click', (e) => {
     b.disabled = true; b.textContent = 'Finding the best draw…';
     setTimeout(() => {
       const got = drawOptions(sh);
-      if (!got) { renderSetup(); toast('No schedule fits those settings: try fewer matches or move a late start earlier.'); return; }
+      if (!got) { renderSetup(); toast('No fixtures fit those settings: try fewer matches or move a late start earlier.'); return; }
       OPTS = { key, i: 0, ...got };
       if (was && OPTS.list.length > 1) OPTS.i = (OPTS.list.findIndex((x) => setSig(x.rounds) === was) + 1) % OPTS.list.length;   // after a reload
       show();
@@ -2571,7 +2596,7 @@ app.addEventListener('click', (e) => {
   }
   if (act === 'start') {
     if (!S.draft) return;
-    { const A = auditDraw(S.draft.rounds, S.draft.ps, S.draft.from, S.draft.base); if (A.errs.length) { toast('This draw is not valid: make the schedule again.'); return; } }
+    { const A = auditDraw(S.draft.rounds, S.draft.ps, S.draft.from, S.draft.base); if (A.errs.length) { toast('This draw is not valid: generate the fixtures again.'); return; } }
     (async () => {
       let live = b.dataset.live === '1' && canLive();
       if (live) {
@@ -2894,7 +2919,7 @@ def next_ratings(names):
     for n in names:
         played = [d for d in days if (n, d) in by and by[(n, d)]['played'] and by[(n, d)]['wb_rating'] is not None]
         ratings[n] = by[(n, played[-1])]['wb_rating'] if played else 3
-    return ratings, dict(ratings), f"the workbook's Rating history: each player's rating on the last day they played ({last_day})"
+    return ratings, {n: v if any((n, d) in by and by[(n, d)]['wb_rating'] is not None for d in days) else None for n, v in ratings.items()}, f"the workbook's Rating history: each player's rating on the last day they played ({last_day})"
 
 
 # Today's fixed fixture (build/today-fixture.json, optional): on its date the organiser's Match Day opens with exactly
@@ -2927,7 +2952,9 @@ def matchday_html(photos, estimates, last_day, icon_svg):
     rate, last, rate_note = next_ratings(list(photos))
     import season_data as _sd
     off = {p: _sd.offline_text(o) for p, o in _sd.offline(_sd.load()).items()}
-    players = sorted(({'n': p, 'adj': round(float(est[p]['adj']), 2), **FX.strength_parts(est[p], rate[p]), 'last': last.get(p), **({'off': off[p]} if p in off else {})} for p in photos if p in est),
+    _t = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tables.json'), encoding='utf-8'))
+    _pl = {x['player']: x for x in _t['players']}
+    players = sorted(({'n': p, 'adj': round(float(est[p]['adj']), 2), **FX.strength_parts(est[p], rate[p], _pl.get(p)), 'last': last.get(p), **({'off': off[p]} if p in off else {})} for p in photos if p in est),
                      key=lambda r: (-r['r'], -r['adj']))
     from photos import card, data_uri
     # card crops (faces at the same height in every frame), small enough for phones: ~15-20 KB each
@@ -2936,7 +2963,6 @@ def matchday_html(photos, estimates, last_day, icon_svg):
         sigma = round(float(json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'model.json'), encoding='utf-8'))['sigma']), 2)
     except (OSError, KeyError, ValueError):
         sigma = 6.0
-    _t = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tables.json'), encoding='utf-8'))
     cfg = dict(weights=FX.PARTS, hist=FX.pair_history(_t['matches'], [p['n'] for p in players]), sigma=sigma, live=channel(), finals=finals_list(), pop0=popup_setting(), roster=list(photos), players=players, photos={p: photos[p]['avatar'] for p in photos}, cards=cards, last=last_day, next=_next_day(last_day), rateFrom=rate_note, preset=today_fixture(list(photos)))
     data = json.dumps(cfg).replace('</', '<\\/')
     back = ('<svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" transform="translate(8 8)">'

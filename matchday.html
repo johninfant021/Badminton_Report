@@ -164,10 +164,20 @@ main { max-width: 980px; margin: 0 auto; padding: 18px 16px 0; display: grid; gr
 .md-stat b { color: var(--fg); font-family: var(--h); }
 .md-stat.ok b { color: var(--lime); }
 .md-stat.bad b { color: var(--amber); }
-/* fixture optimizer: quality, strength line, history chips, checks */
-.fo-q { display: flex; align-items: center; gap: 14px; margin-top: 12px; padding: 12px 16px; border-radius: 14px; background: var(--card2); border: 1px solid var(--line); border-left: 4px solid var(--lime); }
+/* smart fixtures: quality, strength line, history chips, the four views */
+.fo-q { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 16px; padding: 12px 16px; border-radius: 14px; background: var(--card2); border: 1px solid var(--line); }
 .fo-q > b { font: 900 34px/1 var(--h); color: var(--lime); font-variant-numeric: tabular-nums; } .fo-q strong { display: block; font: 800 15px/1.3 var(--h); } .fo-q small { color: var(--mut); font-size: 12.5px; }
-.fo-q.fair, .fo-q.poor, .fo-q.not-valid { border-left-color: var(--amber); } .fo-q.fair > b, .fo-q.poor > b, .fo-q.not-valid > b { color: var(--amber); }
+.fo-q .fo-c { margin-left: auto; } .fo-q.mid > b { color: var(--amber); } .fo-q.bad > b { color: #ff8fa3; }
+.fo-ps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 18px; margin: 14px 2px 4px; }
+.fo-ps > div { display: grid; grid-template-columns: 1fr auto; gap: 6px 8px; align-items: baseline; font-size: 13px; } .fo-ps small { color: var(--mut); font-size: 12px; } .fo-ps b { font: 800 14px/1 var(--h); font-variant-numeric: tabular-nums; }
+.fo-ps i { grid-column: 1 / -1; height: 5px; border-radius: 3px; background: linear-gradient(90deg, var(--lime) var(--v), rgba(255, 255, 255, .09) var(--v)); }
+.md-pv .md-m-h > b, .md-m-h > .fo-mq { white-space: nowrap; flex: none; } .md-pv .md-m-h > span:last-child { text-align: right; } .md-m-h > .fo-mq { margin-left: 10px; font-weight: 700; font-variant-numeric: tabular-nums; } .md-m-h > .fo-mq.ok { color: var(--lime); } .md-m-h > .fo-mq.mid { color: var(--amber); } .md-m-h > .fo-mq.bad { color: #ff8fa3; }
+.fo-v { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.fo-v button { min-height: 44px; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--card2); color: var(--fg); font: 600 13px/1.25 var(--b); cursor: pointer; }
+.fo-v button:hover { border-color: var(--cyan); } .fo-v button:focus-visible, .fo-tw:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; } .fo-v button[aria-pressed=true] { background: var(--cyan); border-color: var(--cyan); color: #001318; } .fo-v button:disabled { opacity: .45; cursor: not-allowed; }
+#fo-panel .fo-tw { margin-top: 14px; } .fo-tw.tall { max-height: 420px; overflow: auto; } .fo-tw.tall thead th { position: sticky; top: 0; background: var(--card2); } .fo-tw.wide table { min-width: 820px; }
+.fo-t td small { display: block; color: var(--amber); font-size: 12px; } .fo-t .fo-n { font-family: var(--h); color: var(--cyan); }
+@media (max-width: 700px) { .fo-v, .fo-ps { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fo-q .fo-c { margin-left: 0; } }
 .fo-s { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; padding: 10px 14px 0; }
 .fo-s small { display: block; color: var(--mut); font-size: 11px; } .fo-s > span > b { font: 800 18px/1.2 var(--h); font-variant-numeric: tabular-nums; } .fo-s .r { text-align: right; } .fo-s .up > b { color: var(--cyan); }
 .fo-s .fo-g { text-align: center; padding: 5px 14px; border-radius: 10px; border: 1px solid rgba(198, 255, 0, .4); background: rgba(198, 255, 0, .08); } .fo-s .fo-g > b { font-size: 12.5px; color: var(--lime); }
@@ -176,8 +186,7 @@ main { max-width: 980px; margin: 0 auto; padding: 18px 16px 0; display: grid; gr
 .fo-c { padding: 4px 9px; border-radius: 8px; border: 1px solid var(--line); background: rgba(255, 255, 255, .03); color: var(--mut); font-size: 12px; line-height: 1.35; } .fo-c b { color: var(--fg); font-weight: 700; }
 .fo-c.ok { border-color: rgba(198, 255, 0, .3); color: #d7f58a; } .fo-c.mid { border-color: rgba(255, 179, 0, .3); } .fo-c.bad { border-color: rgba(255, 179, 0, .6); color: var(--amber); }
 .fo-w { margin-top: 12px; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(255, 179, 0, .4); background: rgba(255, 179, 0, .06); font-size: 13.5px; } .fo-w > b { color: var(--amber); } .fo-w ul { margin: 6px 0 0; padding-left: 18px; } .fo-w li + li { margin-top: 4px; }
-.fo-d { margin-top: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--card2); } .fo-d summary { padding: 12px 14px; cursor: pointer; font-weight: 700; font-size: 14px; } .fo-d > .md-note { margin: 0; padding: 0 14px 12px; }
-.fo-tw { overflow-x: auto; padding: 0 14px 10px; } .fo-t { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; } .fo-t th { text-align: left; color: var(--mut); font-weight: 600; font-size: 12px; } .fo-t th, .fo-t td { padding: 7px 10px 7px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.fo-tw { overflow-x: auto; } .fo-t { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; } .fo-t th { text-align: left; color: var(--mut); font-weight: 600; font-size: 12px; } .fo-t th, .fo-t td { padding: 7px 10px 7px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
 .fo-t .ok { color: var(--lime); } .fo-t .mid, .fo-t .bad { color: var(--amber); }
 /* matches */
 .md-ms { display: grid; gap: 10px; }
@@ -766,7 +775,7 @@ sr-side { position: absolute; right: 0; top: 0; bottom: 0; width: 2px; opacity: 
 <span class="md-prog" hidden><span>0/0</span><span class="md-prog-bar"><i style="width:0"></i></span></span>
 </div></header>
 <main id="md-app"></main>
-<script type="application/json" id="md-cfg">{"weights": [["r", 30], ["e", 30], ["f", 20], ["o", 20]], "hist": {"pairs": {"Anto|Bhanu": [41, 55, 37, "W13 D1"], "Anto|Dinesh": [47, 59, 34, "W13 D1"], "Anto|John": [48, 91, 39, "W13 D1"], "Anto|Jothi Sai": [19, 106, 35, "W12 D5"], "Anto|Pawan": [44, 86, 40, "W12 D4"], "Anto|Pratap": [42, 85, 40, "W13 D1"], "Bhanu|Dinesh": [14, 69, 28, "W11 D3"], "Bhanu|John": [33, 59, 32, "W13 D1"], "Bhanu|Jothi Sai": [34, 39, 29, "W13 D1"], "Bhanu|Pawan": [33, 69, 33, "W12 D4"], "Bhanu|Pratap": [28, 75, 33, "W13 D1"], "Dinesh|John": [31, 63, 29, "W13 D1"], "Dinesh|Jothi Sai": [29, 56, 28, "W13 D1"], "Dinesh|Pawan": [31, 66, 31, "W11 D5"], "Dinesh|Pratap": [33, 57, 30, "W13 D1"], "John|Jothi Sai": [35, 58, 30, "W13 D1"], "John|Pawan": [31, 89, 35, "W12 D4"], "John|Pratap": [40, 76, 36, "W12 D5"], "Jothi Sai|Pawan": [41, 57, 32, "W12 D4"], "Jothi Sai|Pratap": [31, 62, 32, "W13 D1"], "Pawan|Pratap": [41, 75, 36, "W12 D4"]}, "clash": {"John|Jothi Sai#Pawan|Pratap": 2, "Anto|Pratap#Bhanu|Pawan": 4, "Anto|Bhanu#John|Jothi Sai": 4, "John|Pawan#Jothi Sai|Pratap": 1, "Anto|Bhanu#Pawan|Pratap": 5, "Anto|John#Bhanu|Jothi Sai": 3, "Bhanu|John#Jothi Sai|Pawan": 3, "Anto|Pawan#Jothi Sai|Pratap": 8, "Bhanu|Pratap#Jothi Sai|Pawan": 4, "Anto|Bhanu#John|Pawan": 3, "Anto|John#Jothi Sai|Pratap": 5, "Bhanu|Jothi Sai#Pawan|Pratap": 5, "Anto|Pawan#Bhanu|John": 6, "Anto|Jothi Sai#John|Pratap": 5, "Bhanu|John#Pawan|Pratap": 7, "Bhanu|John#Dinesh|Pratap": 5, "Anto|Pratap#Jothi Sai|Pawan": 7, "Anto|Dinesh#John|Jothi Sai": 9, "Bhanu|Dinesh#Pawan|Pratap": 2, "Bhanu|Jothi Sai#John|Pratap": 2, "Anto|Pawan#Dinesh|Jothi Sai": 5, "Anto|Jothi Sai#Bhanu|Pratap": 1, "Anto|John#Jothi Sai|Pawan": 10, "Anto|Pratap#Dinesh|Pawan": 2, "Dinesh|Jothi Sai#John|Pawan": 3, "Anto|Dinesh#Pawan|Pratap": 2, "Dinesh|John#Jothi Sai|Pawan": 5, "Anto|John#Pawan|Pratap": 10, "Dinesh|John#Jothi Sai|Pratap": 1, "Anto|Dinesh#Bhanu|John": 2, "Bhanu|Pawan#Dinesh|Pratap": 7, "Anto|Dinesh#Jothi Sai|Pratap": 7, "Anto|Pratap#John|Jothi Sai": 5, "Dinesh|Pratap#John|Pawan": 3, "Dinesh|Pawan#John|Pratap": 3, "Dinesh|Jothi Sai#Pawan|Pratap": 3, "Anto|Pawan#John|Pratap": 8, "Bhanu|Pratap#Dinesh|John": 3, "Anto|Bhanu#Dinesh|Jothi Sai": 4, "Anto|Dinesh#Bhanu|Jothi Sai": 5, "Dinesh|Pratap#John|Jothi Sai": 2, "Anto|Jothi Sai#Bhanu|John": 2, "Anto|Dinesh#John|Pawan": 5, "Bhanu|Jothi Sai#Dinesh|Pratap": 3, "Anto|Bhanu#Jothi Sai|Pawan": 4, "Bhanu|John#Dinesh|Jothi Sai": 1, "Bhanu|Pratap#Dinesh|Pawan": 5, "Anto|Bhanu#Dinesh|Pratap": 2, "Anto|Pratap#Bhanu|Jothi Sai": 7, "Anto|Pawan#John|Jothi Sai": 7, "Bhanu|Pawan#John|Pratap": 4, "Anto|Bhanu#Jothi Sai|Pratap": 2, "Anto|Jothi Sai#John|Pawan": 2, "Anto|Jothi Sai#Pawan|Pratap": 2, "Anto|Bhanu#John|Pratap": 9, "Bhanu|Pawan#Dinesh|John": 5, "John|Pratap#Jothi Sai|Pawan": 2, "Anto|Dinesh#Jothi Sai|Pawan": 3, "Anto|Dinesh#Bhanu|Pawan": 7, "Bhanu|Dinesh#Jothi Sai|Pratap": 2, "Anto|Pawan#Dinesh|Pratap": 3, "Anto|Dinesh#Bhanu|Pratap": 3, "Anto|Pawan#Bhanu|Jothi Sai": 3, "Anto|Jothi Sai#Dinesh|Pawan": 4, "Bhanu|Pratap#Dinesh|Jothi Sai": 3, "Anto|Pratap#John|Pawan": 4, "Bhanu|Dinesh#John|Pratap": 2, "Anto|Bhanu#Dinesh|Pawan": 5, "Bhanu|John#Dinesh|Pawan": 1, "Anto|Dinesh#John|Pratap": 4, "Bhanu|Pratap#John|Pawan": 5, "Anto|John#Dinesh|Pratap": 5, "Anto|Pratap#Dinesh|John": 6, "Anto|John#Dinesh|Pawan": 4, "Anto|Pratap#Bhanu|John": 3, "Bhanu|Dinesh#John|Pawan": 3, "Anto|Pawan#Dinesh|John": 2, "Bhanu|Pawan#John|Jothi Sai": 1, "Anto|Jothi Sai#Dinesh|John": 2, "Bhanu|Jothi Sai#John|Pawan": 2, "Anto|John#Dinesh|Jothi Sai": 4, "Bhanu|Dinesh#John|Jothi Sai": 1, "Dinesh|John#Pawan|Pratap": 3, "Anto|John#Bhanu|Pawan": 3, "Dinesh|Jothi Sai#John|Pratap": 1, "Dinesh|Pratap#Jothi Sai|Pawan": 2, "Anto|Jothi Sai#Dinesh|Pratap": 1, "Anto|Pratap#Dinesh|Jothi Sai": 4, "Bhanu|Pawan#Dinesh|Jothi Sai": 1, "Anto|Pawan#Bhanu|Dinesh": 1, "Bhanu|Dinesh#Jothi Sai|Pawan": 1, "Anto|Pawan#Bhanu|Pratap": 1, "Bhanu|John#Jothi Sai|Pratap": 3, "Dinesh|Pawan#John|Jothi Sai": 3, "Bhanu|Jothi Sai#Dinesh|Pawan": 3, "Bhanu|Jothi Sai#Dinesh|John": 1, "Anto|Bhanu#Dinesh|John": 3, "Dinesh|Pawan#Jothi Sai|Pratap": 1, "Anto|John#Bhanu|Dinesh": 2, "Bhanu|Pawan#Jothi Sai|Pratap": 1, "Anto|John#Bhanu|Pratap": 2, "Bhanu|Pratap#John|Jothi Sai": 1}, "day": "W13 D1", "n": 363}, "sigma": 5.94, "live": {"t": "bxa-2ns96z7tjcc9kgmzx4", "k": "vArASRICTbyYhNvrsaVHAQ", "pub": {"x": "putOig78z106sh9k4H-jHOSOOhUDuu7S-QwEAZ85aXk", "y": "1FqppRGmKKCHvkD0BWLB-flUQE5LguA6eMJBHF8_lXE"}, "hide_before": 1796401463583, "lock": {"salt": "Z4cWv6Xtax4Rj4H3fMuW1w", "iv": "Wy936dXCv3xXk9xp", "ct": "dNjk29Fk2yRcw59X4ssdp4qy0-cJuMFdn6l11IrDaJrSTAa8547V0wAW2mD856rNMGoZ4Y2J-mJnKmg", "iter": 600000}, "pop": "T5OkcRLkLbDTqXomWTFraOUTJrSriSYVGQf2EoyxbrPg8bIFh_1adgtxWbScASUP_PaL3W5fwWpBM7HPkqbQU_XSFXly0iHU0ZpP6k_Le15aGsL4njdG1ydZ9jo4WDO04k0e-FWmtgg.BnCzcj_EbrU3t6lA03zews_8VfR8zjh8TTQlAOErraCUu9kw0fxN-li_VGdaTzvilToyEEU4lq3kwYzLBOaJBQ"}, "finals": [{"day": "W13 D1", "champs": "John + Anto", "score": "21-18"}, {"day": "W12 D5", "champs": "Anto + Pratap", "score": "21-19"}, {"day": "W12 D4", "champs": "John + Anto", "score": "21-14"}, {"day": "W12 D3", "champs": "Anto + Pratap", "score": "21-19"}, {"day": "W12 D2", "champs": "Anto + John", "score": "21-14"}, {"day": "W12 D1", "champs": "Anto + Pawan", "score": "23-21"}, {"day": "W11 D5", "champs": "Anto + John", "score": "21-11"}, {"day": "W11 D4", "champs": "Jothi Sai + John", "score": "21-13"}, {"day": "W11 D3", "champs": "Anto + Pawan", "score": "21-10"}, {"day": "W11 D2", "champs": "John + Anto", "score": "21-19"}, {"day": "W11 D1", "champs": "Anto + Dinesh", "score": "21-17"}, {"day": "W10 D2", "champs": "Anto + Dinesh", "score": "21-16"}, {"day": "W10 D1", "champs": "John + Anto", "score": "21-14"}, {"day": "W9 D4", "champs": "Pratap + Anto", "score": "21-9"}, {"day": "W9 D3", "champs": "Anto + Pratap", "score": "25-23"}, {"day": "W9 D2", "champs": "Jothi Sai + Dinesh", "score": "21-14"}, {"day": "W9 D1", "champs": "Pawan + Anto", "score": "21-18"}, {"day": "W8 D2", "champs": "Anto + Jothi Sai", "score": "21-17"}, {"day": "W8 D1", "champs": "John + Pawan", "score": "21-14"}, {"day": "W7 D3", "champs": "Anto + Pawan", "score": "21-16"}, {"day": "W7 D2", "champs": "Jothi Sai + Pawan", "score": "21-19"}, {"day": "W7 D1", "champs": "Anto + Dinesh", "score": "21-14"}, {"day": "W6 D5", "champs": "Anto + John", "score": "25-23"}, {"day": "W6 D4", "champs": "John + Dinesh", "score": "21-13"}, {"day": "W6 D3", "champs": "John + Bhanu", "score": "21-16"}, {"day": "W6 D2", "champs": "Anto + John", "score": "21-11"}, {"day": "W6 D1", "champs": "Jothi Sai + John", "score": "23-20"}, {"day": "W5 D2", "champs": "Pawan + Jothi Sai", "score": "21-17"}, {"day": "W5 D1", "champs": "Anto + Dinesh", "score": "21-17"}, {"day": "W4 D3", "champs": "Pawan + Pratap", "score": "21-15"}, {"day": "W4 D2", "champs": "Anto + John", "score": "21-11"}, {"day": "W4 D1", "champs": "Anto + Dinesh", "score": "21-14"}, {"day": "W3 D2", "champs": "Anto + Pawan", "score": "21-18"}, {"day": "W3 D1", "champs": "Pawan + Anto", "score": "21-13"}, {"day": "W2 D5", "champs": "Dinesh + Anto", "score": "21-19"}, {"day": "W2 D4", "champs": "Anto + Jothi Sai", "score": "21-16"}, {"day": "W2 D3", "champs": "Jothi Sai + Dinesh", "score": "21-13"}, {"day": "W2 D2", "champs": "Anto + Jothi Sai", "score": "21-14"}, {"day": "W2 D1", "champs": "John + Pratap", "score": "21-19"}, {"day": "W1 D5", "champs": "Anto + Dinesh", "score": "21-15"}, {"day": "W1 D4", "champs": "Jothi Sai + John", "score": "21-15"}, {"day": "W1 D3", "champs": "Pawan + Jothi Sai", "score": "21-19"}, {"day": "W1 D2", "champs": "Anto + John", "score": "21-19"}, {"day": "W1 D1", "champs": "Pratap + Jothi Sai", "score": "21-19"}], "pop0": "T5OkcRLkLbDTqXomWTFraOUTJrSriSYVGQf2EoyxbrPg8bIFh_1adgtxWbScASUP_PaL3W5fwWpBM7HPkqbQU_XSFXly0iHU0ZpP6k_Le15aGsL4njdG1ydZ9jo4WDO04k0e-FWmtgg.BnCzcj_EbrU3t6lA03zews_8VfR8zjh8TTQlAOErraCUu9kw0fxN-li_VGdaTzvilToyEEU4lq3kwYzLBOaJBQ", "roster": ["Anto", "Jothi Sai", "John", "Pawan", "Dinesh", "Pratap", "Bhanu"], "players": [{"n": "Anto", "adj": 3.55, "r": 5, "e": 5.0, "f": 5.0, "o": 5.0, "elo": 1982, "ov": 100.0, "l10": "8\u20132", "last": 5}, {"n": "Jothi Sai", "adj": 2.15, "r": 4, "e": 3.75, "f": 3.77, "o": 3.69, "elo": 1687, "ov": 67.2, "l10": "5\u20135", "last": 4}, {"n": "John", "adj": 0.85, "r": 4, "e": 3.43, "f": 3.89, "o": 3.55, "elo": 1612, "ov": 63.7, "l10": "6\u20134", "last": 4}, {"n": "Pawan", "adj": 0.39, "r": 4, "e": 3.18, "f": 3.23, "o": 3.24, "elo": 1551, "ov": 55.9, "l10": "5\u20135", "last": 4}, {"n": "Pratap", "adj": -0.88, "r": 3, "e": 2.43, "f": 2.34, "o": 2.53, "elo": 1374, "ov": 38.2, "l10": "3\u20137", "last": 3}, {"n": "Dinesh", "adj": -1.52, "r": 1, "e": 1.93, "f": 1.0, "o": 2.21, "elo": 1256, "ov": 30.3, "l10": "3\u20137", "last": 1}, {"n": "Bhanu", "adj": -4.54, "r": 1, "e": 1.0, "f": 2.04, "o": 1.16, "elo": 1037, "ov": 4.0, "l10": "4\u20136", "last": 1}], "photos": {"Anto": "img/843fe7ed178d.webp", "Jothi Sai": "img/423ec78fad03.webp", "John": "img/c8c8c78d69da.webp", "Pawan": "img/171c50725666.webp", "Dinesh": "img/74d46b152d5b.webp", "Pratap": "img/0515654c08a4.webp", "Bhanu": "img/411b21de2a7f.webp"}, "cards": {"Anto": "img/d9a3f83a5dcb.webp", "Jothi Sai": "img/b7ff6c2b8324.webp", "John": "img/259d36fb5b38.webp", "Pawan": "img/b2d726edb348.webp", "Dinesh": "img/97f60866203b.webp", "Pratap": "img/1a6744e99ab9.webp", "Bhanu": "img/c7e703ebbb3d.webp"}, "last": "W13 D1", "next": {"week": 13, "day": 2}, "rateFrom": "the workbook's Rating history: each player's rating on the last day they played (W13 D1)", "preset": {"id": "2026-12-14:55578f2e8c", "date": "2026-12-14", "players": ["Anto", "Jothi Sai", "John", "Pratap", "Bhanu"], "per": 4, "elims": 1, "rounds": [["Anto", "Jothi Sai", "John", "Pratap"], ["Jothi Sai", "John", "Pratap", "Bhanu"], ["Anto", "Bhanu", "Jothi Sai", "Pratap"], ["Anto", "John", "Jothi Sai", "Bhanu"], ["Anto", "Pratap", "John", "Bhanu"]], "repeats": false, "direct": 1, "week": 13, "day": 1}}</script>
+<script type="application/json" id="md-cfg">{"weights": [["r", 20], ["e", 20], ["a", 20], ["w", 20], ["f", 20]], "hist": {"pairs": {"Anto|Bhanu": [41, 55, 37, "W13 D1", "W13 D1"], "Anto|Dinesh": [47, 59, 34, "W13 D1", "W13 D1"], "Anto|John": [48, 91, 39, "W13 D1", "W13 D1"], "Anto|Jothi Sai": [19, 106, 35, "W12 D5", "W13 D1"], "Anto|Pawan": [44, 86, 40, "W12 D4", "W12 D4"], "Anto|Pratap": [42, 85, 40, "W13 D1", "W13 D1"], "Bhanu|Dinesh": [14, 69, 28, "W11 D3", "W13 D1"], "Bhanu|John": [33, 59, 32, "W13 D1", "W13 D1"], "Bhanu|Jothi Sai": [34, 39, 29, "W13 D1", "W13 D1"], "Bhanu|Pawan": [33, 69, 33, "W12 D4", "W12 D4"], "Bhanu|Pratap": [28, 75, 33, "W13 D1", "W13 D1"], "Dinesh|John": [31, 63, 29, "W13 D1", "W13 D1"], "Dinesh|Jothi Sai": [29, 56, 28, "W13 D1", "W13 D1"], "Dinesh|Pawan": [31, 66, 31, "W11 D5", "W11 D5"], "Dinesh|Pratap": [33, 57, 30, "W13 D1", "W13 D1"], "John|Jothi Sai": [35, 58, 30, "W13 D1", "W13 D1"], "John|Pawan": [31, 89, 35, "W12 D4", "W12 D4"], "John|Pratap": [40, 76, 36, "W12 D5", "W13 D1"], "Jothi Sai|Pawan": [41, 57, 32, "W12 D4", "W12 D4"], "Jothi Sai|Pratap": [31, 62, 32, "W13 D1", "W13 D1"], "Pawan|Pratap": [41, 75, 36, "W12 D4", "W12 D4"]}, "clash": {"John|Jothi Sai#Pawan|Pratap": 2, "Anto|Pratap#Bhanu|Pawan": 4, "Anto|Bhanu#John|Jothi Sai": 4, "John|Pawan#Jothi Sai|Pratap": 1, "Anto|Bhanu#Pawan|Pratap": 5, "Anto|John#Bhanu|Jothi Sai": 3, "Bhanu|John#Jothi Sai|Pawan": 3, "Anto|Pawan#Jothi Sai|Pratap": 8, "Bhanu|Pratap#Jothi Sai|Pawan": 4, "Anto|Bhanu#John|Pawan": 3, "Anto|John#Jothi Sai|Pratap": 5, "Bhanu|Jothi Sai#Pawan|Pratap": 5, "Anto|Pawan#Bhanu|John": 6, "Anto|Jothi Sai#John|Pratap": 5, "Bhanu|John#Pawan|Pratap": 7, "Bhanu|John#Dinesh|Pratap": 5, "Anto|Pratap#Jothi Sai|Pawan": 7, "Anto|Dinesh#John|Jothi Sai": 9, "Bhanu|Dinesh#Pawan|Pratap": 2, "Bhanu|Jothi Sai#John|Pratap": 2, "Anto|Pawan#Dinesh|Jothi Sai": 5, "Anto|Jothi Sai#Bhanu|Pratap": 1, "Anto|John#Jothi Sai|Pawan": 10, "Anto|Pratap#Dinesh|Pawan": 2, "Dinesh|Jothi Sai#John|Pawan": 3, "Anto|Dinesh#Pawan|Pratap": 2, "Dinesh|John#Jothi Sai|Pawan": 5, "Anto|John#Pawan|Pratap": 10, "Dinesh|John#Jothi Sai|Pratap": 1, "Anto|Dinesh#Bhanu|John": 2, "Bhanu|Pawan#Dinesh|Pratap": 7, "Anto|Dinesh#Jothi Sai|Pratap": 7, "Anto|Pratap#John|Jothi Sai": 5, "Dinesh|Pratap#John|Pawan": 3, "Dinesh|Pawan#John|Pratap": 3, "Dinesh|Jothi Sai#Pawan|Pratap": 3, "Anto|Pawan#John|Pratap": 8, "Bhanu|Pratap#Dinesh|John": 3, "Anto|Bhanu#Dinesh|Jothi Sai": 4, "Anto|Dinesh#Bhanu|Jothi Sai": 5, "Dinesh|Pratap#John|Jothi Sai": 2, "Anto|Jothi Sai#Bhanu|John": 2, "Anto|Dinesh#John|Pawan": 5, "Bhanu|Jothi Sai#Dinesh|Pratap": 3, "Anto|Bhanu#Jothi Sai|Pawan": 4, "Bhanu|John#Dinesh|Jothi Sai": 1, "Bhanu|Pratap#Dinesh|Pawan": 5, "Anto|Bhanu#Dinesh|Pratap": 2, "Anto|Pratap#Bhanu|Jothi Sai": 7, "Anto|Pawan#John|Jothi Sai": 7, "Bhanu|Pawan#John|Pratap": 4, "Anto|Bhanu#Jothi Sai|Pratap": 2, "Anto|Jothi Sai#John|Pawan": 2, "Anto|Jothi Sai#Pawan|Pratap": 2, "Anto|Bhanu#John|Pratap": 9, "Bhanu|Pawan#Dinesh|John": 5, "John|Pratap#Jothi Sai|Pawan": 2, "Anto|Dinesh#Jothi Sai|Pawan": 3, "Anto|Dinesh#Bhanu|Pawan": 7, "Bhanu|Dinesh#Jothi Sai|Pratap": 2, "Anto|Pawan#Dinesh|Pratap": 3, "Anto|Dinesh#Bhanu|Pratap": 3, "Anto|Pawan#Bhanu|Jothi Sai": 3, "Anto|Jothi Sai#Dinesh|Pawan": 4, "Bhanu|Pratap#Dinesh|Jothi Sai": 3, "Anto|Pratap#John|Pawan": 4, "Bhanu|Dinesh#John|Pratap": 2, "Anto|Bhanu#Dinesh|Pawan": 5, "Bhanu|John#Dinesh|Pawan": 1, "Anto|Dinesh#John|Pratap": 4, "Bhanu|Pratap#John|Pawan": 5, "Anto|John#Dinesh|Pratap": 5, "Anto|Pratap#Dinesh|John": 6, "Anto|John#Dinesh|Pawan": 4, "Anto|Pratap#Bhanu|John": 3, "Bhanu|Dinesh#John|Pawan": 3, "Anto|Pawan#Dinesh|John": 2, "Bhanu|Pawan#John|Jothi Sai": 1, "Anto|Jothi Sai#Dinesh|John": 2, "Bhanu|Jothi Sai#John|Pawan": 2, "Anto|John#Dinesh|Jothi Sai": 4, "Bhanu|Dinesh#John|Jothi Sai": 1, "Dinesh|John#Pawan|Pratap": 3, "Anto|John#Bhanu|Pawan": 3, "Dinesh|Jothi Sai#John|Pratap": 1, "Dinesh|Pratap#Jothi Sai|Pawan": 2, "Anto|Jothi Sai#Dinesh|Pratap": 1, "Anto|Pratap#Dinesh|Jothi Sai": 4, "Bhanu|Pawan#Dinesh|Jothi Sai": 1, "Anto|Pawan#Bhanu|Dinesh": 1, "Bhanu|Dinesh#Jothi Sai|Pawan": 1, "Anto|Pawan#Bhanu|Pratap": 1, "Bhanu|John#Jothi Sai|Pratap": 3, "Dinesh|Pawan#John|Jothi Sai": 3, "Bhanu|Jothi Sai#Dinesh|Pawan": 3, "Bhanu|Jothi Sai#Dinesh|John": 1, "Anto|Bhanu#Dinesh|John": 3, "Dinesh|Pawan#Jothi Sai|Pratap": 1, "Anto|John#Bhanu|Dinesh": 2, "Bhanu|Pawan#Jothi Sai|Pratap": 1, "Anto|John#Bhanu|Pratap": 2, "Bhanu|Pratap#John|Jothi Sai": 1}, "day": "W13 D1", "n": 363}, "sigma": 5.94, "live": {"t": "bxa-2ns96z7tjcc9kgmzx4", "k": "vArASRICTbyYhNvrsaVHAQ", "pub": {"x": "putOig78z106sh9k4H-jHOSOOhUDuu7S-QwEAZ85aXk", "y": "1FqppRGmKKCHvkD0BWLB-flUQE5LguA6eMJBHF8_lXE"}, "hide_before": 1796401463583, "lock": {"salt": "Z4cWv6Xtax4Rj4H3fMuW1w", "iv": "Wy936dXCv3xXk9xp", "ct": "dNjk29Fk2yRcw59X4ssdp4qy0-cJuMFdn6l11IrDaJrSTAa8547V0wAW2mD856rNMGoZ4Y2J-mJnKmg", "iter": 600000}, "pop": "T5OkcRLkLbDTqXomWTFraOUTJrSriSYVGQf2EoyxbrPg8bIFh_1adgtxWbScASUP_PaL3W5fwWpBM7HPkqbQU_XSFXly0iHU0ZpP6k_Le15aGsL4njdG1ydZ9jo4WDO04k0e-FWmtgg.BnCzcj_EbrU3t6lA03zews_8VfR8zjh8TTQlAOErraCUu9kw0fxN-li_VGdaTzvilToyEEU4lq3kwYzLBOaJBQ"}, "finals": [{"day": "W13 D1", "champs": "John + Anto", "score": "21-18"}, {"day": "W12 D5", "champs": "Anto + Pratap", "score": "21-19"}, {"day": "W12 D4", "champs": "John + Anto", "score": "21-14"}, {"day": "W12 D3", "champs": "Anto + Pratap", "score": "21-19"}, {"day": "W12 D2", "champs": "Anto + John", "score": "21-14"}, {"day": "W12 D1", "champs": "Anto + Pawan", "score": "23-21"}, {"day": "W11 D5", "champs": "Anto + John", "score": "21-11"}, {"day": "W11 D4", "champs": "Jothi Sai + John", "score": "21-13"}, {"day": "W11 D3", "champs": "Anto + Pawan", "score": "21-10"}, {"day": "W11 D2", "champs": "John + Anto", "score": "21-19"}, {"day": "W11 D1", "champs": "Anto + Dinesh", "score": "21-17"}, {"day": "W10 D2", "champs": "Anto + Dinesh", "score": "21-16"}, {"day": "W10 D1", "champs": "John + Anto", "score": "21-14"}, {"day": "W9 D4", "champs": "Pratap + Anto", "score": "21-9"}, {"day": "W9 D3", "champs": "Anto + Pratap", "score": "25-23"}, {"day": "W9 D2", "champs": "Jothi Sai + Dinesh", "score": "21-14"}, {"day": "W9 D1", "champs": "Pawan + Anto", "score": "21-18"}, {"day": "W8 D2", "champs": "Anto + Jothi Sai", "score": "21-17"}, {"day": "W8 D1", "champs": "John + Pawan", "score": "21-14"}, {"day": "W7 D3", "champs": "Anto + Pawan", "score": "21-16"}, {"day": "W7 D2", "champs": "Jothi Sai + Pawan", "score": "21-19"}, {"day": "W7 D1", "champs": "Anto + Dinesh", "score": "21-14"}, {"day": "W6 D5", "champs": "Anto + John", "score": "25-23"}, {"day": "W6 D4", "champs": "John + Dinesh", "score": "21-13"}, {"day": "W6 D3", "champs": "John + Bhanu", "score": "21-16"}, {"day": "W6 D2", "champs": "Anto + John", "score": "21-11"}, {"day": "W6 D1", "champs": "Jothi Sai + John", "score": "23-20"}, {"day": "W5 D2", "champs": "Pawan + Jothi Sai", "score": "21-17"}, {"day": "W5 D1", "champs": "Anto + Dinesh", "score": "21-17"}, {"day": "W4 D3", "champs": "Pawan + Pratap", "score": "21-15"}, {"day": "W4 D2", "champs": "Anto + John", "score": "21-11"}, {"day": "W4 D1", "champs": "Anto + Dinesh", "score": "21-14"}, {"day": "W3 D2", "champs": "Anto + Pawan", "score": "21-18"}, {"day": "W3 D1", "champs": "Pawan + Anto", "score": "21-13"}, {"day": "W2 D5", "champs": "Dinesh + Anto", "score": "21-19"}, {"day": "W2 D4", "champs": "Anto + Jothi Sai", "score": "21-16"}, {"day": "W2 D3", "champs": "Jothi Sai + Dinesh", "score": "21-13"}, {"day": "W2 D2", "champs": "Anto + Jothi Sai", "score": "21-14"}, {"day": "W2 D1", "champs": "John + Pratap", "score": "21-19"}, {"day": "W1 D5", "champs": "Anto + Dinesh", "score": "21-15"}, {"day": "W1 D4", "champs": "Jothi Sai + John", "score": "21-15"}, {"day": "W1 D3", "champs": "Pawan + Jothi Sai", "score": "21-19"}, {"day": "W1 D2", "champs": "Anto + John", "score": "21-19"}, {"day": "W1 D1", "champs": "Pratap + Jothi Sai", "score": "21-19"}], "pop0": "T5OkcRLkLbDTqXomWTFraOUTJrSriSYVGQf2EoyxbrPg8bIFh_1adgtxWbScASUP_PaL3W5fwWpBM7HPkqbQU_XSFXly0iHU0ZpP6k_Le15aGsL4njdG1ydZ9jo4WDO04k0e-FWmtgg.BnCzcj_EbrU3t6lA03zews_8VfR8zjh8TTQlAOErraCUu9kw0fxN-li_VGdaTzvilToyEEU4lq3kwYzLBOaJBQ", "roster": ["Anto", "Jothi Sai", "John", "Pawan", "Dinesh", "Pratap", "Bhanu"], "players": [{"n": "Anto", "adj": 3.55, "r": 5, "e": 5.0, "a": 5.0, "w": 5.0, "f": 5.0, "elo": 1982, "win": 0.718, "l10": "8\u20132", "ln": 10, "last": 5}, {"n": "Jothi Sai", "adj": 2.15, "r": 4, "e": 3.75, "a": 4.31, "w": 3.51, "f": 3.77, "elo": 1687, "win": 0.54, "l10": "5\u20135", "ln": 10, "last": 4}, {"n": "John", "adj": 0.85, "r": 4, "e": 3.43, "a": 3.66, "w": 3.52, "f": 3.89, "elo": 1612, "win": 0.541, "l10": "6\u20134", "ln": 10, "last": 4}, {"n": "Pawan", "adj": 0.39, "r": 4, "e": 3.18, "a": 3.44, "w": 3.34, "f": 3.23, "elo": 1551, "win": 0.52, "l10": "5\u20135", "ln": 10, "last": 4}, {"n": "Pratap", "adj": -0.88, "r": 3, "e": 2.43, "a": 2.81, "w": 2.57, "f": 2.34, "elo": 1374, "win": 0.428, "l10": "3\u20137", "ln": 10, "last": 3}, {"n": "Dinesh", "adj": -1.52, "r": 1, "e": 1.93, "a": 2.49, "w": 2.7, "f": 1.0, "elo": 1256, "win": 0.443, "l10": "3\u20137", "ln": 10, "last": 1}, {"n": "Bhanu", "adj": -4.54, "r": 1, "e": 1.0, "a": 1.0, "w": 1.0, "f": 2.04, "elo": 1037, "win": 0.24, "l10": "4\u20136", "ln": 10, "last": 1}], "photos": {"Anto": "img/843fe7ed178d.webp", "Jothi Sai": "img/423ec78fad03.webp", "John": "img/c8c8c78d69da.webp", "Pawan": "img/171c50725666.webp", "Dinesh": "img/74d46b152d5b.webp", "Pratap": "img/0515654c08a4.webp", "Bhanu": "img/411b21de2a7f.webp"}, "cards": {"Anto": "img/d9a3f83a5dcb.webp", "Jothi Sai": "img/b7ff6c2b8324.webp", "John": "img/259d36fb5b38.webp", "Pawan": "img/b2d726edb348.webp", "Dinesh": "img/97f60866203b.webp", "Pratap": "img/1a6744e99ab9.webp", "Bhanu": "img/c7e703ebbb3d.webp"}, "last": "W13 D1", "next": {"week": 13, "day": 2}, "rateFrom": "the workbook's Rating history: each player's rating on the last day they played (W13 D1)", "preset": {"id": "2026-12-14:55578f2e8c", "date": "2026-12-14", "players": ["Anto", "Jothi Sai", "John", "Pratap", "Bhanu"], "per": 4, "elims": 1, "rounds": [["Anto", "Jothi Sai", "John", "Pratap"], ["Jothi Sai", "John", "Pratap", "Bhanu"], ["Anto", "Bhanu", "Jothi Sai", "Pratap"], ["Anto", "John", "Jothi Sai", "Bhanu"], ["Anto", "Pratap", "John", "Bhanu"]], "repeats": false, "direct": 1, "week": 13, "day": 1}}</script>
 <script>
 (() => {
 const CFG = JSON.parse(document.getElementById('md-cfg').textContent);
@@ -814,10 +823,10 @@ function dayMVP() {
   return squad().filter((n) => S.avail[n] && S.avail[n].on).map((n) => ({ n, ...dayRec(n) }))
     .sort((x, y) => y.D - x.D || y.W - x.W || ch.includes(y.n) - ch.includes(x.n))[0];
 }
-// Team strength (user's optimizer brief, 2026-12-15): last session's rating, Elo, last-10 form and the leaderboard's
-// overall score, all on the 1-5 scale (see fixtures.py). Fixed for the day: nothing scored today changes it.
+// Team strength (user's brief, 2026-12-15): last session's rating, Elo, adjusted strength, win % and last-10 form, each on
+// the 1-5 scale and averaged (see fixtures.py). Fixed for the day: nothing scored today changes it.
 const PW = CFG.weights;
-const BASE_STR = Object.fromEntries(CFG.players.map((p) => [p.n, sum(PW.map(([k, w]) => w * p[k])) / sum(PW.map((x) => x[1]))]));
+const BASE_STR = Object.fromEntries(CFG.players.map((p) => { const k = PW.filter(([q]) => p[q] != null); return [p.n, k.length ? sum(k.map(([q, w]) => w * p[q])) / sum(k.map((x) => x[1])) : 3]; }));
 const STR = (n) => BASE_STR[n] ?? RATE(n);   // someone new has only the rating given here
 const str = (t) => Math.round(10 * sum(t.map(STR))) / 10;
 // Pairs with their own rule in the qualifier draw (user, 2026-12-12): never on opposite sides, and partners exactly
@@ -847,7 +856,7 @@ function predTxt(a, b) {
   if (m < 1) return 'Predicted: a toss-up';
   return `Predicted: ${tname(d > 0 ? a : b)} by ${m} (${Math.round(100 * phi(Math.abs(d) / (k * (CFG.sigma || 6))))}% chance)`;
 }
-const evenTxt = (a, b) => { const x = str(a).toFixed(1), y = str(b).toFixed(1), p = predTxt(a, b); return `Strength ${x} v ${y} · ${gapWord(shownGap(a, b))[1].toLowerCase()}` + (p ? ` · ${p}` : ''); };
+const evenTxt = (a, b) => { const x = str(a).toFixed(1), y = str(b).toFixed(1), p = predTxt(a, b); return `Strength ${x} v ${y} · ${gapWord(gapOf(a, b))[1].toLowerCase()}` + (p ? ` · ${p}` : ''); };
 const sg = (v, d = 0) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d);
 const todayISO = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
 const ICON = {
@@ -1469,8 +1478,8 @@ function table(ms, players) {
 // every player plays the same number of matches (user, 2026-12-14): a round seats four, so the matches each must
 // make players x matches a multiple of four. 'Matches each' only offers those counts, and a change of players moves
 // it to the nearest one (a tie goes to the one nearer the usual 4).
-// n players make n-1 partners each, so at most n-1 matches: past that repeats are forced (user, 2026-12-14; the draw itself
-// may repeat one pair for closer teams, user, 2026-12-15: see REPEATS in fixtures.js)
+// n players make n-1 partners each, so at most n-1 matches: past that repeats are forced (user, 2026-12-14)
+let rnd = Math.random;   // the fixture search swaps in a repeatable one (see seeded in fixtures.js)
 const evenOk = (n, k) => n < 4 || ((n * k) % 4 === 0 && k <= n - 1);
 const evenChoices = (n) => Array.from({ length: 10 }, (_, i) => i + 1).filter((k) => evenOk(n, k));
 function evenPer(n, per) {
@@ -1610,7 +1619,7 @@ function orderRounds(set, ps, R, from) {
     left.forEach((m, i) => {
       const four = m.a.concat(m.b);
       if (four.some((n) => from[n] > r)) return;
-      let sc = Math.random() * 1.5;
+      let sc = rnd() * 1.5;
       for (const n of four) sc += (run[n] >= 2 ? -8 : run[n] === 1 ? -0.8 : 0) + 0.9 * rest[n] + 4 * rem[n] / togo;
       // anyone who must play every round left has to be in this one
       for (const n of ps) if (from[n] <= r && rem[n] >= togo && !four.includes(n)) sc -= 1000;
@@ -1618,7 +1627,7 @@ function orderRounds(set, ps, R, from) {
     });
     if (bi < 0) return null;
     const m = left.splice(bi, 1)[0], four = m.a.concat(m.b);
-    rounds.push(Math.random() < 0.5 ? { a: m.a, b: m.b } : { a: m.b, b: m.a });
+    rounds.push(rnd() < 0.5 ? { a: m.a, b: m.b } : { a: m.b, b: m.a });
     for (const n of ps) {
       if (from[n] > r) continue;
       if (four.includes(n)) { run[n]++; rest[n] = 0; rem[n]--; } else { run[n] = 0; rest[n]++; }
@@ -1643,53 +1652,76 @@ function polish(rounds, ps, from, balance) {
   return { rounds: cur, ev };
 }
 
-/* ------------------------------------------------------------------ fixture optimizer (see build/fixtures.py) */
-// Hard rules: four different players a match, everyone the matches asked for, nobody before they arrive.
-// Then one cost, smallest wins. It adds up: how far apart the teams are; a partner repeated today; a partner from the
-// last session, or an often-used one; opponents meeting again today, or often before; two teams that have met before.
+/* ------------------------------------------------------------------ Smart Fixture Generator 2.0 (see build/fixtures.py) */
+// Hard rules: four different players a match, everyone the matches asked for, nobody before they arrive, and no partner
+// pair twice unless the numbers force it. Then one cost out of 100, lowest wins (user's brief, 2026-12-15):
+//   40 even teams, 30 new partners, 20 new opponents, 10 fair playing time. Fixture quality = 100 - cost.
 // The search walks every possible set of matches, skipping a branch only when its lowest possible cost is already
-// beaten, so when it finishes in time the answer is the best there is (`proven`), not a lucky shuffle.
-const HIST = CFG.hist || { pairs: {}, clash: {}, day: '' };
-const hp = (x, y) => HIST.pairs[pk(x, y)] || [0, 0, 0, ''];          // [partners, opponents, days both played, last as partners]
+// beaten, so when it finishes (`proven`) the answer is the best there is. It works to a fixed number of steps and uses no
+// clock and a fixed random seed: the same players and settings always give the same draw.
+const AIM = { even: 40, part: 30, opp: 20, fair: 10 };
+// inside each aim: what a repeat today, a pair from the last session and the season's count weigh (each adds up to 1)
+const MIX = { partToday: 0.5, partLast: 0.25, partHist: 0.25, oppToday: 0.6, oppHist: 0.3, teams: 0.1, count: 0.7, rest: 0.3 };
+// partner repeats allowed beyond the forced ones. 0 = only when there is no other way (brief 2.0, 2026-12-15). Earlier that day
+// the user had allowed 1 for closer teams: with six players that halves the average gap (about 0.6 instead of 1.3).
+const REPEATS = 0;
+const HIST = CFG.hist || { pairs: {}, clash: {}, day: '', n: 0 };
+const hp = (x, y) => HIST.pairs[pk(x, y)] || [0, 0, 0, '', ''];          // [partners, opponents, days both played, last as partners, last as opponents]
 const clashKey = (a, b) => { const p = pk(...a), q = pk(...b); return p < q ? p + '#' + q : q + '#' + p; };
 const met = (a, b) => HIST.clash[clashKey(a, b)] || 0;
-const gapOf = (a, b) => Math.abs(sum(a.map(STR)) - sum(b.map(STR)));
-// what each thing costs. A gap of 1.0 (about two points on the scoreboard) costs 20, 2.0 costs 60;
-// past 2.5 the match is lopsided and each further 1.0 costs 40 more.
-// opponents meeting again today: the second time costs 1, the third 3 more, the fourth 6 more (times COST.oppToday)
+const gapOf = (a, b) => Math.round(10 * Math.abs(str(a) - str(b))) / 10;   // from the two numbers on screen, so they always agree
+// how bad a strength gap is: 0 for none, 1 for a gap of 4 (about eight points). It rises faster the wider it gets, so one
+// lopsided match costs more than two slightly uneven ones.
+const gapLoss = (g) => (g + g * g) / 20;
+// two players meeting as opponents again today: the second time counts 1, the third 3 more, the fourth 6 more
 const AGAIN = (c) => c * (c + 1) / 2;
-const COST = { gap: 10, gap2: 10, far: 40, partToday: 100, partLast: 6, partHist: 3, oppToday: 12, oppHist: 3, clash: 0.5, rest: 0.25 };
+// repeat meetings nobody can avoid: `slots` meetings shared as evenly as possible over `np` pairs
+const oppFloor = (slots, np) => { let c = 0; for (let h = 0; slots > 0 && np > 0; h++) { const t = Math.min(slots, np); c += t * AGAIN(h); slots -= t; } return c; };
+const forcedRep = (R, np) => Math.max(0, 2 * R - np);
 
-// A partner repeat (user, 2026-12-15): at most one more than the numbers force, and only when it makes the teams much more
-// even. Its cost of 100 is what the closer matches have to win back first.
-const REPEATS = 1;
-const gapCost = (g, w = COST) => w.gap * g + w.gap2 * g * g + w.far * Math.max(0, g - 2.5);
+// how often each pair of today's players was used for the days both were there, from 0 (least of today's pairs) to 1 (most)
+const USE = {};
+function usage(ps) {
+  const id = ps.join('|'); if (USE[id]) return USE[id];
+  const keys = []; ps.forEach((x, i) => ps.slice(i + 1).forEach((y) => keys.push([pk(x, y), hp(x, y)])));
+  const scale = (k) => { const v = keys.map(([, h]) => h[k] / Math.max(1, h[2])), lo = Math.min(...v), hi = Math.max(...v); return v.map((x) => (hi > lo ? (x - lo) / (hi - lo) : 0)); };
+  const p = scale(0), o = scale(1);
+  return (USE[id] = Object.fromEntries(keys.map(([k, h], i) => [k, { part: p[i], opp: o[i], last: HIST.day && h[3] === HIST.day ? 1 : 0 }])));
+}
+// the aims as the cost of one match, one team or one meeting in a day of R matches
+const weights = (R, aim = AIM) => ({ even: aim.even / R, partToday: aim.part * MIX.partToday / (2 * R), partLast: aim.part * MIX.partLast / (2 * R), partHist: aim.part * MIX.partHist / (2 * R),
+  oppToday: aim.opp * MIX.oppToday / (4 * R), oppHist: aim.opp * MIX.oppHist / (4 * R), teams: aim.opp * MIX.teams / (6 * R) });
+
+// repeatable random numbers: the search uses them only to find a good first answer and good round orders
+function seeded(f) {
+  let s = 20261215; const was = rnd;
+  rnd = () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  try { return f(); } finally { rnd = was; }
+}
 
 function buildProblem(sh) {
-  const ps = sh.ps, n = ps.length, id = [], pairs = [];
+  const ps = sh.ps, n = ps.length, id = [], pairs = [], U = usage(ps);
   for (let i = 0; i < n; i++) { id.push(new Int16Array(n)); }
   for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) { id[i][j] = id[j][i] = pairs.length; pairs.push([i, j]); }
-  // how often a pair was used for the days both were there, from 0 (least of today's players) to 1 (most)
-  const spread = (k) => { const v = pairs.map(([i, j]) => { const h = hp(ps[i], ps[j]); return h[k] / Math.max(1, h[2]); }), lo = Math.min(...v), hi = Math.max(...v); return v.map((x) => (hi > lo ? (x - lo) / (hi - lo) : 0)); };
-  const partH = spread(0), oppH = spread(1), lastDay = pairs.map(([i, j]) => HIST.day && hp(ps[i], ps[j])[3] === HIST.day);
+  const use = pairs.map(([i, j]) => U[pk(ps[i], ps[j])]);
   const extra = 4 * sh.R - sum(ps.map((x) => sh.base[x]));
   const base = ps.map((x) => sh.base[x]), up = ps.map((x) => (extra > 0 && sh.base[x] < sh.cap[x] ? sh.base[x] + 1 : sh.base[x]));
   const M = [];
   for (let x = 0; x < pairs.length; x++) for (let y = x + 1; y < pairs.length; y++) {
     const [a, b] = pairs[x], [c, d] = pairs[y];
     if (a === c || a === d || b === c || b === d) continue;
-    const A = [ps[a], ps[b]], B = [ps[c], ps[d]], o = [id[a][c], id[a][d], id[b][c], id[b][d]], g = gapOf(A, B);
-    M.push({ p: [a, b, c, d], t: [x, y], o, g, rel: Math.max(...[a, b, c, d].map((i) => sh.from[ps[i]])),
-      partH: partH[x] + partH[y], last: lastDay[x] + lastDay[y], oppH: sum(o.map((k) => oppH[k])) / 4, met: Math.min(6, met(A, B)) });
+    const A = [ps[a], ps[b]], B = [ps[c], ps[d]], o = [id[a][c], id[a][d], id[b][c], id[b][d]];
+    M.push({ p: [a, b, c, d], t: [x, y], o, g: gapOf(A, B), rel: Math.max(...[a, b, c, d].map((i) => sh.from[ps[i]])),
+      partH: use[x].part + use[y].part, last: use[x].last + use[y].last, oppH: sum(o.map((k) => use[k].opp)), met: Math.min(6, met(A, B)) });
   }
   return { ps, n, R: sh.R, base, up, pairs, M, from: ps.map((x) => sh.from[x]) };
 }
 
 // the best `keep` sets of matches for the weights w, cheapest first
-// cap: the most partner repeats a set may have
-function bestSets(P, w, ms, keep = 1, cap = Infinity) {
-  const { n, R, base, up, pairs } = P, t0 = performance.now(), np = pairs.length, nm = P.M.length;
-  const stat = (m) => gapCost(m.g, w) + w.partLast * m.last + w.partHist * m.partH + w.oppHist * m.oppH + w.clash * m.met;
+// limit: { moves, nodes } steps of the quick search and of the full one; cap: the most partner repeats a set may have
+function bestSets(P, w, limit, keep = 1, cap = Infinity) {
+  const { n, R, base, up, pairs } = P, np = pairs.length, nm = P.M.length;
+  const stat = (m) => w.even * gapLoss(m.g) + w.partLast * m.last + w.partHist * m.partH + w.oppHist * m.oppH + w.teams * m.met;
   const M = P.M.map((m) => ({ ...m, c: stat(m) })).sort((x, y) => x.c - y.c);
   const cnt = new Int16Array(n), part = new Int16Array(np), opp = new Int16Array(np), ban = new Uint8Array(nm), late = new Int16Array(R + 2);
   const lateAny = P.from.some((f) => f > 1);
@@ -1704,11 +1736,11 @@ function bestSets(P, w, ms, keep = 1, cap = Infinity) {
   const add = (m, d) => { for (let k = 0; k < 4; k++) { cnt[m.p[k]] += d; opp[m.o[k]] += d; } part[m.t[0]] += d; part[m.t[1]] += d; for (let f = 2; f <= m.rel; f++) late[f] += d; };
   let top = [], bar = Infinity, proven = true, nodes = 0, reps = 0;
   const again = (m) => (part[m.t[0]] > 0) + (part[m.t[1]] > 0);
-  const seen = new Set();
+  const seen = new Set(), sig = (pick) => pick.slice().sort((x, y) => x - y).join();
   const record = (pick, c) => {
     if (c >= bar) return;
-    const k = pick.slice().sort((x, y) => x - y).join(); if (seen.has(k)) return; seen.add(k);
-    top.push({ c, pick: pick.slice() }); top.sort((x, y) => x.c - y.c); if (top.length > keep) seen.delete(top.pop().pick.slice().sort((x, y) => x - y).join());
+    const k = sig(pick); if (seen.has(k)) return; seen.add(k);
+    top.push({ c, pick: pick.slice() }); top.sort((x, y) => x.c - y.c); if (top.length > keep) seen.delete(sig(top.pop().pick));
     if (top.length === keep) bar = top[top.length - 1].c - 1e-9;
   };
   // 1. a quick improving search, so the full search starts with a good answer to beat
@@ -1720,38 +1752,39 @@ function bestSets(P, w, ms, keep = 1, cap = Infinity) {
     for (let r = R; r >= 1; r--) {   // from the last round back, so the late arrivals are placed while they can be
       const here = []; for (let i = 0; i < n; i++) if (P.from[i] <= r && cnt[i] < up[i]) here.push(i);
       if (here.length < 4) break;
-      const z = here.map((i) => [i, (base[i] - cnt[i]) / Math.max(1, r - P.from[i] + 1) + Math.random() * 0.3]).sort((x, y) => y[1] - x[1]).slice(0, 4).map((x) => x[0]);
+      const z = here.map((i) => [i, (base[i] - cnt[i]) / Math.max(1, r - P.from[i] + 1) + rnd() * 0.3]).sort((x, y) => y[1] - x[1]).slice(0, 4).map((x) => x[0]);
       const i = [idx(z[0], z[1], z[2], z[3]), idx(z[0], z[2], z[1], z[3]), idx(z[0], z[3], z[1], z[2])].sort((x, y) => now(M[x]) - now(M[y]))[0];
       pick.push(i); add(M[i], 1);
     }
     const ok = pick.length === R && base.every((b, i) => cnt[i] >= b);
     for (const i of pick) add(M[i], -1);
-    return ok && legal(pick) ? pick : null;
+    return ok ? pick : null;
   };
-  const legal = (pick) => { const c = new Int16Array(n), l = new Int16Array(R + 2); if (2 * R - new Set(pick.flatMap((i) => M[i].t)).size > cap) return false; for (const i of pick) { for (const p of M[i].p) c[p]++; for (let f = 2; f <= M[i].rel; f++) l[f]++; } for (let i = 0; i < n; i++) if (c[i] < base[i] || c[i] > up[i]) return false; for (let f = 2; f <= R; f++) if (l[f] > R - f + 1) return false; return true; };
+  const tooMany = (pick) => Math.max(0, 2 * R - new Set(pick.flatMap((i) => M[i].t)).size - cap);   // partner repeats over the limit
+  const legal = (pick) => { const c = new Int16Array(n), l = new Int16Array(R + 2); for (const i of pick) { for (const p of M[i].p) c[p]++; for (let f = 2; f <= M[i].rel; f++) l[f]++; } for (let i = 0; i < n; i++) if (c[i] < base[i] || c[i] > up[i]) return false; for (let f = 2; f <= R; f++) if (l[f] > R - f + 1) return false; return true; };
   const anyMove = (pick) => {
-    const t = pick.slice(), i = Math.random() * R | 0, A = M[t[i]].p.slice();
-    const re = (q) => { const s = Math.random() * 3 | 0; return s === 0 ? idx(q[0], q[1], q[2], q[3]) : s === 1 ? idx(q[0], q[2], q[1], q[3]) : idx(q[0], q[3], q[1], q[2]); };
-    if (R > 1 && n > 4 && Math.random() < 0.75) {   // two matches swap a player, so everyone's count stays the same
-      let j = Math.random() * (R - 1) | 0; if (j >= i) j++;
+    const t = pick.slice(), i = rnd() * R | 0, A = M[t[i]].p.slice();
+    const re = (q) => { const s = rnd() * 3 | 0; return s === 0 ? idx(q[0], q[1], q[2], q[3]) : s === 1 ? idx(q[0], q[2], q[1], q[3]) : idx(q[0], q[3], q[1], q[2]); };
+    if (R > 1 && n > 4 && rnd() < 0.75) {   // two matches swap a player, so everyone's count stays the same
+      let j = rnd() * (R - 1) | 0; if (j >= i) j++;
       const B = M[t[j]].p.slice(), xs = A.filter((x) => !B.includes(x)), ys = B.filter((y) => !A.includes(y));
       if (!xs.length || !ys.length) { t[i] = re(A); return t; }
-      const x = xs[Math.random() * xs.length | 0], y = ys[Math.random() * ys.length | 0];
+      const x = xs[rnd() * xs.length | 0], y = ys[rnd() * ys.length | 0];
       A[A.indexOf(x)] = y; B[B.indexOf(y)] = x; t[i] = re(A); t[j] = re(B);
-    } else if (n > 4 && up.some((u, k) => u > base[k]) && Math.random() < 0.5) {   // the extra match goes to someone else
-      const out = [...Array(n).keys()].filter((x) => !A.includes(x)); A[Math.random() * 4 | 0] = out[Math.random() * out.length | 0]; t[i] = re(A);
+    } else if (n > 4 && up.some((u, k) => u > base[k]) && rnd() < 0.5) {   // the extra match goes to someone else
+      const out = [...Array(n).keys()].filter((x) => !A.includes(x)); A[rnd() * 4 | 0] = out[rnd() * out.length | 0]; t[i] = re(A);
     } else t[i] = re(A);
     return t;
   };
-  const warm = Math.min(ms * 0.35, 60 + nm * 0.8);
-  while (performance.now() - t0 < warm) {
+  for (let run = 0, RUN = 2500; run < limit.moves / RUN; run++) {
     let cur = null; for (let k = 0; k < 60 && !cur; k++) cur = start();
     if (!cur) break;
-    let c = full(cur); record(cur, c);
-    for (let k = 0, T = 25; k < 2500; k++, T *= 0.9975) {
+    // a repeat over the limit is walked through at a price, never kept
+    let over = tooMany(cur), c = full(cur) + 5 * over; if (!over) record(cur, c);
+    for (let k = 0, T = 2; k < RUN; k++, T *= 0.9975) {
       const t = anyMove(cur); if (!legal(t)) continue;
-      const d = full(t); if (d < c || Math.random() < Math.exp((c - d) / T)) { cur = t; c = d; record(cur, c); }
-      if ((k & 127) === 0 && performance.now() - t0 > warm) break;
+      over = tooMany(t); const d = full(t) + 5 * over;
+      if (d < c || rnd() < Math.exp((c - d) / T)) { cur = t; c = d; if (!over) record(cur, c); }
     }
   }
   // 2. the full search
@@ -1764,14 +1797,14 @@ function bestSets(P, w, ms, keep = 1, cap = Infinity) {
     return c * w.oppToday;
   };
   const go = (cost) => {
-    if ((++nodes & 255) === 0 && performance.now() - t0 > ms) proven = false;
+    if (++nodes > limit.nodes) proven = false;
     if (!proven) return;
     const left = R - pick.length;
     let tot = 0; for (let i = 0; i < n; i++) { need[i] = Math.max(0, base[i] - cnt[i]); tot += need[i]; }
     if (!left) { if (!tot) record(pick, cost); return; }
     if (tot > 4 * left) return;
     const open = []; for (let i = 0; i < nm; i++) if (!ban[i] && fits(M[i])) { val[i] = now(M[i]); open.push(i); }
-    if (open.length < left && open.length === 0) return;
+    if (!open.length) return;
     // lowest cost still possible: every match needs four players, so each player carries a quarter of it
     let lbNow = 0, lbStat = 0, who = -1, few = 1e9, slack = 4 * left - tot;
     let minV = Infinity; for (const i of open) if (val[i] < minV) minV = val[i];
@@ -1785,7 +1818,7 @@ function bestSets(P, w, ms, keep = 1, cap = Infinity) {
     }
     lbNow += slack * minV / 4;
     if (cost + lbNow >= bar || cost + lbStat + oppFill(left) >= bar) return;
-    const opts = (who < 0 ? open : open.filter((i) => M[i].p.includes(who))).sort((x, y) => val[x] - val[y]), vs = opts.map((i) => val[i]), shut = [];
+    const opts = (who < 0 ? open : open.filter((i) => M[i].p.includes(who))).sort((x, y) => val[x] - val[y] || x - y), vs = opts.map((i) => val[i]), shut = [];
     for (let k = 0; k < opts.length && proven; k++) {
       const i = opts[k]; if (cost + vs[k] >= bar) break;
       const ag = again(M[i]); reps += ag; pick.push(i); add(M[i], 1);
@@ -1798,121 +1831,200 @@ function bestSets(P, w, ms, keep = 1, cap = Infinity) {
     for (const i of shut) ban[i] = 0;
   };
   go(0);
-  return { sets: top.map((t) => ({ cost: t.c, ms: t.pick.map((i) => M[i]) })), proven, nodes, time: performance.now() - t0 };
+  return { sets: top.map((t) => ({ cost: t.c, ms: t.pick.map((i) => M[i]) })), proven, nodes };
 }
 
 // Puts one set of matches in round order: the order never changes who plays with whom, only the rests.
-function orderSet(set, sh, fast) {
+function orderSet(set, sh, tries, best3 = 3) {
   const pl = set.map((m) => ({ a: [sh.ps[m.p[0]], sh.ps[m.p[1]]], b: [sh.ps[m.p[2]], sh.ps[m.p[3]]], rel: m.rel }));
   const tops = [];
-  for (let k = 0; k < (fast ? 8 : 25); k++) { const r = orderRounds(pl, sh.ps, sh.R, sh.from); if (r) tops.push({ r, c: evaluate(r, sh.ps, sh.from, false).cost }); }
+  for (let k = 0; k < tries; k++) { const r = orderRounds(pl, sh.ps, sh.R, sh.from); if (r) tops.push({ r, c: evaluate(r, sh.ps, sh.from, false).cost }); }
   if (!tops.length) tops.push({ r: pl.slice().sort((x, y) => x.rel - y.rel).map(({ a, b }) => ({ a, b })), c: 0 });   // always valid with late arrivals
   tops.sort((x, y) => x.c - y.c);
   let best = null;
-  for (const t of tops.slice(0, fast ? 1 : 3)) { const p = polish(t.r, sh.ps, sh.from, false); if (!best || p.ev.cost < best.ev.cost) best = p; }
+  for (const t of tops.slice(0, best3)) { const p = polish(t.r, sh.ps, sh.from, false); if (!best || p.ev.cost < best.ev.cost) best = p; }
   return best;
 }
-const restCost = (ev) => 200 * ev.runPen + 45 * ev.b2b + 25 * ev.b2bTop + 14 * ev.restPen;
 
-// The day's draw: the best sets of matches, each in its best order. The first is the draw; the rest are the next best,
-// for "Next best draw". `alone` is what each aim could reach if nothing else counted, to show the trade-off.
+// The day's draw: the best sets of matches, each in its best order. The first is the draw; the rest are the next best, for
+// "Regenerate". `alone` is what each aim could reach if nothing else counted, to show the trade-off.
+// Steps allowed. Up to seven players the full search always finishes (about 100,000 steps for seven); with more there are far
+// too many sets, so the quick search does most of the work and the full one tidies up.
+const limitFor = (P) => (P.n < 7 ? { moves: 5000, nodes: 250000 } : P.n === 7 ? { moves: 15000, nodes: 250000 } : { moves: 40000, nodes: Math.round(120000 * (105 / P.M.length) ** 1.5) });
 function drawOptions(sh) {
-  const P = buildProblem(sh), t0 = performance.now();
-  const forced = Math.max(0, 2 * sh.R - P.pairs.length), keep = sh.R > 8 ? 16 : 60;
-  let res = bestSets(P, COST, 1500, keep, forced + REPEATS);
-  if (!res.sets.length) res = bestSets(P, { ...COST, partToday: 400 }, 1500, keep);   // late starts can force more: then the fewest there are
-  if (!res.sets.length) return null;
-  const list = [], t1 = performance.now();
-  for (const s of res.sets) {
-    if (list.length && performance.now() - t1 > 900) break;
-    const o = orderSet(s.ms, sh, list.length > 2), tgt = Object.fromEntries(sh.ps.map((n) => [n, 0]));
-    o.rounds.forEach((r) => r.a.concat(r.b).forEach((n) => { tgt[n]++; }));
-    // rests decide between sets that are nearly as good as each other
-    list.push({ rounds: o.rounds, ev: evaluate(o.rounds, sh.ps, sh.from, true), tgt, cost: s.cost, total: s.cost + COST.rest * restCost(o.ev) });
-  }
-  const top = Math.min(...list.map((x) => x.total));
-  const near = list.filter((x) => x.total <= top * 1.2 + 25).sort((x, y) => x.total - y.total).slice(0, 10);
-  const only = (w, cap = forced) => { const r = bestSets(P, { ...COST, gap: 0, gap2: 0, far: 0, partLast: 0, partHist: 0, oppToday: 0, oppHist: 0, clash: 0, ...w }, 220, 1, cap); return r.sets.length ? tally(r.sets[0].ms) : null; };
-  const tally = (ms) => { const o = {}, t = {}; ms.forEach((m) => { m.o.forEach((k) => { o[k] = (o[k] || 0) + 1; }); m.t.forEach((k) => { t[k] = (t[k] || 0) + 1; }); }); return { gap: sum(ms.map((m) => m.g)) / ms.length, opp: sum(Object.values(o).map((c) => c - 1)), most: Math.max(...Object.values(o)), worst: Math.max(...ms.map((m) => m.g)), rep: sum(Object.values(t).map((c) => c - 1)) }; };
-  return { list: near, proven: res.proven, nodes: res.nodes, alone: { even: only({ gap: COST.gap, gap2: COST.gap2, far: COST.far }), mix: only({ oppToday: COST.oppToday }), strict: near.some((x) => x.ev.rep > forced) ? only(COST) : null } };
+  return seeded(() => {
+    const P = buildProblem(sh), np = P.pairs.length, w = weights(sh.R), forced = forcedRep(sh.R, np);
+    // no partner repeats beyond the forced ones; a late start can leave no such set, then one more at a time
+    let res = null, extra = REPEATS;
+    for (; extra <= 2 * sh.R; extra++) { res = bestSets(P, w, limitFor(P), 40, forced + extra); if (res.sets.length) break; }
+    if (!res.sets.length) return null;
+    const many = sh.R > 8, list = res.sets.slice(0, many ? 14 : 40).map((s, i) => {   // ordering long days is the slow part
+     
+      const o = orderSet(s.ms, sh, i < 5 ? 20 : 6, many ? 1 : 3), tgt = Object.fromEntries(sh.ps.map((n) => [n, 0]));
+      o.rounds.forEach((r) => r.a.concat(r.b).forEach((n) => { tgt[n]++; }));
+      const L = drawLoss(o.rounds, sh.ps, sh.from);
+      return { rounds: o.rounds, ev: evaluate(o.rounds, sh.ps, sh.from, true), tgt, total: L.total, i };
+    }).sort((x, y) => (Math.abs(x.total - y.total) > 1e-9 ? x.total - y.total : x.i - y.i));   // ties: always the same one
+    // the choices behind "Regenerate": each differs from every one before it in at least three matches
+    const near = [], set = (x) => x.rounds.map((r) => clashKey(r.a, r.b)), far = Math.min(3, sh.R - 1);
+    for (const x of list) {
+      if (near.length === 10 || x.total > list[0].total + 8) break;
+      const k = set(x); if (near.every((y) => { const o = set(y); return k.filter((m) => !o.includes(m)).length >= far; })) near.push(x);
+    }
+    const tally = (ms) => { const o = {}; ms.forEach((m) => m.o.forEach((k) => { o[k] = (o[k] || 0) + 1; })); return { gap: sum(ms.map((m) => m.g)) / ms.length, opp: sum(Object.values(o).map((c) => c - 1)), most: Math.max(...Object.values(o)) }; };
+    const only = (aim) => { const r = bestSets(P, weights(sh.R, { even: 0, part: 0, opp: 0, ...aim }), { moves: 10000, nodes: 6000 }, 1, forced + extra); return r.sets.length ? tally(r.sets[0].ms) : null; };
+    const mixW = () => { const o = bestSets(P, { ...weights(sh.R, { even: 0, part: 0, opp: 20 }), oppHist: 0, teams: 0 }, { moves: 10000, nodes: 6000 }, 1, forced + extra); return o.sets.length ? tally(o.sets[0].ms) : null; };
+    return { list: near, proven: res.proven, nodes: res.nodes, alone: { even: only({ even: 40 }), mix: mixW() } };
+  });
+}
+
+/* ---------- the score: the same sum the search minimises, read back from the rounds */
+function drawLoss(rounds, ps, from) {
+  const R = rounds.length, np = ps.length * (ps.length - 1) / 2, U = usage(ps), part = {}, opp = {}, none = { part: 0, opp: 0, last: 0 };
+  if (!R) return { even: 0, part: 0, opp: 0, fair: 0, total: 0, each: [] };
+  let even = 0, pt = 0, op = 0;
+  const each = rounds.map((r) => {
+    const e = gapLoss(gapOf(r.a, r.b)); let p = 0, o = 0;
+    for (const t of [r.a, r.b]) { const k = pk(...t), u = U[k] || none; p += MIX.partToday * (part[k] || 0) + MIX.partLast * u.last + MIX.partHist * u.part; part[k] = (part[k] || 0) + 1; }
+    for (const x of r.a) for (const y of r.b) { const k = pk(x, y); o += MIX.oppToday * AGAIN(opp[k] || 0) + MIX.oppHist * (U[k] || none).opp; }
+    for (const x of r.a) for (const y of r.b) { const k = pk(x, y); opp[k] = (opp[k] || 0) + 1; }
+    o += 4 * MIX.teams * Math.min(6, met(r.a, r.b)) / 6;
+    even += e; pt += p; op += o;
+    return Math.max(0, Math.round(100 - (AIM.even * e + AIM.part * p / 2 + AIM.opp * o / 4) * 100 / (100 - AIM.fair)));
+  });
+  // repeats nobody could avoid are not held against the draw
+  pt = (pt - MIX.partToday * forcedRep(R, np)) / (2 * R); op = (op - MIX.oppToday * oppFloor(4 * R, np)) / (4 * R); even /= R;
+  const c = ps.map((n) => rounds.filter((r) => r.a.includes(n) || r.b.includes(n)).length), ev = evaluate(rounds, ps, from, false);
+  const fair = MIX.count * Math.min(1, (Math.max(...c) - Math.min(...c)) * ps.length / (4 * R)) + MIX.rest * Math.min(1, (ev.run3 + ev.longRest) / (2 * R));
+  return { even, part: pt, opp: op, fair, each, total: AIM.even * even + AIM.part * pt + AIM.opp * op + AIM.fair * fair };
 }
 
 /* ---------- checks: every draw is read back from its rounds, however it was made */
 const GAPS = [[0.5, 'Even', 'ok'], [1.25, 'Close', 'ok'], [2.5, 'Uneven', 'mid'], [Infinity, 'Lopsided', 'bad']];
-const shownGap = (a, b) => Math.round(10 * Math.abs(str(a) - str(b))) / 10;   // from the two numbers on screen, so they always agree
 const gapWord = (g) => GAPS.find(([x]) => g <= x);
+const QUAL = [[80, 'Excellent', 'ok'], [65, 'Good', 'ok'], [50, 'Fair', 'mid'], [-1, 'Poor', 'bad']];
+const qualWord = (q) => QUAL.find(([x]) => q >= x);
+const infoOf = (n) => CFG.players.find((q) => q.n === n);
+// what the site does not know about a player, in words ('' = nothing missing)
+function gapsOf(n) {
+  const x = infoOf(n); if (!x || guestOf(n)) return 'new player, rating only';
+  const no = [['e', 'Elo'], ['a', 'adjusted strength'], ['w', 'win %'], ['f', 'last 10']].filter(([k]) => x[k] == null).map((t) => t[1]);
+  if (!x.last) no.unshift('rating (counted as 3)');
+  return no.length ? 'no ' + no.join(', ') : x.ln < 10 ? `only ${x.ln} match${x.ln === 1 ? '' : 'es'} played` : '';
+}
 function auditDraw(rounds, ps, from, want) {
-  const part = {}, opp = {}, cl = {}, cnt = Object.fromEntries(ps.map((n) => [n, 0])), errs = [], R = rounds.length, np = ps.length * (ps.length - 1) / 2;
+  const part = {}, opp = {}, cl = {}, cnt = Object.fromEntries(ps.map((n) => [n, 0])), errs = [], twice = [], odd = [], R = rounds.length, np = ps.length * (ps.length - 1) / 2;
   const rows = rounds.map((r, i) => {
     const four = [...r.a, ...r.b], no = i + 1;
-    if (r.a.length !== 2 || r.b.length !== 2 || new Set(four).size !== 4) errs.push(`Match ${no}: needs four different players.`);
-    four.forEach((n) => { if (!(n in cnt)) errs.push(`Match ${no}: ${n} is not playing today.`); else { cnt[n]++; if ((from[n] || 1) > no) errs.push(`Match ${no}: ${n} only joins in round ${from[n]}.`); } });
+    if (r.a.length !== 2 || r.b.length !== 2 || new Set(four).size !== 4) twice.push(`Match ${no}: needs four different players.`);
+    four.forEach((n) => { if (!(n in cnt)) odd.push(`Match ${no}: ${n} is not playing today.`); else { cnt[n]++; if ((from[n] || 1) > no) odd.push(`Match ${no}: ${n} only joins in round ${from[n]}.`); } });
     const teams = [r.a, r.b].map((t) => { const k = pk(...t), h = hp(...t); part[k] = (part[k] || 0) + 1; return { t, today: part[k], ever: h[0], last: !!HIST.day && h[3] === HIST.day }; });
-    const again = []; for (const x of r.a) for (const y of r.b) { const k = pk(x, y); opp[k] = (opp[k] || 0) + 1; if (opp[k] > 1) again.push({ x, y, nth: opp[k], ever: hp(x, y)[1] }); }
+    const faces = []; for (const x of r.a) for (const y of r.b) { const k = pk(x, y); opp[k] = (opp[k] || 0) + 1; faces.push({ x, y, nth: opp[k], ever: hp(x, y)[1] }); }
     const ck = clashKey(r.a, r.b); cl[ck] = (cl[ck] || 0) + 1;
-    const g = shownGap(r.a, r.b);
-    return { g, word: gapWord(g), teams, again, met: met(r.a, r.b), metToday: cl[ck] };
+    const g = gapOf(r.a, r.b);
+    return { g, word: gapWord(g), teams, faces, again: faces.filter((f) => f.nth > 1), met: met(r.a, r.b), metToday: cl[ck] };
   });
-  const reps = (o) => sum(Object.values(o).map((c) => c - 1));
-  if (want) for (const n of ps) if (cnt[n] < want[n] || (cnt[n] > want[n] && sum(Object.values(want)) === 4 * R)) errs.push(`${n} has ${cnt[n]} matches, not ${want[n]}.`);
-  const A = { rows, errs, cnt, R, pairs: Object.keys(part).length, partRep: reps(part), partMin: Math.max(0, 2 * R - np), oppRep: reps(opp), oppMin: Math.max(0, 4 * R - np),
+  const reps = (o) => sum(Object.values(o).map((c) => c - 1)), short = [];
+  if (want) for (const n of ps) if (cnt[n] < want[n] || (cnt[n] > want[n] && sum(Object.values(want)) === 4 * R)) short.push(`${n} has ${cnt[n]} matches, not ${want[n]}.`);
+  errs.push(...twice, ...odd, ...short);
+  const A = { rows, errs, twice, odd, short, cnt, part, opp, R, pairs: Object.keys(part).length, partRep: reps(part), partMin: forcedRep(R, np), oppRep: reps(opp), oppMin: Math.max(0, 4 * R - np),
     most: Math.max(0, ...Object.values(opp)), mostWho: Object.entries(opp).sort((x, y) => y[1] - x[1])[0], clashRep: reps(cl), lastPairs: sum(rows.map((r) => r.teams.filter((t) => t.last).length)),
-    gap: R ? sum(rows.map((r) => r.g)) / R : 0, worst: Math.max(0, ...rows.map((r) => r.g)), lop: rows.filter((r) => r.word[1] === 'Lopsided').length, spread: Math.max(...Object.values(cnt)) - Math.min(...Object.values(cnt)) };
-  // quality out of 100: half is how even the matches are, on the same scale the search uses (a gap of 4 scores nothing), 30 partners, 20 opponents; repeats
-  // nobody could avoid are not held against the draw
-  const bal = 100 * (R ? sum(rows.map((r) => Math.max(0, 1 - gapCost(r.g) / gapCost(4)))) / R : 0);
-  const prt = 100 * Math.max(0, 1 - (A.partRep - A.partMin) / Math.max(1, R)), ops = 100 * Math.max(0, 1 - (A.oppRep - A.oppMin) / Math.max(1, 2 * R) - 0.1 * Math.max(0, A.most - 2));
-  A.q = errs.length ? 0 : Math.round(0.5 * bal + 0.3 * prt + 0.2 * ops);
-  A.qParts = [bal, prt, ops].map(Math.round);
-  A.qWord = errs.length ? 'Not valid' : A.q >= 85 && !A.lop ? 'Excellent' : A.q >= 70 && !A.lop ? 'Good' : A.q >= 50 ? 'Fair' : 'Poor';
+    gap: R ? sum(rows.map((r) => r.g)) / R : 0, worst: Math.max(0, ...rows.map((r) => r.g)), lop: rows.filter((r) => r.word[1] === 'Lopsided').length, spread: Math.max(...Object.values(cnt)) - Math.min(...Object.values(cnt)),
+    miss: ps.map((n) => [n, gapsOf(n)]).filter((x) => x[1]) };
+  // last session's partners nobody can avoid: the pairs that were not together then can't fill every team
+  A.lastMin = Math.max(0, 2 * R - (np - sum(Object.values(usage(ps)).map((u) => u.last))));
+  const L = errs.length ? null : drawLoss(rounds, ps, from), pct = (x) => Math.max(0, Math.min(100, Math.round(100 * (1 - x))));
+  A.q = L ? Math.max(0, Math.min(100, Math.round(100 - L.total))) : 0;
+  A.qParts = L ? [L.even, L.part, L.opp, L.fair].map(pct) : [0, 0, 0, 0];
+  rows.forEach((r, i) => { r.q = L ? L.each[i] : 0; });
+  const w = qualWord(A.q); A.qWord = errs.length ? 'Not valid' : w[1]; A.qCls = errs.length ? 'bad' : w[2];
+  // every check, as [2 passed / 1 worth a look / 0 not allowed, what, result, target]
+  const cs = Object.values(cnt), lo = Math.min(...cs), hi = Math.max(...cs);
+  A.checks = [
+    [twice.length ? 0 : 2, 'Four different players in every match', twice.length ? `${twice.length} broken` : 'yes', 'every match'],
+    [odd.length ? 0 : 2, 'Only players who are here in that round', odd.length ? `${odd.length} broken` : 'yes', 'every match'],
+    [short.length ? 0 : hi - lo ? 1 : 2, 'Matches each', lo === hi ? `${lo} for everyone` : `${lo} to ${hi}`, 'the same for everyone'],
+    [A.partRep > A.partMin ? 1 : 2, 'Partner pairs repeated', A.partRep, A.partMin ? `${A.partMin} forced` : 'none'],
+    [A.lastPairs > A.lastMin ? 1 : 2, 'Partners from the last session', A.lastPairs, A.lastMin ? `at least ${A.lastMin}` : 'none'],
+    [A.most > 2 ? 1 : 2, 'Opponents meeting again', `${A.oppRep}, at most ${times(A.most)} for any two`, A.oppMin ? `at least ${A.oppMin}` : 'none'],
+    [A.clashRep ? 1 : 2, 'Same two teams again', A.clashRep, 'none'],
+    [A.lop ? 1 : 2, 'Strength gap', `${A.gap.toFixed(1)} average, ${A.worst.toFixed(1)} widest`, '2.5 or less'],
+    [A.miss.length ? 1 : 2, 'Player numbers', A.miss.length ? A.miss.map(([n, t]) => `${n}: ${t}`).join('; ') : 'complete', 'all five for everyone'],
+    [HIST.n ? 2 : 1, 'Match history', HIST.n ? `${HIST.n} matches, up to ${HIST.day}` : 'none: partners and opponents count from today only', 'every match'],
+  ];
   return A;
 }
 
 /* ---------- display */
 const times = (k) => (k === 1 ? 'once' : k === 2 ? 'twice' : `${k} times`);
 const nth = (k) => (k === 2 ? '2nd' : k === 3 ? '3rd' : `${k}th`);
-const chip = (cls, t, tip = '') => `<span class="fo-c ${cls}"${tip ? ` title="${esc(tip)}"` : ''}>${t}</span>`;
+const chip = (cls, t) => `<span class="fo-c ${cls}">${t}</span>`;
+const span = (v) => { const lo = Math.min(...v), hi = Math.max(...v); return lo === hi ? times(lo) : `${lo} to ${hi} times`; };
 function fixtureInfo(r, x) {
   const A = str(r.a), B = str(r.b), p = predTxt(r.a, r.b);
   const partner = (t) => {
     const nm = `<b>${esc(t.t.join(' + '))}</b>`;
-    if (t.today > 1) return chip('mid', `${nm} partners again today (${nth(t.today)})`);
+    if (t.today > 1) return chip('bad', `${nm} partners again today (${nth(t.today)})`);
     if (!t.ever) return chip('ok', `${nm} first time as partners`);
     return chip(t.last ? 'mid' : '', `${nm} partners ${times(t.ever)}${t.last ? ', also last session' : ''}`);
   };
-  const opp = x.again.length ? x.again.map((o) => chip(o.nth > 2 ? 'bad' : 'mid', `<b>${esc(o.x)} v ${esc(o.y)}</b> ${nth(o.nth)} time today`, `${o.ever} meetings this season`)).join('') : chip('ok', 'All opponents new today');
+  const opp = x.again.length ? x.again.map((o) => chip(o.nth > 2 ? 'bad' : 'mid', `<b>${esc(o.x)} v ${esc(o.y)}</b> ${nth(o.nth)} time today`)).join('') : chip('ok', 'All opponents new today');
   const teams = x.metToday > 1 ? chip('bad', 'Same two teams again today') : x.met ? chip('', `These teams met ${times(x.met)} before`) : chip('ok', 'First time these teams meet');
   return `<div class="fo-s" role="group" aria-label="Team strength"><span class="${A > B ? 'up' : ''}"><small>Strength</small><b>${A.toFixed(1)}</b></span>
       <span class="fo-g ${x.word[2]}"><b>${x.word[1]}</b><small>gap ${x.g.toFixed(1)}</small></span><span class="r ${B > A ? 'up' : ''}"><small>Strength</small><b>${B.toFixed(1)}</b></span></div>
-    <div class="fo-cs">${x.teams.map(partner).join('')}${opp}${teams}</div>${p ? `<div class="md-m-f"><span>${esc(p)}</span></div>` : ''}`;
+    <div class="fo-cs">${x.teams.map(partner).join('')}${opp}${HIST.n ? chip('', `Opponents met ${span(x.faces.map((f) => f.ever))} this season`) : ''}${teams}</div>${p ? `<div class="md-m-f"><span>${esc(p)}</span></div>` : ''}`;
 }
-// the numbers behind the draw, and what had to give
+const PARTN = ['Even teams', 'New partners', 'New opponents', 'Fair playing time'];
+const qualityHead = (A) => {
+  const look = A.checks.filter((c) => c[0] === 1).length, v = A.errs.length ? ['bad', 'Not valid'] : look ? ['mid', `Valid · ${look} worth a look`] : ['ok', 'Valid · every check passed'];
+  return `<div class="fo-q ${A.qCls}"><b>${A.q}</b><span><strong>${A.qWord} draw</strong><small>Fixture quality out of 100</small></span>${chip(v[0], v[1])}</div>
+    <div class="fo-ps">${A.qParts.map((v, i) => `<div><span>${PARTN[i]} <small>${Object.values(AIM)[i]}%</small></span><b>${v}</b><i style="--v:${v}%"></i></div>`).join('')}</div>`;
+};
+// what had to give, and how sure the pick is
 function drawReport(d, A) {
-  const n = d.ps.length, o = d.opt, al = o && o.alone, warn = [], np = n * (n - 1) / 2, best = !!(o && o.proven && !o.i);   // best: a reason can be given only for a draw the full search picked
+  const n = d.ps.length, o = d.opt, warn = [], np = n * (n - 1) / 2, best = !!(o && o.proven && !o.i), late = d.ps.some((x) => d.from[x] > 1);   // best: a reason can be given only for a draw the full search picked
   if (A.partRep > A.partMin) {
-    const who = [...new Set(A.rows.flatMap((x) => x.teams.filter((t) => t.today > 1).map((t) => t.t.join(' + '))))].join(', '), al0 = al && al.strict;
-    warn.push(`${who} ${A.partRep > 1 ? 'repeat as partners' : 'are partners twice'}.${al0 && al0.gap > A.gap ? ` The best draw with no repeat has a widest gap of ${al0.worst.toFixed(1)} and an average of ${al0.gap.toFixed(1)}; this one has ${A.worst.toFixed(1)} and ${A.gap.toFixed(1)}.` : d.ps.some((x) => d.from[x] > 1) ? ' The late start leaves little room to avoid it.' : ''}`);
+    const who = [...new Set(A.rows.flatMap((x) => x.teams.filter((t) => t.today > 1).map((t) => t.t.join(' + '))))].join(', ');
+    warn.push(`${who} play together more than once.${late ? ' The late start leaves no way round it.' : ''}`);
   } else if (A.partRep) warn.push(`${A.partRep} partner repeat${A.partRep > 1 ? 's' : ''}: ${n} players make only ${np} pairs, so this can't be avoided.`);
+  if (A.oppMin) warn.push(`${A.R} matches bring ${4 * A.R} meetings between opponents, and ${n} players make only ${np} pairs: at least ${A.oppMin} repeat meeting${A.oppMin > 1 ? 's' : ''} can't be avoided. This draw has ${A.oppRep}.`);
   if (A.lop) warn.push(`${A.lop} lopsided ${A.lop > 1 ? 'matches' : 'match'} (strength gap over 2.5, about five points or more).${2 * A.R === np && !A.partRep ? ' Every possible pair plays once here, the two strongest together included.' : best ? ' The draws without it scored worse overall.' : ''}`);
   if (A.most > 2) { const [x, y] = A.mostWho[0].split('|'); warn.push(`${x} and ${y} meet ${A.most} times.${best ? ' The draws that keep them apart more scored worse overall.' : ''}`); }
   if (A.clashRep) warn.push(`${A.clashRep} match${A.clashRep > 1 ? 'es repeat' : ' repeats'} the same two teams.`);
-  const L = (ok, name, res, want) => `<tr><td>${name}</td><td class="${ok === 2 ? 'ok' : ok ? 'mid' : 'bad'}">${ok === 2 ? '✓' : ok ? '!' : '✕'} ${res}</td><td>${want}</td></tr>`;
-  const cnts = Object.values(A.cnt), lo = Math.min(...cnts), hi = Math.max(...cnts);
-  const checks = `<div class="fo-tw"><table class="fo-t"><thead><tr><th>Check</th><th>This draw</th><th>Target</th></tr></thead><tbody>
-    ${L(A.errs.length ? 0 : 2, 'Invalid players, or twice in a match', A.errs.length, 'none')}
-    ${L(A.partRep > A.partMin + REPEATS ? 1 : 2, 'Partner repeats', A.partRep, A.partMin ? `${A.partMin} forced, one more at most` : 'none, or one for much closer teams')}
-    ${L(A.most > 2 ? 1 : 2, 'Opponents meeting again', `${A.oppRep}, at most ${times(A.most)} for any two`, A.oppMin ? `at least ${A.oppMin}` : 'none')}
-    ${L(A.clashRep ? 1 : 2, 'Same two teams again', A.clashRep, 'none')}
-    ${L(A.lop ? 1 : 2, 'Strength gap', `${A.gap.toFixed(1)} average, ${A.worst.toFixed(1)} widest`, '2.5 or less')}
-    ${L(hi - lo ? 1 : 2, 'Matches each', lo === hi ? `${lo} for everyone` : `${lo} to ${hi}`, 'the same for everyone')}</tbody></table></div>`;
-  const trade = al && al.even && al.mix ? `<p class="md-note"><b>The trade-off.</b> Even teams alone: average gap ${al.even.gap.toFixed(1)}, ${al.even.opp} repeat meetings, the same two up to ${times(al.even.most)}. New opponents alone: gap ${al.mix.gap.toFixed(1)}, ${al.mix.opp} repeats, up to ${times(al.mix.most)}. This draw: gap ${A.gap.toFixed(1)}, ${A.oppRep} repeats, up to ${times(A.most)}.</p>` : '';
-  const how = o ? `<p class="md-note">${o.i ? `Choice ${o.i + 1} of ${o.n}, the next best after the ones before it.` : o.proven ? 'Every possible draw for these players was checked. This is the pick of the best few, with rests and the season’s partners and opponents deciding between them.' : 'There are too many possible draws to check them all here. This is the best one found in the time allowed.'}</p>` : '';
-  const row = (p) => { const g = guestOf(p), x = CFG.players.find((q) => q.n === p); return g || !x ? `<tr><td>${esc(p)}</td><td>${RATE(p)}</td><td colspan="3">new player: rating only</td><td><b>${STR(p).toFixed(1)}</b></td></tr>` : `<tr><td>${esc(p)}</td><td>${x.r}</td><td>${x.elo}</td><td>${esc(x.l10)}</td><td>${x.ov.toFixed(1)}</td><td><b>${STR(p).toFixed(1)}</b></td></tr>`; };
-  return (A.errs.length ? `<div class="md-err"><b>This draw is not valid.</b> ${A.errs.map(esc).join(' ')}</div>` : '')
+  if (A.miss.length) warn.push(`Less to go on for ${A.miss.map(([p, t]) => `${p} (${t})`).join(', ')}.`);
+  return (A.errs.length ? `<div class="md-err"><b>This draw is not valid and can't be started.</b> ${A.errs.map(esc).join(' ')}</div>` : '')
     + (warn.length ? `<div class="fo-w"><b>Worth knowing before you start</b><ul>${warn.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></div>` : '')
-    + how
-    + `<details class="fo-d"><summary>Checks and trade-off</summary>${checks}${trade}<p class="md-note">Quality ${A.q} of 100: even teams ${A.qParts[0]} (half), partners ${A.qParts[1]} (30%), opponents ${A.qParts[2]} (20%). Repeats the numbers force don't count against it.</p></details>`
-    + `<details class="fo-d"><summary>Player strengths</summary><div class="fo-tw"><table class="fo-t"><thead><tr><th>Player</th><th>Rating</th><th>Elo</th><th>Last 10</th><th>Overall</th><th>Strength</th></tr></thead><tbody>${d.ps.slice().sort((x, y) => STR(y) - STR(x)).map(row).join('')}</tbody></table></div><p class="md-note">Strength (1 to 5) is the last session's rating 30%, Elo 30%, last 10 matches 20% and the leaderboard's overall score 20%. Partners and opponents are counted from all ${HIST.n || 0} matches up to ${esc(HIST.day)}.</p></details>`;
+    + (o ? `<p class="md-note">${o.i ? `Choice ${o.i + 1} of ${o.n}, the next best after the ones before it.` : o.proven ? 'Every possible set of matches for these players was weighed; the best few were then compared on rests too.' : 'There are too many possible draws to weigh them all here. This is the best one found.'} The same players and settings always give the same draw.</p>` : '');
+}
+
+/* ---------- the four views: strength, partners, opponents, quality */
+let fxView = '';
+const VIEWS = [['strength', 'Player strength'], ['partners', 'Pairing history'], ['opponents', 'Opponent history'], ['quality', 'Fixture quality']];
+const viewBar = (has) => `<div class="fo-v" role="group" aria-label="Numbers behind the fixtures">${VIEWS.map(([k, t]) => `<button type="button" data-fx="${k}" aria-pressed="${fxView === k}" aria-controls="fo-panel"${k === 'quality' && !has ? ' disabled title="Generate the fixtures first"' : ''}>${t}</button>`).join('')}</div>`;
+const tbl = (head, rows, cls = '') => `<div class="fo-tw ${cls}" tabindex="0"><table class="fo-t"><thead><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+function viewHTML(ps, d) {
+  if (fxView === 'strength') {
+    const f = (v, k = 0) => (v == null ? '–' : k ? v.toFixed(k) : v);
+    const row = (p) => { const x = guestOf(p) ? null : infoOf(p), m = gapsOf(p); return `<tr><td><b>${esc(p)}</b>${m ? `<small>${esc(m)}</small>` : ''}</td><td>${RATE(p)}</td>${x ? `<td>${f(x.elo)}</td><td>${x.adj == null ? '–' : sg(x.adj, 2)}</td><td>${x.win == null ? '–' : Math.round(100 * x.win) + '%'}</td><td>${esc(x.l10 || '–')}</td>` : '<td>–</td><td>–</td><td>–</td><td>–</td>'}<td><b class="fo-n">${STR(p).toFixed(1)}</b></td></tr>`; };
+    return tbl(['Player', 'Rating', 'Elo', 'Adjusted', 'Win %', 'Last 10', 'Strength'], ps.slice().sort((x, y) => STR(y) - STR(x)).map(row))
+      + '<p class="md-note">Strength (1 to 5) is the plain average of the five numbers, each put on the same 1 to 5 scale. The last 10 count by points won above what partners and opponents predict, not just wins. It is used only for the fixtures: ratings and the leaderboard stay as they are.</p>';
+  }
+  if (fxView === 'partners' || fxView === 'opponents') {
+    const k = fxView === 'partners' ? 0 : 1, now = {}; if (d) d.rounds.forEach((r) => { for (const [x, y] of k ? r.a.flatMap((x) => r.b.map((y) => [x, y])) : [r.a, r.b]) now[pk(x, y)] = (now[pk(x, y)] || 0) + 1; });
+    const prs = ps.flatMap((x, i) => ps.slice(i + 1).map((y) => ({ x, y, h: hp(x, y), n: now[pk(x, y)] || 0 }))).map((p) => ({ ...p, rate: p.h[k] / Math.max(1, p.h[2]) })).sort((x, y) => x.rate - y.rate || x.h[k] - y.h[k]);
+    return tbl(['Pair', k ? 'Met' : 'Together', 'A day', k ? 'Last met' : 'Last together', ...(d ? ['In this draw'] : [])], prs.map((p) => `<tr><td><b>${esc(p.x)} ${k ? 'v' : '+'} ${esc(p.y)}</b></td><td>${p.h[k] || 'never'}</td><td>${p.h[2] ? p.rate.toFixed(1) : '–'}</td><td class="${HIST.day && p.h[3 + k] === HIST.day && !k ? 'mid' : ''}">${esc(p.h[3 + k] || '–')}</td>${d ? `<td class="${p.n > (k ? 2 : 1) ? 'bad' : p.n ? 'ok' : ''}">${p.n ? times(p.n) : '–'}</td>` : ''}</tr>`), 'tall')
+      + `<p class="md-note">${k ? 'Opponents' : 'Partners'} over all ${HIST.n} matches up to ${esc(HIST.day)}, least used first. "A day" is the count for each day both played, so a missed day doesn't look like a fresh pair; the draw uses that number.</p>`;
+  }
+  if (fxView === 'quality' && d) {
+    const A = auditDraw(d.rounds, d.ps, d.from, d.base), al = d.opt && d.opt.alone;
+    const rows = d.rounds.map((r, i) => { const x = A.rows[i], w = qualWord(x.q); return `<tr><td>${i + 1}</td><td><b>${esc(tname(r.a))}</b></td><td>${str(r.a).toFixed(1)}</td><td><b>${esc(tname(r.b))}</b></td><td>${str(r.b).toFixed(1)}</td><td class="${x.word[2]}">${x.g.toFixed(1)}</td><td>${x.teams.map((t) => t.ever).join(' · ')}</td><td>${x.faces.map((f) => f.ever).join(' · ')}</td><td class="${w[2]}">${x.q} ${w[1]}</td></tr>`; });
+    return tbl(['#', 'Team A', 'Strength', 'Team B', 'Strength', 'Gap', 'Partners before', 'Opponents before', 'Quality'], rows, 'wide')
+      + `<p class="md-note">Before: matches this season as partners (team A · team B) and as opponents (the four pairs across the net).</p>`
+      + tbl(['Check', 'This draw', 'Target'], A.checks.map(([ok, t, v, w]) => `<tr><td>${esc(t)}</td><td class="${ok === 2 ? 'ok' : ok ? 'mid' : 'bad'}">${ok === 2 ? '✓' : ok ? '!' : '✕'} ${esc(v)}</td><td>${esc(w)}</td></tr>`))
+      + (al && al.even && al.mix ? `<p class="md-note"><b>The trade-off.</b> Even teams alone: average gap ${al.even.gap.toFixed(1)}, ${al.even.opp} repeat meetings, the same two up to ${times(al.even.most)}. New opponents alone: gap ${al.mix.gap.toFixed(1)}, ${al.mix.opp} repeats, up to ${times(al.mix.most)}. This draw: gap ${A.gap.toFixed(1)}, ${A.oppRep} repeats, up to ${times(A.most)}.</p>` : '')
+      + `<p class="md-note">Quality is 100 less what each aim loses: ${PARTN.map((t, i) => `${t.toLowerCase()} ${Object.values(AIM)[i]}%`).join(', ')}. Repeats the numbers force don't count against it.</p>`;
+  }
+  return '';
 }
 
 /* ------------------------------------------------------------------ knockout */
@@ -2156,7 +2268,7 @@ function renderSetup() {
       <label class="md-f"><span>Date</span><input class="md-in" type="date" data-k="date" value="${esc(S.date)}"></label>
       <label class="md-f"><span>Game to</span><select class="md-in" data-k="target">${[21, 15, 11].map((t) => `<option value="${t}"${S.target === t ? ' selected' : ''}>${t} points</option>`).join('')}</select></label>
     </div>
-    <p class="md-note">Last day on the site: ${esc(CFG.last)}. The draw weighs every possible set of matches and picks the best one: even teams first, then new partners, then new opponents. Strength comes from the last session's rating (★), Elo, the last 10 matches and the leaderboard. Partners change every match; one pair may play together twice when that makes the teams much closer. Today's scores never change the draw.</p></section>
+    <p class="md-note">Last day on the site: ${esc(CFG.last)}.</p></section>
   <section class="md-card"><h2>Who's playing today? <small>${N} of ${squad().length}</small></h2>
     <div class="md-pl">${CFG.players.map((p) => {
       const a = S.avail[p.n];
@@ -2184,9 +2296,8 @@ function renderSetup() {
     </div>
     ${sh.err ? `<div class="md-err">${esc(sh.err)}</div>` : `<div class="md-sum">${counts}</div>`}
     ${koText ? `<p class="md-note"><b>Knockout.</b> ${esc(koText)}</p>` : ''}
-    <div class="md-btns"><button type="button" class="md-btn go" data-act="draw"${sh.err ? ' disabled' : ''}>${ICON.shuffle} Make the schedule</button></div>
   </section>
-  ${S.draft ? renderDraft() : ''}
+  ${renderFixtures(sh)}
   <section class="md-card" id="md-popcard"><h2>Winner popup on the site <small id="md-popnow">checking…</small></h2>
     <div class="md-popopts">
       <label class="md-popo"><input type="radio" name="md-pop" value="latest" checked><span><b>Latest result</b><em>The newest final, or a live Match Day as soon as its final is in (automatic).</em></span></label>
@@ -2255,31 +2366,42 @@ function draftWhy(d) {
 }
 
 let OPTS = null;   // the last search's draws, best first (this visit only)
+// The generator's section: make, remake or clear the fixtures, and look at the numbers behind them. A draft is only a plan:
+// it becomes today's matches on Start, and only typed scores count as results.
+function renderFixtures(sh) {
+  const d = S.draft; if (fxView === 'quality' && !d) fxView = '';
+  return `<section class="md-card" id="md-fix"><h2>Smart fixtures <small>${d ? `${d.rounds.length} matches${d.opt && d.opt.n > 1 ? ` · choice ${d.opt.i + 1} of ${d.opt.n}` : ''}` : 'not generated yet'}</small></h2>
+    <p class="md-note" style="margin-top:0">Every possible set of matches is weighed: even teams 40%, new partners 30%, new opponents 20%, fair playing time 10%. No pair plays together twice unless the numbers force it.</p>
+    <div class="md-btns">${d ? `<button type="button" class="md-btn" data-act="draw" data-next="1">${ICON.shuffle} Regenerate fixtures</button><button type="button" class="md-btn warn" data-act="undraw">Reset fixtures</button>`
+      : `<button type="button" class="md-btn go" data-act="draw"${sh.err ? ' disabled' : ''}>${ICON.shuffle} Generate smart fixtures</button>`}</div>
+    ${sh.ps.length > 1 ? `${viewBar(!!d)}<div id="fo-panel">${viewHTML(sh.ps, d)}</div>` : ''}
+    ${d ? renderDraft() : ''}</section>`;
+}
 const setSig = (rounds) => rounds.map((r) => clashKey(r.a, r.b)).sort().join(' ');
 function renderDraft() {
   const d = S.draft, ev = d.ev, A = auditDraw(d.rounds, d.ps, d.from, d.base);
   const rows = d.rounds.map((r, i) => {
     const rest = d.ps.filter((n) => !r.a.includes(n) && !r.b.includes(n) && d.from[n] <= i + 1);
-    return `<div class="md-m md-pv"><div class="md-m-h"><b>Match ${i + 1}</b><span class="md-sp"></span>${rest.length ? `<span>Rest: ${esc(rest.join(', '))}</span>` : ''}</div>
+    return `<div class="md-m md-pv"><div class="md-m-h"><b>Match ${i + 1}</b><span class="fo-mq ${qualWord(A.rows[i].q)[2]}">Quality ${A.rows[i].q}</span><span class="md-sp"></span>${rest.length ? `<span>Rest: ${esc(rest.join(', '))}</span>` : ''}</div>
       <div class="md-m-b"><div class="md-t">${avs(r.a)}<span class="md-nm">${r.a.map((n) => `<span>${esc(n)}</span>`).join('')}</span></div>
       <span class="md-vs">VS</span><div class="md-t r">${avs(r.b)}<span class="md-nm">${r.b.map((n) => `<span>${esc(n)}</span>`).join('')}</span></div></div>
       ${fixtureInfo(r, A.rows[i])}</div>`;
   }).join('');
   const counts = d.ps.map((n) => `${esc(n)} ${d.tgt[n]}`).join(' · ');
   const stat = (cls, t, v) => `<span class="md-stat ${cls}">${t} <b>${v}</b></span>`;
-  return `<section class="md-card" id="md-draft"><h2>Schedule <small>${d.rounds.length} matches${d.opt && d.opt.n > 1 ? ` · choice ${d.opt.i + 1} of ${d.opt.n}` : ''}</small></h2>
-    <div class="fo-q ${A.qWord.toLowerCase().replace(' ', '-')}"><b>${A.q}</b><span><strong>${A.qWord} draw</strong><small>Fixture quality out of 100</small></span></div>
+  const each = Object.values(A.cnt), lo = Math.min(...each), hi = Math.max(...each);
+  return `<div id="md-draft">${qualityHead(A)}
     <div class="md-stats">
-      ${stat('', 'Matches', A.R)}${stat('ok', 'Different pairs', `${A.pairs} of ${2 * A.R}`)}${stat(A.partRep > A.partMin + REPEATS ? 'bad' : 'ok', 'Partner repeats', A.partRep)}
+      ${stat('', 'Matches', A.R)}${stat(lo === hi ? 'ok' : 'bad', 'Matches each', lo === hi ? lo : `${lo}–${hi}`)}${stat('ok', 'Different pairs', `${A.pairs} of ${2 * A.R}`)}${stat(A.partRep > A.partMin ? 'bad' : 'ok', 'Partner repeats', A.partRep)}
       ${stat(A.most > 2 ? 'bad' : 'ok', 'Opponent repeats', A.oppRep)}${stat(A.worst <= 2.5 ? 'ok' : 'bad', 'Average gap', A.gap.toFixed(1))}${stat(A.worst <= 2.5 ? 'ok' : 'bad', 'Widest gap', A.worst.toFixed(1))}
       ${stat(ev.maxRun > 2 ? 'bad' : 'ok', 'Most in a row', ev.maxRun)}${ev.b2b != null ? stat(ev.b2bTop > 1 ? 'bad' : 'ok', 'Back-to-back', ev.b2b) : ''}${stat(ev.longRest ? 'bad' : 'ok', 'Double rests', ev.longRest)}
     </div>
-    ${d.preset ? '<p class="md-note"><b>Today&rsquo;s fixture</b>, set on the site. Start it as it is, or make the schedule again for a different draw.</p>' : ''}
+    ${d.preset ? '<p class="md-note"><b>Today&rsquo;s fixture</b>, set on the site. Start it as it is, or regenerate for a different draw.</p>' : ''}
     ${drawReport(d, A)}
     <p class="md-note">Matches: ${counts}.${draftWhy(d)}</p>
     <div class="md-ms" style="margin-top:12px">${rows}</div>
-    <div class="md-btns"><button type="button" class="md-btn" data-act="draw" data-next="1">${ICON.shuffle} Next best draw</button>${canLive() && CFG.live.pub ? `<button type="button" class="md-btn go" data-act="start" data-live="1">${ICON.play} Start · live on site</button><button type="button" class="md-btn cy" data-act="start" data-live="0">${ICON.play} Start · PDF only</button>` : `<button type="button" class="md-btn go" data-act="start" data-live="0">${ICON.play} Start the day</button>`}</div>
-    <p class="md-note">Live on site: everyone watching follows the scores. PDF only: nothing leaves this phone; download the PDF at the end. Either way the season report does not change.</p></section>`;
+    <div class="md-btns">${A.errs.length ? '' : canLive() && CFG.live.pub ? `<button type="button" class="md-btn go" data-act="start" data-live="1">${ICON.play} Start · live on site</button><button type="button" class="md-btn cy" data-act="start" data-live="0">${ICON.play} Start · PDF only</button>` : `<button type="button" class="md-btn go" data-act="start" data-live="0">${ICON.play} Start the day</button>`}</div>
+    <p class="md-note">Live on site: everyone watching follows the scores. PDF only: nothing leaves this phone; download the PDF at the end. Either way the season report does not change: fixtures are only a plan until you type real scores.</p></div>`;
 }
 
 /* ------------------------------------------------------------------ rendering: the day */
@@ -2657,21 +2779,27 @@ app.addEventListener('click', (e) => {
     if (id[0] === 'q' && S.ko && final_(m)) app.querySelector(`input[data-m="${id}"]`)?.dispatchEvent(new Event('change', { bubbles: true }));
     return;
   }
+  if (b.dataset.fx) {
+    fxView = fxView === b.dataset.fx ? '' : b.dataset.fx;
+    document.querySelectorAll('[data-fx]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.fx === fxView)));
+    $('#fo-panel').innerHTML = viewHTML(shape().ps, S.draft); return;
+  }
   const act = b.dataset.act; if (!act) return;
   if (act === 'login') { showLogin(); return; }
   if (act === 'replay') { if (champion()) showChamp(); return; }
   if (RO && act !== 'pdf' && !(act === 'takeover' && SCORER)) return;
+  if (act === 'undraw') { S.draft = null; OPTS = null; save(); renderSetup(); $('#md-fix')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); toast('Fixtures cleared. Players and settings stay.'); return; }
   if (act === 'draw') {
     const sh = shape(); if (sh.err) return;
-    // 'Next best draw' walks down the list the search already made; anything else searches again
+    // 'Regenerate' walks down the list the search already made; anything else searches again
     const key = JSON.stringify([sh.ps, sh.from, S.per, S.guests]), next = b.dataset.next && OPTS && OPTS.key === key;
     const show = () => {
       const x = OPTS.list[OPTS.i];
       S.draft = { rounds: x.rounds, ev: x.ev, tgt: x.tgt, ps: sh.ps, from: sh.from, base: sh.base, balance: true, opt: { i: OPTS.i, n: OPTS.list.length, proven: OPTS.proven, alone: OPTS.alone } };
-      save(); renderSetup(); $('#md-draft')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      save(); renderSetup(); $('#md-fix')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
     if (next) {
-      if (OPTS.list.length < 2) { toast('This is the only good draw for these players.'); return; }
+      if (OPTS.list.length < 2) { toast('No other draw comes close for these players: this is the best one.'); return; }
       OPTS.i = (OPTS.i + 1) % OPTS.list.length; if (!OPTS.i) toast('Back to the best draw.');
       show(); return;
     }
@@ -2679,7 +2807,7 @@ app.addEventListener('click', (e) => {
     b.disabled = true; b.textContent = 'Finding the best draw…';
     setTimeout(() => {
       const got = drawOptions(sh);
-      if (!got) { renderSetup(); toast('No schedule fits those settings: try fewer matches or move a late start earlier.'); return; }
+      if (!got) { renderSetup(); toast('No fixtures fit those settings: try fewer matches or move a late start earlier.'); return; }
       OPTS = { key, i: 0, ...got };
       if (was && OPTS.list.length > 1) OPTS.i = (OPTS.list.findIndex((x) => setSig(x.rounds) === was) + 1) % OPTS.list.length;   // after a reload
       show();
@@ -2688,7 +2816,7 @@ app.addEventListener('click', (e) => {
   }
   if (act === 'start') {
     if (!S.draft) return;
-    { const A = auditDraw(S.draft.rounds, S.draft.ps, S.draft.from, S.draft.base); if (A.errs.length) { toast('This draw is not valid: make the schedule again.'); return; } }
+    { const A = auditDraw(S.draft.rounds, S.draft.ps, S.draft.from, S.draft.base); if (A.errs.length) { toast('This draw is not valid: generate the fixtures again.'); return; } }
     (async () => {
       let live = b.dataset.live === '1' && canLive();
       if (live) {

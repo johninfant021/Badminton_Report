@@ -218,6 +218,15 @@ for p in P:
         weekly.append(dict(key=f'{p}|{w["wk"]}', player=p, week=w['wk'], label=f'Week {w["wk"]}', days=w['days'],
                            P=w['n'], W=w['w'], L=w['l'], record=rec(w['w'], w['l']), win_pct=r(w['pct'], 3),
                            diff=w['diff'], dpm=r(w['dpm']), adj=r(w['implied'])))
+_wins = {p: [(m['di'], (m['sa'] > m['sb']) == (p in m['A'])) for m in M if p in m['A'] + m['B']] for p in P}
+
+
+def wr20(p, di):
+    """share of p's latest 20 matches won, as it stood after day di; None until 20 are played"""
+    v = [w for d, w in _wins[p] if d <= di][-20:]
+    return r(sum(v) / 20, 3) if len(v) == 20 else None
+
+
 daily = []
 for p in P:
     dmap = {x['di']: x for x in rd['players'][p]['daily']}
@@ -229,7 +238,7 @@ for p in P:
                           seed=x['seed'] if x else None, field=x['field'] if x else None,
                           final=x['final'] if x else False, title=x['title'] if x else False,
                           wb_rating=md['wbrating'][p][di], elo=round(rd['elo_hist'][p][di]),
-                          cum_diff=rd['cumdiff'][p][di], cum_adj=r(rd['cum_adj'][p][di]), cum_adj_rank=rd['cumrank_adj'][p][di]))
+                          cum_diff=rd['cumdiff'][p][di], cum_adj=r(rd['cum_adj'][p][di]), cum_adj_rank=rd['cumrank_adj'][p][di], wr20=wr20(p, di)))
 # cumulative points-diff rank
 for di in range(len(days)):
     rows = [d for d in daily if d['day_index'] == di]

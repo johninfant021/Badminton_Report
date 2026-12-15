@@ -998,6 +998,9 @@ for i, p in enumerate(P):
                                                    ('win_pct', 'Win %', 'pct', True), ('diff', 'Diff', 's0', True), ('dpm', 'Per match', 's2', True), ('adj', 'Adjusted', 's2', True)],
                                    where=f'player={p}', sort='week'), 'm', 'Adjusted is an estimate: the week’s margins with partners’ and opponents’ season estimates taken out.'))
     A('</div><div class="bx-grid">')
+    A(card('Elo rating', chart('p-elo', 'daily', 220, f' data-player="{p}"'), 'e', f'After each match day. The dashed line at {K("elostart")} is where everyone started.'))
+    A(card('Win rate trend', chart('p-wr', 'daily players', 220, f' data-player="{p}"'), 'm', f'Share of the latest {K("recentN")} matches won, after each match day. The dashed line is the season win rate.'))
+    A('</div><div class="bx-grid">')
     A(card('With each partner', chart('p-partners', 'partners', 250, f' data-player="{p}"'), 'm', f'Points difference per match with each partner; label shows record and matches. Fewer than {K("regular")} matches is too few to judge.'))
     A(card('Against each opponent', chart('p-opps', 'opponents', 250, f' data-player="{p}"'), 'm', 'Win rate in matches where that player was on the other side. Each match counts against both opponents.'))
     A('</div>')

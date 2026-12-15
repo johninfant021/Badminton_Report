@@ -82,7 +82,7 @@ HX_CSS = r"""
 /* ---------------- tablets and phones ---------------- */
 @media (max-width: 760px) {
   .hx.ar-hero { padding-bottom: 104px; }
-  .hx.ar-hero .hx-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 0; }
+  .hx.ar-hero .hx-stats { display: grid; grid-template-columns: minmax(0, 1fr); padding: 0; }
   .hx .hx-stats > .hx-tile { display: grid; justify-items: center; gap: 5px; padding: 14px 4px; }
   .hx .hx-stats b { font-size: 18px; }
   .hx .hx-stats span { font-size: 8.5px; letter-spacing: .1em; }

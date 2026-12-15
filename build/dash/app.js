@@ -265,7 +265,7 @@
         const pts = series.map((s) => ({ s, p: s.vals.find((v) => v.i === i) })).filter((d) => d.p);
         dots.selectAll('circle').data(pts).join('circle').attr('cx', x(i)).attr('cy', (d) => y(d.p.v)).attr('r', 3.5).style('fill', (d) => d.s.color);
         pts.sort((a, b) => (o.invert ? a.p.v - b.p.v : b.p.v - a.p.v));
-        tip.show([labels.get(i), ...pts.map((d) => ({ c: d.s.color, t: `${d.s.name}  ${o.tipFmt(d.p.v)}` }))], px, py);
+        tip.show([labels.get(i), ...pts.map((d) => ({ c: d.s.color, t: `${d.s.tip || d.s.name}  ${o.tipFmt(d.p.v)}` }))], px, py);
       })
       .on('mouseleave', () => { rule.attr('visibility', 'hidden'); dots.selectAll('circle').remove(); tip.hide(); });
   };
@@ -392,6 +392,19 @@
           `Qualifier place ${r.seed} of ${r.field}`, r.title ? 'Won the title' : (r.final ? 'Lost the final' : 'No final')] : [r.day, 'Did not play'], px, py);
       }).on('mouseleave', () => tip.hide());
     });
+  });
+  const own = (el, d, f) => d.filter((r) => r.player === el.dataset.player && r[f] !== null).sort((a, b) => a.day_index - b.day_index).map((r) => ({ i: r.day_index, v: r[f] }));
+  dash.draw('p-elo', (el) => {
+    const c = frame(el, ['daily'], 220); if (!c) return;
+    const d = c.data[0]; const vals = own(el, d, 'elo');
+    const e = d3.extent([1500, ...vals.map((v) => v.v)]);
+    lineChart(c, d, [{ name: 'Now', tip: 'Elo', color: color(el.dataset.player), vals }], { yFmt: FMT.int, endFmt: FMT.int, tipFmt: FMT.int, ref: 1500, yTickTexts: ['1,800'], yDomain: [Math.floor((e[0] - 1) / 50) * 50, Math.ceil((e[1] + 1) / 50) * 50] });
+  });
+  dash.draw('p-wr', (el) => {
+    const c = frame(el, ['daily', 'players'], 220); if (!c) return;
+    const d = c.data[0]; const p = el.dataset.player; const vals = own(el, d, 'wr20');
+    if (!vals.length) return;
+    lineChart(c, d, [{ name: 'Now', tip: 'Last 20', color: color(p), vals }], { yFmt: FMT.pct0, endFmt: FMT.pct0, tipFmt: FMT.pct0, ref: c.data[1].find((r) => r.player === p).win_pct, yTickTexts: ['100%'], yDomain: [0, 1], yTicks: [0, 0.25, 0.5, 0.75, 1] });
   });
   dash.draw('p-partners', (el) => {
     const c = frame(el, ['partners'], 250); if (!c) return;

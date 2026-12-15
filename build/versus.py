@@ -9,6 +9,8 @@ import json
 from html import escape
 
 import ranking as RK
+import insights as IN
+import season_data as SD
 
 
 def _team(s):
@@ -52,7 +54,7 @@ def versus_data(T, P, slug, col, sigma):
                                  tvs=pr['vs_exp'] if pr else 0)
     fin = next((m for m in reversed(T['matches']) if m['stage'] == 'Final'), None)
     start = dict(a=_team(fin['team_a']), b=_team(fin['team_b']), day=fin['day']) if fin else None
-    return dict(players=players, order=sorted(P, key=lambda q: rank[q]), vs=vs, sigma=round(sigma, 3), start=start,
+    return dict(runs=IN.runs(T, P), days=SD.days(T), players=players, order=sorted(P, key=lambda q: rank[q]), vs=vs, sigma=round(sigma, 3), start=start,
                 n=len(T['matches']), weights={k: round(w * 100) for k, _, w, _ in RK.WEIGHTS}, help={k: RK.HELP[k] for k, _, _, _ in RK.WEIGHTS})
 
 
@@ -89,6 +91,7 @@ def versus_html(T, P, slug, col, sigma):
         '<div class="vs-card vx-box"><h3>As partners</h3><div data-k="together"></div></div>'
         '<div class="vs-card vx-box vx-last"><h3>Latest meetings</h3><div data-k="meets"></div></div>'
         '</div>'
+        '<div class="vs-card vx-box"><h3>How the record built up</h3><div class="vx-run" data-k="run"></div></div>'
         '<div class="vs-card vx-nums"><div class="vx-nh"><h3>Season numbers</h3><p data-k="leads"></p></div>'
         '<div class="vx-cols"><div><h4>Counts for the ranking</h4><div data-k="rank-rows"></div></div><div><h4>Other season stats</h4><div data-k="other-rows"></div></div></div>'
         '<details class="vx-help"><summary>What these numbers mean</summary><dl data-k="help"></dl></details></div>'
@@ -342,6 +345,26 @@ const row = ([lab, f, fmt, ock]) => {
     + `<div class="vx-bar" aria-hidden="true"><span><i class="a${x >= y ? ' win' : ''}" style="width:${len(f, x).toFixed(1)}%"></i></span><span><i class="b${y >= x ? ' win' : ''}" style="width:${len(f, y).toFixed(1)}%"></i></span></div></div>`;
 };
 const facts = (...fs) => `<div class="vx-fs">${fs.map(([lab, v]) => `<div class="vx-f"><span>${lab}</span><b>${v}</b></div>`).join('')}</div>`;
+// every meeting in order: [day number, A won, was a final]; together: A and B on the same side
+const runOf = (tog) => {
+  const r = D.runs[`${A}|${B}`], s = (r || D.runs[`${B}|${A}`])[tog ? 1 : 0], turn = !r && !tog;
+  return (s.match(/.{3}/g) || []).map((x) => [+x.slice(0, 2), (x[2].toUpperCase() === 'W') !== turn, x[2] !== x[2].toUpperCase()]);
+};
+function runBox(tog) {
+  const m = runOf(tog), a = esc(A), b = esc(B), head = tog ? 'Together: wins minus losses' : `Against each other: ${a}’s wins minus ${b}’s`;
+  if (!m.length) return `<div><h4>${head}</h4><p>${tog ? 'They have never been partners.' : 'They have never met.'}</p></div>`;
+  let v = 0, lv = 0, best = [0, 0], cur = 0; const pts = [0];
+  m.forEach(([, w]) => { v += w ? 1 : -1; pts.push(v); cur = w === lv ? cur + 1 : 1; lv = w; best[w ? 0 : 1] = Math.max(best[w ? 0 : 1], cur); });
+  const hi = Math.max(1, ...pts), lo = Math.min(-1, ...pts), y = (x) => (hi - x) / (hi - lo) * 100;
+  const fin = m.filter((x) => x[2]), fw = fin.filter((x) => x[1]).length, who = lv ? a : b, top = Math.max(...pts), low = Math.min(...pts);
+  const dif = (x) => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x);
+  const say = tog ? `${v > 0 ? `${v} more wins than losses` : v < 0 ? `${-v} more losses than wins` : 'As many wins as losses'}, and ${cur > 1 ? `${lv ? 'won' : 'lost'} the last ${cur}` : `${lv ? 'won' : 'lost'} the last one`}.`
+    : `${v ? `${v > 0 ? a : b} leads by ${Math.abs(v)}` : 'All level'}${top > 0 && low < 0 ? `; the lead has been as big as ${top} for ${a} and ${-low} for ${b}` : ''}. ${who} won the last ${cur > 1 ? cur : 'one'}.`;
+  const f = tog ? [['Finals', `${fw}–${fin.length - fw}`], ['Longest winning run', best[0]], ['Longest losing run', best[1]]] : [['Finals', `${fw}–${fin.length - fw}`], [`${a}’s longest run`, best[0]], [`${b}’s longest run`, best[1]]];
+  return `<div><h4>${head}</h4><p>${say}</p><div class="vx-ch" role="img" aria-label="Running record over ${m.length} matches, now ${dif(v)}"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="0" x2="100" y1="${y(0)}" y2="${y(0)}"/>`
+    + `<polyline style="--c:${tog ? 'var(--ar-gold)' : v >= 0 ? 'var(--ca)' : 'var(--cb)'}" points="${pts.map((x, i) => `${(i / m.length * 100).toFixed(2)},${y(x).toFixed(2)}`).join(' ')}"/></svg></div>`
+    + `<div class="vx-ax"><span>${esc(D.days[m[0][0]])}</span><span>${m.length} match${m.length === 1 ? '' : 'es'}</span><span>${esc(D.days[m[m.length - 1][0]])}</span></div><dl>${f.map(([k, x]) => `<div><dt>${k}</dt><dd>${x}</dd></div>`).join('')}</dl></div>`;
+}
 function draw() {
   const a = PLR[A], b = PLR[B], v = D.vs[`${A}|${B}`];
   root.style.setProperty('--ca', a.col); root.style.setProperty('--cb', b.col);
@@ -373,6 +396,7 @@ function draw() {
     return `<div class="vx-m ${w ? 'w' : 'l'}"><span>${esc(m[0])}</span><p><b>${esc(win)}</b>beat ${esc(lose)}${m[1] === 'Final' ? ' in the final' : ''}</p><b>${hi}–${lo}</b></div>`;
   }).join('') || '<p class="vx-say">No meetings yet.</p>';
 
+  K('run').innerHTML = runBox(false) + runBox(true);
   K('rank-rows').innerHTML = RANK.map(row).join(''); K('other-rows').innerHTML = OTHER.map(row).join('');
   const five = RANK.slice(1), la = five.filter((r) => r[1](a) > r[1](b)).length, lb = five.filter((r) => r[1](b) > r[1](a)).length;
   const [ln, lc, on, oc] = la >= lb ? [A, la, B, lb] : [B, lb, A, la];
@@ -380,6 +404,11 @@ function draw() {
 }
 K('help').innerHTML = [...RANK, ...OTHER].map(([lab, , , ock, help]) => `<div><dt>${lab}</dt><dd>${esc(ock ? D.help[ock] : help)}</dd></div>`).join('')
   + '<div><dt>Bars</dt><dd>A longer bar is better. A full bar is the best in the group; the shortest is the lowest.</dd></div>';
+// a rivalry card anywhere on the site opens this page on its two players
+document.addEventListener('click', (e) => {
+  const c = e.target.closest('[data-vs]'); if (!c) return;
+  [A, B] = c.dataset.vs.split('|'); draw(); window.arenaShow?.('versus');
+});
 root.addEventListener('click', (e) => {
   const c = e.target.closest('.vs-chip');
   if (c) {

@@ -12,6 +12,7 @@ from cards import CARDS_CSS, CARDS_JS
 from achieve import ACH_CSS
 from season import SEASON_CSS
 from season_data import OFF_CSS
+from insights import INSIGHTS_CSS, INSIGHTS_JS
 from ceremony import AW_CSS
 from plain import GL_CSS
 from streaks import STREAKS_CSS
@@ -258,7 +259,8 @@ html = f"""<!doctype html>
 {HX_CSS}
 {CARDS_CSS}
 {ACH_CSS}
-{OFF_CSS}</style>
+{OFF_CSS}
+{INSIGHTS_CSS}</style>
 </head>
 <body class="bx-web">
 {page}
@@ -273,6 +275,7 @@ html = f"""<!doctype html>
 <script>{HUD_JS}</script>
 <script>{POLISH_JS}</script>
 <script>{VERSUS_JS}</script>
+<script>{INSIGHTS_JS}</script>
 <script>{BOOST_JS}</script>
 <script>{NAV_JS}</script>
 <script>{ES_JS}</script>

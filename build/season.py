@@ -8,6 +8,7 @@ Nothing here holds a number of its own: every figure is computed from the match 
 import math
 from html import escape
 import season_data as SD
+import insights as IN
 import rating_fit as RF
 
 MINUS = '−'
@@ -253,7 +254,7 @@ def _bios(P, slug, col):
 # opponent in the profiles, what the numbers mean in the leaderboard's guide; the section menu is navux.py's page bar.
 def history_html(T, P, slug, col):
     return ('<section class="bx-sec hs" id="history" data-panel="history" hidden>\n<h2>Season history</h2>\n'
-            + _weeks(T, P, slug, col) + _records(T, P, slug, col) + _how() + _bios(P, slug, col) + '</section>\n')
+            + _weeks(T, P, slug, col) + _records(T, P, slug, col) + IN.reached_html(T, P, slug, col) + _how() + _bios(P, slug, col) + '</section>\n')
 
 
 HS_JS = r"""

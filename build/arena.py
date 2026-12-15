@@ -13,6 +13,7 @@ import season as SN
 import ceremony as CR
 import season_data as SND
 from streaks import streaks_html
+import insights as IN
 from versus import versus_html
 from scores import scores_html
 from boost import jump_html
@@ -204,7 +205,7 @@ def arena_page(page, photos):
             f'</div></div>'
             f'{rally_svg()}'
             f'<div class="ar-hero-stats hx-stats" aria-label="The season in numbers">'
-            + tile(N, N, 'Matches') + tile(len(P), len(P), 'Players') + tile(len(days), len(days), 'Session days') + tile(pts, num(pts), 'Points') +
+            + tile(pts, num(pts), 'Points') +   # matches, players and days are on the Dashboard, right below
             f'</div>'
             f'</section>')
 
@@ -229,7 +230,7 @@ def arena_page(page, photos):
         _stat_tile('acc', 'Winner predicted', f'{acc:.0f}%', f'called before each day counted · score off by {F["m.cvmae"]} points on average', ring(acc), acc, 'pct0'),
     ]
     dash_html = (f'<section class="ar-block" id="dashboard"><div class="ar-head"><p class="ar-eyebrow">Season control room</p>'
-                 f'<h2 class="ar-h">Dashboard</h2></div>{lede}<div class="ar-stats">{"".join(tiles)}</div></section>')
+                 f'<h2 class="ar-h">Dashboard</h2></div>{lede}<div class="ar-stats">{"".join(tiles)}</div>{IN.form_guide_html(T, P, SLUG, col)}</section>')
 
     # ---------------------------------------------------------------- leaderboard
     OFF = SND.offline(T)
@@ -328,7 +329,8 @@ def arena_page(page, photos):
 
     old = '<section class="bx-sec" id="summary" data-panel="summary">\n'
     assert page.count(old) == 1
-    page = page.replace(old, old + jump_html() + recap_html(T, P, SLUG, col, icon) + cards_html(T, P, SLUG, col) + taglines_html(T, P, SLUG, col, icon, NXT) + SN.milestones_html(T, P, SLUG, col) + achieve_html(T, P, SLUG, col) + dash_html + lb_html + streaks_html(T, P, SLUG, col, icon) + aw_html, 1)
+    page = page.replace(old, old + jump_html() + dash_html + recap_html(T, P, SLUG, col, icon) + cards_html(T, P, SLUG, col) + taglines_html(T, P, SLUG, col, icon, NXT) + SN.milestones_html(T, P, SLUG, col) + achieve_html(T, P, SLUG, col) + lb_html + streaks_html(T, P, SLUG, col, icon) + aw_html, 1)
+    page = IN.insert(page, T, P, SLUG, col)   # rivalries, season parts, data checks
     # Versus page: a panel of its own, after the last report panel so the section numbers before it stay put
     i = page.index('<section class="bx-sec" id="data" data-panel="data"')
     j = page.index('</section>', i) + len('</section>\n')

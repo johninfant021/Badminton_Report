@@ -1,11 +1,9 @@
 """Match Day: a phone-friendly page for running one session day, built next to the report as matchday.html.
 
 1. Setup: who is available (and from which round), matches per player, eliminator matches, game length.
-2. Schedule: one court, doubles rounds. A randomised search picks the fairest draw it can find:
-   everyone gets their number of matches, partners differ, nobody plays three in a row if it can be
-   helped, rests are spread, and (optionally) teams are matched on 1-5 ratings (the workbook's Rating
-   history: each player's rating on the last day they played). The day's draw is exact (exactDraw):
-   no partner pair twice, then the closest teams the ratings allow, then the rests.
+2. Schedule: one court, doubles rounds. The optimizer in fixtures.js weighs every possible set of matches:
+   everyone gets their number of matches, then even teams, new partners and new opponents (today and
+   over the season), then the rests. Every draw is checked again before it is shown and before it starts.
 3. Scores: typed in per game and kept in this browser (localStorage), standings update live.
 4. Knockout, following the formats used in the workbook:
    0 eliminators  - final straight away: seeds 1 + 4 against seeds 2 + 3.
@@ -430,6 +428,21 @@ main { max-width: 980px; margin: 0 auto; padding: 18px 16px 0; display: grid; gr
 .md-stat b { color: var(--fg); font-family: var(--h); }
 .md-stat.ok b { color: var(--lime); }
 .md-stat.bad b { color: var(--amber); }
+/* fixture optimizer: quality, strength line, history chips, checks */
+.fo-q { display: flex; align-items: center; gap: 14px; margin-top: 12px; padding: 12px 16px; border-radius: 14px; background: var(--card2); border: 1px solid var(--line); border-left: 4px solid var(--lime); }
+.fo-q > b { font: 900 34px/1 var(--h); color: var(--lime); font-variant-numeric: tabular-nums; } .fo-q strong { display: block; font: 800 15px/1.3 var(--h); } .fo-q small { color: var(--mut); font-size: 12.5px; }
+.fo-q.fair, .fo-q.poor, .fo-q.not-valid { border-left-color: var(--amber); } .fo-q.fair > b, .fo-q.poor > b, .fo-q.not-valid > b { color: var(--amber); }
+.fo-s { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; padding: 10px 14px 0; }
+.fo-s small { display: block; color: var(--mut); font-size: 11px; } .fo-s > span > b { font: 800 18px/1.2 var(--h); font-variant-numeric: tabular-nums; } .fo-s .r { text-align: right; } .fo-s .up > b { color: var(--cyan); }
+.fo-s .fo-g { text-align: center; padding: 5px 14px; border-radius: 10px; border: 1px solid rgba(198, 255, 0, .4); background: rgba(198, 255, 0, .08); } .fo-s .fo-g > b { font-size: 12.5px; color: var(--lime); }
+.fo-s .fo-g.mid, .fo-s .fo-g.bad { border-color: rgba(255, 179, 0, .45); background: rgba(255, 179, 0, .08); } .fo-s .fo-g.mid > b, .fo-s .fo-g.bad > b { color: var(--amber); } .fo-s .fo-g.bad { border-width: 2px; }
+.fo-cs { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 14px 12px; }
+.fo-c { padding: 4px 9px; border-radius: 8px; border: 1px solid var(--line); background: rgba(255, 255, 255, .03); color: var(--mut); font-size: 12px; line-height: 1.35; } .fo-c b { color: var(--fg); font-weight: 700; }
+.fo-c.ok { border-color: rgba(198, 255, 0, .3); color: #d7f58a; } .fo-c.mid { border-color: rgba(255, 179, 0, .3); } .fo-c.bad { border-color: rgba(255, 179, 0, .6); color: var(--amber); }
+.fo-w { margin-top: 12px; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(255, 179, 0, .4); background: rgba(255, 179, 0, .06); font-size: 13.5px; } .fo-w > b { color: var(--amber); } .fo-w ul { margin: 6px 0 0; padding-left: 18px; } .fo-w li + li { margin-top: 4px; }
+.fo-d { margin-top: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--card2); } .fo-d summary { padding: 12px 14px; cursor: pointer; font-weight: 700; font-size: 14px; } .fo-d > .md-note { margin: 0; padding: 0 14px 12px; }
+.fo-tw { overflow-x: auto; padding: 0 14px 10px; } .fo-t { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; } .fo-t th { text-align: left; color: var(--mut); font-weight: 600; font-size: 12px; } .fo-t th, .fo-t td { padding: 7px 10px 7px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.fo-t .ok { color: var(--lime); } .fo-t .mid, .fo-t .bad { color: var(--amber); }
 /* matches */
 .md-ms { display: grid; gap: 10px; }
 .md-m { border: 1px solid var(--line); border-radius: 16px; background: var(--card2); padding: 12px; display: grid; gap: 10px; }
@@ -955,12 +968,11 @@ function dayMVP() {
   return squad().filter((n) => S.avail[n] && S.avail[n].on).map((n) => ({ n, ...dayRec(n) }))
     .sort((x, y) => y.D - x.D || y.W - x.W || ch.includes(y.n) - ch.includes(x.n))[0];
 }
-// Team strength (user, 2026-12-12): the previous day's rating first (70%), recent form second (30%). Form is each
-// player's recent adjusted points a match (partners and opponents allowed for) put on the 1-5 rating scale
-// (see matchday.form_rating). Both are fixed for the day: nothing scored today changes them.
-const FORM = Object.fromEntries(CFG.players.map((p) => [p.n, p.f]));
-const W_RATE = 0.7, W_FORM = 0.3;
-const STR = (n) => { const r = RATE(n), f = FORM[n]; return f == null ? r : W_RATE * r + W_FORM * f; };
+// Team strength (user's optimizer brief, 2026-12-15): last session's rating, Elo, last-10 form and the leaderboard's
+// overall score, all on the 1-5 scale (see fixtures.py). Fixed for the day: nothing scored today changes it.
+const PW = CFG.weights;
+const BASE_STR = Object.fromEntries(CFG.players.map((p) => [p.n, sum(PW.map(([k, w]) => w * p[k])) / sum(PW.map((x) => x[1]))]));
+const STR = (n) => BASE_STR[n] ?? RATE(n);   // someone new has only the rating given here
 const str = (t) => Math.round(10 * sum(t.map(STR))) / 10;
 // Pairs with their own rule in the qualifier draw (user, 2026-12-12): never on opposite sides, and partners exactly
 // `together` times (fewer only when one of them plays fewer matches; more only when the numbers put them on court
@@ -979,15 +991,6 @@ function ruleTarget(x, _, nx, ny, span) {
   const floor = Math.max(0, nx + ny - span);
   return Math.max(floor, Math.min(x.together, nx, ny));
 }
-function ruleNeed(ps, R, from, base) {
-  const need = new Map();
-  for (const x of PAIR_RULE) {
-    const [a, b] = x.p;
-    if (!ps.includes(a) || !ps.includes(b)) continue;
-    need.set(pk(a, b), ruleTarget(x, null, base[a], base[b], R - Math.min(from[a], from[b]) + 1));
-  }
-  return need;
-}
 // predicted margin: the season model's adjusted points a match (the workbook's Projected margin), team against team,
 // scaled to the day's target; the chance comes from how far the model's margins miss real ones (sigma)
 const ADJ = Object.fromEntries(CFG.players.map((p) => [p.n, p.adj]));
@@ -998,7 +1001,7 @@ function predTxt(a, b) {
   if (m < 1) return 'Predicted: a toss-up';
   return `Predicted: ${tname(d > 0 ? a : b)} by ${m} (${Math.round(100 * phi(Math.abs(d) / (k * (CFG.sigma || 6))))}% chance)`;
 }
-const evenTxt = (a, b) => { const x = str(a).toFixed(1), y = str(b).toFixed(1), p = predTxt(a, b); return (x === y ? `Even on rating + form (${x} v ${y})` : `Rating + form ${x} v ${y}`) + (p ? ` · ${p}` : ''); };
+const evenTxt = (a, b) => { const x = str(a).toFixed(1), y = str(b).toFixed(1), p = predTxt(a, b); return `Strength ${x} v ${y} · ${gapWord(shownGap(a, b))[1].toLowerCase()}` + (p ? ` · ${p}` : ''); };
 const sg = (v, d = 0) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d);
 const todayISO = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
 const ICON = {
@@ -1620,7 +1623,8 @@ function table(ms, players) {
 // every player plays the same number of matches (user, 2026-12-14): a round seats four, so the matches each must
 // make players x matches a multiple of four. 'Matches each' only offers those counts, and a change of players moves
 // it to the nearest one (a tie goes to the one nearer the usual 4).
-// and nobody partners anyone twice in the qualifier (user, 2026-12-14): n players make n-1 partners each, so at most n-1 matches
+// n players make n-1 partners each, so at most n-1 matches: past that repeats are forced (user, 2026-12-14; the draw itself
+// may repeat one pair for closer teams, user, 2026-12-15: see REPEATS in fixtures.js)
 const evenOk = (n, k) => n < 4 || ((n * k) % 4 === 0 && k <= n - 1);
 const evenChoices = (n) => Array.from({ length: 10 }, (_, i) => i + 1).filter((k) => evenOk(n, k));
 function evenPer(n, per) {
@@ -1749,12 +1753,7 @@ function search(ps, R, from, base, cap, extra, balance, ms = 380) {
   return best;
 }
 
-// Exact draw, used for the day's schedule. Priorities, in order:
-//   1. no partner pair twice (a pair repeats only when there are too few pairs for the matches asked for),
-//   2. teams as even as the ratings allow: the smallest widest gap, then the smallest total gap,
-//   3. then rests: nobody three in a row if it can be helped, rests spread out (scored by evaluate()).
-// It lists every possible match, picks sets of matches that meet the counts by backtracking (closest
-// matches first, ties in random order so each draw differs), then puts each set into round order.
+// One order for a set of matches: rests spread out, late starts respected (the optimizer picks the set).
 function orderRounds(set, ps, R, from) {
   const left = set.slice(), rounds = [], run = {}, rest = {}, rem = {};
   ps.forEach((n) => { run[n] = 0; rest[n] = 0; rem[n] = 0; });
@@ -1798,130 +1797,7 @@ function polish(rounds, ps, from, balance) {
   return { rounds: cur, ev };
 }
 
-function exactDraw(ps, R, from, base, cap, balance, ms = 1200, rule = null) {
-  // rule: { need: Map(pair -> partner count or null for any) }; rule pairs are then never on opposite sides
-  const avoid = !!rule, ruleMode = !!rule;
-  const needOf = (k) => (rule ? rule.need.get(k) : undefined);
-  const t0 = performance.now();
-  // exactly the matches asked for; one more only for the few the court total forces (players x matches not a multiple of 4)
-  const extra = 4 * R - sum(ps.map((n) => base[n]));
-  const up = Object.fromEntries(ps.map((n) => [n, extra > 0 && base[n] < cap[n] ? base[n] + 1 : base[n]]));
-  let pairs = [];
-  for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) pairs.push([ps[i], ps[j]]);
-  const all = [];
-  for (let i = 0; i < pairs.length; i++) for (let j = i + 1; j < pairs.length; j++) {
-    const a = pairs[i], b = pairs[j];
-    if (a.some((x) => b.includes(x)) || (avoid && opposed({ a, b }))) continue;
-    all.push({ a, b, g: Math.abs(str(a) - str(b)), ka: pk(...a), kb: pk(...b) });
-  }
-  if (avoid) pairs = pairs.filter((q) => all.some((m) => m.ka === pk(...q) || m.kb === pk(...q)));
-  if (!all.length) return null;
-  const gaps = balance ? [...new Set(all.map((m) => Math.ceil(m.g * 2 - 1e-9) / 2))].sort((x, y) => x - y) : [Infinity];
-  const LIMIT = 30000, npairs = pairs.length;
-  // repeats allowed: none, unless there are fewer different pairs than the matches need; then as few as possible
-  const minRep = Math.max(0, 2 * R - npairs);
-  let held = null, wider = 0;
-  // the fewest back-to-backs one court allows: two rounds of four from k players share at least 8 - k of them
-  let lowB2b = 0;
-  for (let r = 2; r <= R; r++) lowB2b += Math.max(0, 8 - ps.filter((n) => from[n] <= r).length);
-  const rested = (ev) => !ev.runPen && !ev.restPen && (lowB2b === 0 || ev.b2b <= lowB2b) && ev.b2bTop <= Math.max(1, Math.ceil(lowB2b / ps.length));
-  for (let budget = minRep; budget <= minRep + 4; budget++) {
-    const maxUse = budget ? (2 * npairs >= 2 * R ? 2 : 3) : 1;
-    // when every pair has to play, the gap can't be smaller than the closest match the hardest pair can get
-    const lb = 2 * R - budget >= npairs ? Math.max(...pairs.map((q) => Math.min(...all.filter((m) => m.ka === pk(...q) || m.kb === pk(...q)).map((m) => m.g)))) : 0;
-    for (const G of gaps) {
-      if (G < lb) continue;
-      const cand = all.filter((m) => m.g <= G);
-      const sets = [];
-      let misses = 0;
-      for (let pass = 0; pass < 40 && sets.length < 60 && misses < 3 && performance.now() - t0 < ms; pass++) {
-        const order = shuffle(cand.slice()).sort((x, y) => x.g - y.g);   // closest first; the sort keeps the random order of ties
-        const cnt = Object.fromEntries(ps.map((n) => [n, 0])), use = new Map(), pick = [], inSet = new Set();
-        let nodes = 0, found = 0, reps = 0;
-        const again = (m) => (!RULE_KEYS.has(m.ka) && (use.get(m.ka) || 0) > 0) + (!RULE_KEYS.has(m.kb) && (use.get(m.kb) || 0) > 0);
-        const lim = (k) => (ruleMode && RULE_KEYS.has(k) ? (needOf(k) == null ? R : needOf(k)) : maxUse);
-        const fits = (m) => !inSet.has(m) && (use.get(m.ka) || 0) < lim(m.ka) && (use.get(m.kb) || 0) < lim(m.kb) && reps + again(m) <= budget && !m.a.concat(m.b).some((n) => cnt[n] >= up[n]);
-        const ruleMet = () => !rule || [...rule.need].every(([k, v]) => v == null || (use.get(k) || 0) === v);
-        const go = () => {
-          if (++nodes > LIMIT || found >= 3) return;
-          if ((nodes & 511) === 0 && performance.now() - t0 > ms) { nodes = LIMIT + 1; return; }
-          const togo = R - pick.length;
-          if (!togo) { if (ps.every((n) => cnt[n] >= base[n]) && ruleMet()) { sets.push(pick.slice()); found++; } return; }
-          if (sum(ps.map((n) => Math.max(0, base[n] - cnt[n]))) > 4 * togo) return;
-          const open = order.filter(fits);
-          if (open.length < togo) return;
-          // the player who still needs matches and has the fewest ways to get them is placed first
-          let who = null, opts = null;
-          for (const n of ps) {
-            const need = base[n] - cnt[n]; if (need <= 0) continue;
-            const o = open.filter((m) => m.a.includes(n) || m.b.includes(n));
-            if (o.length < need) return;
-            if (!opts || o.length < opts.length) { who = n; opts = o; }
-          }
-          if (!who) opts = open;   // everyone has their matches: the rest are the extra ones
-          for (const m of opts) {
-            const four = m.a.concat(m.b), rr = again(m);
-            reps += rr; four.forEach((n) => { cnt[n]++; }); use.set(m.ka, (use.get(m.ka) || 0) + 1); use.set(m.kb, (use.get(m.kb) || 0) + 1); pick.push(m); inSet.add(m);
-            go();
-            reps -= rr; pick.pop(); inSet.delete(m); four.forEach((n) => { cnt[n]--; }); use.set(m.ka, use.get(m.ka) - 1); use.set(m.kb, use.get(m.kb) - 1);
-            if (nodes > LIMIT || found >= 3) return;
-          }
-        };
-        go();
-        if (!found && nodes <= LIMIT) break;   // searched every set at this gap: none fits, so try a wider gap
-        if (!found) misses++;
-      }
-      // order every set a few ways, then polish the rests of the most promising orders
-      const cands = [];
-      for (const set of sets) {
-        const tops = [];
-        for (let k = 0; k < 25; k++) {
-          const rounds = orderRounds(set, ps, R, from); if (!rounds) continue;
-          tops.push({ rounds, ev: evaluate(rounds, ps, from, balance) });
-        }
-        tops.sort((x, y) => x.ev.cost - y.ev.cost);
-        cands.push(...tops.slice(0, 2));
-      }
-      cands.sort((x, y) => x.ev.cost - y.ev.cost);
-      let best = null;
-      for (const c of cands.slice(0, 8)) {
-        const pol = polish(c.rounds, ps, from, balance);
-        if (!best || pol.ev.cost < best.ev.cost) {
-          const tgt = Object.fromEntries(ps.map((n) => [n, 0])); pol.rounds.forEach((r) => r.a.concat(r.b).forEach((n) => { tgt[n]++; }));
-          best = { rounds: pol.rounds, ev: pol.ev, tgt };
-        }
-      }
-      // a three-in-a-row, a long wait, more back-to-backs than the court forces, or one player carrying more
-      // than their share of them at the closest gap: look a few gaps wider for a draw that rests everyone better
-      if (best && (!held || best.ev.cost < held.ev.cost)) held = best;
-      if (held && (rested(held.ev) || ++wider > 6)) return held;
-      if (performance.now() - t0 >= ms) return held;
-    }
-    if (held) return held;
-  }
-  return held;
-}
-
-// The day's draw. Rules, in order: (1) every player gets exactly the matches asked for (the same for everyone:
-// 'Matches each' only offers counts that split evenly), (2) no partner pair twice (counts above players - 1 are not offered),
-// (3) teams as even as rating + form allow (the last session's ratings, see matchday.next_ratings, and recent form),
-// (4) proper rest from the order of the rounds: nobody three in a row and no long waits when the numbers allow it. Above all of these: PAIR_RULE.
-// Two generators, the better draw wins.
-function drawDay(sh, balance) {
-  let ex = null;
-  const need = ruleNeed(sh.ps, sh.R, sh.from, sh.base);
-  if (need.size) {
-    ex = exactDraw(sh.ps, sh.R, sh.from, sh.base, sh.cap, balance, 1200, { need });   // never opposite, partners exactly as asked
-    if (!ex) ex = exactDraw(sh.ps, sh.R, sh.from, sh.base, sh.cap, balance, 900, { need: new Map([...need].map(([k]) => [k, null])) });   // never opposite
-  }
-  if (!ex) ex = exactDraw(sh.ps, sh.R, sh.from, sh.base, sh.cap, balance);
-  let se = search(sh.ps, sh.R, sh.from, sh.base, sh.cap, sh.extra, balance);
-  if (se) { const p = polish(se.rounds, sh.ps, sh.from, balance); se = { rounds: p.rounds, ev: p.ev, tgt: se.tgt }; }
-  if (!ex) return se;
-  if (!se) return ex;
-  return se.ev.cost < ex.ev.cost ? se : ex;
-}
-
+__FIXTURES__
 /* ------------------------------------------------------------------ knockout */
 // The eliminators follow straight on from the last qualifier: put them in the order that gives its four
 // players a rest first where they can (fewest back-to-backs, never three in a row if it can be helped).
@@ -2143,7 +2019,7 @@ function renderSetup() {
     const more = sh.extra, late = sh.ps.filter((n) => sh.base[n] < sh.per);
     let t = `<b>${N} players</b> · <b>${R} rounds</b> · `;
     t += more ? `${N - more} play <b>${sh.per}</b>, ${more} play <b>${sh.per + 1}</b> (the late starts leave ${4 * R} places, which don't split evenly)` : `everyone plays <b>${sh.per}</b>`;
-    if (N >= 4) t += ` (with ${N} players: ${evenChoices(N).slice(0, 5).join(', ')}${evenChoices(N).length > 5 ? '…' : ''}, so everyone plays the same and nobody has a partner twice)`;
+    if (N >= 4) t += ` (with ${N} players: ${evenChoices(N).slice(0, 5).join(', ')}${evenChoices(N).length > 5 ? '…' : ''}, so everyone plays the same)`;
     if (sh.forced) t += ` · <b>${sh.forced} partner repeat${sh.forced > 1 ? 's' : ''}</b> can't be avoided: ${N} players make only ${sh.pairs} different pairs, and the draw keeps it to that`;
     if (late.length) t += ` · late: ${late.map((n) => `${esc(n)} ${sh.base[n]}`).join(', ')}`;
     const ko = KF.E + 1;
@@ -2163,7 +2039,7 @@ function renderSetup() {
       <label class="md-f"><span>Date</span><input class="md-in" type="date" data-k="date" value="${esc(S.date)}"></label>
       <label class="md-f"><span>Game to</span><select class="md-in" data-k="target">${[21, 15, 11].map((t) => `<option value="${t}"${S.target === t ? ' selected' : ''}>${t} points</option>`).join('')}</select></label>
     </div>
-    <p class="md-note">Last day on the site: ${esc(CFG.last)}. Teams are balanced on each player's rating (★), taken from ${esc(CFG.rateFrom || 'the workbook')}, with recent form as a second factor (70% rating, 30% form). ${PAIR_RULE.length ? `${esc(ruleNames())} are always on the same side, partners ${PAIR_RULE[0].together} times. ` : ''}Nobody gets the same partner twice in the qualifier (the number of rounds is kept to what the players allow), and every match is as even on rating + form as the draw allows. Today's scores never change the draw: it uses the last session's ratings.</p></section>
+    <p class="md-note">Last day on the site: ${esc(CFG.last)}. The draw weighs every possible set of matches and picks the best one: even teams first, then new partners, then new opponents. Strength comes from the last session's rating (★), Elo, the last 10 matches and the leaderboard. Partners change every match; one pair may play together twice when that makes the teams much closer. Today's scores never change the draw.</p></section>
   <section class="md-card"><h2>Who's playing today? <small>${N} of ${squad().length}</small></h2>
     <div class="md-pl">${CFG.players.map((p) => {
       const a = S.avail[p.n];
@@ -2252,7 +2128,6 @@ function draftWhy(d) {
   const ev = d.ev, out = [];
   const more = d.base ? d.ps.filter((n) => d.tgt[n] > d.base[n]) : [];
   if (more.length) out.push(`${more.join(', ')} ${more.length > 1 ? 'play' : 'plays'} one extra: every match needs four players, so the total has to fill whole matches.`);
-  if (ev.rep) out.push(`With ${d.ps.length} players there are not enough different partners for ${d.rounds.length} rounds, so ${ev.rep > 1 ? 'a few pairs team up' : 'one pair teams up'} twice.`);
   if (ev.b2b) out.push(d.ps.length < 8
     ? `One court, four play: with ${d.ps.length} players every round has to bring back someone from the round before, so some back-to-back matches can't be avoided: ${ev.b2b} in all, at most ${ev.b2bTop} for anyone.`
     : `${ev.b2b} back-to-back ${ev.b2b > 1 ? 'matches' : 'match'}, at most ${ev.b2bTop} for anyone: none at all would keep the same two groups of four all day.`);
@@ -2262,30 +2137,31 @@ function draftWhy(d) {
   return out.length ? ' ' + out.join(' ') : '';
 }
 
+let OPTS = null;   // the last search's draws, best first (this visit only)
+const setSig = (rounds) => rounds.map((r) => clashKey(r.a, r.b)).sort().join(' ');
 function renderDraft() {
-  const d = S.draft;
-  const ev = d.ev;
+  const d = S.draft, ev = d.ev, A = auditDraw(d.rounds, d.ps, d.from, d.base);
   const rows = d.rounds.map((r, i) => {
     const rest = d.ps.filter((n) => !r.a.includes(n) && !r.b.includes(n) && d.from[n] <= i + 1);
-    const g = str(r.a) - str(r.b);
-    return `<div class="md-m md-pv"><div class="md-m-h"><b>Round ${i + 1}</b><span class="md-sp"></span>${rest.length ? `<span>Rest: ${esc(rest.join(', '))}</span>` : ''}</div>
+    return `<div class="md-m md-pv"><div class="md-m-h"><b>Match ${i + 1}</b><span class="md-sp"></span>${rest.length ? `<span>Rest: ${esc(rest.join(', '))}</span>` : ''}</div>
       <div class="md-m-b"><div class="md-t">${avs(r.a)}<span class="md-nm">${r.a.map((n) => `<span>${esc(n)}</span>`).join('')}</span></div>
       <span class="md-vs">VS</span><div class="md-t r">${avs(r.b)}<span class="md-nm">${r.b.map((n) => `<span>${esc(n)}</span>`).join('')}</span></div></div>
-      <div class="md-m-f"><span>${esc(evenTxt(r.a, r.b))}</span></div></div>`;
+      ${fixtureInfo(r, A.rows[i])}</div>`;
   }).join('');
   const counts = d.ps.map((n) => `${esc(n)} ${d.tgt[n]}`).join(' · ');
-  return `<section class="md-card" id="md-draft"><h2>Schedule <small>${d.rounds.length} rounds</small></h2>
+  const stat = (cls, t, v) => `<span class="md-stat ${cls}">${t} <b>${v}</b></span>`;
+  return `<section class="md-card" id="md-draft"><h2>Schedule <small>${d.rounds.length} matches${d.opt && d.opt.n > 1 ? ` · choice ${d.opt.i + 1} of ${d.opt.n}` : ''}</small></h2>
+    <div class="fo-q ${A.qWord.toLowerCase().replace(' ', '-')}"><b>${A.q}</b><span><strong>${A.qWord} draw</strong><small>Fixture quality out of 100</small></span></div>
     <div class="md-stats">
-      <span class="md-stat ${ev.rep ? 'bad' : 'ok'}">Partner repeats <b>${ev.rep}</b></span>
-      <span class="md-stat ${ev.maxRun > 2 ? 'bad' : 'ok'}">Most in a row <b>${ev.maxRun}</b></span>
-      ${ev.b2b != null ? `<span class="md-stat ${ev.b2bTop > 1 ? 'bad' : 'ok'}">Back-to-back <b>${ev.b2b}</b></span>` : ''}
-      <span class="md-stat ${ev.longRest ? 'bad' : 'ok'}">Double rests <b>${ev.longRest}</b></span>
-      ${d.balance ? `<span class="md-stat ${ev.worst <= 1 ? 'ok' : ''}">Avg rating gap <b>${ev.meanGap.toFixed(1)}</b></span><span class="md-stat ${ev.worst <= 1 ? 'ok' : 'bad'}">Widest gap <b>${(+ev.worst).toFixed(1)}</b></span>` : ''}
+      ${stat('', 'Matches', A.R)}${stat('ok', 'Different pairs', `${A.pairs} of ${2 * A.R}`)}${stat(A.partRep > A.partMin + REPEATS ? 'bad' : 'ok', 'Partner repeats', A.partRep)}
+      ${stat(A.most > 2 ? 'bad' : 'ok', 'Opponent repeats', A.oppRep)}${stat(A.worst <= 2.5 ? 'ok' : 'bad', 'Average gap', A.gap.toFixed(1))}${stat(A.worst <= 2.5 ? 'ok' : 'bad', 'Widest gap', A.worst.toFixed(1))}
+      ${stat(ev.maxRun > 2 ? 'bad' : 'ok', 'Most in a row', ev.maxRun)}${ev.b2b != null ? stat(ev.b2bTop > 1 ? 'bad' : 'ok', 'Back-to-back', ev.b2b) : ''}${stat(ev.longRest ? 'bad' : 'ok', 'Double rests', ev.longRest)}
     </div>
-    ${d.preset ? '<p class="md-note"><b>Today&rsquo;s fixture</b>, set on the site. Start it as it is; Shuffle again only if you want a different draw.</p>' : ''}
+    ${d.preset ? '<p class="md-note"><b>Today&rsquo;s fixture</b>, set on the site. Start it as it is, or make the schedule again for a different draw.</p>' : ''}
+    ${drawReport(d, A)}
     <p class="md-note">Matches: ${counts}.${draftWhy(d)}</p>
     <div class="md-ms" style="margin-top:12px">${rows}</div>
-    <div class="md-btns"><button type="button" class="md-btn" data-act="draw">${ICON.shuffle} Shuffle again</button>${canLive() && CFG.live.pub ? `<button type="button" class="md-btn go" data-act="start" data-live="1">${ICON.play} Start · live on site</button><button type="button" class="md-btn cy" data-act="start" data-live="0">${ICON.play} Start · PDF only</button>` : `<button type="button" class="md-btn go" data-act="start" data-live="0">${ICON.play} Start the day</button>`}</div>
+    <div class="md-btns"><button type="button" class="md-btn" data-act="draw" data-next="1">${ICON.shuffle} Next best draw</button>${canLive() && CFG.live.pub ? `<button type="button" class="md-btn go" data-act="start" data-live="1">${ICON.play} Start · live on site</button><button type="button" class="md-btn cy" data-act="start" data-live="0">${ICON.play} Start · PDF only</button>` : `<button type="button" class="md-btn go" data-act="start" data-live="0">${ICON.play} Start the day</button>`}</div>
     <p class="md-note">Live on site: everyone watching follows the scores. PDF only: nothing leaves this phone; download the PDF at the end. Either way the season report does not change.</p></section>`;
 }
 
@@ -2670,13 +2546,32 @@ app.addEventListener('click', (e) => {
   if (RO && act !== 'pdf' && !(act === 'takeover' && SCORER)) return;
   if (act === 'draw') {
     const sh = shape(); if (sh.err) return;
-    const best = drawDay(sh, true);   // teams always balanced on rating + form
-    if (!best) { toast('No schedule fits those settings: try fewer matches or move a late start earlier.'); return; }
-    S.draft = { rounds: best.rounds, ev: best.ev, tgt: best.tgt, ps: sh.ps, from: sh.from, base: sh.base, balance: true };
-    save(); renderSetup(); $('#md-draft')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return;
+    // 'Next best draw' walks down the list the search already made; anything else searches again
+    const key = JSON.stringify([sh.ps, sh.from, S.per, S.guests]), next = b.dataset.next && OPTS && OPTS.key === key;
+    const show = () => {
+      const x = OPTS.list[OPTS.i];
+      S.draft = { rounds: x.rounds, ev: x.ev, tgt: x.tgt, ps: sh.ps, from: sh.from, base: sh.base, balance: true, opt: { i: OPTS.i, n: OPTS.list.length, proven: OPTS.proven, alone: OPTS.alone } };
+      save(); renderSetup(); $('#md-draft')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    if (next) {
+      if (OPTS.list.length < 2) { toast('This is the only good draw for these players.'); return; }
+      OPTS.i = (OPTS.i + 1) % OPTS.list.length; if (!OPTS.i) toast('Back to the best draw.');
+      show(); return;
+    }
+    const again = !!b.dataset.next, was = again && S.draft ? setSig(S.draft.rounds) : '';
+    b.disabled = true; b.textContent = 'Finding the best draw…';
+    setTimeout(() => {
+      const got = drawOptions(sh);
+      if (!got) { renderSetup(); toast('No schedule fits those settings: try fewer matches or move a late start earlier.'); return; }
+      OPTS = { key, i: 0, ...got };
+      if (was && OPTS.list.length > 1) OPTS.i = (OPTS.list.findIndex((x) => setSig(x.rounds) === was) + 1) % OPTS.list.length;   // after a reload
+      show();
+    }, 30);
+    return;
   }
   if (act === 'start') {
     if (!S.draft) return;
+    { const A = auditDraw(S.draft.rounds, S.draft.ps, S.draft.from, S.draft.base); if (A.errs.length) { toast('This draw is not valid: make the schedule again.'); return; } }
     (async () => {
       let live = b.dataset.live === '1' && canLive();
       if (live) {
@@ -3014,10 +2909,10 @@ def today_fixture(names):
     assert all(n in names for n in ps), 'today-fixture.json: unknown player'
     assert all(len(r) == 4 and len(set(r)) == 4 and all(n in ps for n in r) for r in rounds), 'today-fixture.json: each round is four different players from the list'
     pairs = [tuple(sorted(r[i:i + 2])) for r in rounds for i in (0, 2)]
-    # no partner pair twice, unless there are more teams than different pairs; then repeats are shared out evenly
+    # one partner repeat at most (user, 2026-12-15), unless there are more teams than different pairs; then repeats are shared out evenly
     n_pairs = len(ps) * (len(ps) - 1) // 2
     most = max(pairs.count(q) for q in set(pairs))
-    assert most == 1 or (len(pairs) > n_pairs and most <= -(-len(pairs) // n_pairs)), 'today-fixture.json: a partner pair repeats more than it has to'
+    assert most == 1 or len(pairs) - len(set(pairs)) == 1 or (len(pairs) > n_pairs and most <= -(-len(pairs) // n_pairs)), 'today-fixture.json: a partner pair repeats more than it has to'
     pid = f"{f['date']}:{hashlib.sha1(json.dumps(rounds).encode()).hexdigest()[:10]}"
     out = dict(id=pid, date=f['date'], players=ps, per=int(f['per']), elims=int(f['elims']), rounds=rounds, repeats=most > 1, direct=f.get('direct'))
     if f.get('week') and f.get('day'):
@@ -3025,23 +2920,14 @@ def today_fixture(names):
     return out
 
 
-# Recent form on the 1-5 rating scale (user, 2026-12-12): the player's recent adjusted points a match (partners
-# and opponents allowed for) around a middle of 3, two points a match to a rating step. The draw weighs it 30%
-# against the previous day's rating (70%).
-def form_rating(e):
-    v = e.get('recent_adj')
-    if v is None:
-        v = e.get('adj', 0)
-    return round(max(1.0, min(5.0, 3 + float(v) / 2)), 2)
-
-
 def matchday_html(photos, estimates, last_day, icon_svg):
     import motion3d as _m3
+    import fixtures as FX
     est = {r['player']: r for r in estimates}
     rate, last, rate_note = next_ratings(list(photos))
     import season_data as _sd
     off = {p: _sd.offline_text(o) for p, o in _sd.offline(_sd.load()).items()}
-    players = sorted(({'n': p, 'adj': round(float(est[p]['adj']), 2), 'r': rate[p], 'f': form_rating(est[p]), 'last': last.get(p), **({'off': off[p]} if p in off else {})} for p in photos if p in est),
+    players = sorted(({'n': p, 'adj': round(float(est[p]['adj']), 2), **FX.strength_parts(est[p], rate[p]), 'last': last.get(p), **({'off': off[p]} if p in off else {})} for p in photos if p in est),
                      key=lambda r: (-r['r'], -r['adj']))
     from photos import card, data_uri
     # card crops (faces at the same height in every frame), small enough for phones: ~15-20 KB each
@@ -3050,7 +2936,8 @@ def matchday_html(photos, estimates, last_day, icon_svg):
         sigma = round(float(json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'model.json'), encoding='utf-8'))['sigma']), 2)
     except (OSError, KeyError, ValueError):
         sigma = 6.0
-    cfg = dict(sigma=sigma, live=channel(), finals=finals_list(), pop0=popup_setting(), roster=list(photos), players=players, photos={p: photos[p]['avatar'] for p in photos}, cards=cards, last=last_day, next=_next_day(last_day), rateFrom=rate_note, preset=today_fixture(list(photos)))
+    _t = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tables.json'), encoding='utf-8'))
+    cfg = dict(weights=FX.PARTS, hist=FX.pair_history(_t['matches'], [p['n'] for p in players]), sigma=sigma, live=channel(), finals=finals_list(), pop0=popup_setting(), roster=list(photos), players=players, photos={p: photos[p]['avatar'] for p in photos}, cards=cards, last=last_day, next=_next_day(last_day), rateFrom=rate_note, preset=today_fixture(list(photos)))
     data = json.dumps(cfg).replace('</', '<\\/')
     back = ('<svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" transform="translate(8 8)">'
             '<path d="M24 42a6 6 0 0 0 6-6H18a6 6 0 0 0 6 6z"/><path d="M18 36 10 8l14 6 14-6-8 28"/><path d="M24 14v22"/></g></svg>')
@@ -3077,7 +2964,7 @@ def matchday_html(photos, estimates, last_day, icon_svg):
 </div></header>
 <main id="md-app"></main>
 <script type="application/json" id="md-cfg">{data}</script>
-<script>{MD_JS}</script>
+<script>{MD_JS.replace('__FIXTURES__', FX.FIX_JS)}</script>
 <script>{_m3.md_js()}</script>
 </body>
 </html>

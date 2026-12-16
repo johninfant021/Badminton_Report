@@ -2045,7 +2045,6 @@ function renderSetup() {
     <div class="md-row">
       <label class="md-f"><span>Week</span><input class="md-in sm" type="number" min="1" inputmode="numeric" data-k="week" value="${esc(S.week)}"></label>
       <label class="md-f"><span>Day</span><input class="md-in sm" type="number" min="1" inputmode="numeric" data-k="dayNo" value="${esc(S.dayNo)}"></label>
-      <label class="md-f"><span>Date</span><input class="md-in" type="date" data-k="date" value="${esc(S.date)}"></label>
       <label class="md-f"><span>Game to</span><select class="md-in" data-k="target">${[21, 15, 11].map((t) => `<option value="${t}"${S.target === t ? ' selected' : ''}>${t} points</option>`).join('')}</select></label>
     </div>
     <p class="md-note">Last day on the site: ${esc(CFG.last)}.</p></section>
@@ -2089,7 +2088,7 @@ function renderSetup() {
     <p class="md-note">Everyone sees the change the next time they open the site.</p></section>
   <section class="md-card"><h2>Scoring access</h2><p class="md-note" style="margin-top:0">This phone is unlocked for scoring${PHONE ? ` as <b>${esc(PHONE)}</b>` : ''}. Everyone else only watches. To let someone else score, give them the passcode; change it any time with build/set_passcode.py.</p>
     <div class="md-btns"><button type="button" class="md-btn" data-act="rename">Phone name</button><button type="button" class="md-btn warn" data-act="dropscore">Logout</button></div></section>
-  ${hist.length ? `<section class="md-card"><h2>Past match days <small>on this phone</small></h2><div class="md-hist">${hist.map((h, i) => `<div class="md-hist-i"><b>${esc(dayLabel(h))}</b><span>${esc(h.date)} · ${esc(h.champ ? 'Champions ' + tname(h.champ) : 'not finished')}</span><button type="button" data-hpdf="${i}">PDF</button></div>`).join('')}</div></section>` : ''}${homeBack()}`;
+  ${hist.length ? `<section class="md-card"><h2>Past match days <small>on this phone</small></h2><div class="md-hist">${hist.map((h, i) => `<div class="md-hist-i"><b>${esc(dayLabel(h))}</b><span>${esc(h.champ ? 'Champions ' + tname(h.champ) : 'not finished')}</span><button type="button" data-hpdf="${i}">PDF</button></div>`).join('')}</div></section>` : ''}${homeBack()}`;
 }
 
 // The live day another device is scoring, if one is in play (not ended, not finished, under 5 hours old)
@@ -2215,7 +2214,7 @@ function restOf(i) { const ps = squad().filter((n) => S.avail[n].on); const m = 
 function renderDay() {
   const ps = squad().filter((n) => S.avail[n].on);
   app.innerHTML = `
-  <section class="md-hero"><div class="md-kick">${RO ? (lastTs && Date.now() - lastTs > 30 * 60000 ? `Last update ${clock(lastTs)} · ` : 'Live · ') : ''}${esc(S.date)} · game to ${S.target}</div><h1>${esc(`Week ${S.week}`)} <span>Day ${esc(S.dayNo)}</span></h1>
+  <section class="md-hero"><div class="md-kick">${RO ? (lastTs && Date.now() - lastTs > 30 * 60000 ? `Last update ${clock(lastTs)} · ` : 'Live · ') : ''}game to ${S.target}</div><h1>${esc(`Week ${S.week}`)} <span>Day ${esc(S.dayNo)}</span></h1>
     <p>${ps.length} players: ${esc(ps.join(', '))}.${RO && scorerName ? `<br><span class="md-by">Scores entered on <b>${esc(scorerName)}</b></span>` : ''}</p>${RO && SCORER && !champion() ? '<div class="md-btns"><button type="button" class="md-btn go" data-act="takeover">Continue scoring on this phone</button></div>' : ''}${RO ? topLogin() : ''}</section>
   <nav class="md-steps" id="md-steps" aria-label="Stages of the day"></nav>
   ${RO ? '<div id="md-login"></div>' : ''}
@@ -2608,6 +2607,7 @@ app.addEventListener('click', (e) => {
         }
       }
       S.qual = S.draft.rounds.map((r) => ({ a: r.a, b: r.b, sa: null, sb: null }));
+      S.date = todayISO();   // never shown or asked (user, 2026-12-16); kept only to tell days apart
       S.ko = null; S.stage = 'play'; S.live = live ? goLiveState() : null; takenMsg = '';
       save(); scrollTo(0, 0); render();
     })();
@@ -2719,7 +2719,7 @@ app.addEventListener('click', (e) => {
 });
 
 /* ------------------------------------------------------------------ exports */
-function fileBase(s) { return `Badminton-W${s.week}-Day-${s.dayNo}-${s.date}`; }
+function fileBase(s) { return `Badminton-W${s.week}-Day-${s.dayNo}`; }
 function save_(blob, name) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
@@ -2780,9 +2780,8 @@ function dayPDF_(s) {
   const qual = matches.filter((m) => m.stage === 'q');
   const champ = s.ko && s.ko.final && scored(s.ko.final) ? winner(s.ko.final) : null;
   let y = 0, pageNo = 0;
-  const stamp = new Date().toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-  const foot = () => { pdf.line(M, pdf.H - 34, X2, pdf.H - 34, LINE); pdf.text(`Badminton Arena · Match Day report · generated ${stamp}`, M, pdf.H - 20, 8, { color: MUT }); pdf.text(`Page ${pageNo}`, X2, pdf.H - 20, 8, { color: MUT, align: 'right' }); };
-  const newPage = () => { if (pageNo) foot(); pdf.page(); pageNo++; y = M; if (pageNo > 1) { pdf.text(`${dayLabel(s)} · ${s.date}`, M, y + 8, 9, { color: MUT, bold: true }); y += 22; } };
+  const foot = () => { pdf.line(M, pdf.H - 34, X2, pdf.H - 34, LINE); pdf.text(`Badminton Arena · Match Day report`, M, pdf.H - 20, 8, { color: MUT }); pdf.text(`Page ${pageNo}`, X2, pdf.H - 20, 8, { color: MUT, align: 'right' }); };
+  const newPage = () => { if (pageNo) foot(); pdf.page(); pageNo++; y = M; if (pageNo > 1) { pdf.text(dayLabel(s), M, y + 8, 9, { color: MUT, bold: true }); y += 22; } };
   const need = (h) => { if (y + h > pdf.H - 50) newPage(); };
   const wrap = (txt, size, width, bold) => { const out = []; let line = ''; for (const w of String(txt).split(/\s+/)) { const t = line ? line + ' ' + w : w; if (tw(t, size, bold) > width && line) { out.push(line); line = w; } else line = t; } if (line) out.push(line); return out; };
   const para = (txt, size = 9.5, color = '#374151') => { for (const l of wrap(txt, size, CW)) { need(size + 4); pdf.text(l, M, y + size, size, { color }); y += size + 4; } y += 4; };
@@ -2815,8 +2814,6 @@ function dayPDF_(s) {
   pdf.text('BADMINTON ARENA', M, 40, 22, { bold: true, color: LIME });
   pdf.text('MATCH DAY REPORT', M, 60, 9.5, { bold: true, color: '#7DD3FC' });
   pdf.text(`Week ${s.week} · Day ${s.dayNo}`, X2, 40, 17, { bold: true, color: '#FFFFFF', align: 'right' });
-  const dt = (() => { try { return new Date(s.date + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return s.date; } })();
-  pdf.text(dt, X2, 58, 9.5, { color: '#CBD5E1', align: 'right' });
   pdf.text(`${ps.length} players · game to ${s.target} · ${qual.length} qualifier rounds · ${s.ko ? s.ko.elim.length : s.elims} eliminator${(s.ko ? s.ko.elim.length : s.elims) === 1 ? '' : 's'} + final`, M, 82, 9, { color: '#CBD5E1' });
   y = 116;
   if (champ) {

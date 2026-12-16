@@ -923,8 +923,8 @@ x = PF_['Bhanu']
 VERDICT['Bhanu'] = (
     f'The weakest results in the group by a distance. Bhanu is {x["rec"]} with {x["dpm"]} per match and has held the bottom workbook rating all season. '
     f'The adjusted strength ({x["adj"]}) is what a team with Bhanu gives up per match against an average pairing. '
-    f'Bright spots are few: one title (W6 D3 with John) and Week 6, the best full week of Bhanu’s season ({week_fact("Bhanu", 6, "adj")}). Every full week since has been worse, Weeks 9 and 10 ({week_fact("Bhanu", 9, "adj")}, {week_fact("Bhanu", 10, "adj")}) among the weakest of all — '
-    f'until {_BH13["day"]}, when Bhanu won all four qualifier matches, was seeded first for the first time and reached the final ({_BH13["res"]}). '
+    f'Bright spots are few: one title (W6 D3 with John) and Week 6, the best full week of Bhanu’s season {"until Week " + str(_best_wk("Bhanu")) + " " if _best_wk("Bhanu") != 6 else ""}({week_fact("Bhanu", 6, "adj")}). {"Every full week since has been" if _best_wk("Bhanu") == 6 else "The full weeks from 7 to 12 were all"} worse, Weeks 9 and 10 ({week_fact("Bhanu", 9, "adj")}, {week_fact("Bhanu", 10, "adj")}) among the weakest of all — '
+    f'until {_BH13["day"]}, when Bhanu won all four qualifier matches, was seeded first for the first time and reached the final ({_BH13["res"]}){"".join(f"; on {SH(d)} Bhanu {_dayline('Bhanu', d)}" for d in _days_after("Bhanu", "W13 D1"))}. '
     f'The last {K("recentN")} matches ({x["rrec"]}, {x["rdpm"]} per match) are {_rel("Bhanu")} the season average.')
 
 def _move_txt(e):
@@ -1321,13 +1321,13 @@ SW['Pratap'] = dict(
     w=f'Knockouts {x["Pratap"]["ko"]} and eliminators {x["Pratap"]["el"]}; against strong pairs {band_fact("Pratap", "strong")} with {band_fact("Pratap", "strong", "exp")} expected.',
     imp=f'With Dinesh ({partner_fact("Pratap", "Dinesh")}) and Bhanu ({partner_fact("Pratap", "Bhanu")}) both pairs lose more than they win.',
     tr=f'{_half_word("Pratap", "Up on the season", "Down on the season", "Level on the season")}: {x["Pratap"]["h1"]} → {x["Pratap"]["h2"]} between halves; last 20 {x["Pratap"]["rrec"]} at {x["Pratap"]["rdpm"]} per match with {(lambda n: "no titles" if not n else "one title" if n == 1 else f"{_NW.get(n, n)} titles")(_titles_last("Pratap"))}; Week 6 {week_fact("Pratap", 6, "rec")}, {week_fact("Pratap", 6, "diff")}, including {x["Pratap"]["sl"]} straight losses; Weeks 7–9 back to level ({week_fact("Pratap", 7, "rec")}, {week_fact("Pratap", 8, "rec")}, {week_fact("Pratap", 9, "rec")}).',
-    pri=['Find what changed after Week 4, the best week of Pratap’s season; the scores show when, not why.',
+    pri=[f'Find what changed after Week {_best_wk("Pratap")}, the best week of Pratap’s season; the scores show when, not why.' if _best_wk("Pratap") < max(w["week"] for w in T["weekly"] if w["player"] == "Pratap") else f'Keep what worked in Week {_best_wk("Pratap")}, the best week of Pratap’s season.',
          'Match play against strong pairs, where Pratap’s results fall short of expectation.'])
 SW['Bhanu'] = dict(
     s=f'Holding up beside the strongest players: with Anto ({partner_fact("Anto", "Bhanu", "vs")} per match) and Jothi Sai ({partner_fact("Jothi Sai", "Bhanu", "vs")}) the pair beats expectation.',
     w=f'Heavy defeats: {x["Bhanu"]["heavy"]} losses by eight or more ({x["Bhanu"]["heavyp"]}).',
     imp=f'Close matches: {x["Bhanu"]["c3"]} against {x["Bhanu"]["c3e"]} expected ({x["Bhanu"]["c3v"]}).',
-    tr=f'Low and variable: Weeks {_and(sorted(_worst_wks("Bhanu")))} were the worst, Week {_best_wk("Bhanu")} the best adjusted week ({week_fact("Bhanu", 6, "adj")}), and every week since Week 6 has been lower; last 20 {x["Bhanu"]["rrec"]}.',
+    tr=f'Low and variable: Weeks {_and(sorted(_worst_wks("Bhanu")))} were the worst, Week {_best_wk("Bhanu")} the best adjusted week ({week_fact("Bhanu", _best_wk("Bhanu"), "adj")}){", and every week since Week 6 has been lower" if _best_wk("Bhanu") == 6 else ", ahead of Week 6 (" + week_fact("Bhanu", 6, "adj") + ")"}; last 20 {x["Bhanu"]["rrec"]}.',
     pri=['Close-game finishing: games started level late in the game.',
          'Limiting heavy defeats: games started from a deficit.'])
 TARGETS = []

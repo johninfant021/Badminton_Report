@@ -137,7 +137,7 @@ def cards_html(T, P, slug, col):
         + '</span></li>' for i, t in reversed(list(enumerate(TIERS))))
     return (f'<section class="ar-block pks" id="cards"><div class="ar-head"><p class="ar-eyebrow">Rank tiers · through {escape(last)}</p><h2 class="ar-h">Player cards</h2></div>'
             f'<p class="ar-story">Tap a card to turn it over, tap again to turn it back. The tier comes from the Elo rating: win to climb, lose and you can drop.</p>'
-            f'<div class="pk-row">{"".join(cards)}</div>'
+            f'<div class="pk-row ar-reveal">{"".join(cards)}</div>'
             f'<ol class="tr-lad" aria-label="Rank tiers">{ladder}</ol>'
             f'<p class="ar-note">Everyone started the season on 1,500 Elo, in Gold. In each skill the best player in the group gets {TOP} and the lowest {LOW}; the back of the card has the real figures. '
             f'# is the overall rank from the Leaderboard.</p></section>')
@@ -147,7 +147,7 @@ CARDS_CSS = r"""
 /* ================= player cards + rank tiers ================= */
 .tr-b { --bc: var(--tc); }
 .tr-em .tr-sh, .ar-bdg .tr-sh { fill: color-mix(in srgb, var(--tc) 18%, transparent); }
-.pk-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; perspective: 1600px; }
+.pk-row { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; perspective: 1600px; }
 .pk { position: relative; flex: 0 0 auto; width: 270px; height: 432px; perspective: 1100px; }
 .pk-in { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .65s cubic-bezier(.3, .9, .3, 1); }
 .pk.on .pk-in { transform: rotateY(180deg); }
@@ -216,15 +216,34 @@ CARDS_CSS = r"""
 .tr-who img { width: 28px; height: 28px; margin-left: -6px; border-radius: 50%; object-fit: cover; border: 2px solid var(--pc); background: #0D121B; }
 @media (max-width: 980px) { .tr-lad { grid-template-columns: 1fr; gap: 7px; } .tr-lad li { grid-template-columns: 30px minmax(0, 1fr) auto; padding: 9px 12px; } .tr-lad .tr-em { width: 30px; height: 30px; } .tr-who { grid-column: auto; } }
 @media (max-width: 760px) {
-  .pk-row { flex-wrap: nowrap; justify-content: flex-start; gap: 14px; margin-inline: -16px; padding: 10px 16px 26px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 16px; scrollbar-width: none; perspective: none; }
+  /* one card at a time, always in the middle (the first and last too) */
+  .pk-row { flex-wrap: nowrap; justify-content: flex-start; gap: 2px; margin: 0 -16px -20px; padding: 12px calc(50% - 119px) 48px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; perspective: none; }
   .pk-row::-webkit-scrollbar { display: none; }
-  .pk { scroll-snap-align: center; }
+  .pk { scroll-snap-align: center; scroll-snap-stop: always; }
+  /* the row comes in as one piece; its cards must not each wait for their own entrance while being swiped */
+  .ar-js .pks .pk.ar-reveal { opacity: 1; animation: none; }
 }
+@media (min-width: 761px) { .ar-js .pks .pk-row.ar-reveal { opacity: 1; animation: none; } }
+/* swiping: the middle card faces you, its neighbours turn away, shrink and dim, following the finger.
+   Scroll-linked where the browser has it; elsewhere CARDS_JS sets --k (-1 left .. 1 right) and --a (its size) */
+@media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
+  .pk-in { rotate: y calc(var(--k, 0) * -18deg); scale: calc(1 - var(--a, 0) * .08); }
+  .pk > .pk-in > .pk-f::after { content: ""; position: absolute; inset: -2px; z-index: 3; pointer-events: none; background: #05080E; opacity: calc(var(--a, 0) * .5); }
+  @supports (animation-timeline: view()) {
+    .pk { view-timeline: --pk inline; }
+    .pk-in { animation: pk-turn linear both; animation-timeline: --pk; }
+    .pk > .pk-in > .pk-f::after { animation: pk-dim linear both; animation-timeline: --pk; }
+  }
+}
+@keyframes pk-turn { 0% { rotate: y -18deg; scale: .92; } 50% { rotate: y 0deg; scale: 1; } 100% { rotate: y 18deg; scale: .92; } }
+@keyframes pk-dim { 0%, 100% { opacity: .5; } 50% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .pk-in, .pk:hover .pk-foil { transition: none; } .pk:not(.on):hover .pk-in { transform: none; } .pk.on:hover .pk-in { transform: rotateY(180deg); } }
 """
 
 CARDS_JS = r"""
 (() => {
+  const row = document.querySelector('.pk-row'), phone = matchMedia('(max-width: 760px)'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!row) return;
   // a click anywhere on a card turns it over, the next click turns it back; the face that is turned away cannot be tabbed to or read out
   document.addEventListener('click', (ev) => {
     const c = ev.target.closest('.pk'); if (!c || ev.target.closest('[data-goto-player]')) return;   // Full report opens the report
@@ -232,6 +251,20 @@ CARDS_JS = r"""
     const [front, back] = [c.querySelector('.pk-front'), c.querySelector('.pk-back')];
     front.inert = on; back.inert = !on;
     (on ? back.querySelector('button') : front).focus({ preventScroll: true });
+    if (phone.matches) row.scrollTo({ left: c.offsetLeft - (row.clientWidth - c.offsetWidth) / 2, behavior: still ? 'auto' : 'smooth' });   // a tapped neighbour moves to the middle
   });
+  // the swipe effect for browsers without scroll-linked animation (see CARDS_CSS)
+  if (still || CSS.supports('animation-timeline: view()')) return;
+  let raf = 0;
+  const turn = () => {
+    raf = 0; if (!phone.matches) return;
+    const w = row.clientWidth, mid = row.scrollLeft + w / 2;
+    for (const c of row.children) {
+      const k = Math.max(-1, Math.min(1, (c.offsetLeft + c.offsetWidth / 2 - mid) / ((w + c.offsetWidth) / 2)));
+      c.style.setProperty('--k', k.toFixed(3)); c.style.setProperty('--a', Math.abs(k).toFixed(3));
+    }
+  };
+  const ask = () => { raf = raf || requestAnimationFrame(turn); };
+  row.addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask); phone.addEventListener('change', ask); ask();
 })();
 """

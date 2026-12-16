@@ -2,7 +2,7 @@
  {
   "name": "Players",
   "status": "pass",
-  "text": "All 363 match rows name four different known players"
+  "text": "All 370 match rows name four different known players"
  },
  {
   "name": "Scores",
@@ -32,17 +32,17 @@
  {
   "name": "Finals",
   "status": "pass",
-  "text": "Each of the 44 days has exactly one final"
+  "text": "Each of the 45 days has exactly one final"
  },
  {
   "name": "All matches tab",
   "status": "pass",
-  "text": "All 363 rows agree with the day tabs: teams, sides and scores"
+  "text": "All 370 rows agree with the day tabs: teams, sides and scores"
  },
  {
   "name": "Site match list",
   "status": "pass",
-  "text": "The 363 matches this site uses are the matches in the workbook"
+  "text": "The 370 matches this site uses are the matches in the workbook"
  },
  {
   "name": "Season tab",
@@ -57,7 +57,7 @@
  {
   "name": "Balance",
   "status": "pass",
-  "text": "Wins equal losses (726) and points for equal points against (26,046)"
+  "text": "Wins equal losses (740) and points for equal points against (26,590)"
  },
  {
   "name": "Partners and opponents",

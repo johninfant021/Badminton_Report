@@ -1006,7 +1006,7 @@ function applyPreset() {
     if (played) { const h = history(); h.unshift(JSON.parse(JSON.stringify({ ...S, champ: champion() }))); try { localStorage.setItem(HKEY, JSON.stringify(h.slice(0, 20))); } catch (e) { return; } }
     const gs = S.guests; S = blank(); withGuests(S, gs);
   }
-  for (const n of squad()) S.avail[n] = { on: p.players.includes(n), from: 1 };
+  for (const n of squad()) S.avail[n] = { on: p.players.includes(n), from: (p.from || {})[n] || 1 };
   Object.assign(S, { per: p.per, elims: p.elims, direct: p.direct == null ? null : p.direct, balance: true, date: p.date, preset: p.id });
   if (p.week && p.day) { S.week = p.week; S.dayNo = p.day; }
   const sh = shape(), rounds = p.rounds.map((r) => ({ a: [r[0], r[1]], b: [r[2], r[3]] }));
@@ -2501,7 +2501,7 @@ app.addEventListener('click', (e) => {
     if (any && !confirm('Go back to setup? The scores entered so far stay until you make a new schedule and start it.')) return;
     S.stage = 'setup'; save(); render(); return;
   }
-  if (act === 'reset') { if (!confirm(S.live ? 'Clear this match day? Its schedule and scores will be deleted from this phone, and live ends for everyone.' : 'Clear this match day? Its schedule and scores will be deleted from this phone.')) return; if (S.live) publishOff(); const keep = { week: S.week, dayNo: S.dayNo }, gs = S.guests; S = blank(); Object.assign(S, keep); withGuests(S, gs); save(); render(); return; }
+  if (act === 'reset') { if (!confirm(S.live ? 'Clear this match day? Its schedule and scores will be deleted from this phone, and live ends for everyone.' : 'Clear this match day? Its schedule and scores will be deleted from this phone.')) return; if (S.live) publishOff(); const keep = { week: S.week, dayNo: S.dayNo }, gs = S.guests; S = blank(); Object.assign(S, keep); withGuests(S, gs); applyPreset(); save(); render(); return; }
   if (act === 'pdf') { downloadPDF(S); return; }
   if (act === 'gopen') { addOpen = true; renderSetup(); $('#md-gname')?.focus(); return; }
   if (act === 'gcancel') { addOpen = false; renderSetup(); return; }
@@ -2787,6 +2787,10 @@ def today_fixture(names):
     assert most == 1 or len(pairs) - len(set(pairs)) == 1 or (len(pairs) > n_pairs and most <= -(-len(pairs) // n_pairs)), 'today-fixture.json: a partner pair repeats more than it has to'
     pid = f"{f['date']}:{hashlib.sha1(json.dumps(rounds).encode()).hexdigest()[:10]}"
     out = dict(id=pid, date=f['date'], players=ps, per=int(f['per']), elims=int(f['elims']), rounds=rounds, repeats=most > 1, direct=f.get('direct'))
+    late = {n: int(r) for n, r in (f.get('from') or {}).items()}
+    if late:
+        assert all(n in ps for n in late) and not any(n in r for n, k in late.items() for r in rounds[:k - 1]), 'today-fixture.json: a late player is in a round before they join'
+        out['from'] = late
     if f.get('week') and f.get('day'):
         out.update(week=int(f['week']), day=int(f['day']))
     return out

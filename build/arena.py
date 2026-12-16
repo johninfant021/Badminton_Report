@@ -551,7 +551,7 @@ const seen = new WeakSet();
 // A grid of equal cards whose last row is short (7 players in 4 columns...) leaves a hole at the end.
 // Double the tracks, let each card span two, and start the short row half a card in per missing card,
 // so it sits centred under the rows above. Card widths stay the same; it is redone on resize and page change.
-const BAL = '.tg-grid, .ar-lb, .rc-ml, .bx-awards, .aw-ep-grid, .a7-rolls, .bx-sec > .bx-grid, .ob-grid';
+const BAL = '.tg-grid, .ar-lb, .bx-awards, .aw-ep-grid, .a7-rolls, .bx-sec > .bx-grid, .ob-grid';
 const balCss = document.head.appendChild(document.createElement('style'));
 function balanceRows() {
   const rules = [];

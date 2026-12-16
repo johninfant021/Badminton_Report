@@ -248,7 +248,7 @@ if (fine) {
   const HOT = 'a[href], button, [role="button"], [data-goto-player], [data-view], [data-scroll], select, summary, label, input[type=checkbox], input[type=radio], th[data-k], th[aria-sort], .bx-th, [tabindex]:not([tabindex="-1"])';
   const TXT = 'input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=submit]), textarea, [contenteditable="true"]';
   const label = (el) => el.closest('[data-goto-player]') ? 'SELECT' : (el.closest('[data-view], .ar-link') ? 'WARP' : (el.closest('th') ? 'SORT' : 'LOCK'));
-  const TILT = '.ar-card, .ar-stat, .ar-aw, .ar-topcard, .bx-pick-b, .ar-hero-stats, .rc-champ, .rc-hl-i';
+  const TILT = '.ar-card, .ar-stat, .ar-aw, .ar-topcard, .bx-pick-b, .ar-hero-stats';
   const MAG = '.ar-cta, .ar-link, .ar-logo, .bx-theme, .ar-burger, .ar-seg-ctl button, .ar-scroll, .bx-pn-b';
   let tiltEl = null; const mags = new Map(); let magEl = null;
   const glare = (el) => { if (!el.classList.contains('ar-hero-stats') && !el.querySelector(':scope > .fx-glare')) mk('span', 'fx-glare', el); el.classList.add('fx-tilt'); };

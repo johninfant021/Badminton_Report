@@ -20,7 +20,7 @@ body.bx-web *::before, body.bx-web *::after { -webkit-backdrop-filter: none !imp
 .ar-nav.is-stuck, .ar-nav { -webkit-backdrop-filter: blur(10px) !important; backdrop-filter: blur(10px) !important; }
 
 /* cards lose the blur, so give their fill a touch more body to keep the same look */
-.bx-card, .ar-stat, .bx-kpi, .bx-pr-verdict, .rc-table, .rc-matches, .rc-champ, .bx-callout { background-color: rgba(17, 23, 34, .86); }
+.bx-card, .ar-stat, .bx-kpi, .bx-pr-verdict, .bx-callout { background-color: rgba(17, 23, 34, .86); }
 .bx-tip { background-color: rgba(10, 13, 20, .96); }
 
 body.bx-web::before, body::before { position: fixed !important; inset: 0 !important; width: auto !important; height: auto !important;

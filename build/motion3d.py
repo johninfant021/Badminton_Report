@@ -53,7 +53,7 @@ M3_CSS = r"""
 @keyframes m3-swap-lite { from { opacity: 0; transform: translateY(18px); } }
 /* scrolling away: in its last 260px on screen a card leans back and shrinks a little as it leaves the top
    (browsers with scroll-linked animation; tall tables stay flat while they are being read) */
-.a7-grid, .bx-grid, .ar-lb, .tg-grid, .rc-ml, .bx-awards, .ob-grid { perspective: 1400px; }
+.a7-grid, .bx-grid, .ar-lb, .tg-grid, .bx-awards, .ob-grid { perspective: 1400px; }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .ar-js .ar-reveal.is-in, .ar-js .bx-card.is-in {

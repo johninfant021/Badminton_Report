@@ -1,7 +1,7 @@
 """Latest-session recap for the Arena overview.
 
 Built only from tables.json (matches and the per-player daily rows), so it rewrites itself
-whenever a new day is added: champions, the day table with Elo and rating moves, the day's
+whenever a new day is added: champions, the qualifier, eliminator and overall tables, the day's
 highlights (biggest win, closest game, upset, MVP) and every match of the day.
 """
 import json
@@ -127,6 +127,37 @@ def _titles(M, p):
     return len(won), len(run), len(set(run)), (before[-1] if before else None)
 
 
+def day_tables(T, day):
+    """The day's three tables, counted from its matches: the qualifier, the eliminator recount (qualifier plus eliminator,
+    the workbook's own rule) and every match of the day. Ranked as the workbook ranks: points difference, then points scored.
+    Who went through is read from who played the final, so it holds for every knockout format."""
+    DM = [m for m in T['matches'] if m['day'] == day]
+    seed = {r['player']: r['seed'] for r in T['daily'] if r['day'] == day and r['played']}
+
+    def count(stages):
+        t = {}
+        for m in DM:
+            if m['stage'] not in stages:
+                continue
+            for side, f, a in (('team_a', m['score_a'], m['score_b']), ('team_b', m['score_b'], m['score_a'])):
+                for p in _team(m[side]):
+                    r = t.setdefault(p, {'player': p, 'P': 0, 'W': 0, 'L': 0, 'For': 0, 'Against': 0, 'diff': 0})
+                    r['P'] += 1; r['W'] += f > a; r['L'] += f < a; r['For'] += f; r['Against'] += a; r['diff'] += f - a
+        return t
+    inn = lambda st: {p for m in DM if m['stage'] == st for p in _team(m['team_a']) + _team(m['team_b'])}
+    elim, final = inn('Eliminator'), inn('Final')
+    order = lambda t: sorted(t.values(), key=lambda r: (-r['diff'], -r['For'], seed.get(r['player']) or 99))
+    q, e, both = count({'Qualifier'}), count({'Eliminator'}), count({'Qualifier', 'Eliminator'})
+    qual = order(q)
+    for r in qual:
+        r['next'] = 'elim' if r['player'] in elim else ('final' if r['player'] in final else 'out')
+    rec = [dict(r, qdiff=q.get(r['player'], {}).get('diff', 0), ediff=e[r['player']]['diff'], through=r['player'] in final)
+           for r in order({p: r for p, r in both.items() if p in elim})]
+    return {'qualifier': qual, 'eliminator': rec, 'overall': order(count({'Qualifier', 'Eliminator', 'Final'})),
+            'elim_matches': [m for m in DM if m['stage'] == 'Eliminator'], 'direct': [r['player'] for r in qual if r['next'] == 'final'],
+            'out': [r['player'] for r in qual if r['next'] == 'out'], 'seed': seed}
+
+
 def recap_html(T, P, slug, col, icon):
     M = T['matches']
     last = M[-1]['day']
@@ -201,13 +232,17 @@ def recap_html(T, P, slug, col, icon):
         if best and best['player'] in champs:
             story.append(f'<b>{escape(best["player"])}</b> won {best["W"]} of {best["W"] + best["L"]} games, the best record of the day.')
 
+    def group(title, sub, body):
+        """One block of the report: the same heading line and the same spacing every time."""
+        return (f'<div class="ls-grp"><div class="ls-gh"><h3>{title}</h3>' + (f'<span>{sub}</span>' if sub else '') + f'</div>{body}</div>')
+
     # ---------------- what the day changed: title counts and the biggest Elo moves
     DR0 = {r['player'] for r in D}
     elo = [(r['elo'] - prev[r['player']]['elo'], r) for r in D if r['player'] in prev]
 
     def imp(p, big, lab, sub, cls=''):
-        return (f'<button type="button" class="rc-im ar-reveal {cls}" data-goto-player="{slug[p]}" style="--pc:{col(p)}"><img class="rc-im-ph" data-ph-portrait="{escape(p)}" alt="">'
-                f'<span class="rc-im-t"><small>{escape(p)}</small><b>{big}</b><strong>{lab}</strong><em>{sub}</em></span></button>')
+        return (f'<button type="button" class="ls-im ls-cut ar-reveal {cls}" data-goto-player="{slug[p]}"><span class="ls-im-ph"><img data-ph-portrait="{escape(p)}" alt=""></span>'
+                f'<span class="ls-im-t"><small>{escape(p)}</small><b>{big}</b><strong>{lab}</strong><em>{sub}</em></span></button>')
     ims = []
     for p in champs:
         n, run, mates, before = _titles(M, p)
@@ -228,206 +263,274 @@ def recap_html(T, P, slug, col, icon):
             ims.append(imp(ru['player'], _sg(u), 'biggest Elo gain', f'Now {ru["elo"]:,.0f} · {ru["W"]}–{ru["L"]} on the day', 'up'))
         if round(d) < 0:
             ims.append(imp(rd['player'], _sg(d), 'biggest Elo drop', f'Now {rd["elo"]:,.0f} · {rd["W"]}–{rd["L"]} on the day', 'down'))
-    impact_html = f'<div class="rc-ims">{"".join(ims)}</div>' if ims else ''
+    impact_html = group('What changed', 'Titles and Elo after the day', f'<div class="ls-ims n{len(ims)}">{"".join(ims)}</div>') if ims else ''
 
-    # ---------------- champions card
+    # ---------------- the final: champions against runners-up, then the player of the day
     DR = {r['player']: r for r in D}
 
-    def _path(ps):
-        # each champion's road to the title: qualifier seed and the day's record
-        out = []
-        for p in ps:
-            r = DR.get(p)
-            if not r:
-                continue
-            out.append(f'<span class="rc-pi" style="--pc:{col(p)}"><small>Seed {r["seed"] or "–"}</small><b>{escape(p)}</b>'
-                       f'<em>{r["W"]}–{r["L"]} today · {_sg(r["diff"]) if r["diff"] else "0"}</em></span>')
-        return f'<span class="rc-path" aria-label="Road to the title">{"".join(out)}</span>' if out else ''
+    def fighter(p):
+        r = DR.get(p)
+        return (f'<figure class="ls-f" style="--pc:{col(p)}"><img data-ph-portrait="{escape(p)}" alt="{escape(p)}"><figcaption>'
+                + (f'<small>Seed {r["seed"] or "–"}</small>' if r else '') + f'<b>{escape(p)}</b>'
+                + (f'<em>{r["W"]}–{r["L"]} · {_sg(r["diff"]) if r["diff"] else "0"}</em>' if r else '') + '</figcaption></figure>')
 
-    champ_html = ''
+    def honour(r, lab, cls=''):
+        why = MV.why(last) if r is mvp and MV.why(last) else ''
+        return (f'<div class="ls-hon {cls}">{av(r["player"])}<p><small>{lab}</small><b>{escape(r["player"])}</b>' + (f'<em>{escape(why)}</em>' if why else '') + '</p>'
+                f'<dl><div><dt>Record</dt><dd>{r["W"]}–{r["L"]}</dd></div><div><dt>Points</dt><dd>{_sg(r["diff"]) if r["diff"] else "0"}</dd></div>'
+                f'<div><dt title="Points a match above average, with partners and opponents taken into account">Adjusted</dt><dd>{_sg(r["adj"], 2)}</dd></div></dl></div>')
+
+    stage_html = ''
     if fin:
-        champ_html = (f'<div class="rc-champ ar-reveal" style="--pc:{col(champs[0])}">'
-                      f'<span class="rc-champ-k">{icon("crown")}Champions · {escape(last)}</span>'
-                      f'<span class="rc-champ-ph">{"".join(port(p) for p in champs)}</span>'
-                      f'<span class="rc-champ-n">{escape(" + ".join(champs))}</span>'
-                      f'<span class="rc-champ-s"><b>{fscore}</b> in the final against {escape(" + ".join(runners))}</span>'
-                      + _path(champs)
-                      + (f'<span class="rc-mvp">{av(mvp["player"])}<span><small>Player of the day</small><b>{escape(mvp["player"])}</b>'
-                         f'<em>{mvp["W"]}–{mvp["L"]} · {_sg(mvp["diff"])} points · {escape(MV.why(last)) if MV.why(last) else _sg(mvp["adj"], 2) + " a game above average"}</em></span></span>' if mvp else '')
-                      + (f'<span class="rc-mvp alt">{av(alt["player"])}<span><small>{"Best adjusted" if alt is not best else "Best record"}</small><b>{escape(alt["player"])}</b>'
-                         f'<em>{alt["W"]}–{alt["L"]} · {_sg(alt["diff"])} points · {_sg(alt["adj"], 2)} a game</em></span></span>' if alt and mvp and alt['player'] != mvp['player'] else '')
-                      + '</div>')
+        hi, lo = max(fin['score_a'], fin['score_b']), min(fin['score_a'], fin['score_b'])
+        hons = (honour(mvp, 'Player of the day') if mvp else '') + (
+            honour(alt, 'Best adjusted' if alt is not best else 'Best record', 'alt') if alt and mvp and alt['player'] != mvp['player'] else '')
+        stage_html = (f'<div class="ls-stage ls-cut ar-reveal"><div class="ls-vs">'
+                      f'<div class="ls-side win"><p class="ls-tag">{icon("crown")}Champions</p><div class="ls-fs">{"".join(fighter(p) for p in champs)}</div></div>'
+                      f'<div class="ls-mid"><span>Final</span><p class="ls-score" aria-label="{escape(" + ".join(champs))} won {hi}–{lo}"><b>{hi}</b><i aria-hidden="true"></i><b>{lo}</b></p>'
+                      f'<em>Won by {hi - lo}</em></div>'
+                      f'<div class="ls-side lose"><p class="ls-tag">Runners-up</p><div class="ls-fs">{"".join(fighter(p) for p in runners)}</div></div></div>'
+                      + (f'<div class="ls-hons">{hons}</div>' if hons else '') + '</div>')
 
-    # ---------------- day table
+    # ---------------- the three tables: qualifier, eliminator recount, whole day
+    DT = day_tables(T, last)
+    sgn = lambda v: 'pos' if v > 0 else ('neg' if v < 0 else '')
+    num = lambda v: _sg(v) if v else '0'
+    names = lambda ps: escape(ps[0] if len(ps) == 1 else ', '.join(ps[:-1]) + ' and ' + ps[-1])
+
+    def who_td(p):
+        return f'<td class="rc-pl"><button type="button" data-goto-player="{slug[p]}">{av(p)}<span>{escape(p)}</span></button></td>'
+
+    def table(cls, title, sub, head, rows, foot='', pre=''):
+        return (f'<div class="rc-table ls-cut {cls} ar-reveal"><div class="rc-cap"><h4>{title}</h4><span>{sub}</span></div>{pre}'
+                + (f'<div class="rc-scroll"><table class="rc-t"><thead><tr>{head}</tr></thead><tbody>{"".join(rows)}</tbody></table></div>' if rows else '')
+                + (f'<p class="rc-foot">{foot}</p>' if foot else '') + '</div>')
+
+    NEXT = {'final': '<span class="rc-res f">Final</span>', 'elim': '<span class="rc-res e"><span class="rc-l">Eliminator</span><span class="rc-s">Elim</span></span>', 'out': '<span class="rc-res o">Out</span>'}
+    q_rows = [f'<tr style="--pc:{col(r["player"])}"><td class="rc-seed"><i>{DT["seed"].get(r["player"]) or i}</i></td>{who_td(r["player"])}<td>{r["W"]}–{r["L"]}</td>'
+              f'<td>{r["For"]}</td><td>{r["Against"]}</td><td class="{sgn(r["diff"])}">{num(r["diff"])}</td><td>{NEXT[r["next"]]}</td></tr>'
+              for i, r in enumerate(DT['qualifier'], 1)]
+    qual_html = table('rc-tq', 'Qualifier table', f'{nq} rounds · points difference decides the seed',
+                      '<th><span class="rc-l">Seed</span><span class="rc-s">#</span></th><th>Player</th><th>W–L</th><th title="Points scored">For</th><th title="Points conceded">Agst</th><th>Diff</th><th title="Where the qualifier sent the player">Next</th>', q_rows)
+
+    EM = DT['elim_matches']
+    el_m = ''.join('<p class="rc-em"><b>{1}</b><strong>{0}</strong><span>{2}</span></p>'.format(*(escape(x) for x in wscore(m))) for m in EM)
+    e_rows = [f'<tr style="--pc:{col(r["player"])}"><td class="rc-seed"><i>{i}</i></td>{who_td(r["player"])}<td class="{sgn(r["qdiff"])}">{num(r["qdiff"])}</td>'
+              f'<td class="{sgn(r["ediff"])}">{num(r["ediff"])}</td><td class="rc-tot {sgn(r["diff"])}">{num(r["diff"])}</td>'
+              f'<td>{NEXT["final" if r["through"] else "out"]}</td></tr>' for i, r in enumerate(DT['eliminator'], 1)]
+    e_sub = f'{names(DT["direct"])} went straight to the final' if DT['direct'] else 'Qualifier plus eliminator decides who goes through'
+    elim_html = table('rc-te', 'Eliminator table', e_sub if EM else 'Not played on this day',
+                      '<th>#</th><th>Player</th><th title="Points difference in the qualifier"><span class="rc-l">Qualifier</span><span class="rc-s">Qual</span></th>'
+                      '<th title="Points difference in the eliminator"><span class="rc-l">Eliminator</span><span class="rc-s">Elim</span></th><th>Total</th><th>Next</th>',
+                      e_rows, '' if EM else f'{names(DT["direct"])} went straight to the final.', el_m)
+
     rows = []
-    top = max([abs(r['diff']) for r in D] or [1]) or 1
-    for r in D:
-        p = r['player']
+    top = max([abs(r['diff']) for r in DT['overall']] or [1]) or 1
+    for i, o in enumerate(DT['overall'], 1):
+        p = o['player']; r = DR[p]
         de = r['elo'] - prev[p]['elo'] if p in prev else 0
         r0 = hist.get(p); r1 = r['wb_rating']
         mv = '' if r0 is None or r1 is None or r0 == r1 else (f'<i class="up">▲{r1 - r0}</i>' if r1 > r0 else f'<i class="dn">▼{r0 - r1}</i>')
         res = ('<span class="rc-res t">Champion</span>' if r['title'] else
-               ('<span class="rc-res f">Final</span>' if r['final'] else '<span class="rc-res o">Out</span>'))
-        rows.append(f'<tr style="--pc:{col(p)}"><td class="rc-seed">{r["seed"] or "–"}</td>'
-                    f'<td class="rc-pl"><button type="button" data-goto-player="{slug[p]}">{av(p)}<span>{escape(p)}</span></button></td>'
-                    f'<td>{r["W"]}–{r["L"]}</td><td class="{"pos" if r["diff"] > 0 else ("neg" if r["diff"] < 0 else "")}">{_sg(r["diff"]) if r["diff"] else "0"}'
-                    f'<span class="rc-db" aria-hidden="true"><i class="{"p" if r["diff"] >= 0 else "n"}" style="width:{50 * abs(r["diff"]) / top:.0f}%"></i></span></td>'
+               ('<span class="rc-res f">Runner-up</span>' if r['final'] else '<span class="rc-res o">Out</span>'))
+        rows.append(f'<tr style="--pc:{col(p)}"><td class="rc-seed"><i>{i}</i></td>{who_td(p)}'
+                    f'<td>{o["W"]}–{o["L"]}</td><td class="rc-h1">{o["For"]}</td><td class="rc-h1">{o["Against"]}</td><td class="{sgn(o["diff"])}">{num(o["diff"])}'
+                    f'<span class="rc-db" aria-hidden="true"><i class="{"p" if o["diff"] >= 0 else "n"}" style="width:{50 * abs(o["diff"]) / top:.0f}%"></i></span></td>'
                     f'<td class="rc-h1">{_sg(r["adj"], 2)}</td>'
-                    f'<td class="{"pos" if de > 0 else ("neg" if de < 0 else "")}">{_sg(de) if round(de) else "0"}</td>'
+                    f'<td class="{sgn(round(de))}">{_sg(de) if round(de) else "0"}</td>'
                     f'<td class="rc-h2">{r1 if r1 is not None else "–"}{mv}</td><td>{res}</td></tr>')
     absent = [p for p in P if p not in {r['player'] for r in D}]
-    table_html = (f'<div class="rc-table ar-reveal"><div class="rc-cap"><h3>Day table</h3><span>Seeded by qualifier · all {len(DM)} matches counted</span></div>'
-                  f'<div class="rc-scroll"><table class="rc-t"><thead><tr><th>Seed</th><th>Player</th><th>W–L</th><th>Diff</th><th class="rc-h1">Adjusted</th>'
-                  f'<th title="Elo rating change over the day: up for wins, down for losses, more for beating stronger pairs">Elo ±</th><th class="rc-h2" title="1–5 rating used for the draw, with the change from the player’s previous day">Rating</th><th>Result</th></tr></thead>'
-                  f'<tbody>{"".join(rows)}</tbody></table></div>'
-                  + (f'<p class="rc-foot">Did not play: {escape(", ".join(absent))}.</p>' if absent else '')
-                  + '</div>')
+    table_html = table('rc-to', 'Overall table', f'All {len(DM)} matches, final included',
+                       '<th>#</th><th>Player</th><th>W–L</th><th class="rc-h1" title="Points scored">For</th><th class="rc-h1" title="Points conceded">Agst</th><th>Diff</th>'
+                       '<th class="rc-h1" title="Points a match above average, with partners and opponents taken into account">Adjusted</th>'
+                       '<th title="Elo rating change over the day: up for wins, down for losses, more for beating stronger pairs">Elo ±</th><th class="rc-h2" title="1–5 rating used for the draw, with the change from the player’s previous day">Rating</th><th>Result</th>',
+                       rows, f'Did not play: {escape(", ".join(absent))}.' if absent else '')
 
-    # ---------------- highlight tiles
-    def tile(k, lab, val, sub, accent='lime'):
-        return (f'<div class="rc-hl-i ar-reveal rc-{accent}"><span class="rc-hl-ic">{icon(k)}</span><small>{lab}</small>'
-                f'<b>{val}</b><span>{sub}</span></div>')
-    s1, w1, l1 = wscore(big); s2, w2, l2 = wscore(close)
-    tiles = [tile('fire', 'Biggest win', s1, f'{escape(w1)} over {escape(l1)} · {escape(big["label"])}'),
-             tile('bolt', 'Closest game', s2, f'{escape(w2)} over {escape(l2)} · {escape(close["label"])}' + (' · past 21' if max(close['score_a'], close['score_b']) > 21 else ''), 'cyan')]
-    if upset and upset[0] >= 1.5:
-        s3, w3, l3 = wscore(upset[1])
-        tiles.append(tile('trend', 'Upset of the day', s3, f'{escape(w3)} beat {escape(l3)}, predicted to lose by {upset[0]:.1f}'))
-    else:
-        tiles.append(tile('trend', 'Upsets', 'None', 'Every winner was the predicted side or within 1.5 points'))
-    tiles.append(tile('shuttle', 'Day in numbers', f'{len(DM)} matches', f'{nq} qualifier · {nk} knockout · {pts:,} points · avg margin {avg:.1f}'
-                      + (f' · {deuce} past 21' if deuce else ''), 'cyan'))
+    # ---------------- one scoreboard, used for the key games and for every match
+    def board(m):
+        sc, w, l = wscore(m); a, b = sc.split('–')
+        return (f'<span class="ls-bd"><span class="w"><span>{escape(w)}</span><b>{a}</b></span><span class="l"><span>{escape(l)}</span><b>{b}</b></span></span>')
 
-    # ---------------- every match of the day
+    def key(k, lab, m, note, cls=''):
+        return (f'<div class="ls-key ls-cut ar-reveal {cls}"><p class="ls-kh">{icon(k)}<b>{lab}</b>' + (f'<span>{escape(m["label"])}</span>' if m else '') + '</p>'
+                + (board(m) if m else '') + f'<p class="ls-kn">{note}</p></div>')
+    deep = max(close['score_a'], close['score_b']) > 21
+    is_up = bool(upset and upset[0] >= 1.5)
+    keys = (key('fire', 'Biggest win', big, f'Won by {big["margin"]} points')
+            + key('bolt', 'Closest game', close, f'Won by {close["margin"]}' + (', past 21' if deep else ''), 'cy')
+            + (key('trend', 'Upset of the day', upset[1], f'The winners were predicted to lose by {upset[0]:.1f}', 'rd') if is_up
+               else key('trend', 'No upsets', None, 'Every winner was the predicted side or within 1.5 points', 'rd')))
+    keys_html = group('Key games', '', f'<div class="ls-keys">{keys}</div>')
+
+    # ---------------- every match of the day; the last card is stretched so no row ends with a hole
     ml = []
     for m in DM:
-        s, w, l = wscore(m)
         stage = 'q' if m['stage'] == 'Qualifier' else ('f' if m['stage'] == 'Final' else 'e')
-        tag = next((t for x, t in ((big, 'Biggest win'), (close, 'Closest'), (upset[1] if upset and upset[0] >= 1.5 else None, 'Upset')) if x is m), '')
-        hi, lo = max(m['score_a'], m['score_b']), min(m['score_a'], m['score_b'])
-        ml.append(f'<li class="rc-m s-{stage}"><span class="rc-m-l">{escape(m["label"])}{f"<i>{tag}</i>" if tag else ""}</span>'
-                  f'<span class="rc-m-w">{escape(w)}</span><span class="rc-m-s">{s}</span><span class="rc-m-x">{escape(l)}</span>'
-                  f'<span class="rc-m-b" aria-hidden="true"><i style="width:{100 * lo / hi:.0f}%"></i></span></li>')
-    matches_html = (f'<div class="rc-matches ar-reveal"><div class="rc-cap"><h3>Every match</h3><span>Winners first · the bar is how close the losing pair got</span></div>'
-                    f'<ol class="rc-ml">{"".join(ml)}</ol></div>')
+        tag = next((t for x, t in ((big, 'Biggest win'), (close, 'Closest'), (upset[1] if is_up else None, 'Upset')) if x is m), '')
+        ml.append(f'<li class="ls-m s-{stage}"><span class="ls-ml"><b>{escape(m["label"])}</b>{f"<i>{tag}</i>" if tag else ""}</span>{board(m)}</li>')
+    fill = lambda c: (c - len(DM) % c) % c + 1
+    matches_html = group('Every match', 'Winners on top', f'<ol class="ls-ms ar-reveal" style="--s4:{fill(4)};--s2:{fill(2)}">{"".join(ml)}</ol>')
 
     wb_head, wb_summ = _wb_notes(last, M)
-    wb_html = (f'<div class="rc-matches rc-wb ar-reveal"><div class="rc-cap"><h3>From the workbook</h3></div>'
-               f'<p class="rc-wb-p">{escape(wb_summ)}</p></div>') if wb_summ else ''
+    wb_html = group('From the workbook', '', f'<div class="ls-wb ls-cut ar-reveal"><p>{escape(wb_summ)}</p></div>') if wb_summ else ''
     who = f'<p class="rc-who">{escape(wb_head[:1].upper() + wb_head[1:])}</p>' if wb_head else ''
 
-    return (f'<section class="ar-block rc" id="latest"><div class="ar-head"><p class="ar-eyebrow">Match day report · {_day_title(last)}</p>'
+    nums = [(f'{len(DM)}', 'Matches', f'{nq} qualifier, {nk} knockout'), (f'{pts:,}', 'Points', 'scored by both sides'),
+            (f'{avg:.1f}', 'Average margin', 'points a match'), (f'{deuce}', 'Past 21', 'extended games')]
+    nums_html = '<dl class="ls-nums ls-cut ar-reveal">' + ''.join(f'<div><dt>{b}</dt><dd><b>{a}</b><span>{c}</span></dd></div>' for a, b, c in nums) + '</dl>'
+    tables_html = group('Road to the title', 'Ranked by points difference, then points scored', f'<div class="ls-tabs">{qual_html}{elim_html}{table_html}</div>')
+
+    return (f'<section class="ar-block rc ls" id="latest"><div class="ls-top"><div class="ls-intro"><div class="ar-head"><p class="ar-eyebrow">Match day report · {_day_title(last)}</p>'
             f'<h2 class="ar-h">Latest session</h2></div>'
             + (f'<p class="rc-head">{head}</p>' if head else '')
-            + f'<p class="ar-story rc-story">{" ".join(story)}</p>{who}{impact_html}'
-            f'<div class="rc-grid">{champ_html}{table_html}</div>'
-            f'<div class="rc-hl">{"".join(tiles)}</div>{matches_html}{wb_html}</section>')
+            + f'<p class="ar-story rc-story">{" ".join(story)}</p>{who}</div>{nums_html}</div>'
+            f'{stage_html}{impact_html}{tables_html}{keys_html}{matches_html}{wb_html}</section>')
 
 
 RECAP_CSS = r"""
-/* ---------------- latest-session recap ---------------- */
-.rc-head { margin: 0 0 10px; max-width: 24ch; font: 800 clamp(24px, 4.2vw, 46px)/1.1 var(--ar-h, var(--m-display)); color: var(--ar-fg); text-wrap: balance; }
+/* ---------------- latest session: match report ----------------
+   one spacing scale: --g between cards, --gg between blocks, --pad inside a card */
+#latest.ls { --g: 18px; --gg: 48px; --pad: 22px; gap: var(--gg); }
+/* panel with two cut corners; --e is its edge, --bg its fill. Drawn on pseudo-elements so nothing inside is clipped */
+.ls-cut { --c: 18px; --e: rgba(137, 147, 164, .26); --bg: linear-gradient(180deg, #141C2A, #0E141F); position: relative; isolation: isolate; border: 0; border-radius: 0; background: none; color: var(--ar-fg); }
+.ls-cut::before, .ls-cut::after { content: ""; position: absolute; pointer-events: none;
+  clip-path: polygon(0 0, calc(100% - var(--c)) 0, 100% var(--c), 100% 100%, var(--c) 100%, 0 calc(100% - var(--c))); }
+.ls-cut::before { inset: 0; z-index: -2; background: var(--e); transition: background .2s ease; }
+.ls-cut::after { inset: 1px; z-index: -1; background: var(--bg); }
+
+/* headline on the left, the day in four numbers on the right */
+.ls-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: var(--g) 40px; align-items: end; }
+.ls-intro { min-width: 0; display: grid; gap: 14px; }
+.rc-head { margin: 0; max-width: 22ch; font: 800 clamp(25px, 3.5vw, 46px)/1.12 var(--ar-h, var(--m-display)); color: var(--ar-fg); text-wrap: balance; }
 .rc-head b { font-weight: 900; color: var(--ar-gold); }
-.rc .rc-story { margin-bottom: 6px; } .rc-who { margin: 0 0 18px; font-size: 13px; color: var(--ar-mut); }
-/* what the day changed */
-.rc-ims { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 0 0 16px; }
-.rc-im { --k: var(--ar-gold); position: relative; overflow: hidden; min-height: 168px; display: flex; align-items: flex-end; padding: 16px; border-radius: 22px; text-align: left; cursor: pointer; color: var(--ar-fg); font-family: inherit;
-  background: #0D121B; border: 1px solid color-mix(in srgb, var(--k) 38%, transparent); }
-.rc-im.up { --k: var(--ar-lime); } .rc-im.down { --k: var(--ar-red); }
-.rc-im-ph { position: absolute; right: 0; top: 0; width: 62%; height: 100%; object-fit: cover; object-position: 50% 18%; -webkit-mask: linear-gradient(90deg, transparent, #000 60%); mask: linear-gradient(90deg, transparent, #000 60%); opacity: .8; }
-.rc-im-t { position: relative; display: grid; gap: 3px; max-width: 78%; text-shadow: 0 1px 8px #0D121B, 0 0 3px #0D121B; }
-.rc-im small { font-size: 13px; font-weight: 700; }
-.rc-im b { font: 900 clamp(30px, 3.2vw, 42px)/1 var(--ar-h, var(--m-display)); color: var(--k); font-variant-numeric: tabular-nums; }
-.rc-im strong { font-size: 13px; font-weight: 700; } .rc-im em { font-style: normal; font-size: 12.5px; line-height: 1.35; color: #C3CBD8; }
-.rc-im:hover { border-color: var(--k); } .rc-im:focus-visible { outline: 2px solid var(--k); outline-offset: 2px; }
-.rc-champ-ph { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
-.rc-champ-ph img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 15%; border-radius: 16px; border: 2px solid var(--ar-gold); background: #0D121B; }
-/* points difference as a bar from the middle */
-.rc-db { position: relative; display: block; width: 64px; height: 4px; margin-top: 4px; border-radius: 4px; background: rgba(255, 255, 255, .08); }
-.rc-t .rc-db i { position: absolute; top: 0; bottom: 0; margin: 0; border-radius: 4px; } .rc-db i.p { left: 50%; background: var(--ar-lime); } .rc-db i.n { right: 50%; background: var(--ar-red); }
-.rc-m-b { grid-area: b; height: 3px; margin-top: 6px; border-radius: 3px; overflow: hidden; background: rgba(255, 255, 255, .08); }
-.rc-m-b i { display: block; height: 100%; border-radius: 3px; background: var(--ar-mut); } .rc-m.s-e .rc-m-b i { background: var(--ar-cyan); } .rc-m.s-f .rc-m-b i { background: var(--ar-gold); }
-.rc-m-l i { margin-left: 8px; padding: 2px 7px; border-radius: 999px; font-style: normal; font-size: 10px; letter-spacing: .04em; text-transform: none; color: var(--ar-lime); background: rgba(198, 255, 0, .1); }
-.rc .ar-story { margin-bottom: 18px; }
-.rc-grid { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 16px; align-items: stretch; }
-.rc-champ, .rc-table, .rc-hl-i, .rc-matches { border-radius: 22px; background: var(--ar-glass); border: 1px solid var(--ar-line); box-shadow: var(--ar-shadow);
-  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); color: var(--ar-fg); }
-.rc-champ { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 24px 20px 18px;
-  background: radial-gradient(120% 70% at 50% 0%, rgba(255, 210, 63, .18), transparent 60%), var(--ar-glass); border-color: rgba(255, 210, 63, .35); }
-.rc-champ::before { content: ""; position: absolute; inset: -40% -20% auto; height: 70%; background: conic-gradient(from 180deg, transparent, rgba(255, 210, 63, .18), transparent 30%); filter: blur(20px); pointer-events: none; }
-.rc-champ-k { display: inline-flex; align-items: center; gap: 6px; font: 700 11px/1 var(--ar-h, var(--m-display)); letter-spacing: .2em; text-transform: uppercase; color: var(--ar-gold); }
-.rc-champ-k .ar-ic { width: 16px; height: 16px; }
-.rc-champ-av { display: flex; justify-content: center; margin: 4px 0 2px; }
+.ls .rc-story { margin: 0; max-width: 68ch; } .rc-who { margin: 0; font-size: 13.5px; color: var(--ar-mut); }
+.ls-nums { margin: 0; display: grid; grid-template-columns: 1fr 1fr; }
+.ls-nums > div { padding: 18px var(--pad); } .ls-nums > div:nth-of-type(even) { border-left: 1px solid var(--ar-line2); } .ls-nums > div:nth-of-type(n + 3) { border-top: 1px solid var(--ar-line2); }
+.ls-nums dt { font-size: 12.5px; font-weight: 600; color: var(--ar-mut); }
+.ls-nums dd { margin: 6px 0 0; display: grid; gap: 5px; } .ls-nums dd b { font: 800 30px/1 var(--ar-h, var(--m-display)); color: var(--ar-fg); font-variant-numeric: tabular-nums; }
+.ls-nums > div:first-of-type dd b { color: var(--ar-lime); } .ls-nums dd span { font-size: 12.5px; color: var(--ar-mut); }
+
+/* block heading: a slanted marker, the title, and a line that runs to the note on the right */
+.ls-grp { min-width: 0; display: grid; gap: var(--g); }
+.ls-gh { display: flex; align-items: center; gap: 14px; }
+.ls-gh::before { content: ""; flex: none; width: 18px; height: 18px; transform: skewX(-18deg); background: linear-gradient(90deg, var(--ar-lime) 0 8px, transparent 8px 12px, var(--ar-lime) 12px 15px, transparent 15px); }
+.ls-gh h3 { margin: 0; font: 800 20px/1.2 var(--ar-h, var(--m-display)); letter-spacing: .03em; color: var(--ar-fg); }
+.ls-gh::after { content: ""; order: 1; flex: 1; min-width: 12px; height: 1px; background: linear-gradient(90deg, rgba(198, 255, 0, .45), var(--ar-line2) 40%); }
+.ls-gh span { order: 2; font-size: 13px; color: var(--ar-mut); }
+
+/* the final */
+.ls-stage { --c: 30px; --e: linear-gradient(90deg, rgba(255, 210, 63, .75), rgba(255, 210, 63, .2) 45%, rgba(0, 217, 255, .4));
+  --bg: radial-gradient(60% 120% at 12% 0%, rgba(255, 210, 63, .2), transparent 70%), radial-gradient(50% 120% at 96% 0%, rgba(0, 217, 255, .12), transparent 70%), linear-gradient(180deg, #131A27, #0B1019); }
+.ls-vs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 280px) minmax(0, 1fr); align-items: stretch; gap: 24px; padding: 24px 28px; }
+.ls-side { min-width: 0; display: grid; grid-template-rows: auto 1fr; gap: 14px; }
+.ls-tag { margin: 0; display: flex; align-items: center; gap: 8px; min-height: 20px; font: 700 14px/1 var(--ar-h, var(--m-display)); color: var(--ar-gold); } .ls-tag .ar-ic { width: 18px; height: 18px; }
+.ls-side.lose .ls-tag { justify-content: flex-end; color: var(--ar-cyan); }
+.ls-fs { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.ls-f { position: relative; margin: 0; overflow: hidden; height: 340px; background: #0D121B; clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px)); }
+.ls-f img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; }
+.ls-side.lose .ls-f img { filter: saturate(.55) brightness(.78); }
+.ls-f figcaption { position: absolute; inset: auto 0 0; display: grid; gap: 4px; padding: 64px 14px 14px 18px; background: linear-gradient(0deg, rgba(8, 11, 18, .96) 30%, transparent); border-bottom: 3px solid var(--pc); }
+.ls-f small { font-size: 12.5px; font-weight: 600; color: #C3CBD8; } .ls-f b { font: 800 19px/1.1 var(--ar-h, var(--m-display)); } .ls-f em { font-style: normal; font-size: 13px; color: #C3CBD8; font-variant-numeric: tabular-nums; }
+.ls-mid { display: grid; align-content: center; justify-items: center; gap: 16px; text-align: center; }
+.ls-mid > span { padding: 7px 20px; transform: skewX(-14deg); font: 800 14px/1 var(--ar-h, var(--m-display)); color: #0B0F17; background: var(--ar-gold); }
+.ls-score { margin: 0; display: flex; align-items: center; gap: 14px; font: 900 clamp(48px, 4.9vw, 68px)/1 var(--ar-h, var(--m-display)); font-variant-numeric: tabular-nums; }
+.ls-score b { font-weight: 900; color: #7E8899; } .ls-score b:first-child { color: var(--ar-gold); text-shadow: 0 0 34px rgba(255, 210, 63, .45); }
+.ls-score i { width: 5px; height: .72em; transform: skewX(-18deg); background: rgba(137, 147, 164, .5); }
+.ls-mid em { font-style: normal; font-size: 15px; font-weight: 600; color: #C3CBD8; }
+.ls-hons { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border-top: 1px solid var(--ar-line2); }
+.ls-hon { display: flex; align-items: center; gap: 14px; padding: 16px 28px 18px; } .ls-hon + .ls-hon { border-left: 1px solid var(--ar-line2); }
+.ls-hon .rc-av { width: 46px; height: 46px; }
+.ls-hon p { margin: 0; min-width: 0; display: grid; gap: 4px; } .ls-hon small { font-size: 12.5px; font-weight: 700; color: var(--ar-lime); } .ls-hon.alt small { color: var(--ar-cyan); }
+.ls-hon p b { font-size: 17px; line-height: 1.1; } .ls-hon p em { font-style: normal; font-size: 12.5px; color: var(--ar-mut); }
+.ls-hon dl { margin: 0 0 0 auto; display: flex; gap: 28px; text-align: right; } .ls-hon dt { font-size: 12px; color: var(--ar-mut); }
+.ls-hon dd { margin: 4px 0 0; font: 800 17px/1 var(--ar-h, var(--m-display)); font-variant-numeric: tabular-nums; }
+
+/* what changed */
+.ls-ims { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--g); } .ls-ims.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .ls-ims.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ls-im { --k: var(--ar-gold); --e: color-mix(in srgb, var(--k) 42%, transparent); display: flex; min-height: 176px; padding: 18px var(--pad); text-align: left; cursor: pointer; font-family: inherit; }
+.ls-im.up { --k: var(--ar-lime); } .ls-im.down { --k: var(--ar-red); } .ls-im:hover { --e: var(--k); } .ls-im:focus-visible { outline: 2px solid var(--k); outline-offset: 3px; }
+.ls-im-ph { position: absolute; inset: 1px 1px 1px auto; width: 58%; overflow: hidden; clip-path: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 0 100%); }
+.ls-im-ph img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 14%; -webkit-mask: linear-gradient(90deg, transparent 4%, #000 70%); mask: linear-gradient(90deg, transparent 4%, #000 70%); opacity: .85; transition: transform .35s var(--ar-ease); }
+.ls-im:hover .ls-im-ph img { transform: scale(1.05); }
+.ls-im-t { position: relative; max-width: 72%; display: grid; grid-template-rows: 1fr auto auto auto; gap: 6px; text-shadow: 0 1px 8px #0D121B, 0 0 3px #0D121B; }
+.ls-im small { font-size: 14px; font-weight: 700; } .ls-im b { font: 900 clamp(30px, 2.9vw, 40px)/1 var(--ar-h, var(--m-display)); color: var(--k); font-variant-numeric: tabular-nums; }
+.ls-im strong { font-size: 14px; font-weight: 700; } .ls-im em { min-height: 2.7em; font-style: normal; font-size: 13px; line-height: 1.35; color: #C3CBD8; }
+
+/* the three tables */
+.ls-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--g); } .ls-tabs .rc-to { grid-column: 1 / -1; }
+.rc-table { min-width: 0; display: flex; flex-direction: column; padding: 20px var(--pad) 14px; }
+.rc-tq { --e: rgba(198, 255, 0, .3); } .rc-te { --e: rgba(0, 217, 255, .34); } .rc-to { --e: rgba(255, 210, 63, .36); }
+.rc-cap { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 16px; flex-wrap: wrap; margin-bottom: 14px; }
+.rc-cap h4 { margin: 0; font: 700 17px/1.2 var(--ar-h, var(--m-display)); color: var(--ar-fg); } .rc-cap span { font-size: 13px; color: var(--ar-mut); }
+.rc-scroll { flex: 1; display: grid; overflow-x: auto; }
+.rc-t { width: 100%; height: 100%; border-collapse: collapse; font-size: 14.5px; font-variant-numeric: tabular-nums; }
+/* every column is right-aligned under its heading, except the place and the player */
+.rc-t th, .rc-t td { padding: 0 10px; text-align: right; white-space: nowrap; }
+.rc-t th { height: 34px; font-size: 12px; font-weight: 700; color: var(--ar-mut); border-bottom: 1px solid var(--ar-line2); }
+.rc-t td { height: 48px; border-bottom: 1px solid var(--ar-line); } .rc-t tr:last-child td { border-bottom: 0; }
+.rc-t th:nth-child(-n + 2), .rc-t td:nth-child(-n + 2) { text-align: left; } .rc-t tr > :first-child { width: 1%; padding-left: 0; } .rc-t tr > :last-child { padding-right: 0; }
+.rc-t tbody tr { transition: background .2s ease; } .rc-t tbody tr:hover { background: color-mix(in srgb, var(--pc) 12%, transparent); }
+.rc-t .pos { color: var(--ar-lime); } .rc-t .neg { color: var(--ar-red); } .rc-tot { font-weight: 800; }
+.rc-seed i { display: grid; place-items: center; width: 30px; height: 26px; transform: skewX(-12deg); font: 800 13px/1 var(--ar-h, var(--m-display)); color: #C3CBD8; background: rgba(137, 147, 164, .14); }
+.rc-t tbody tr:first-child .rc-seed i { color: #0B0F17; background: var(--ar-lime); } .rc-te tbody tr:first-child .rc-seed i { background: var(--ar-cyan); } .rc-to tbody tr:first-child .rc-seed i { background: var(--ar-gold); }
 .rc-av { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 2px solid var(--pc, var(--ar-line2)); background: #0D121B; flex: none; }
-.rc-av.lg { width: 92px; height: 92px; border-width: 3px; box-shadow: 0 0 0 4px rgba(8, 11, 18, .9), 0 0 30px color-mix(in srgb, var(--pc) 60%, transparent); }
-.rc-av.lg + .rc-av.lg { margin-left: -18px; }
-.rc-champ-n { font: 800 clamp(20px, 2.4vw, 26px)/1.1 var(--ar-h, var(--m-display)); letter-spacing: .02em; }
-.rc-champ-s { color: var(--ar-mut); font-size: 13.5px; }
-.rc-champ-s b { color: var(--ar-gold); font-family: var(--ar-h, var(--m-display)); font-size: 18px; margin-right: 4px; text-shadow: 0 0 16px rgba(255, 210, 63, .5); }
-.rc-mvp { margin-top: auto; width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; padding: 12px 14px; border-radius: 16px; background: rgba(198, 255, 0, .07); border: 1px solid rgba(198, 255, 0, .22); }
-.rc-mvp > span { display: grid; gap: 1px; }
-.rc-mvp small { font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--ar-lime); font-weight: 700; }
-.rc-mvp b { font-size: 15px; }
-.rc-mvp + .rc-mvp { margin-top: 0; }
-.rc-mvp.alt { background: rgba(0, 217, 255, .06); border-color: rgba(0, 217, 255, .22); }
-.rc-mvp.alt small { color: var(--ar-cyan); }
-.rc-mvp em { font-style: normal; color: var(--ar-mut); font-size: 12.5px; }
-/* road to the title: each champion's seed and record on the day */
-.rc-path { position: relative; width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 8px 0 4px; }
-.rc-pi { position: relative; display: grid; gap: 3px; padding: 11px 12px 11px 15px; border-radius: 14px; text-align: left; overflow: hidden;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--pc) 14%, transparent), rgba(255, 255, 255, .02) 70%); border: 1px solid color-mix(in srgb, var(--pc) 40%, transparent); }
-.rc-pi::before { content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 0 3px 3px 0; background: var(--pc); box-shadow: 0 0 10px var(--pc); }
-.rc-pi small { font: 700 10px/1 var(--ar-h, var(--m-display)); letter-spacing: .16em; text-transform: uppercase; color: var(--pc); }
-.rc-pi b { font-size: 15px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rc-pi em { font-style: normal; font-size: 12px; color: var(--ar-mut); font-variant-numeric: tabular-nums; }
-.rc-table, .rc-matches { padding: 18px 18px 14px; min-width: 0; }
-.rc-cap { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
-.rc-cap h3 { margin: 0; font: 700 16px var(--ar-h, var(--m-display)); letter-spacing: .04em; }
-.rc-cap span { color: var(--ar-mut); font-size: 12px; }
-.rc-scroll { overflow-x: auto; }
-.rc-t { width: 100%; border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; }
-.rc-t th { text-align: left; font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--ar-mut); padding: 6px 8px; border-bottom: 1px solid var(--ar-line2); white-space: nowrap; }
-.rc-t td { padding: 7px 8px; border-bottom: 1px solid var(--ar-line); white-space: nowrap; }
-.rc-t tr:last-child td { border-bottom: 0; }
-.rc-t tbody tr { transition: background .2s ease; }
-.rc-t tbody tr:hover { background: color-mix(in srgb, var(--pc) 9%, transparent); }
-.rc-t .pos { color: var(--ar-lime); } .rc-t .neg { color: var(--ar-red); }
-.rc-seed { font: 800 15px var(--ar-h, var(--m-display)); color: var(--ar-mut); width: 1%; }
-.rc-t tbody tr:first-child .rc-seed { color: var(--ar-lime); text-shadow: 0 0 12px rgba(198, 255, 0, .6); }
-.rc-pl button { display: inline-flex; align-items: center; gap: 9px; padding: 0; border: 0; background: none; color: var(--ar-fg); font: 600 14px var(--m-body); cursor: pointer; }
-.rc-pl button:hover span { color: var(--pc); }
-.rc-t i { font-style: normal; font-size: 11px; margin-left: 5px; font-weight: 700; }
-.rc-t i.up { color: var(--ar-lime); } .rc-t i.dn { color: var(--ar-red); }
-.rc-res { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; border: 1px solid var(--ar-line2); color: var(--ar-mut); }
-.rc-res.t { color: #0B0F17; background: var(--ar-gold); border-color: var(--ar-gold); box-shadow: 0 0 14px rgba(255, 210, 63, .5); }
-.rc-res.f { color: var(--ar-cyan); border-color: rgba(0, 217, 255, .45); }
-.rc-foot { margin: 10px 0 0; color: var(--ar-mut); font-size: 12px; }
-.rc-hl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 16px; }
-.rc-hl-i { position: relative; overflow: hidden; display: grid; gap: 4px; padding: 16px 18px; }
-.rc-hl-i small { font-size: 10.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--ar-mut); }
-.rc-hl-i b { font: 800 26px/1.1 var(--ar-h, var(--m-display)); color: var(--ar-lime); text-shadow: 0 0 18px rgba(198, 255, 0, .35); }
-.rc-hl-i.rc-cyan b { color: var(--ar-cyan); text-shadow: 0 0 18px rgba(0, 217, 255, .35); }
-.rc-hl-i > span:nth-last-child(1 of :not(sr-fx)) { color: var(--ar-mut); font-size: 12.5px; line-height: 1.4; }
-.rc-hl-ic { position: absolute; right: 14px; top: 14px; opacity: .35; }
-.rc-hl-ic .ar-ic { width: 22px; height: 22px; }
-.rc-matches { margin-top: 16px; }
-.rc-wb .rc-cap span { color: var(--ar-mut); font-size: 13px; }
-.rc-wb-p { margin: 0; font-size: 14.5px; line-height: 1.6; color: var(--ar-fg); max-width: 92ch; }
-.rc-ml { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; }
-.rc-m { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "l l l" "w s s" "x x x" "b b b"; gap: 2px 10px; padding: 10px 12px; border-radius: 14px; background: rgba(255, 255, 255, .025); border: 1px solid var(--ar-line); border-left: 3px solid var(--ar-line2); }
-.rc-m.s-e { border-left-color: var(--ar-cyan); } .rc-m.s-f { border-left-color: var(--ar-gold); background: rgba(255, 210, 63, .05); }
-.rc-m-l { grid-area: l; font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--ar-mut); }
-.rc-m-w { grid-area: w; font-weight: 700; font-size: 13.5px; }
-.rc-m-s { grid-area: s; justify-self: end; font: 800 15px var(--ar-h, var(--m-display)); color: var(--ar-lime); }
-.rc-m.s-f .rc-m-s { color: var(--ar-gold); }
-.rc-m-x { grid-area: x; color: var(--ar-mut); font-size: 12.5px; }
-@media (max-width: 359px) { #latest .rc-t td img, #latest .rc-t td .rc-av { display: none; } html body #latest .rc-db { width: 24px; } html body #latest .rc-t td, html body #latest .rc-t th { padding-left: 2px; padding-right: 2px; } html body #latest .rc-res { font-size: 9.5px !important; padding: 2px 4px; } }
-/* beside the champions card the table's rows share the full height */
-@media (min-width: 981px) { .rc-table { display: flex; flex-direction: column; } .rc-scroll { flex: 1; display: grid; } .rc-t { height: 100%; } .rc-t thead tr { height: 30px; } }
-@media (max-width: 980px) { .rc-ims { grid-template-columns: repeat(2, minmax(0, 1fr)); } .rc-grid { grid-template-columns: minmax(0, 1fr); } .rc-hl { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 560px) { .rc-ims { gap: 10px; } .rc-im { min-height: 176px; padding: 12px; border-radius: 18px; } .rc-im-ph { width: 100%; opacity: .5; } .rc-im-t { max-width: 100%; } #latest .rc-db { width: 32px; } #latest .rc-hl-i b { font-size: clamp(15px, 4.7vw, 21px); } #latest .rc-t td, #latest .rc-t th { padding-left: 3px; padding-right: 3px; } #latest .rc-res { padding: 2px 5px; letter-spacing: 0; } #latest .rc-t th { letter-spacing: .02em; }
-  #latest .rc-m { grid-template-areas: "l" "s" "w" "x" "b"; } #latest .rc-m-l i { display: inline-block; margin-left: 5px; padding: 2px 5px; font-size: 9.5px; letter-spacing: 0; white-space: nowrap; } #latest .rc-m-l { letter-spacing: .04em; white-space: nowrap; }
-  .rc-h1, .rc-h2 { display: none; } .rc-hl { grid-template-columns: 1fr; } .rc-t { font-size: 12.5px; } .rc-t td, .rc-t th { padding: 6px 4px; }
-  .rc-table { padding: 14px 10px 10px; } .rc-t th { font-size: 9.5px; letter-spacing: .06em; } .rc-pl button { gap: 6px; font-size: 13px; } .rc-pl .rc-av { width: 24px; height: 24px; }
-  .rc-res { padding: 2px 6px; font-size: 9px; letter-spacing: .03em; } }
+.rc-pl button { display: inline-flex; align-items: center; gap: 10px; padding: 0; border: 0; background: none; color: var(--ar-fg); font: 600 15px var(--m-body); cursor: pointer; } .rc-pl button:hover span { color: var(--pc); }
+.rc-db { position: relative; display: block; width: 64px; height: 4px; margin: 4px 0 0 auto; background: rgba(255, 255, 255, .08); }
+.rc-db i { position: absolute; top: 0; bottom: 0; } .rc-db i.p { left: 50%; background: var(--ar-lime); } .rc-db i.n { right: 50%; background: var(--ar-red); }
+.rc-h2 i { margin-left: 5px; font-style: normal; font-size: 12px; font-weight: 700; } .rc-h2 i.up { color: var(--ar-lime); } .rc-h2 i.dn { color: var(--ar-red); }
+.rc-res { display: inline-block; min-width: 74px; padding: 5px 9px; text-align: center; font-size: 12px; font-weight: 700; line-height: 1.2; color: var(--ar-mut); background: rgba(137, 147, 164, .1); clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }
+.rc-res.t { color: #0B0F17; background: var(--ar-gold); } .rc-res.f { color: var(--ar-cyan); background: rgba(0, 217, 255, .14); } .rc-res.e { color: var(--ar-fg); background: rgba(137, 147, 164, .2); }
+.rc-foot { margin: 12px 0 4px; color: var(--ar-mut); font-size: 13px; } .rc-s { display: none; }
+/* the eliminator's score takes exactly one table row, so the rows of both tables line up */
+.rc-em { flex: none; height: 48px; margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 14px; font-size: 14.5px; background: rgba(0, 217, 255, .08); }
+.rc-em + .rc-em { margin-top: 4px; } .rc-em b { text-align: right; } .rc-em strong { font: 800 18px var(--ar-h, var(--m-display)); color: var(--ar-cyan); white-space: nowrap; } .rc-em span { color: var(--ar-mut); }
+
+/* scoreboard: winner's line over loser's line, scores in one column */
+.ls-bd { display: grid; gap: 7px; } .ls-bd > span { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 14.5px; line-height: 1.25; }
+.ls-bd b { font: 800 18px/1 var(--ar-h, var(--m-display)); font-variant-numeric: tabular-nums; } .ls-bd .w { font-weight: 700; } .ls-bd .l, .ls-bd .l b { color: var(--ar-mut); }
+.ls-keys { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--g); }
+.ls-key { --k: var(--ar-lime); --e: color-mix(in srgb, var(--k) 34%, transparent); min-width: 0; display: grid; align-content: start; gap: 16px; padding: 18px var(--pad) 18px; } .ls-key.cy { --k: var(--ar-cyan); } .ls-key.rd { --k: var(--ar-red); }
+.ls-kh { margin: 0; display: flex; align-items: center; gap: 9px; padding-right: 6px; } .ls-kh .ar-ic { width: 19px; height: 19px; color: var(--k); } .ls-kh b { font: 700 15px/1.2 var(--ar-h, var(--m-display)); } .ls-kh span { margin-left: auto; font-size: 13px; color: var(--ar-mut); }
+.ls-key .ls-bd b { font-size: 28px; } .ls-key .ls-bd > span { align-items: center; font-size: 15px; } .ls-key .w b { color: var(--k); }
+.ls-kn { margin: 0; padding-top: 12px; border-top: 1px solid var(--ar-line2); font-size: 13.5px; color: #C3CBD8; }
+.ls-ms { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.ls-m { --k: #8993A4; min-width: 0; display: grid; align-content: start; gap: 11px; padding: 14px 16px 15px; background: rgba(137, 147, 164, .07); border-top: 2px solid color-mix(in srgb, var(--k) 45%, transparent); }
+.ls-m.s-e { --k: var(--ar-cyan); background: rgba(0, 217, 255, .06); } .ls-m.s-f { --k: var(--ar-gold); background: rgba(255, 210, 63, .08); } .ls-m:last-of-type { grid-column: span var(--s4); }
+.ls-ml { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 20px; font-size: 13px; color: var(--ar-mut); } .ls-ml b { font-weight: 600; } .s-e .ls-ml b, .s-f .ls-ml b { color: var(--k); }
+.ls-ml i { padding: 3px 8px; font-style: normal; font-size: 12px; font-weight: 600; line-height: 1.15; white-space: nowrap; color: var(--ar-lime); background: rgba(198, 255, 0, .1); } .ls-m.s-f .w b { color: var(--ar-gold); }
+.ls-wb { padding: var(--pad); } .ls-wb p { margin: 0; columns: 2 420px; column-gap: 44px; font-size: 15px; line-height: 1.65; color: #C9D1DD; }
+
+@media (max-width: 1180px) { .ls-tabs { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 980px) {
+  #latest.ls { --g: 16px; --gg: 42px; --pad: 18px; }
+  .ls-top { grid-template-columns: minmax(0, 1fr); gap: 24px; } .ls-nums { grid-template-columns: repeat(4, 1fr); } .ls-nums > div { padding: 16px; border-top: 0 !important; } .ls-nums > div + div { border-left: 1px solid var(--ar-line2); }
+  .ls-ims, .ls-ims.n3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ls-ims.n3 .ls-im:last-of-type { grid-column: 1 / -1; }
+  .ls-vs { grid-template-columns: minmax(0, 1fr) 170px minmax(0, 1fr); gap: 16px; padding: 20px; } .ls-fs { gap: 10px; } .ls-f { height: 250px; } .ls-f b { font-size: 15px; } .ls-f figcaption { padding: 56px 8px 12px 14px; } .ls-score { font-size: 44px; gap: 9px; }
+  .ls-hon { padding: 14px 20px 16px; } .ls-hon dl { gap: 18px; }
+  .ls-ms { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ls-m:last-of-type { grid-column: span var(--s2); }
+}
+@media (max-width: 760px) {
+  .ls-keys { grid-template-columns: minmax(0, 1fr); } .rc-h1 { display: none; }
+  /* the final, stacked: champions, score, runners-up */
+  .ls-vs { grid-template-columns: minmax(0, 1fr); gap: 18px; } .ls-f { height: 230px; } .ls-side.lose .ls-f { height: 180px; } .ls-side.lose .ls-tag { justify-content: flex-start; }
+  .ls-mid { grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; padding: 2px 0; } .ls-mid > span { justify-self: start; margin-left: 3px; padding: 7px 14px; } .ls-mid em { justify-self: end; font-size: 14px; }
+  .ls-hons { grid-auto-flow: row; } .ls-hon + .ls-hon { border-left: 0; border-top: 1px solid var(--ar-line2); }
+}
+@media (max-width: 560px) {
+  #latest.ls { --g: 14px; --gg: 36px; --pad: 16px; }
+  .ls-cut { --c: 14px; } .ls-stage { --c: 20px; } .ls-vs { padding: 16px; }
+  .ls-nums { grid-template-columns: 1fr 1fr; } .ls-nums > div:nth-of-type(3) { border-left: 0; } .ls-nums > div:nth-of-type(n + 3) { border-top: 1px solid var(--ar-line2) !important; } .ls-nums dd b { font-size: 26px; }
+  .ls-gh { gap: 10px; flex-wrap: wrap; } .ls-gh h3 { font-size: 18px; } .ls-gh span { order: 3; flex-basis: 100%; }
+  .ls-ims, .ls-ims.n3, .ls-ims.n2 { gap: 10px; } .ls-im { min-height: 186px; padding: 14px; } .ls-im-ph { width: 100%; } .ls-im-ph img { opacity: .75; -webkit-mask: none; mask: none; } .ls-im-ph::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(13, 18, 27, .96) 36%, rgba(13, 18, 27, .25) 85%); } .ls-im-t { max-width: 100%; } .ls-im b { font-size: 29px; } .ls-im em { min-height: 4em; }
+  .ls-hon { flex-wrap: wrap; gap: 12px; padding: 14px 16px 16px; } .ls-hon dl { flex-basis: 100%; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; text-align: left; }
+  .rc-table { padding: 16px 12px 8px; } .rc-l, .rc-h1, .rc-h2 { display: none; } .rc-s { display: inline; }
+  .rc-t { font-size: 13.5px; } .rc-t th, .rc-t td { padding: 0 4px; } .rc-seed i { width: 22px; height: 22px; font-size: 12px; } .rc-pl button { gap: 6px; font-size: 13.5px; } .rc-pl .rc-av { width: 24px; height: 24px; } .rc-db { width: 34px; }
+  .rc-res { min-width: 0; padding: 4px 8px; } .rc-em { gap: 10px; font-size: 13px; } .rc-em strong { font-size: 16px; }
+  /* every match as a compact list: round on the left, scoreboard on the right */
+  .ls-ms { grid-template-columns: minmax(0, 1fr); gap: 8px; } .ls-m, .ls-m:last-of-type { grid-column: auto; grid-template-columns: 84px minmax(0, 1fr); align-items: center; gap: 12px; padding: 11px 14px; border-top: 0; }
+  .ls-ml { flex-direction: column; align-items: flex-start; justify-content: center; gap: 5px; } .ls-ml i { padding: 3px 6px; font-size: 11px; } .ls-bd > span { font-size: 14px; }
+}
+@media (max-width: 374px) { .rc-t th, .rc-t td { padding: 0 3px; } .rc-pl button { font-size: 13px; gap: 5px; } .rc-res { padding: 4px 5px; } .rc-db { width: 28px; } }
+@media (max-width: 359px) { .rc-pl .rc-av { display: none; } .rc-t { font-size: 12.5px; } .rc-t th, .rc-t td { padding: 0 2px; } .rc-pl button { font-size: 12.5px; } .rc-db { width: 24px; } .rc-res { padding: 4px 5px; } .ls-f b { font-size: 14px; } .ls-score { font-size: 38px; } }
+@media (prefers-reduced-motion: reduce) { .ls-cut::before, .ls-im-ph img { transition: none; } }
 """

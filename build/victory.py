@@ -618,11 +618,11 @@ const seenNow = () => { try { return sessionStorage.getItem(key); } catch (e) { 
 let popMode = 'latest';
 addEventListener('bx-live-result', (e) => { if (popMode === 'latest' && applyLive(e.detail) && wp.hidden && seenNow() !== wp.dataset.day) open(); });
 fab?.addEventListener('click', open);
-// wait briefly for the live check, so a just-finished Match Day is what opens (never more than 2.5 s)
+// wait briefly for the live check, so a just-finished Match Day is what opens (never more than 3.6 s)
 const boot = () => { if (seenNow() !== wp.dataset.day) open(); };
 const t0 = performance.now(), delay = reduce ? 300 : 1100;
-// wait briefly for the live check and the organiser's pop-up setting (never more than 2.5 s)
-const capped = (p) => Promise.race([p || Promise.resolve(null), new Promise((res) => setTimeout(() => res(null), 2500))]).catch(() => null);
+// wait briefly for the live check and the organiser's pop-up setting (never more than 3.6 s)
+const capped = (p) => Promise.race([p || Promise.resolve(null), new Promise((res) => setTimeout(() => res(null), 3600))]).catch(() => null);
 Promise.all([capped(window.bxLiveResult), capped(window.bxPopSetting)]).then(([live, pop]) => {
   if (pop && pop.mode === 'off') { popMode = 'off'; if (fab) fab.hidden = true; return; }
   if (pop && pop.mode === 'day' && pop.day) {

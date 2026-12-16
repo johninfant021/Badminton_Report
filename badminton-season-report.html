@@ -6659,6 +6659,118 @@ document.addEventListener('click', (ev) => {
 </script>
 <script>(() => {
 const CH = {"t": "bxa-2ns96z7tjcc9kgmzx4", "k": "vArASRICTbyYhNvrsaVHAQ", "x": "putOig78z106sh9k4H-jHOSOOhUDuu7S-QwEAZ85aXk", "y": "1FqppRGmKKCHvkD0BWLB-flUQE5LguA6eMJBHF8_lXE", "hb": 1796401463583, "roster": ["Anto", "Jothi Sai", "John", "Pawan", "Dinesh", "Pratap", "Bhanu"], "sl": "W13 D2", "sf": {"c": ["Anto", "John"], "w": 21, "l": 10}, "pop0": ""};
+
+const KEEPS = ['wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];   // these hold the newest message for late joiners
+const FAST_URLS = [...KEEPS, 'wss://broker.emqx.io:8084/mqtt'];
+const fastTopic = (t) => 'bxa/' + t;
+// minimal MQTT 3.1.1 client: CONNECT, SUBSCRIBE (QoS 0), PUBLISH (QoS 1, retained), PINGREQ; reconnects by itself.
+// After each (re)connect the broker first hands over what it holds; a waiting update goes out just after that, so a
+// phone that was away hears about a newer update before its own old one could replace it.
+function mqttLink(url, topics, onMsg, onState, onReady) {
+  const te = new TextEncoder(), td = new TextDecoder(), T = [].concat(topics);
+  const cat = (...parts) => { const n = parts.reduce((a, x) => a + x.length, 0), o = new Uint8Array(n); let i = 0; for (const x of parts) { o.set(x, i); i += x.length; } return o; };
+  const str = (v) => { const b = te.encode(v); return cat(new Uint8Array([b.length >> 8, b.length & 255]), b); };
+  const vlen = (n) => { const o = []; do { let d = n % 128; n = Math.floor(n / 128); if (n) d |= 128; o.push(d); } while (n); return new Uint8Array(o); };
+  const pkt = (h, body) => cat(new Uint8Array([h]), vlen(body.length), body);
+  let ws = null, up = false, ready = false, buf = new Uint8Array(0), ping = 0, retry = 0, stopped = false, pending = null, timer = 0, calm = 0, probe = 0, heard = 0, id = 1;
+  const waits = new Map();   // packet id -> the update sent under it, until the broker confirms it
+  const set = (v) => { if (up !== v) { up = v; if (onState) onState(v); } };
+  const send = (b) => { try { ws.send(b); return true; } catch (e) { return false; } };
+  function flush() {
+    if (!ready || !pending) return;
+    const p = pending; pending = null; id = id > 60000 ? 2 : id + 1;
+    waits.set(id, p);
+    send(pkt(0x33, cat(str(T[0]), new Uint8Array([id >> 8, id & 255]), te.encode(p.text))));
+  }
+  function drop() {
+    ready = false; set(false); clearInterval(ping); clearTimeout(calm); clearTimeout(probe); buf = new Uint8Array(0);
+    const un = [...waits.values()]; waits.clear();
+    if (un.length && !pending) pending = un.pop();   // cut off before it was confirmed: send the newest again
+    un.forEach((p) => p.done(false));
+    if (stopped) return;
+    clearTimeout(timer); timer = setTimeout(open, Math.min(30000, 1000 * 2 ** retry++));
+  }
+  const settle = (ms) => { clearTimeout(calm); calm = setTimeout(() => { ready = true; flush(); if (onReady) onReady(); }, ms); };
+  function read(data) {
+    heard = Date.now(); buf = cat(buf, new Uint8Array(data));
+    for (;;) {
+      if (buf.length < 2) return;
+      let n = 0, mul = 1, i = 1, d;
+      do { if (i >= buf.length) return; d = buf[i++]; n += (d & 127) * mul; mul *= 128; } while (d & 128);
+      if (buf.length < i + n) return;
+      const h = buf[0], body = buf.subarray(i, i + n); buf = buf.slice(i + n);
+      const type = h >> 4;
+      if (type === 2) {   // CONNACK
+        if (body[1] !== 0) { try { ws.close(); } catch (e) { /* closed */ } return; }
+        retry = 0; set(true);
+        clearInterval(ping); ping = setInterval(() => { if (Date.now() - heard > 75000) { try { ws.close(); } catch (e) { /* closed */ } } else send(new Uint8Array([0xC0, 0])); }, 30000);
+        if (onMsg) send(pkt(0x82, cat(new Uint8Array([0, 1]), ...T.map((t) => cat(str(t), new Uint8Array([0])))))); else settle(0);
+      } else if (type === 9) settle(250);   // SUBACK: what the broker holds follows straight away
+      else if (type === 4) { const k = (body[0] << 8) | body[1], p = waits.get(k); waits.delete(k); if (p) p.done(true); }   // PUBACK
+      else if (type === 3 && onMsg) {   // PUBLISH
+        const tl = (body[0] << 8) | body[1], off = 2 + tl + (((h >> 1) & 3) ? 2 : 0);
+        try { onMsg(td.decode(body.subarray(off)), td.decode(body.subarray(2, 2 + tl))); } catch (e) { /* not ours */ }
+      }
+    }
+  }
+  function open() {
+    if (stopped || (ws && ws.readyState < 2)) return;
+    let w; try { w = ws = new WebSocket(url, ['mqtt']); } catch (e) { drop(); return; }
+    w.binaryType = 'arraybuffer';
+    w.onopen = () => send(pkt(0x10, cat(str('MQTT'), new Uint8Array([4, 2, 0, 60]), str('bx' + Math.random().toString(36).slice(2, 12)))));
+    w.onmessage = (ev) => read(ev.data);
+    w.onclose = drop;
+    w.onerror = () => { try { w.close(); } catch (e) { /* closed */ } };
+  }
+  open();
+  return {
+    get up() { return up; },
+    // resolves true when the broker confirms it, false after a while (it stays queued and still goes once back online)
+    publish(text, wait = 8000) {
+      return new Promise((res) => {
+        if (pending) pending.done(false);
+        pending = { text, done: res }; setTimeout(() => res(false), wait);
+        if (ready) flush(); else open();
+      });
+    },
+    // the page woke up: reconnect now, and replace a link that looks open but no longer answers
+    kick() {
+      if (!up) { retry = 0; clearTimeout(timer); open(); return; }
+      const t = Date.now(); send(new Uint8Array([0xC0, 0])); clearTimeout(probe);
+      probe = setTimeout(() => { if (up && heard < t) { try { ws.close(); } catch (e) { /* closed */ } } }, 4000);
+    },
+    close() { stopped = true; pending = null; clearTimeout(timer); clearTimeout(calm); clearTimeout(probe); clearInterval(ping); set(false); try { ws.close(); } catch (e) { /* closed */ } },
+  };
+}
+// true as soon as one broker has confirmed the message
+const anyTrue = (ps) => new Promise((res) => { let n = ps.length; ps.forEach((p) => p.then((ok) => { if (ok) res(true); else if (!--n) res(false); })); });
+// what the brokers hold on these topics now: [{ topic, text }], at most one per broker and topic; fails when none answers.
+// Only a broker that keeps messages can say "nothing there", so a quick empty answer from the other one never counts.
+// The promise's .got fills as messages arrive, for a caller that cannot wait for the end.
+function relayRead(topics, wait = 12000) {
+  const got = [];
+  return Object.assign(new Promise((res, rej) => {
+    const links = []; let answered = 0, over = false, soon = 0;
+    const end = () => { if (over) return; over = true; clearTimeout(soon); clearTimeout(last); links.forEach((l) => l.close()); if (answered) res(got); else rej(new Error('no relay')); };
+    const last = setTimeout(end, wait);
+    FAST_URLS.forEach((u) => {
+      let said = false;
+      links.push(mqttLink(u, topics, (text, topic) => got.push({ topic, text }), null, () => {
+        if (said || over) return;
+        said = true; answered++;
+        if (answered >= FAST_URLS.length) end();
+        else if (KEEPS.includes(u) && !soon) soon = setTimeout(end, got.length ? 150 : 2500);   // the slower ones are not waited for long
+      }));
+    });
+  }), { got });
+}
+async function relayPost(topic, text) {
+  const links = FAST_URLS.map((u) => mqttLink(u, topic, null, null));
+  const sent = links.map((l) => l.publish(text, 20000));
+  Promise.all(sent).then(() => links.forEach((l) => l.close()));
+  return anyTrue(sent.slice(0, KEEPS.length));
+}
+
 let resolveFirst = null;
 window.bxLiveResult = new Promise((r) => { resolveFirst = r; });
 window.bxPopSetting = Promise.resolve(null);
@@ -6686,36 +6798,27 @@ const read = async (msg) => {
   const u = dec(msg.slice(0, msg.lastIndexOf('.')));
   return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.slice(0, 12) }, aes, u.slice(12))));
 };
-// the organiser's pop-up setting (latest / a chosen day / off): newest signed one of the relay's and the baked copy;
-// re-posted once it is 6 hours old so the relay's 12-hour memory never runs out while people visit
-window.bxPopSetting = (async () => {
-  const cand = CH.pop0 ? [{ message: CH.pop0, time: 0, baked: true }] : [];
-  const pull = async (since) => {
-    const r = await fetch('https://ntfy.sh/' + CH.t + '-pop/json?poll=1&since=' + since);
-    return (await r.text()).trim().split('\n').filter(Boolean).map((l) => { try { return JSON.parse(l); } catch (e) { return null; } }).filter((m) => m && m.event === 'message');
-  };
-  try {
-    let got = await pull('latest');
-    // junk posted after the organiser's setting must not hide it: then read the 12-hour history too
-    if (got.length && !(await ok(got[got.length - 1].message))) got = await pull('12h');
-    cand.push(...got);
-  } catch (e) { /* offline: the baked copy still counts */ }
+// one look at the relay answers both questions: the live day, and the organiser's pop-up setting
+const LIVE = fastTopic(CH.t), POP = fastTopic(CH.t + '-pop');
+// the newest message signed by the scorer, opened
+const newest = async (texts, want) => {
   let best = null;
-  for (const m of cand) {
-    if (!(await ok(m.message))) continue;
-    let o = null; try { o = await read(m.message); } catch (e) { continue; }
-    if (!o || o.kind !== 'pop') continue;
-    if (!best || o.ts > best.o.ts) best = { o, m };
+  for (const t of texts) {
+    if (!(await ok(t))) continue;
+    let o = null; try { o = await read(t); } catch (e) { continue; }
+    if (o && want(o) && (!best || o.ts > best.ts)) best = o;
   }
-  if (!best) return null;
-  const fresh = cand.some((c) => !c.baked && c.message === best.m.message && Date.now() / 1000 - c.time < 6 * 3600);
-  if (!fresh) fetch('https://ntfy.sh/' + CH.t + '-pop', { method: 'POST', body: best.m.message }).catch(() => {});
-  return best.o;
-})().catch(() => null);
+  return best;
+};
+const firstLook = relayRead([LIVE, POP]);
+// the organiser's pop-up setting (latest / a chosen day / off): the newest of the relay's and the baked copy
+// (the pop-up waits 3.6 s at most, so on a slow connection it goes by what has arrived just before that)
+const popIn = (ms) => newest(ms.filter((m) => m.topic === POP).map((m) => m.text).concat(CH.pop0 || []), (o) => o.kind === 'pop');
+window.bxPopSetting = Promise.race([firstLook.catch(() => []), new Promise((r) => setTimeout(() => r(firstLook.got), 3300))]).then(popIn).catch(() => null);
 // a finished live day (final scored) turned into what the champions pop-up needs
 const done = (r, T) => r && r[4] >= 0 && r[5] >= 0 && r[4] !== r[5] && Math.max(r[4], r[5]) >= T;
 const resultOf = (o) => {
-  if (!o || o.v !== 1 || o.off || !o.k || !done(o.k.f, o.t)) return null;
+  if (!o || o.v !== 1 || !o.fin || !o.k || !done(o.k.f, o.t)) return null;
   // players outside the squad list (guests added on Match Day) come after it, named in o.g
   const N = (i) => CH.roster[i] ?? ((o.g || [])[i - CH.roster.length] || [])[0], f = o.k.f;
   const A = [N(f[0]), N(f[1])], B = [N(f[2]), N(f[3])], aWon = f[4] > f[5];
@@ -6730,50 +6833,24 @@ const resultOf = (o) => {
   const mvp = Object.keys(rec).sort((p, q) => rec[q].D - rec[p].D || rec[q].W - rec[p].W || champs.includes(q) - champs.includes(p))[0];
   return { day: `W${o.w} D${o.d}`, w: o.w, d: o.d, champs, runners, ws: Math.max(f[4], f[5]), ls: Math.min(f[4], f[5]), rec, mvp, ts: o.ts };
 };
-// newest message first (one small request); the 12-hour history only if the newest is not the scorer's
-const get = async (since) => {
-  const r = await fetch('https://ntfy.sh/' + CH.t + '/json?poll=1&since=' + since); if (!r.ok) throw new Error(r.status);
-  return (await r.text()).trim().split('\n').filter(Boolean).map((l) => { try { return JSON.parse(l); } catch (e) { return null; } }).filter((x) => x && x.event === 'message');
-};
-// newest scorer-signed update that is not "live ended", if it is a finished day
-const findResult = async (ms) => {
-  for (let i = ms.length - 1; i >= 0; i--) {
-    if (!(await ok(ms[i].message))) continue;
-    if (ms[i].time * 1000 < CH.hb) break;
-    const tg = ms[i].tags || [];
-    if (tg.includes('off')) continue;
-    if (!tg.includes('done')) return null;
-    try { return resultOf(await read(ms[i].message)); } catch (e) { return null; }
-  }
-  return null;
-};
-let lastId = '';
-const check = async () => {
+const HOUR = 3600e3;
+let lastTs = 0;
+const check = async (look) => {
   try {
-    let ms = await get('latest');
-    if (ms.length && !(await ok(ms[ms.length - 1].message))) ms = await get('12h');
-    let state = '', top = null;
-    for (let i = ms.length - 1; i >= 0; i--) {
-      if (!(await ok(ms[i].message))) continue;
-      if (ms[i].time * 1000 < CH.hb) break;
-      top = ms[i];
-      if (Date.now() / 1000 - ms[i].time <= 5 * 3600) { const tg = ms[i].tags || []; state = tg.includes('off') ? '' : tg.includes('done') ? 'done' : 'live'; }
-      break;
-    }
-    set(state);
-    if (!top) { first(null); return; }
-    if (top.id === lastId) { first(null); return; }
-    lastId = top.id;
-    const tg = top.tags || [];
-    let res = null;
-    if (tg.includes('done')) res = await findResult([top]);
-    else if (tg.includes('off')) res = await findResult(await get('12h'));   // live was ended after the final: the result is just before
+    const ms = await (look || relayRead(LIVE));
+    const o = await newest(ms.filter((m) => m.topic === LIVE).map((m) => m.text), (x) => x.v === 1 && !x.kind);
+    const age = o ? Date.now() - o.ts : Infinity;
+    if (!o || o.ts < CH.hb || age > 12 * HOUR) { set(''); first(null); return; }
+    set(o.off || age > 5 * HOUR ? '' : o.fin ? 'done' : 'live');
+    if (o.ts === lastTs) { first(null); return; }
+    lastTs = o.ts;
+    const res = resultOf(o);   // only when the final is in; ending live afterwards keeps the result in the message
     const onSite = (x) => x.day === CH.sl || (CH.sf && x.champs.slice().sort().join('+') === CH.sf.c.join('+') && x.ws === CH.sf.w && x.ls === CH.sf.l);
     if (res && !onSite(res)) { first(res); dispatchEvent(new CustomEvent('bx-live-result', { detail: res })); }
     else first(null);
   } catch (e) { first(null); /* offline: leave things as they are */ }
 };
-check(); setInterval(() => { if (!document.hidden) check(); }, 120000);
+check(firstLook); setInterval(() => { if (!document.hidden) check(); }, 120000);
 })();</script>
 <script>
 (() => {
@@ -6946,11 +7023,11 @@ const seenNow = () => { try { return sessionStorage.getItem(key); } catch (e) { 
 let popMode = 'latest';
 addEventListener('bx-live-result', (e) => { if (popMode === 'latest' && applyLive(e.detail) && wp.hidden && seenNow() !== wp.dataset.day) open(); });
 fab?.addEventListener('click', open);
-// wait briefly for the live check, so a just-finished Match Day is what opens (never more than 2.5 s)
+// wait briefly for the live check, so a just-finished Match Day is what opens (never more than 3.6 s)
 const boot = () => { if (seenNow() !== wp.dataset.day) open(); };
 const t0 = performance.now(), delay = reduce ? 300 : 1100;
-// wait briefly for the live check and the organiser's pop-up setting (never more than 2.5 s)
-const capped = (p) => Promise.race([p || Promise.resolve(null), new Promise((res) => setTimeout(() => res(null), 2500))]).catch(() => null);
+// wait briefly for the live check and the organiser's pop-up setting (never more than 3.6 s)
+const capped = (p) => Promise.race([p || Promise.resolve(null), new Promise((res) => setTimeout(() => res(null), 3600))]).catch(() => null);
 Promise.all([capped(window.bxLiveResult), capped(window.bxPopSetting)]).then(([live, pop]) => {
   if (pop && pop.mode === 'off') { popMode = 'off'; if (fab) fab.hidden = true; return; }
   if (pop && pop.mode === 'day' && pop.day) {

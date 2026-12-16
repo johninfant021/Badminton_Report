@@ -878,15 +878,18 @@ const load = () => { try { const s = JSON.parse(localStorage.getItem(KEY)); if (
   return s; } } catch (e) { /* fresh */ } return blank(); };
 // today's fixed fixture (CFG.preset, from build/today-fixture.json): on its date the organiser's setup opens with
 // exactly these players, format and rounds, ready to start. Applied once per phone, and never over a day in play.
+let presetEndsLive = false;
 function applyPreset() {
   const p = CFG.preset;
   if (RO || !p || p.date !== todayISO() || S.preset === p.id) return;
   if (!p.players.every((n) => squad().includes(n))) return;
   // a day from an EARLIER date still open on this phone gives way to today's fixture: it is kept in this phone's
-  // past match days (with its scores and PDF), exactly as "New day" keeps it. A day dated today is never replaced.
+  // past match days (with its scores and PDF), exactly as "New day" keeps it. A day dated today gives way only while it
+  // has no score at all and was started before this fixture was set; with a score, or taken over live, it always stays.
   if (S.stage !== 'setup') {
-    if (!S.date || S.date >= p.date) return;
     const played = (S.qual || []).some((m) => m.sa != null || m.sb != null);
+    if (!S.date || S.date > p.date || (S.date === p.date && (played || S.ko || S.took))) return;
+    if (S.date === p.date && S.live) presetEndsLive = true;   // its old draw is still live for watchers
     if (played) { const h = history(); h.unshift(JSON.parse(JSON.stringify({ ...S, champ: champion() }))); try { localStorage.setItem(HKEY, JSON.stringify(h.slice(0, 20))); } catch (e) { return; } }
     const gs = S.guests; S = blank(); withGuests(S, gs);
   }
@@ -1432,6 +1435,8 @@ app.addEventListener('submit', async (e) => {
   btn.textContent = 'Opening the live day…';
   const l = await liveElsewhere();
   if (l) { try { adoptLive(l.o); } catch (x) { /* could not save: open this phone's own day */ } }
+  // a fresh login opens with today's fixture, even if this phone had drawn something else before (a started day is left alone)
+  else { try { const own = JSON.parse(localStorage.getItem(KEY)); if (own && own.stage === 'setup' && own.preset) { delete own.preset; localStorage.setItem(KEY, JSON.stringify(own)); } } catch (x) { /* nothing saved */ } }
   window.location.href = 'matchday.html';
 });
 
@@ -2321,7 +2326,7 @@ async function liveElsewhere() {
 // put a live day on this phone as its own, ready to score: the other device sees the newer update and stops sending
 function adoptLive(o) {
   // 'since' after the update it carries on from, even if the other device's clock runs ahead of this one
-  const st = Object.assign(blank(), unpack(o), { stage: 'play', draft: null, live: Object.assign(goLiveState(), { since: o.ts || Date.now() }) });
+  const st = Object.assign(blank(), unpack(o), { stage: 'play', draft: null, took: 1, live: Object.assign(goLiveState(), { since: o.ts || Date.now() }) });
   st.synced = snap(st);
   localStorage.setItem(KEY, JSON.stringify(st));
   try { sessionStorage.setItem('bx-md-took', JSON.stringify({ w: st.week, d: st.dayNo, nm: o.nm || '' })); } catch (e) { /* private mode */ }
@@ -2878,7 +2883,7 @@ app.addEventListener('click', (e) => {
     let mine = null; try { mine = JSON.parse(localStorage.getItem(KEY)); } catch (err) { /* none */ }
     const extra = mine && mine.stage === 'play' && mine.qual && mine.qual.length && !(mine.week === S.week && mine.dayNo === S.dayNo) ? ` The day already on this phone (W${mine.week} Day ${mine.dayNo}) will be replaced.` : '';
     if (!confirm(`Keep score on this phone from now on? You carry on from exactly where the live scores are, and the other phone stops sending.${extra}`)) return;
-    const st = Object.assign(blank(), S, { stage: 'play', draft: null, live: Object.assign(goLiveState(), { since: lastTs || Date.now() }) });
+    const st = Object.assign(blank(), S, { stage: 'play', draft: null, took: 1, live: Object.assign(goLiveState(), { since: lastTs || Date.now() }) });
     st.synced = snap(st);
     try { localStorage.setItem(KEY, JSON.stringify(st)); sessionStorage.setItem('bx-md-took', JSON.stringify({ w: st.week, d: st.dayNo, nm: scorerName })); } catch (err) { toast('This browser cannot save (private mode?). Use a normal window.'); return; }
     location.href = 'matchday.html';
@@ -3094,6 +3099,7 @@ window.matchDay = { dayPDF: (s) => dayPDF(s || S), state: () => S, search, shape
 
 applyPreset();
 render();
+if (presetEndsLive && SCORER && canLive()) latestLive().then((l) => { if (l && !l.off && l.o.src === DEV && !S.live) endLive(); }).catch(() => { /* offline: starting the new day replaces it */ });
 if (RO) { document.title = 'Live · Match Day · Badminton Arena'; watch(); }
 if (!RO) { try { const t = JSON.parse(sessionStorage.getItem('bx-md-took') || 'null'); if (t) { sessionStorage.removeItem('bx-md-took'); setTimeout(() => toast(`Scoring W${t.w} Day ${t.d} on this phone now${t.nm ? `, carried on from ${t.nm}` : ''}.`), 400); } } catch (e) { /* none */ } }
 if (SCORER && canLive()) setTimeout(popKeepAlive, 1500);

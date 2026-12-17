@@ -8,6 +8,7 @@ import json, os
 from recap import recap_html
 from taglines import taglines_html
 from cards import cards_html, tier_badge
+from elo_guide import elo_html
 from achieve import achieve_html, wall_html
 import season as SN
 import ceremony as CR
@@ -329,7 +330,7 @@ def arena_page(page, photos):
 
     old = '<section class="bx-sec" id="summary" data-panel="summary">\n'
     assert page.count(old) == 1
-    page = page.replace(old, old + jump_html() + dash_html + recap_html(T, P, SLUG, col, icon) + cards_html(T, P, SLUG, col) + taglines_html(T, P, SLUG, col, icon, NXT) + SN.milestones_html(T, P, SLUG, col) + achieve_html(T, P, SLUG, col) + lb_html + streaks_html(T, P, SLUG, col, icon) + aw_html, 1)
+    page = page.replace(old, old + jump_html() + dash_html + recap_html(T, P, SLUG, col, icon) + cards_html(T, P, SLUG, col) + elo_html(T, P, SLUG, col) + taglines_html(T, P, SLUG, col, icon, NXT) + SN.milestones_html(T, P, SLUG, col) + achieve_html(T, P, SLUG, col) + lb_html + streaks_html(T, P, SLUG, col, icon) + aw_html, 1)
     page = IN.insert(page, T, P, SLUG, col)   # rivalries, season parts, data checks
     # Versus page: a panel of its own, after the last report panel so the section numbers before it stay put
     i = page.index('<section class="bx-sec" id="data" data-panel="data"')

@@ -13,7 +13,7 @@ Design:
 - the #1 leaderboard card's photo fills the card; the footer links stay on one line.
 """
 
-JUMPS = [('dashboard', 'Dashboard'), ('latest', 'Latest'), ('cards', 'Player cards'), ('taglines', 'Player tags'), ('milestones', 'Milestones'), ('achievements', 'Achievements'), ('board', 'Leaderboard'), ('streaks', 'Final streaks'), ('awards', 'Awards'), ('exec', 'Summary'), ('leaderboard', 'Tables')]
+JUMPS = [('dashboard', 'Dashboard'), ('latest', 'Latest'), ('cards', 'Player cards'), ('elo', 'Elo explained'), ('taglines', 'Player tags'), ('milestones', 'Milestones'), ('achievements', 'Achievements'), ('board', 'Leaderboard'), ('streaks', 'Final streaks'), ('awards', 'Awards'), ('exec', 'Summary'), ('leaderboard', 'Tables')]
 
 
 def jump_html():

@@ -9,6 +9,7 @@ from fx import FX_CSS, FX_JS
 from recap import RECAP_CSS
 from taglines import TAG_CSS
 from cards import CARDS_CSS, CARDS_JS
+from elo_guide import ELO_CSS
 from achieve import ACH_CSS
 from season import SEASON_CSS
 from season_data import OFF_CSS
@@ -258,6 +259,7 @@ html = f"""<!doctype html>
 {M3_CSS}
 {HX_CSS}
 {CARDS_CSS}
+{ELO_CSS}
 {ACH_CSS}
 {OFF_CSS}
 {INSIGHTS_CSS}</style>

@@ -2,160 +2,160 @@
  "players": [
   {
    "player": "Anto",
-   "days": 45,
-   "P": 247,
-   "W": 177,
-   "L": 70,
-   "record": "177\u201370",
-   "win_pct": 0.717,
-   "win_lo": 0.667,
-   "win_hi": 0.761,
-   "PF": 4825,
-   "PA": 4041,
-   "diff": 784,
-   "dpm": 3.17,
-   "avg_win_margin": 6.68,
-   "avg_loss_margin": 5.69,
-   "q_P": 182,
-   "q_W": 129,
-   "q_L": 53,
-   "q_record": "129\u201353",
-   "q_pct": 0.709,
-   "q_diff": 582,
-   "q_dpm": 3.2,
-   "ko_P": 65,
-   "ko_W": 48,
+   "days": 46,
+   "P": 252,
+   "W": 181,
+   "L": 71,
+   "record": "181\u201371",
+   "win_pct": 0.718,
+   "win_lo": 0.67,
+   "win_hi": 0.762,
+   "PF": 4922,
+   "PA": 4127,
+   "diff": 795,
+   "dpm": 3.15,
+   "avg_win_margin": 6.64,
+   "avg_loss_margin": 5.72,
+   "q_P": 186,
+   "q_W": 132,
+   "q_L": 54,
+   "q_record": "132\u201354",
+   "q_pct": 0.71,
+   "q_diff": 588,
+   "q_dpm": 3.16,
+   "ko_P": 66,
+   "ko_W": 49,
    "ko_L": 17,
-   "ko_record": "48\u201317",
-   "ko_pct": 0.738,
-   "ko_diff": 202,
-   "ko_dpm": 3.11,
+   "ko_record": "49\u201317",
+   "ko_pct": 0.742,
+   "ko_diff": 207,
+   "ko_dpm": 3.14,
    "el_record": "17\u20134",
    "el_W": 17,
    "el_L": 4,
-   "fin_P": 44,
-   "fin_W": 31,
+   "fin_P": 45,
+   "fin_W": 32,
    "fin_L": 13,
-   "fin_record": "31\u201313",
-   "fin_pct": 0.705,
-   "titles": 31,
-   "titles_confirmed": 31,
+   "fin_record": "32\u201313",
+   "fin_pct": 0.711,
+   "titles": 32,
+   "titles_confirmed": 32,
    "titles_via_elim": 13,
    "top_seeds": 17,
-   "pos_days": 40,
+   "pos_days": 41,
    "wb_start": 4,
    "wb_now": 5,
-   "recent_record": "14\u20136",
-   "recent_W": 14,
-   "recent_L": 6,
-   "recent_dpm": 3.6,
-   "heavy_losses": 19,
-   "heavy_rate": 0.077,
+   "recent_record": "15\u20135",
+   "recent_W": 15,
+   "recent_L": 5,
+   "recent_dpm": 3.85,
+   "heavy_losses": 20,
+   "heavy_rate": 0.079,
    "big_wins": 66,
    "best_win_streak": 11,
    "worst_loss_streak": 3,
    "current_streak": "W2",
-   "sd_margin": 6.65,
+   "sd_margin": 6.63,
    "overall_rank": 1,
-   "overall": 100.0
+   "overall": 99.7
   },
   {
    "player": "Jothi Sai",
-   "days": 36,
-   "P": 194,
-   "W": 105,
-   "L": 89,
-   "record": "105\u201389",
-   "win_pct": 0.541,
-   "win_lo": 0.482,
-   "win_hi": 0.599,
-   "PF": 3590,
-   "PA": 3417,
-   "diff": 173,
-   "dpm": 0.89,
-   "avg_win_margin": 6.55,
-   "avg_loss_margin": 5.79,
-   "q_P": 144,
-   "q_W": 79,
-   "q_L": 65,
-   "q_record": "79\u201365",
-   "q_pct": 0.549,
-   "q_diff": 154,
+   "days": 37,
+   "P": 200,
+   "W": 109,
+   "L": 91,
+   "record": "109\u201391",
+   "win_pct": 0.545,
+   "win_lo": 0.487,
+   "win_hi": 0.602,
+   "PF": 3709,
+   "PA": 3513,
+   "diff": 196,
+   "dpm": 0.98,
+   "avg_win_margin": 6.59,
+   "avg_loss_margin": 5.74,
+   "q_P": 148,
+   "q_W": 81,
+   "q_L": 67,
+   "q_record": "81\u201367",
+   "q_pct": 0.547,
+   "q_diff": 159,
    "q_dpm": 1.07,
-   "ko_P": 50,
-   "ko_W": 26,
+   "ko_P": 52,
+   "ko_W": 28,
    "ko_L": 24,
-   "ko_record": "26\u201324",
-   "ko_pct": 0.52,
-   "ko_diff": 19,
-   "ko_dpm": 0.38,
-   "el_record": "14\u20137",
-   "el_W": 14,
+   "ko_record": "28\u201324",
+   "ko_pct": 0.538,
+   "ko_diff": 37,
+   "ko_dpm": 0.71,
+   "el_record": "15\u20137",
+   "el_W": 15,
    "el_L": 7,
-   "fin_P": 29,
-   "fin_W": 12,
+   "fin_P": 30,
+   "fin_W": 13,
    "fin_L": 17,
-   "fin_record": "12\u201317",
-   "fin_pct": 0.414,
-   "titles": 12,
-   "titles_confirmed": 11,
-   "titles_via_elim": 6,
+   "fin_record": "13\u201317",
+   "fin_pct": 0.433,
+   "titles": 13,
+   "titles_confirmed": 12,
+   "titles_via_elim": 7,
    "top_seeds": 9,
-   "pos_days": 23,
+   "pos_days": 24,
    "wb_start": 3,
    "wb_now": 4,
-   "recent_record": "9\u201311",
-   "recent_W": 9,
-   "recent_L": 11,
-   "recent_dpm": -0.7,
+   "recent_record": "11\u20139",
+   "recent_W": 11,
+   "recent_L": 9,
+   "recent_dpm": 1.55,
    "heavy_losses": 26,
-   "heavy_rate": 0.134,
-   "big_wins": 42,
+   "heavy_rate": 0.13,
+   "big_wins": 44,
    "best_win_streak": 5,
    "worst_loss_streak": 7,
-   "current_streak": "L1",
-   "sd_margin": 7.04,
+   "current_streak": "W4",
+   "sd_margin": 7.03,
    "overall_rank": 2,
-   "overall": 66.7
+   "overall": 70.5
   },
   {
    "player": "John",
-   "days": 40,
-   "P": 224,
-   "W": 121,
-   "L": 103,
-   "record": "121\u2013103",
-   "win_pct": 0.54,
-   "win_lo": 0.485,
-   "win_hi": 0.594,
-   "PF": 4157,
-   "PA": 3982,
-   "diff": 175,
-   "dpm": 0.78,
-   "avg_win_margin": 6.54,
+   "days": 41,
+   "P": 230,
+   "W": 123,
+   "L": 107,
+   "record": "123\u2013107",
+   "win_pct": 0.535,
+   "win_lo": 0.481,
+   "win_hi": 0.588,
+   "PF": 4259,
+   "PA": 4091,
+   "diff": 168,
+   "dpm": 0.73,
+   "avg_win_margin": 6.57,
    "avg_loss_margin": 5.98,
-   "q_P": 162,
-   "q_W": 86,
-   "q_L": 76,
-   "q_record": "86\u201376",
-   "q_pct": 0.531,
-   "q_diff": 88,
-   "q_dpm": 0.54,
-   "ko_P": 62,
-   "ko_W": 35,
-   "ko_L": 27,
-   "ko_record": "35\u201327",
-   "ko_pct": 0.565,
-   "ko_diff": 87,
-   "ko_dpm": 1.4,
-   "el_record": "17\u201314",
-   "el_W": 17,
+   "q_P": 166,
+   "q_W": 87,
+   "q_L": 79,
+   "q_record": "87\u201379",
+   "q_pct": 0.524,
+   "q_diff": 73,
+   "q_dpm": 0.44,
+   "ko_P": 64,
+   "ko_W": 36,
+   "ko_L": 28,
+   "ko_record": "36\u201328",
+   "ko_pct": 0.562,
+   "ko_diff": 95,
+   "ko_dpm": 1.48,
+   "el_record": "18\u201314",
+   "el_W": 18,
    "el_L": 14,
-   "fin_P": 31,
+   "fin_P": 32,
    "fin_W": 18,
-   "fin_L": 13,
-   "fin_record": "18\u201313",
-   "fin_pct": 0.581,
+   "fin_L": 14,
+   "fin_record": "18\u201314",
+   "fin_pct": 0.562,
    "titles": 18,
    "titles_confirmed": 18,
    "titles_via_elim": 10,
@@ -163,19 +163,19 @@
    "pos_days": 24,
    "wb_start": 2,
    "wb_now": 4,
-   "recent_record": "13\u20137",
-   "recent_W": 13,
-   "recent_L": 7,
-   "recent_dpm": 3.3,
-   "heavy_losses": 34,
+   "recent_record": "10\u201310",
+   "recent_W": 10,
+   "recent_L": 10,
+   "recent_dpm": 1.0,
+   "heavy_losses": 35,
    "heavy_rate": 0.152,
-   "big_wins": 48,
+   "big_wins": 49,
    "best_win_streak": 6,
    "worst_loss_streak": 4,
-   "current_streak": "W2",
-   "sd_margin": 7.19,
+   "current_streak": "L1",
+   "sd_margin": 7.21,
    "overall_rank": 3,
-   "overall": 61.6
+   "overall": 57.8
   },
   {
    "player": "Pawan",
@@ -234,41 +234,41 @@
    "current_streak": "L1",
    "sd_margin": 7.3,
    "overall_rank": 4,
-   "overall": 55.6
+   "overall": 55.1
   },
   {
    "player": "Dinesh",
-   "days": 34,
-   "P": 185,
-   "W": 82,
-   "L": 103,
-   "record": "82\u2013103",
-   "win_pct": 0.443,
-   "win_lo": 0.384,
-   "win_hi": 0.504,
-   "PF": 3231,
-   "PA": 3388,
-   "diff": -157,
-   "dpm": -0.85,
+   "days": 35,
+   "P": 190,
+   "W": 83,
+   "L": 107,
+   "record": "83\u2013107",
+   "win_pct": 0.437,
+   "win_lo": 0.379,
+   "win_hi": 0.497,
+   "PF": 3306,
+   "PA": 3486,
+   "diff": -180,
+   "dpm": -0.95,
    "avg_win_margin": 6.49,
-   "avg_loss_margin": 6.69,
-   "q_P": 137,
-   "q_W": 55,
-   "q_L": 82,
-   "q_record": "55\u201382",
-   "q_pct": 0.401,
-   "q_diff": -219,
-   "q_dpm": -1.6,
-   "ko_P": 48,
+   "avg_loss_margin": 6.72,
+   "q_P": 141,
+   "q_W": 56,
+   "q_L": 85,
+   "q_record": "56\u201385",
+   "q_pct": 0.397,
+   "q_diff": -229,
+   "q_dpm": -1.62,
+   "ko_P": 49,
    "ko_W": 27,
-   "ko_L": 21,
-   "ko_record": "27\u201321",
-   "ko_pct": 0.562,
-   "ko_diff": 62,
-   "ko_dpm": 1.29,
-   "el_record": "17\u201312",
+   "ko_L": 22,
+   "ko_record": "27\u201322",
+   "ko_pct": 0.551,
+   "ko_diff": 49,
+   "ko_dpm": 1.0,
+   "el_record": "17\u201313",
    "el_W": 17,
-   "el_L": 12,
+   "el_L": 13,
    "fin_P": 19,
    "fin_W": 10,
    "fin_L": 9,
@@ -281,112 +281,112 @@
    "pos_days": 13,
    "wb_start": 3,
    "wb_now": 1,
-   "recent_record": "8\u201312",
-   "recent_W": 8,
-   "recent_L": 12,
-   "recent_dpm": -2.2,
-   "heavy_losses": 42,
-   "heavy_rate": 0.227,
+   "recent_record": "7\u201313",
+   "recent_W": 7,
+   "recent_L": 13,
+   "recent_dpm": -3.0,
+   "heavy_losses": 44,
+   "heavy_rate": 0.232,
    "big_wins": 26,
    "best_win_streak": 5,
    "worst_loss_streak": 8,
-   "current_streak": "W1",
+   "current_streak": "L2",
    "sd_margin": 7.57,
    "overall_rank": 6,
-   "overall": 28.9
+   "overall": 26.1
   },
   {
    "player": "Pratap",
-   "days": 41,
-   "P": 220,
-   "W": 93,
-   "L": 127,
-   "record": "93\u2013127",
-   "win_pct": 0.423,
-   "win_lo": 0.369,
-   "win_hi": 0.478,
-   "PF": 3842,
-   "PA": 4067,
-   "diff": -225,
-   "dpm": -1.02,
-   "avg_win_margin": 6.47,
-   "avg_loss_margin": 6.51,
-   "q_P": 166,
-   "q_W": 73,
-   "q_L": 93,
-   "q_record": "73\u201393",
-   "q_pct": 0.44,
-   "q_diff": -139,
-   "q_dpm": -0.84,
-   "ko_P": 54,
+   "days": 42,
+   "P": 225,
+   "W": 96,
+   "L": 129,
+   "record": "96\u2013129",
+   "win_pct": 0.427,
+   "win_lo": 0.374,
+   "win_hi": 0.481,
+   "PF": 3938,
+   "PA": 4152,
+   "diff": -214,
+   "dpm": -0.95,
+   "avg_win_margin": 6.48,
+   "avg_loss_margin": 6.48,
+   "q_P": 170,
+   "q_W": 76,
+   "q_L": 94,
+   "q_record": "76\u201394",
+   "q_pct": 0.447,
+   "q_diff": -123,
+   "q_dpm": -0.72,
+   "ko_P": 55,
    "ko_W": 20,
-   "ko_L": 34,
-   "ko_record": "20\u201334",
-   "ko_pct": 0.37,
-   "ko_diff": -86,
-   "ko_dpm": -1.59,
+   "ko_L": 35,
+   "ko_record": "20\u201335",
+   "ko_pct": 0.364,
+   "ko_diff": -91,
+   "ko_dpm": -1.65,
    "el_record": "13\u201321",
    "el_W": 13,
    "el_L": 21,
-   "fin_P": 20,
+   "fin_P": 21,
    "fin_W": 7,
-   "fin_L": 13,
-   "fin_record": "7\u201313",
-   "fin_pct": 0.35,
+   "fin_L": 14,
+   "fin_record": "7\u201314",
+   "fin_pct": 0.333,
    "titles": 7,
    "titles_confirmed": 6,
    "titles_via_elim": 5,
-   "top_seeds": 6,
-   "pos_days": 15,
+   "top_seeds": 7,
+   "pos_days": 16,
    "wb_start": 2,
    "wb_now": 3,
    "recent_record": "7\u201313",
    "recent_W": 7,
    "recent_L": 13,
-   "recent_dpm": -1.85,
+   "recent_dpm": -2.15,
    "heavy_losses": 41,
-   "heavy_rate": 0.186,
-   "big_wins": 32,
+   "heavy_rate": 0.182,
+   "big_wins": 34,
    "best_win_streak": 4,
    "worst_loss_streak": 9,
-   "current_streak": "L1",
-   "sd_margin": 7.54,
+   "current_streak": "L2",
+   "sd_margin": 7.52,
    "overall_rank": 5,
-   "overall": 35.2
+   "overall": 40.0
   },
   {
    "player": "Bhanu",
-   "days": 38,
-   "P": 189,
-   "W": 47,
-   "L": 142,
-   "record": "47\u2013142",
-   "win_pct": 0.249,
-   "win_lo": 0.201,
-   "win_hi": 0.304,
-   "PF": 2922,
-   "PA": 3773,
-   "diff": -851,
-   "dpm": -4.5,
-   "avg_win_margin": 5.09,
-   "avg_loss_margin": 7.68,
-   "q_P": 150,
-   "q_W": 41,
-   "q_L": 109,
-   "q_record": "41\u2013109",
-   "q_pct": 0.273,
-   "q_diff": -623,
-   "q_dpm": -4.15,
-   "ko_P": 39,
+   "days": 39,
+   "P": 194,
+   "W": 49,
+   "L": 145,
+   "record": "49\u2013145",
+   "win_pct": 0.253,
+   "win_lo": 0.205,
+   "win_hi": 0.307,
+   "PF": 2999,
+   "PA": 3865,
+   "diff": -866,
+   "dpm": -4.46,
+   "avg_win_margin": 5.14,
+   "avg_loss_margin": 7.71,
+   "q_P": 154,
+   "q_W": 43,
+   "q_L": 111,
+   "q_record": "43\u2013111",
+   "q_pct": 0.279,
+   "q_diff": -625,
+   "q_dpm": -4.06,
+   "ko_P": 40,
    "ko_W": 6,
-   "ko_L": 33,
-   "ko_record": "6\u201333",
-   "ko_pct": 0.154,
-   "ko_diff": -228,
-   "ko_dpm": -5.85,
-   "el_record": "5\u201327",
+   "ko_L": 34,
+   "ko_record": "6\u201334",
+   "ko_pct": 0.15,
+   "ko_diff": -241,
+   "ko_dpm": -6.03,
+   "el_record": "5\u201328",
    "el_W": 5,
-   "el_L": 27,
+   "el_L": 28,
    "fin_P": 7,
    "fin_W": 1,
    "fin_L": 6,
@@ -399,86 +399,87 @@
    "pos_days": 2,
    "wb_start": 1,
    "wb_now": 1,
-   "recent_record": "8\u201312",
-   "recent_W": 8,
-   "recent_L": 12,
-   "recent_dpm": -4.05,
-   "heavy_losses": 69,
-   "heavy_rate": 0.365,
-   "big_wins": 11,
+   "recent_record": "9\u201311",
+   "recent_W": 9,
+   "recent_L": 11,
+   "recent_dpm": -3.4,
+   "heavy_losses": 71,
+   "heavy_rate": 0.366,
+   "big_wins": 12,
    "best_win_streak": 4,
    "worst_loss_streak": 12,
-   "current_streak": "L2",
-   "sd_margin": 6.76,
+   "current_streak": "L1",
+   "sd_margin": 6.8,
    "overall_rank": 7,
-   "overall": 6.2
+   "overall": 3.0
   }
  ],
  "estimates": [
   {
    "player": "Anto",
-   "adj": 3.55,
-   "adj_lo": 3.14,
-   "adj_hi": 3.98,
-   "recent_adj": 3.46,
-   "recent_lo": 2.56,
-   "recent_hi": 4.25,
-   "h1": 3.13,
-   "h2": 3.78,
-   "change": 0.65,
-   "change_lo": -0.37,
-   "change_hi": 1.75,
-   "trend21": 0.74,
-   "trend_t": 0.75,
-   "elo": 1974,
-   "elo_wl": 1940,
+   "adj": 3.56,
+   "adj_lo": 3.17,
+   "adj_hi": 3.97,
+   "recent_adj": 3.52,
+   "recent_lo": 2.68,
+   "recent_hi": 4.28,
+   "h1": 3.21,
+   "h2": 3.74,
+   "change": 0.53,
+   "change_lo": -0.54,
+   "change_hi": 1.54,
+   "trend21": 0.65,
+   "trend_t": 0.67,
+   "elo": 1979,
+   "elo_wl": 1950,
    "p_first": 1.0,
    "p_top3": 1.0,
    "neutral_win": 0.719,
-   "neutral_win_recent": 0.723,
-   "exp_wins": 166.7,
-   "wins_vs_exp": 10.3,
-   "avg_partner": -0.79,
-   "avg_opp": -0.36,
-   "draw_context": -0.43,
+   "neutral_win_recent": 0.722,
+   "exp_wins": 169.8,
+   "wins_vs_exp": 11.2,
+   "avg_partner": -0.8,
+   "avg_opp": -0.34,
+   "draw_context": -0.46,
    "implied_mean": 3.61,
-   "daily_sd": 1.94,
+   "daily_sd": 1.92,
    "noise_sd": 2.56,
    "excess_sd": 0.0,
    "weekly_sd": 0.88,
-   "weekly_x": 0.8833,
-   "uplift": 5.13,
-   "early_adj": 4.07,
-   "late_adj": 3.5,
-   "early_n": 94,
-   "late_n": 88,
+   "weekly_x": 0.8784,
+   "uplift": 5.09,
+   "early_adj": 4.11,
+   "late_adj": 3.47,
+   "early_n": 96,
+   "late_n": 90,
    "adj_rank": 1,
    "elo_rank": 1,
-   "form10": 3.4,
+   "form10": 3.18,
    "form10_W": 7,
    "form10_L": 3,
    "form10_record": "7\u20133",
-   "form10_dpm": 4.8,
+   "form10_dpm": 4.4,
    "form10_n": 10,
-   "form10_from": "W13 D1",
-   "form10_to": "W13 D2",
-   "overall": 100.0,
+   "form10_from": "W13 D2",
+   "form10_to": "W13 D3",
+   "overall": 99.7,
    "overall_rank": 1,
    "ov_win_pct": 100.0,
    "ov_elo": 100.0,
    "ov_adj": 100.0,
    "ov_titles": 100.0,
-   "ov_form10": 100.0,
+   "ov_form10": 97.3,
    "oc_win_pct": 30.0,
    "oc_elo": 30.0,
    "oc_adj": 20.0,
    "oc_titles": 10.0,
-   "oc_form10": 10.0,
+   "oc_form10": 9.7,
    "rank_hist": [
     2,
     1,
     3,
     3,
+    1,
     1,
     1,
     1,
@@ -525,33 +526,33 @@
     74.6,
     100.0,
     85.7,
-    63.1,
+    63.2,
     95.6,
     94.5,
     97.5,
     96.0,
     94.2,
-    96.7,
+    96.8,
     100.0,
     100.0,
-    100.0,
-    100.0,
-    99.6,
     100.0,
     100.0,
     99.7,
     100.0,
     100.0,
-    95.5,
-    97.0,
+    99.8,
     100.0,
     100.0,
-    100.0,
-    100.0,
-    100.0,
-    97.5,
     95.4,
-    99.7,
+    96.9,
+    100.0,
+    100.0,
+    100.0,
+    100.0,
+    100.0,
+    97.6,
+    95.5,
+    99.8,
     100.0,
     100.0,
     100.0,
@@ -566,71 +567,72 @@
     100.0,
     100.0,
     100.0,
-    100.0
+    100.0,
+    99.7
    ],
    "rank_prev": 1,
    "rank_move": 0,
-   "rank_prev_day": "W13 D1"
+   "rank_prev_day": "W13 D2"
   },
   {
    "player": "Jothi Sai",
-   "adj": 2.14,
-   "adj_lo": 1.61,
-   "adj_hi": 2.67,
-   "recent_adj": 1.31,
-   "recent_lo": 0.47,
-   "recent_hi": 2.15,
-   "h1": 2.05,
-   "h2": 2.1,
-   "change": 0.05,
-   "change_lo": -0.99,
-   "change_hi": 1.24,
-   "trend21": -0.97,
-   "trend_t": -0.72,
-   "elo": 1696,
-   "elo_wl": 1662,
+   "adj": 2.18,
+   "adj_lo": 1.67,
+   "adj_hi": 2.7,
+   "recent_adj": 1.69,
+   "recent_lo": 0.88,
+   "recent_hi": 2.45,
+   "h1": 2.0,
+   "h2": 2.22,
+   "change": 0.22,
+   "change_lo": -0.89,
+   "change_hi": 1.25,
+   "trend21": -0.7,
+   "trend_t": -0.53,
+   "elo": 1718,
+   "elo_wl": 1681,
    "p_first": 0.0,
    "p_top3": 1.0,
-   "neutral_win": 0.629,
-   "neutral_win_recent": 0.582,
-   "exp_wins": 105.1,
-   "wins_vs_exp": -0.1,
-   "avg_partner": -0.61,
-   "avg_opp": 0.69,
-   "draw_context": -1.29,
-   "implied_mean": 2.18,
-   "daily_sd": 2.48,
+   "neutral_win": 0.632,
+   "neutral_win_recent": 0.604,
+   "exp_wins": 109.3,
+   "wins_vs_exp": -0.3,
+   "avg_partner": -0.6,
+   "avg_opp": 0.64,
+   "draw_context": -1.25,
+   "implied_mean": 2.23,
+   "daily_sd": 2.45,
    "noise_sd": 2.59,
    "excess_sd": 0.0,
    "weekly_sd": 1.72,
-   "weekly_x": 1.7237,
-   "uplift": 1.82,
-   "early_adj": 2.25,
-   "late_adj": 2.31,
-   "early_n": 71,
-   "late_n": 73,
+   "weekly_x": 1.7201,
+   "uplift": 1.92,
+   "early_adj": 2.22,
+   "late_adj": 2.41,
+   "early_n": 73,
+   "late_n": 75,
    "adj_rank": 2,
    "elo_rank": 2,
-   "form10": 0.71,
-   "form10_W": 4,
-   "form10_L": 6,
-   "form10_record": "4\u20136",
-   "form10_dpm": -1.6,
+   "form10": 3.44,
+   "form10_W": 7,
+   "form10_L": 3,
+   "form10_record": "7\u20133",
+   "form10_dpm": 2.7,
    "form10_n": 10,
-   "form10_from": "W13 D1",
-   "form10_to": "W13 D2",
-   "overall": 66.7,
+   "form10_from": "W13 D2",
+   "form10_to": "W13 D3",
+   "overall": 70.5,
    "overall_rank": 2,
-   "ov_win_pct": 62.4,
-   "ov_elo": 69.1,
-   "ov_adj": 82.5,
-   "ov_titles": 36.7,
-   "ov_form10": 70.9,
-   "oc_win_pct": 18.7,
-   "oc_elo": 20.7,
-   "oc_adj": 16.5,
-   "oc_titles": 3.7,
-   "oc_form10": 7.1,
+   "ov_win_pct": 62.8,
+   "ov_elo": 70.7,
+   "ov_adj": 82.8,
+   "ov_titles": 38.7,
+   "ov_form10": 100.0,
+   "oc_win_pct": 18.8,
+   "oc_elo": 21.2,
+   "oc_adj": 16.6,
+   "oc_titles": 3.9,
+   "oc_form10": 10.0,
    "rank_hist": [
     3,
     2,
@@ -639,6 +641,7 @@
     2,
     3,
     3,
+    2,
     2,
     2,
     2,
@@ -680,114 +683,115 @@
    ],
    "score_hist": [
     71.4,
-    83.5,
+    83.4,
     99.1,
     100.0,
-    93.4,
+    93.3,
     80.4,
-    62.4,
-    79.4,
+    62.5,
+    79.5,
     81.1,
     89.0,
     88.7,
     78.6,
     76.8,
     74.9,
-    78.9,
-    70.7,
+    79.0,
+    70.8,
     74.3,
     81.9,
     77.5,
     76.1,
     76.4,
     79.1,
-    75.0,
+    74.9,
     78.3,
     76.7,
     76.6,
-    79.0,
+    79.1,
     79.4,
     84.3,
     80.3,
     73.7,
     71.9,
     69.7,
-    70.9,
+    71.0,
     77.2,
     70.8,
     73.0,
     74.4,
-    74.3,
+    74.4,
     75.8,
     70.3,
     67.1,
-    68.0,
+    67.9,
     67.2,
-    66.7
+    66.6,
+    70.5
    ],
    "rank_prev": 2,
    "rank_move": 0,
-   "rank_prev_day": "W13 D1"
+   "rank_prev_day": "W13 D2"
   },
   {
    "player": "John",
-   "adj": 0.82,
-   "adj_lo": 0.42,
-   "adj_hi": 1.24,
-   "recent_adj": 0.88,
-   "recent_lo": 0.02,
-   "recent_hi": 1.72,
-   "h1": 1.02,
-   "h2": 0.6,
-   "change": -0.42,
-   "change_lo": -1.47,
-   "change_hi": 0.63,
-   "trend21": 0.03,
-   "trend_t": 0.03,
-   "elo": 1595,
-   "elo_wl": 1551,
+   "adj": 0.77,
+   "adj_lo": 0.37,
+   "adj_hi": 1.19,
+   "recent_adj": 0.61,
+   "recent_lo": -0.19,
+   "recent_hi": 1.41,
+   "h1": 1.03,
+   "h2": 0.46,
+   "change": -0.57,
+   "change_lo": -1.62,
+   "change_hi": 0.44,
+   "trend21": -0.26,
+   "trend_t": -0.24,
+   "elo": 1549,
+   "elo_wl": 1513,
    "p_first": 0.0,
-   "p_top3": 0.849,
-   "neutral_win": 0.549,
-   "neutral_win_recent": 0.555,
-   "exp_wins": 121.5,
-   "wins_vs_exp": -0.5,
-   "avg_partner": 0.15,
-   "avg_opp": 0.21,
-   "draw_context": -0.06,
-   "implied_mean": 0.84,
-   "daily_sd": 2.11,
+   "p_top3": 0.821,
+   "neutral_win": 0.546,
+   "neutral_win_recent": 0.538,
+   "exp_wins": 124.1,
+   "wins_vs_exp": -1.1,
+   "avg_partner": 0.16,
+   "avg_opp": 0.22,
+   "draw_context": -0.05,
+   "implied_mean": 0.79,
+   "daily_sd": 2.12,
    "noise_sd": 2.54,
    "excess_sd": 0.0,
-   "weekly_sd": 0.88,
-   "weekly_x": 0.8793,
-   "uplift": 0.96,
-   "early_adj": 0.43,
-   "late_adj": 1.0,
-   "early_n": 82,
-   "late_n": 80,
+   "weekly_sd": 0.91,
+   "weekly_x": 0.9076,
+   "uplift": 0.88,
+   "early_adj": 0.26,
+   "late_adj": 0.99,
+   "early_n": 85,
+   "late_n": 81,
    "adj_rank": 3,
-   "elo_rank": 3,
-   "form10": 0.34,
-   "form10_W": 6,
-   "form10_L": 4,
-   "form10_record": "6\u20134",
-   "form10_dpm": 1.9,
+   "elo_rank": 4,
+   "form10": -0.87,
+   "form10_W": 4,
+   "form10_L": 6,
+   "form10_record": "4\u20136",
+   "form10_dpm": 0.6,
    "form10_n": 10,
-   "form10_from": "W13 D1",
-   "form10_to": "W13 D2",
-   "overall": 61.6,
+   "form10_from": "W13 D2",
+   "form10_to": "W13 D3",
+   "overall": 57.8,
    "overall_rank": 3,
-   "ov_win_pct": 62.2,
-   "ov_elo": 57.9,
-   "ov_adj": 66.0,
-   "ov_titles": 56.7,
-   "ov_form10": 66.9,
-   "oc_win_pct": 18.6,
-   "oc_elo": 17.4,
-   "oc_adj": 13.2,
-   "oc_titles": 5.7,
-   "oc_form10": 6.7,
+   "ov_win_pct": 60.6,
+   "ov_elo": 51.7,
+   "ov_adj": 65.3,
+   "ov_titles": 54.8,
+   "ov_form10": 55.9,
+   "oc_win_pct": 18.2,
+   "oc_elo": 15.5,
+   "oc_adj": 13.0,
+   "oc_titles": 5.5,
+   "oc_form10": 5.6,
    "rank_hist": [
     4,
     3,
@@ -833,6 +837,7 @@
     3,
     3,
     3,
+    3,
     3
    ],
    "score_hist": [
@@ -841,24 +846,24 @@
     87.4,
     69.2,
     77.1,
-    93.2,
-    71.9,
+    93.1,
+    71.8,
     65.3,
     60.5,
     66.8,
     64.5,
     59.6,
     61.0,
-    60.5,
-    67.0,
+    60.6,
+    67.1,
     63.5,
     64.4,
     70.7,
-    65.8,
-    67.6,
+    65.9,
+    67.7,
     76.1,
     75.9,
-    71.9,
+    71.8,
     73.0,
     69.6,
     76.2,
@@ -873,59 +878,60 @@
     63.9,
     62.2,
     62.6,
-    59.5,
-    61.0,
+    59.4,
+    61.1,
     60.1,
     57.8,
     65.2,
     65.1,
     63.7,
-    61.6
+    61.5,
+    57.8
    ],
    "rank_prev": 3,
    "rank_move": 0,
-   "rank_prev_day": "W13 D1"
+   "rank_prev_day": "W13 D2"
   },
   {
    "player": "Pawan",
-   "adj": 0.39,
-   "adj_lo": -0.11,
-   "adj_hi": 0.88,
-   "recent_adj": 0.67,
-   "recent_lo": -0.2,
-   "recent_hi": 1.46,
-   "h1": 0.54,
-   "h2": 0.3,
-   "change": -0.24,
-   "change_lo": -1.37,
-   "change_hi": 0.78,
-   "trend21": -0.02,
-   "trend_t": -0.02,
+   "adj": 0.38,
+   "adj_lo": -0.09,
+   "adj_hi": 0.85,
+   "recent_adj": 0.69,
+   "recent_lo": -0.12,
+   "recent_hi": 1.45,
+   "h1": 0.37,
+   "h2": 0.48,
+   "change": 0.11,
+   "change_lo": -0.95,
+   "change_hi": 1.12,
+   "trend21": 0.02,
+   "trend_t": 0.02,
    "elo": 1551,
    "elo_wl": 1545,
    "p_first": 0.0,
-   "p_top3": 0.151,
-   "neutral_win": 0.524,
+   "p_top3": 0.178,
+   "neutral_win": 0.523,
    "neutral_win_recent": 0.542,
    "exp_wins": 116.1,
    "wins_vs_exp": -1.1,
-   "avg_partner": 0.17,
+   "avg_partner": 0.18,
    "avg_opp": 0.11,
-   "draw_context": 0.06,
+   "draw_context": 0.07,
    "implied_mean": 0.39,
-   "daily_sd": 2.38,
+   "daily_sd": 2.37,
    "noise_sd": 2.56,
    "excess_sd": 0.0,
-   "weekly_sd": 1.5,
-   "weekly_x": 1.5036,
-   "uplift": 0.48,
+   "weekly_sd": 1.51,
+   "weekly_x": 1.5116,
+   "uplift": 0.47,
    "early_adj": 0.84,
    "late_adj": 0.98,
    "early_n": 80,
    "late_n": 83,
    "adj_rank": 4,
-   "elo_rank": 4,
-   "form10": 0.45,
+   "elo_rank": 3,
+   "form10": 0.48,
    "form10_W": 5,
    "form10_L": 5,
    "form10_record": "5\u20135",
@@ -933,18 +939,18 @@
    "form10_n": 10,
    "form10_from": "W12 D3",
    "form10_to": "W12 D4",
-   "overall": 55.6,
+   "overall": 55.1,
    "overall_rank": 4,
-   "ov_win_pct": 57.9,
-   "ov_elo": 53.0,
-   "ov_adj": 60.7,
-   "ov_titles": 33.3,
-   "ov_form10": 68.1,
-   "oc_win_pct": 17.4,
-   "oc_elo": 15.9,
-   "oc_adj": 12.2,
-   "oc_titles": 3.3,
-   "oc_form10": 6.8,
+   "ov_win_pct": 57.4,
+   "ov_elo": 52.0,
+   "ov_adj": 60.4,
+   "ov_titles": 32.3,
+   "ov_form10": 69.7,
+   "oc_win_pct": 17.2,
+   "oc_elo": 15.6,
+   "oc_adj": 12.1,
+   "oc_titles": 3.2,
+   "oc_form10": 7.0,
    "rank_hist": [
     5,
     5,
@@ -990,117 +996,119 @@
     4,
     4,
     4,
+    4,
     4
    ],
    "score_hist": [
     31.3,
     35.7,
     79.1,
-    52.1,
-    60.6,
-    61.2,
-    48.3,
+    52.0,
+    60.5,
+    61.1,
+    48.2,
     62.3,
     57.5,
     69.5,
     72.0,
     66.3,
     63.0,
-    60.3,
+    60.4,
     72.4,
-    66.2,
+    66.1,
     69.9,
     71.6,
-    64.5,
-    58.1,
-    56.5,
-    59.8,
-    54.4,
+    64.4,
+    58.2,
+    56.4,
+    59.7,
+    54.3,
     57.7,
     49.9,
-    53.0,
+    53.1,
     60.7,
     65.6,
-    61.9,
+    61.8,
     61.1,
     61.9,
     60.4,
-    56.7,
-    57.0,
+    56.8,
+    57.1,
     55.8,
     57.4,
     50.0,
     54.2,
     55.4,
-    58.3,
+    58.2,
     58.6,
     58.8,
     58.1,
     55.9,
-    55.6
+    55.5,
+    55.1
    ],
    "rank_prev": 4,
    "rank_move": 0,
-   "rank_prev_day": "W13 D1"
+   "rank_prev_day": "W13 D2"
   },
   {
    "player": "Dinesh",
-   "adj": -1.51,
-   "adj_lo": -2.15,
-   "adj_hi": -0.87,
-   "recent_adj": -2.36,
-   "recent_lo": -3.33,
-   "recent_hi": -1.21,
-   "h1": -1.18,
-   "h2": -1.76,
-   "change": -0.58,
-   "change_lo": -1.81,
-   "change_hi": 0.69,
-   "trend21": -1.7,
-   "trend_t": -0.8,
-   "elo": 1256,
-   "elo_wl": 1279,
+   "adj": -1.6,
+   "adj_lo": -2.27,
+   "adj_hi": -0.96,
+   "recent_adj": -2.85,
+   "recent_lo": -3.82,
+   "recent_hi": -1.69,
+   "h1": -1.04,
+   "h2": -2.1,
+   "change": -1.06,
+   "change_lo": -2.37,
+   "change_hi": 0.18,
+   "trend21": -2.39,
+   "trend_t": -1.19,
+   "elo": 1213,
+   "elo_wl": 1242,
    "p_first": 0.0,
    "p_top3": 0.0,
-   "neutral_win": 0.411,
-   "neutral_win_recent": 0.351,
-   "exp_wins": 84.5,
-   "wins_vs_exp": -2.5,
+   "neutral_win": 0.406,
+   "neutral_win_recent": 0.323,
+   "exp_wins": 85.8,
+   "wins_vs_exp": -2.8,
    "avg_partner": 0.94,
    "avg_opp": 0.25,
    "draw_context": 0.69,
-   "implied_mean": -1.54,
-   "daily_sd": 3.12,
+   "implied_mean": -1.64,
+   "daily_sd": 3.14,
    "noise_sd": 2.57,
-   "excess_sd": 1.76,
-   "weekly_sd": 2.19,
-   "weekly_x": 2.1885,
-   "uplift": -1.89,
-   "early_adj": -2.76,
-   "late_adj": -2.1,
-   "early_n": 57,
-   "late_n": 80,
+   "excess_sd": 1.8,
+   "weekly_sd": 2.04,
+   "weekly_x": 2.0373,
+   "uplift": -2.05,
+   "early_adj": -2.95,
+   "late_adj": -2.09,
+   "early_n": 59,
+   "late_n": 82,
    "adj_rank": 6,
    "elo_rank": 6,
-   "form10": -5.84,
-   "form10_W": 3,
-   "form10_L": 7,
-   "form10_record": "3\u20137",
-   "form10_dpm": -4.9,
+   "form10": -6.33,
+   "form10_W": 2,
+   "form10_L": 8,
+   "form10_record": "2\u20138",
+   "form10_dpm": -3.8,
    "form10_n": 10,
-   "form10_from": "W11 D5",
-   "form10_to": "W13 D1",
-   "overall": 28.9,
+   "form10_from": "W13 D1",
+   "form10_to": "W13 D3",
+   "overall": 26.1,
    "overall_rank": 6,
-   "ov_win_pct": 41.5,
-   "ov_elo": 20.2,
-   "ov_adj": 37.1,
-   "ov_titles": 30.0,
+   "ov_win_pct": 39.6,
+   "ov_elo": 14.0,
+   "ov_adj": 35.8,
+   "ov_titles": 29.0,
    "ov_form10": 0.0,
-   "oc_win_pct": 12.4,
-   "oc_elo": 6.1,
-   "oc_adj": 7.4,
-   "oc_titles": 3.0,
+   "oc_win_pct": 11.9,
+   "oc_elo": 4.2,
+   "oc_adj": 7.1,
+   "oc_titles": 2.9,
    "oc_form10": 0.0,
    "rank_hist": [
     null,
@@ -1147,6 +1155,7 @@
     6,
     6,
     6,
+    6,
     6
    ],
    "score_hist": [
@@ -1154,33 +1163,33 @@
     null,
     7.2,
     27.0,
-    68.4,
+    68.3,
     52.1,
     22.9,
     38.5,
-    41.5,
+    41.4,
     60.2,
-    48.6,
-    48.0,
+    48.7,
+    48.1,
     55.9,
     51.6,
-    51.3,
-    49.4,
-    51.1,
-    54.0,
+    51.4,
+    49.5,
+    51.2,
+    54.1,
     46.0,
-    44.8,
-    49.4,
+    44.9,
+    49.3,
     50.9,
     55.7,
     57.2,
-    49.3,
+    49.4,
     44.3,
     39.2,
     36.5,
-    39.6,
-    47.4,
-    45.6,
+    39.7,
+    47.5,
+    45.7,
     49.0,
     47.0,
     50.2,
@@ -1194,71 +1203,72 @@
     39.5,
     39.4,
     30.3,
-    28.9
+    28.9,
+    26.1
    ],
    "rank_prev": 6,
    "rank_move": 0,
-   "rank_prev_day": "W13 D1"
+   "rank_prev_day": "W13 D2"
   },
   {
    "player": "Pratap",
-   "adj": -0.89,
-   "adj_lo": -1.45,
-   "adj_hi": -0.38,
-   "recent_adj": -0.49,
-   "recent_lo": -1.36,
-   "recent_hi": 0.36,
-   "h1": -1.28,
-   "h2": -0.52,
-   "change": 0.76,
-   "change_lo": -0.34,
-   "change_hi": 1.88,
-   "trend21": 0.38,
-   "trend_t": 0.29,
-   "elo": 1354,
-   "elo_wl": 1353,
+   "adj": -0.81,
+   "adj_lo": -1.36,
+   "adj_hi": -0.32,
+   "recent_adj": -0.13,
+   "recent_lo": -1.01,
+   "recent_hi": 0.69,
+   "h1": -1.19,
+   "h2": -0.42,
+   "change": 0.77,
+   "change_lo": -0.3,
+   "change_hi": 1.9,
+   "trend21": 0.88,
+   "trend_t": 0.66,
+   "elo": 1402,
+   "elo_wl": 1392,
    "p_first": 0.0,
    "p_top3": 0.0,
-   "neutral_win": 0.449,
-   "neutral_win_recent": 0.47,
-   "exp_wins": 98.4,
+   "neutral_win": 0.453,
+   "neutral_win_recent": 0.493,
+   "exp_wins": 101.4,
    "wins_vs_exp": -5.4,
-   "avg_partner": 0.39,
-   "avg_opp": 0.5,
-   "draw_context": -0.11,
-   "implied_mean": -0.91,
-   "daily_sd": 2.54,
+   "avg_partner": 0.37,
+   "avg_opp": 0.49,
+   "draw_context": -0.12,
+   "implied_mean": -0.83,
+   "daily_sd": 2.58,
    "noise_sd": 2.58,
-   "excess_sd": 0.0,
-   "weekly_sd": 1.49,
-   "weekly_x": 1.4912,
-   "uplift": -1.58,
-   "early_adj": -1.43,
+   "excess_sd": 0.07,
+   "weekly_sd": 1.44,
+   "weekly_x": 1.4407,
+   "uplift": -1.45,
+   "early_adj": -1.21,
    "late_adj": -0.56,
-   "early_n": 82,
-   "late_n": 84,
+   "early_n": 84,
+   "late_n": 86,
    "adj_rank": 5,
    "elo_rank": 5,
-   "form10": -2.33,
-   "form10_W": 2,
-   "form10_L": 8,
-   "form10_record": "2\u20138",
-   "form10_dpm": -4.0,
+   "form10": 0.61,
+   "form10_W": 4,
+   "form10_L": 6,
+   "form10_record": "4\u20136",
+   "form10_dpm": -0.9,
    "form10_n": 10,
-   "form10_from": "W13 D1",
-   "form10_to": "W13 D2",
-   "overall": 35.2,
+   "form10_from": "W13 D2",
+   "form10_to": "W13 D3",
+   "overall": 40.0,
    "overall_rank": 5,
-   "ov_win_pct": 37.2,
-   "ov_elo": 31.1,
-   "ov_adj": 44.8,
-   "ov_titles": 20.0,
-   "ov_form10": 38.0,
-   "oc_win_pct": 11.1,
-   "oc_elo": 9.3,
-   "oc_adj": 9.0,
+   "ov_win_pct": 37.4,
+   "ov_elo": 35.2,
+   "ov_adj": 45.6,
+   "ov_titles": 19.4,
+   "ov_form10": 71.0,
+   "oc_win_pct": 11.2,
+   "oc_elo": 10.6,
+   "oc_adj": 9.1,
    "oc_titles": 2.0,
-   "oc_form10": 3.8,
+   "oc_form10": 7.1,
    "rank_hist": [
     1,
     4,
@@ -1304,45 +1314,46 @@
     5,
     5,
     5,
+    5,
     5
    ],
    "score_hist": [
     96.3,
-    37.6,
+    37.5,
     46.4,
     24.7,
     57.5,
-    59.9,
+    59.8,
     43.2,
-    40.1,
-    49.5,
+    40.2,
+    49.6,
     49.4,
     42.6,
     37.0,
     40.4,
     42.3,
     51.5,
-    48.6,
-    50.1,
+    48.5,
+    50.0,
     49.1,
     36.8,
     32.8,
     29.8,
     35.7,
-    41.2,
+    41.1,
     43.0,
-    39.4,
-    40.2,
+    39.5,
+    40.3,
     36.6,
     41.9,
-    35.2,
+    35.1,
     41.9,
     46.0,
     43.9,
     42.4,
     47.6,
     43.2,
-    42.2,
+    42.1,
     34.9,
     32.8,
     37.7,
@@ -1350,76 +1361,78 @@
     40.9,
     45.9,
     46.2,
-    38.2,
-    35.2
+    38.1,
+    35.2,
+    40.0
    ],
    "rank_prev": 5,
    "rank_move": 0,
-   "rank_prev_day": "W13 D1"
+   "rank_prev_day": "W13 D2"
   },
   {
    "player": "Bhanu",
-   "adj": -4.49,
-   "adj_lo": -5.24,
-   "adj_hi": -3.79,
-   "recent_adj": -3.47,
-   "recent_lo": -4.52,
-   "recent_hi": -2.38,
-   "h1": -4.29,
-   "h2": -4.49,
-   "change": -0.21,
-   "change_lo": -1.5,
-   "change_hi": 1.0,
-   "trend21": 0.5,
-   "trend_t": 0.27,
-   "elo": 1074,
-   "elo_wl": 1170,
+   "adj": -4.48,
+   "adj_lo": -5.18,
+   "adj_hi": -3.8,
+   "recent_adj": -3.53,
+   "recent_lo": -4.57,
+   "recent_hi": -2.49,
+   "h1": -4.37,
+   "h2": -4.38,
+   "change": -0.0,
+   "change_lo": -1.24,
+   "change_hi": 1.15,
+   "trend21": 0.71,
+   "trend_t": 0.4,
+   "elo": 1088,
+   "elo_wl": 1177,
    "p_first": 0.0,
    "p_top3": 0.0,
-   "neutral_win": 0.219,
-   "neutral_win_recent": 0.277,
-   "exp_wins": 47.8,
-   "wins_vs_exp": -0.8,
-   "avg_partner": 1.16,
-   "avg_opp": 1.07,
-   "draw_context": 0.09,
-   "implied_mean": -4.59,
-   "daily_sd": 3.28,
-   "noise_sd": 2.7,
-   "excess_sd": 1.87,
-   "weekly_sd": 1.94,
-   "weekly_x": 1.9409,
-   "uplift": -6.53,
-   "early_adj": -3.77,
-   "late_adj": -5.18,
-   "early_n": 74,
-   "late_n": 76,
+   "neutral_win": 0.221,
+   "neutral_win_recent": 0.278,
+   "exp_wins": 49.5,
+   "wins_vs_exp": -0.5,
+   "avg_partner": 1.15,
+   "avg_opp": 1.05,
+   "draw_context": 0.1,
+   "implied_mean": -4.57,
+   "daily_sd": 3.24,
+   "noise_sd": 2.69,
+   "excess_sd": 1.81,
+   "weekly_sd": 1.77,
+   "weekly_x": 1.7722,
+   "uplift": -6.5,
+   "early_adj": -3.61,
+   "late_adj": -5.21,
+   "early_n": 75,
+   "late_n": 79,
    "adj_rank": 7,
    "elo_rank": 7,
-   "form10": -0.12,
-   "form10_W": 6,
-   "form10_L": 4,
-   "form10_record": "6\u20134",
-   "form10_dpm": -1.5,
+   "form10": -3.39,
+   "form10_W": 4,
+   "form10_L": 6,
+   "form10_record": "4\u20136",
+   "form10_dpm": -4.8,
    "form10_n": 10,
-   "form10_from": "W13 D1",
-   "form10_to": "W13 D2",
-   "overall": 6.2,
+   "form10_from": "W13 D2",
+   "form10_to": "W13 D3",
+   "overall": 3.0,
    "overall_rank": 7,
    "ov_win_pct": 0.0,
    "ov_elo": 0.0,
    "ov_adj": 0.0,
    "ov_titles": 0.0,
-   "ov_form10": 61.9,
+   "ov_form10": 30.1,
    "oc_win_pct": 0.0,
    "oc_elo": 0.0,
    "oc_adj": 0.0,
    "oc_titles": 0.0,
-   "oc_form10": 6.2,
+   "oc_form10": 3.0,
    "rank_hist": [
     6,
     6,
     6,
+    7,
     7,
     7,
     7,
@@ -1471,7 +1484,7 @@
     0.0,
     0.0,
     1.1,
-    0.4,
+    0.3,
     0.0,
     0.0,
     0.0,
@@ -1490,7 +1503,7 @@
     0.0,
     0.2,
     0.0,
-    1.3,
+    1.4,
     2.6,
     0.0,
     0.0,
@@ -1507,36 +1520,37 @@
     0.0,
     0.0,
     0.0,
-    4.0,
-    6.2
+    3.9,
+    6.1,
+    3.0
    ],
    "rank_prev": 7,
    "rank_move": 0,
-   "rank_prev_day": "W13 D1"
+   "rank_prev_day": "W13 D2"
   }
  ],
  "pressure": [
   {
    "player": "Anto",
-   "c3_W": 43,
+   "c3_W": 44,
    "c3_L": 20,
-   "c3_record": "43\u201320",
-   "c3_pct": 0.683,
-   "c3_exp": 34.8,
-   "c3_vs": 8.2,
+   "c3_record": "44\u201320",
+   "c3_pct": 0.688,
+   "c3_exp": 35.3,
+   "c3_vs": 8.7,
    "c3_sd": 3.9,
-   "c5_record": "83\u201336",
-   "c5_pct": 0.697,
+   "c5_record": "86\u201336",
+   "c5_pct": 0.705,
    "deuce_record": "8\u20136",
-   "ko_record": "48\u201317",
-   "ko_exp": 45.7,
-   "ko_vs": 2.3,
-   "ko_sd": 3.4,
-   "fin_record": "31\u201313",
-   "fin_exp": 30.3,
-   "fin_vs": 0.7,
-   "clutch": 10.5,
-   "clutch_x": 10.4659,
+   "ko_record": "49\u201317",
+   "ko_exp": 46.5,
+   "ko_vs": 2.5,
+   "ko_sd": 3.5,
+   "fin_record": "32\u201313",
+   "fin_exp": 31.1,
+   "fin_vs": 0.9,
+   "clutch": 11.2,
+   "clutch_x": 11.2436,
    "clutch_sd": 5.2,
    "best_win_streak": 11,
    "worst_loss_streak": 3
@@ -1544,49 +1558,49 @@
   {
    "player": "Jothi Sai",
    "c3_W": 25,
-   "c3_L": 29,
-   "c3_record": "25\u201329",
-   "c3_pct": 0.463,
-   "c3_exp": 27.3,
-   "c3_vs": -2.3,
-   "c3_sd": 3.6,
-   "c5_record": "41\u201352",
-   "c5_pct": 0.441,
+   "c3_L": 30,
+   "c3_record": "25\u201330",
+   "c3_pct": 0.455,
+   "c3_exp": 27.8,
+   "c3_vs": -2.8,
+   "c3_sd": 3.7,
+   "c5_record": "43\u201354",
+   "c5_pct": 0.443,
    "deuce_record": "7\u20133",
-   "ko_record": "26\u201324",
-   "ko_exp": 26.2,
+   "ko_record": "28\u201324",
+   "ko_exp": 28.2,
    "ko_vs": -0.2,
-   "ko_sd": 3.0,
-   "fin_record": "12\u201317",
-   "fin_exp": 12.4,
-   "fin_vs": -0.4,
-   "clutch": -2.5,
-   "clutch_x": -2.5009,
-   "clutch_sd": 4.7,
+   "ko_sd": 3.1,
+   "fin_record": "13\u201317",
+   "fin_exp": 13.3,
+   "fin_vs": -0.3,
+   "clutch": -3.0,
+   "clutch_x": -2.9664,
+   "clutch_sd": 4.8,
    "best_win_streak": 5,
    "worst_loss_streak": 7
   },
   {
    "player": "John",
    "c3_W": 31,
-   "c3_L": 34,
-   "c3_record": "31\u201334",
-   "c3_pct": 0.477,
-   "c3_exp": 33.6,
-   "c3_vs": -2.6,
+   "c3_L": 35,
+   "c3_record": "31\u201335",
+   "c3_pct": 0.47,
+   "c3_exp": 34.0,
+   "c3_vs": -3.0,
    "c3_sd": 4.0,
-   "c5_record": "53\u201353",
-   "c5_pct": 0.5,
+   "c5_record": "54\u201355",
+   "c5_pct": 0.495,
    "deuce_record": "11\u201312",
-   "ko_record": "35\u201327",
-   "ko_exp": 34.6,
+   "ko_record": "36\u201328",
+   "ko_exp": 35.6,
    "ko_vs": 0.4,
    "ko_sd": 3.4,
-   "fin_record": "18\u201313",
-   "fin_exp": 16.7,
-   "fin_vs": 1.3,
-   "clutch": -2.2,
-   "clutch_x": -2.2181,
+   "fin_record": "18\u201314",
+   "fin_exp": 16.8,
+   "fin_vs": 1.2,
+   "clutch": -2.6,
+   "clutch_x": -2.5951,
    "clutch_sd": 5.2,
    "best_win_streak": 6,
    "worst_loss_streak": 4
@@ -1610,8 +1624,8 @@
    "fin_record": "11\u201319",
    "fin_exp": 15.3,
    "fin_vs": -4.3,
-   "clutch": -5.4,
-   "clutch_x": -5.4114,
+   "clutch": -5.5,
+   "clutch_x": -5.4853,
    "clutch_sd": 5.2,
    "best_win_streak": 6,
    "worst_loss_streak": 5
@@ -1622,47 +1636,47 @@
    "c3_L": 28,
    "c3_record": "20\u201328",
    "c3_pct": 0.417,
-   "c3_exp": 23.0,
-   "c3_vs": -3.0,
+   "c3_exp": 22.9,
+   "c3_vs": -2.9,
    "c3_sd": 3.4,
-   "c5_record": "40\u201348",
-   "c5_pct": 0.455,
+   "c5_record": "40\u201350",
+   "c5_pct": 0.444,
    "deuce_record": "5\u20137",
-   "ko_record": "27\u201321",
-   "ko_exp": 21.3,
-   "ko_vs": 5.7,
+   "ko_record": "27\u201322",
+   "ko_exp": 21.1,
+   "ko_vs": 5.9,
    "ko_sd": 3.1,
    "fin_record": "10\u20139",
-   "fin_exp": 7.4,
-   "fin_vs": 2.6,
-   "clutch": 2.7,
-   "clutch_x": 2.6782,
+   "fin_exp": 7.3,
+   "fin_vs": 2.7,
+   "clutch": 3.0,
+   "clutch_x": 3.0226,
    "clutch_sd": 4.6,
    "best_win_streak": 5,
    "worst_loss_streak": 8
   },
   {
    "player": "Pratap",
-   "c3_W": 30,
+   "c3_W": 31,
    "c3_L": 33,
-   "c3_record": "30\u201333",
-   "c3_pct": 0.476,
-   "c3_exp": 30.2,
-   "c3_vs": -0.2,
+   "c3_record": "31\u201333",
+   "c3_pct": 0.484,
+   "c3_exp": 30.8,
+   "c3_vs": 0.2,
    "c3_sd": 3.9,
-   "c5_record": "47\u201358",
-   "c5_pct": 0.448,
+   "c5_record": "48\u201360",
+   "c5_pct": 0.444,
    "deuce_record": "6\u201311",
-   "ko_record": "20\u201334",
-   "ko_exp": 21.5,
-   "ko_vs": -1.5,
+   "ko_record": "20\u201335",
+   "ko_exp": 21.9,
+   "ko_vs": -1.9,
    "ko_sd": 3.2,
-   "fin_record": "7\u201313",
-   "fin_exp": 7.1,
-   "fin_vs": -0.1,
+   "fin_record": "7\u201314",
+   "fin_exp": 7.4,
+   "fin_vs": -0.4,
    "clutch": -1.7,
-   "clutch_x": -1.7174,
-   "clutch_sd": 5.0,
+   "clutch_x": -1.7427,
+   "clutch_sd": 5.1,
    "best_win_streak": 4,
    "worst_loss_streak": 9
   },
@@ -1675,19 +1689,19 @@
    "c3_exp": 20.2,
    "c3_vs": 0.8,
    "c3_sd": 3.4,
-   "c5_record": "32\u201353",
-   "c5_pct": 0.376,
+   "c5_record": "33\u201353",
+   "c5_pct": 0.384,
    "deuce_record": "6\u20137",
-   "ko_record": "6\u201333",
-   "ko_exp": 8.1,
-   "ko_vs": -2.1,
+   "ko_record": "6\u201334",
+   "ko_exp": 8.3,
+   "ko_vs": -2.3,
    "ko_sd": 2.4,
    "fin_record": "1\u20136",
    "fin_exp": 0.8,
    "fin_vs": 0.2,
-   "clutch": -1.3,
-   "clutch_x": -1.2963,
-   "clutch_sd": 4.1,
+   "clutch": -1.5,
+   "clutch_x": -1.4767,
+   "clutch_sd": 4.2,
    "best_win_streak": 4,
    "worst_loss_streak": 12
   }
@@ -1706,7 +1720,7 @@
    "win_pct": 0.593,
    "diff": 50,
    "dpm": 1.85,
-   "adj": 2.57
+   "adj": 2.61
   },
   {
    "key": "Anto|2",
@@ -1721,7 +1735,7 @@
    "win_pct": 0.643,
    "diff": 62,
    "dpm": 2.21,
-   "adj": 3.59
+   "adj": 3.61
   },
   {
    "key": "Anto|3",
@@ -1736,7 +1750,7 @@
    "win_pct": 0.818,
    "diff": 59,
    "dpm": 5.36,
-   "adj": 5.14
+   "adj": 5.18
   },
   {
    "key": "Anto|4",
@@ -1766,7 +1780,7 @@
    "win_pct": 0.8,
    "diff": 34,
    "dpm": 3.4,
-   "adj": 3.92
+   "adj": 3.91
   },
   {
    "key": "Anto|6",
@@ -1826,7 +1840,7 @@
    "win_pct": 0.696,
    "diff": 43,
    "dpm": 1.87,
-   "adj": 3.64
+   "adj": 3.67
   },
   {
    "key": "Anto|10",
@@ -1841,7 +1855,7 @@
    "win_pct": 0.889,
    "diff": 51,
    "dpm": 5.67,
-   "adj": 5.64
+   "adj": 5.62
   },
   {
    "key": "Anto|11",
@@ -1856,7 +1870,7 @@
    "win_pct": 0.7,
    "diff": 98,
    "dpm": 3.27,
-   "adj": 3.9
+   "adj": 3.92
   },
   {
    "key": "Anto|12",
@@ -1871,22 +1885,22 @@
    "win_pct": 0.793,
    "diff": 96,
    "dpm": 3.31,
-   "adj": 3.54
+   "adj": 3.56
   },
   {
    "key": "Anto|13",
    "player": "Anto",
    "week": 13,
    "label": "Week 13",
-   "days": 2,
-   "P": 12,
-   "W": 8,
-   "L": 4,
-   "record": "8\u20134",
-   "win_pct": 0.667,
-   "diff": 52,
-   "dpm": 4.33,
-   "adj": 3.81
+   "days": 3,
+   "P": 17,
+   "W": 12,
+   "L": 5,
+   "record": "12\u20135",
+   "win_pct": 0.706,
+   "diff": 63,
+   "dpm": 3.71,
+   "adj": 3.67
   },
   {
    "key": "Jothi Sai|1",
@@ -1901,7 +1915,7 @@
    "win_pct": 0.607,
    "diff": 22,
    "dpm": 0.79,
-   "adj": 2.57
+   "adj": 2.56
   },
   {
    "key": "Jothi Sai|2",
@@ -1916,7 +1930,7 @@
    "win_pct": 0.517,
    "diff": 13,
    "dpm": 0.45,
-   "adj": 1.82
+   "adj": 1.84
   },
   {
    "key": "Jothi Sai|3",
@@ -1931,7 +1945,7 @@
    "win_pct": 0.5,
    "diff": 8,
    "dpm": 0.8,
-   "adj": 2.64
+   "adj": 2.65
   },
   {
    "key": "Jothi Sai|5",
@@ -1946,7 +1960,7 @@
    "win_pct": 0.545,
    "diff": 16,
    "dpm": 1.45,
-   "adj": 1.43
+   "adj": 1.41
   },
   {
    "key": "Jothi Sai|6",
@@ -1976,7 +1990,7 @@
    "win_pct": 0.647,
    "diff": 37,
    "dpm": 2.18,
-   "adj": 2.1
+   "adj": 2.11
   },
   {
    "key": "Jothi Sai|8",
@@ -1991,7 +2005,7 @@
    "win_pct": 0.583,
    "diff": 21,
    "dpm": 1.75,
-   "adj": 2.5
+   "adj": 2.49
   },
   {
    "key": "Jothi Sai|9",
@@ -2006,7 +2020,7 @@
    "win_pct": 0.4,
    "diff": 17,
    "dpm": 0.85,
-   "adj": 3.17
+   "adj": 3.14
   },
   {
    "key": "Jothi Sai|10",
@@ -2021,7 +2035,7 @@
    "win_pct": 0.333,
    "diff": -19,
    "dpm": -6.33,
-   "adj": -2.7
+   "adj": -2.72
   },
   {
    "key": "Jothi Sai|11",
@@ -2036,7 +2050,7 @@
    "win_pct": 0.619,
    "diff": 53,
    "dpm": 2.52,
-   "adj": 3.57
+   "adj": 3.56
   },
   {
    "key": "Jothi Sai|12",
@@ -2051,22 +2065,22 @@
    "win_pct": 0.412,
    "diff": -14,
    "dpm": -0.82,
-   "adj": -0.06
+   "adj": -0.03
   },
   {
    "key": "Jothi Sai|13",
    "player": "Jothi Sai",
    "week": 13,
    "label": "Week 13",
-   "days": 2,
-   "P": 11,
-   "W": 5,
-   "L": 6,
-   "record": "5\u20136",
-   "win_pct": 0.455,
-   "diff": -10,
-   "dpm": -0.91,
-   "adj": 1.36
+   "days": 3,
+   "P": 17,
+   "W": 9,
+   "L": 8,
+   "record": "9\u20138",
+   "win_pct": 0.529,
+   "diff": 13,
+   "dpm": 0.76,
+   "adj": 2.2
   },
   {
    "key": "John|1",
@@ -2081,7 +2095,7 @@
    "win_pct": 0.556,
    "diff": 3,
    "dpm": 0.11,
-   "adj": 0.68
+   "adj": 0.7
   },
   {
    "key": "John|2",
@@ -2096,7 +2110,7 @@
    "win_pct": 0.5,
    "diff": -23,
    "dpm": -0.88,
-   "adj": 0.63
+   "adj": 0.62
   },
   {
    "key": "John|4",
@@ -2111,7 +2125,7 @@
    "win_pct": 0.611,
    "diff": 24,
    "dpm": 1.33,
-   "adj": 0.2
+   "adj": 0.22
   },
   {
    "key": "John|5",
@@ -2141,7 +2155,7 @@
    "win_pct": 0.621,
    "diff": 70,
    "dpm": 2.41,
-   "adj": 2.63
+   "adj": 2.66
   },
   {
    "key": "John|7",
@@ -2156,7 +2170,7 @@
    "win_pct": 0.6,
    "diff": 9,
    "dpm": 1.8,
-   "adj": 1.71
+   "adj": 1.66
   },
   {
    "key": "John|8",
@@ -2186,7 +2200,7 @@
    "win_pct": 0.429,
    "diff": -25,
    "dpm": -1.19,
-   "adj": -0.84
+   "adj": -0.85
   },
   {
    "key": "John|10",
@@ -2216,7 +2230,7 @@
    "win_pct": 0.48,
    "diff": 22,
    "dpm": 0.88,
-   "adj": 0.56
+   "adj": 0.53
   },
   {
    "key": "John|12",
@@ -2231,22 +2245,22 @@
    "win_pct": 0.517,
    "diff": 28,
    "dpm": 0.97,
-   "adj": 0.69
+   "adj": 0.71
   },
   {
    "key": "John|13",
    "player": "John",
    "week": 13,
    "label": "Week 13",
-   "days": 2,
-   "P": 11,
-   "W": 7,
-   "L": 4,
-   "record": "7\u20134",
-   "win_pct": 0.636,
-   "diff": 25,
-   "dpm": 2.27,
-   "adj": 0.9
+   "days": 3,
+   "P": 17,
+   "W": 9,
+   "L": 8,
+   "record": "9\u20138",
+   "win_pct": 0.529,
+   "diff": 18,
+   "dpm": 1.06,
+   "adj": 0.12
   },
   {
    "key": "Pawan|1",
@@ -2261,7 +2275,7 @@
    "win_pct": 0.5,
    "diff": -1,
    "dpm": -0.04,
-   "adj": -0.58
+   "adj": -0.6
   },
   {
    "key": "Pawan|2",
@@ -2276,7 +2290,7 @@
    "win_pct": 0.583,
    "diff": 41,
    "dpm": 1.71,
-   "adj": 1.4
+   "adj": 1.39
   },
   {
    "key": "Pawan|3",
@@ -2291,7 +2305,7 @@
    "win_pct": 0.545,
    "diff": 25,
    "dpm": 2.27,
-   "adj": 1.39
+   "adj": 1.41
   },
   {
    "key": "Pawan|4",
@@ -2306,7 +2320,7 @@
    "win_pct": 0.533,
    "diff": 18,
    "dpm": 1.2,
-   "adj": 2.22
+   "adj": 2.2
   },
   {
    "key": "Pawan|5",
@@ -2321,7 +2335,7 @@
    "win_pct": 0.6,
    "diff": 5,
    "dpm": 0.5,
-   "adj": 1.24
+   "adj": 1.2
   },
   {
    "key": "Pawan|6",
@@ -2336,7 +2350,7 @@
    "win_pct": 0.464,
    "diff": -15,
    "dpm": -0.54,
-   "adj": -0.74
+   "adj": -0.77
   },
   {
    "key": "Pawan|7",
@@ -2351,7 +2365,7 @@
    "win_pct": 0.412,
    "diff": -36,
    "dpm": -2.12,
-   "adj": -3.03
+   "adj": -3.04
   },
   {
    "key": "Pawan|8",
@@ -2366,7 +2380,7 @@
    "win_pct": 0.545,
    "diff": 25,
    "dpm": 2.27,
-   "adj": 2.2
+   "adj": 2.24
   },
   {
    "key": "Pawan|9",
@@ -2381,7 +2395,7 @@
    "win_pct": 0.652,
    "diff": 24,
    "dpm": 1.04,
-   "adj": 1.02
+   "adj": 0.99
   },
   {
    "key": "Pawan|10",
@@ -2396,7 +2410,7 @@
    "win_pct": 0.333,
    "diff": -10,
    "dpm": -1.11,
-   "adj": -0.46
+   "adj": -0.47
   },
   {
    "key": "Pawan|11",
@@ -2411,7 +2425,7 @@
    "win_pct": 0.478,
    "diff": 4,
    "dpm": 0.17,
-   "adj": 0.31
+   "adj": 0.34
   },
   {
    "key": "Pawan|12",
@@ -2426,7 +2440,7 @@
    "win_pct": 0.542,
    "diff": 21,
    "dpm": 0.88,
-   "adj": 1.21
+   "adj": 1.23
   },
   {
    "key": "Dinesh|1",
@@ -2456,7 +2470,7 @@
    "win_pct": 0.476,
    "diff": 2,
    "dpm": 0.1,
-   "adj": -2.17
+   "adj": -2.16
   },
   {
    "key": "Dinesh|3",
@@ -2471,7 +2485,7 @@
    "win_pct": 0.545,
    "diff": -16,
    "dpm": -1.45,
-   "adj": -3.35
+   "adj": -3.32
   },
   {
    "key": "Dinesh|4",
@@ -2486,7 +2500,7 @@
    "win_pct": 0.471,
    "diff": 3,
    "dpm": 0.18,
-   "adj": -1.22
+   "adj": -1.21
   },
   {
    "key": "Dinesh|5",
@@ -2501,7 +2515,7 @@
    "win_pct": 0.455,
    "diff": -7,
    "dpm": -0.64,
-   "adj": -0.8
+   "adj": -0.79
   },
   {
    "key": "Dinesh|6",
@@ -2516,7 +2530,7 @@
    "win_pct": 0.438,
    "diff": 4,
    "dpm": 0.25,
-   "adj": 0.02
+   "adj": 0.06
   },
   {
    "key": "Dinesh|7",
@@ -2546,7 +2560,7 @@
    "win_pct": 0.182,
    "diff": -44,
    "dpm": -4.0,
-   "adj": -3.3
+   "adj": -3.33
   },
   {
    "key": "Dinesh|9",
@@ -2561,7 +2575,7 @@
    "win_pct": 0.417,
    "diff": -18,
    "dpm": -0.75,
-   "adj": -0.94
+   "adj": -0.91
   },
   {
    "key": "Dinesh|10",
@@ -2591,22 +2605,22 @@
    "win_pct": 0.407,
    "diff": -87,
    "dpm": -3.22,
-   "adj": -3.25
+   "adj": -3.24
   },
   {
    "key": "Dinesh|13",
    "player": "Dinesh",
    "week": 13,
    "label": "Week 13",
-   "days": 1,
-   "P": 5,
-   "W": 1,
-   "L": 4,
-   "record": "1\u20134",
+   "days": 2,
+   "P": 10,
+   "W": 2,
+   "L": 8,
+   "record": "2\u20138",
    "win_pct": 0.2,
-   "diff": -15,
-   "dpm": -3.0,
-   "adj": -7.05
+   "diff": -38,
+   "dpm": -3.8,
+   "adj": -6.33
   },
   {
    "key": "Pratap|1",
@@ -2621,7 +2635,7 @@
    "win_pct": 0.44,
    "diff": 0,
    "dpm": 0.0,
-   "adj": -0.11
+   "adj": -0.12
   },
   {
    "key": "Pratap|2",
@@ -2636,7 +2650,7 @@
    "win_pct": 0.464,
    "diff": -32,
    "dpm": -1.14,
-   "adj": -0.95
+   "adj": -0.94
   },
   {
    "key": "Pratap|3",
@@ -2651,7 +2665,7 @@
    "win_pct": 0.3,
    "diff": -35,
    "dpm": -3.5,
-   "adj": -3.05
+   "adj": -3.07
   },
   {
    "key": "Pratap|4",
@@ -2666,7 +2680,7 @@
    "win_pct": 0.5,
    "diff": 6,
    "dpm": 0.38,
-   "adj": 0.8
+   "adj": 0.77
   },
   {
    "key": "Pratap|6",
@@ -2681,7 +2695,7 @@
    "win_pct": 0.32,
    "diff": -84,
    "dpm": -3.36,
-   "adj": -3.8
+   "adj": -3.82
   },
   {
    "key": "Pratap|7",
@@ -2696,7 +2710,7 @@
    "win_pct": 0.5,
    "diff": -3,
    "dpm": -0.3,
-   "adj": 0.44
+   "adj": 0.49
   },
   {
    "key": "Pratap|8",
@@ -2726,7 +2740,7 @@
    "win_pct": 0.545,
    "diff": 9,
    "dpm": 0.41,
-   "adj": -0.56
+   "adj": -0.58
   },
   {
    "key": "Pratap|10",
@@ -2741,7 +2755,7 @@
    "win_pct": 0.25,
    "diff": 4,
    "dpm": 1.0,
-   "adj": -0.51
+   "adj": -0.5
   },
   {
    "key": "Pratap|11",
@@ -2756,7 +2770,7 @@
    "win_pct": 0.37,
    "diff": -26,
    "dpm": -0.96,
-   "adj": -1.1
+   "adj": -1.12
   },
   {
    "key": "Pratap|12",
@@ -2778,15 +2792,15 @@
    "player": "Pratap",
    "week": 13,
    "label": "Week 13",
-   "days": 2,
-   "P": 10,
-   "W": 2,
-   "L": 8,
-   "record": "2\u20138",
-   "win_pct": 0.2,
-   "diff": -40,
-   "dpm": -4.0,
-   "adj": -2.33
+   "days": 3,
+   "P": 15,
+   "W": 5,
+   "L": 10,
+   "record": "5\u201310",
+   "win_pct": 0.333,
+   "diff": -29,
+   "dpm": -1.93,
+   "adj": -0.55
   },
   {
    "key": "Bhanu|1",
@@ -2801,7 +2815,7 @@
    "win_pct": 0.2,
    "diff": -81,
    "dpm": -4.05,
-   "adj": -4.25
+   "adj": -4.24
   },
   {
    "key": "Bhanu|2",
@@ -2816,7 +2830,7 @@
    "win_pct": 0.25,
    "diff": -63,
    "dpm": -3.15,
-   "adj": -4.28
+   "adj": -4.3
   },
   {
    "key": "Bhanu|3",
@@ -2831,7 +2845,7 @@
    "win_pct": 0.273,
    "diff": -41,
    "dpm": -3.73,
-   "adj": -3.74
+   "adj": -3.78
   },
   {
    "key": "Bhanu|4",
@@ -2846,7 +2860,7 @@
    "win_pct": 0.133,
    "diff": -103,
    "dpm": -6.87,
-   "adj": -7.45
+   "adj": -7.49
   },
   {
    "key": "Bhanu|5",
@@ -2861,7 +2875,7 @@
    "win_pct": 0.1,
    "diff": -59,
    "dpm": -5.9,
-   "adj": -5.66
+   "adj": -5.69
   },
   {
    "key": "Bhanu|6",
@@ -2891,7 +2905,7 @@
    "win_pct": 0.2,
    "diff": -83,
    "dpm": -5.53,
-   "adj": -4.86
+   "adj": -4.87
   },
   {
    "key": "Bhanu|8",
@@ -2906,7 +2920,7 @@
    "win_pct": 0.167,
    "diff": -36,
    "dpm": -6.0,
-   "adj": -5.4
+   "adj": -5.38
   },
   {
    "key": "Bhanu|9",
@@ -2921,7 +2935,7 @@
    "win_pct": 0.182,
    "diff": -50,
    "dpm": -4.55,
-   "adj": -6.6
+   "adj": -6.61
   },
   {
    "key": "Bhanu|10",
@@ -2936,7 +2950,7 @@
    "win_pct": 0.25,
    "diff": -50,
    "dpm": -6.25,
-   "adj": -6.77
+   "adj": -6.82
   },
   {
    "key": "Bhanu|11",
@@ -2951,7 +2965,7 @@
    "win_pct": 0.421,
    "diff": -64,
    "dpm": -3.37,
-   "adj": -3.42
+   "adj": -3.43
   },
   {
    "key": "Bhanu|12",
@@ -2973,15 +2987,15 @@
    "player": "Bhanu",
    "week": 13,
    "label": "Week 13",
-   "days": 2,
-   "P": 11,
-   "W": 7,
-   "L": 4,
-   "record": "7\u20134",
-   "win_pct": 0.636,
-   "diff": -12,
-   "dpm": -1.09,
-   "adj": -0.25
+   "days": 3,
+   "P": 16,
+   "W": 9,
+   "L": 7,
+   "record": "9\u20137",
+   "win_pct": 0.562,
+   "diff": -27,
+   "dpm": -1.69,
+   "adj": -1.21
   }
  ],
  "daily": [
@@ -2996,7 +3010,7 @@
    "W": 3,
    "L": 2,
    "diff": 19,
-   "adj": 4.98,
+   "adj": 5.02,
    "seed": 1,
    "field": 6,
    "final": true,
@@ -3020,7 +3034,7 @@
    "W": 4,
    "L": 1,
    "diff": 15,
-   "adj": 2.34,
+   "adj": 2.37,
    "seed": 2,
    "field": 6,
    "final": true,
@@ -3044,7 +3058,7 @@
    "W": 2,
    "L": 4,
    "diff": -7,
-   "adj": 0.17,
+   "adj": 0.18,
    "seed": 6,
    "field": 7,
    "final": true,
@@ -3068,7 +3082,7 @@
    "W": 3,
    "L": 3,
    "diff": -2,
-   "adj": 0.02,
+   "adj": 0.08,
    "seed": 3,
    "field": 6,
    "final": true,
@@ -3092,7 +3106,7 @@
    "W": 4,
    "L": 1,
    "diff": 25,
-   "adj": 6.31,
+   "adj": 6.38,
    "seed": 2,
    "field": 7,
    "final": true,
@@ -3116,7 +3130,7 @@
    "W": 3,
    "L": 2,
    "diff": 3,
-   "adj": 2.22,
+   "adj": 2.26,
    "seed": 2,
    "field": 6,
    "final": true,
@@ -3140,7 +3154,7 @@
    "W": 5,
    "L": 0,
    "diff": 41,
-   "adj": 8.22,
+   "adj": 8.2,
    "seed": 1,
    "field": 6,
    "final": true,
@@ -3164,7 +3178,7 @@
    "W": 2,
    "L": 3,
    "diff": -2,
-   "adj": 2.65,
+   "adj": 2.64,
    "seed": 3,
    "field": 7,
    "final": false,
@@ -3188,7 +3202,7 @@
    "W": 5,
    "L": 1,
    "diff": 21,
-   "adj": 4.33,
+   "adj": 4.35,
    "seed": 2,
    "field": 6,
    "final": true,
@@ -3212,7 +3226,7 @@
    "W": 3,
    "L": 4,
    "diff": -1,
-   "adj": 1.28,
+   "adj": 1.34,
    "seed": 6,
    "field": 7,
    "final": true,
@@ -3236,7 +3250,7 @@
    "W": 4,
    "L": 2,
    "diff": 26,
-   "adj": 3.76,
+   "adj": 3.8,
    "seed": 3,
    "field": 6,
    "final": true,
@@ -3260,7 +3274,7 @@
    "W": 5,
    "L": 0,
    "diff": 33,
-   "adj": 6.8,
+   "adj": 6.83,
    "seed": 1,
    "field": 6,
    "final": true,
@@ -3284,7 +3298,7 @@
    "W": 4,
    "L": 1,
    "diff": 19,
-   "adj": 4.4,
+   "adj": 4.42,
    "seed": 2,
    "field": 6,
    "final": true,
@@ -3308,7 +3322,7 @@
    "W": 5,
    "L": 0,
    "diff": 22,
-   "adj": 3.56,
+   "adj": 3.51,
    "seed": 1,
    "field": 6,
    "final": true,
@@ -3332,7 +3346,7 @@
    "W": 2,
    "L": 3,
    "diff": 11,
-   "adj": 1.91,
+   "adj": 1.94,
    "seed": 2,
    "field": 6,
    "final": true,
@@ -3356,7 +3370,7 @@
    "W": 5,
    "L": 0,
    "diff": 25,
-   "adj": 6.15,
+   "adj": 6.14,
    "seed": 1,
    "field": 6,
    "final": true,
@@ -3380,7 +3394,7 @@
    "W": 3,
    "L": 2,
    "diff": 9,
-   "adj": 1.69,
+   "adj": 1.67,
    "seed": 1,
    "field": 6,
    "final": true,
@@ -3404,7 +3418,7 @@
    "W": 3,
    "L": 2,
    "diff": 12,
-   "adj": 3.15,
+   "adj": 3.18,
    "seed": 1,
    "field": 7,
    "final": true,
@@ -3428,7 +3442,7 @@
    "W": 4,
    "L": 1,
    "diff": 22,
-   "adj": 4.3,
+   "adj": 4.29,
    "seed": 1,
    "field": 7,
    "final": true,
@@ -3452,7 +3466,7 @@
    "W": 4,
    "L": 1,
    "diff": 27,
-   "adj": 3.75,
+   "adj": 3.76,
    "seed": 1,
    "field": 5,
    "final": true,
@@ -3476,7 +3490,7 @@
    "W": 4,
    "L": 2,
    "diff": 0,
-   "adj": -0.21,
+   "adj": -0.27,
    "seed": 4,
    "field": 6,
    "final": true,
@@ -3500,7 +3514,7 @@
    "W": 4,
    "L": 1,
    "diff": 16,
-   "adj": 2.34,
+   "adj": 2.4,
    "seed": 1,
    "field": 6,
    "final": true,
@@ -3548,7 +3562,7 @@
    "W": 3,
    "L": 2,
    "diff": 16,
-   "adj": 3.56,
+   "adj": 3.54,
    "seed": 2,
    "field": 6,
    "final": true,
@@ -3596,7 +3610,7 @@
    "W": 3,
    "L": 2,
    "diff": 1,
-   "adj": 2.33,
+   "adj": 2.34,
    "seed": 2,
    "field": 6,
    "final": true,
@@ -3620,7 +3634,7 @@
    "W": 6,
    "L": 1,
    "diff": 36,
-   "adj": 4.24,
+   "adj": 4.22,
    "seed": 2,
    "field": 7,
    "final": true,
@@ -3644,7 +3658,7 @@
    "W": 4,
    "L": 2,
    "diff": 7,
-   "adj": 1.97,
+   "adj": 2.05,
    "seed": 3,
    "field": 6,
    "final": true,
@@ -3668,7 +3682,7 @@
    "W": 3,
    "L": 2,
    "diff": 11,
-   "adj": 2.75,
+   "adj": 2.79,
    "seed": 2,
    "field": 6,
    "final": true,
@@ -3692,7 +3706,7 @@
    "W": 4,
    "L": 1,
    "diff": 10,
-   "adj": 3.87,
+   "adj": 3.88,
    "seed": 2,
    "field": 7,
    "final": true,
@@ -3716,7 +3730,7 @@
    "W": 5,
    "L": 2,
    "diff": 15,
-   "adj": 5.55,
+   "adj": 5.54,
    "seed": 3,
    "field": 7,
    "final": true,
@@ -3740,7 +3754,7 @@
    "W": 3,
    "L": 1,
    "diff": 24,
-   "adj": 6.46,
+   "adj": 6.43,
    "seed": 4,
    "field": 7,
    "final": true,
@@ -3764,7 +3778,7 @@
    "W": 5,
    "L": 0,
    "diff": 27,
-   "adj": 4.98,
+   "adj": 4.97,
    "seed": 1,
    "field": 5,
    "final": true,
@@ -3812,7 +3826,7 @@
    "W": 4,
    "L": 2,
    "diff": 11,
-   "adj": 2.66,
+   "adj": 2.68,
    "seed": 3,
    "field": 7,
    "final": true,
@@ -3836,7 +3850,7 @@
    "W": 4,
    "L": 1,
    "diff": 30,
-   "adj": 7.15,
+   "adj": 7.19,
    "seed": 2,
    "field": 6,
    "final": true,
@@ -3884,7 +3898,7 @@
    "W": 5,
    "L": 2,
    "diff": 35,
-   "adj": 5.25,
+   "adj": 5.27,
    "seed": 1,
    "field": 6,
    "final": true,
@@ -3908,7 +3922,7 @@
    "W": 4,
    "L": 1,
    "diff": 30,
-   "adj": 5.07,
+   "adj": 5.09,
    "seed": 1,
    "field": 5,
    "final": true,
@@ -3932,7 +3946,7 @@
    "W": 5,
    "L": 2,
    "diff": 25,
-   "adj": 3.47,
+   "adj": 3.5,
    "seed": 1,
    "field": 4,
    "final": true,
@@ -3980,7 +3994,7 @@
    "W": 5,
    "L": 1,
    "diff": 10,
-   "adj": 2.29,
+   "adj": 2.35,
    "seed": 4,
    "field": 6,
    "final": true,
@@ -4028,7 +4042,7 @@
    "W": 4,
    "L": 2,
    "diff": 16,
-   "adj": 3.58,
+   "adj": 3.64,
    "seed": 3,
    "field": 6,
    "final": true,
@@ -4052,7 +4066,7 @@
    "W": 4,
    "L": 2,
    "diff": 36,
-   "adj": 4.03,
+   "adj": 4.09,
    "seed": 2,
    "field": 5,
    "final": true,
@@ -4066,6 +4080,30 @@
    "cum_rank": 1
   },
   {
+   "key": "Anto|45",
+   "player": "Anto",
+   "day_index": 45,
+   "day": "W13 D3",
+   "week": 13,
+   "played": true,
+   "P": 5,
+   "W": 4,
+   "L": 1,
+   "diff": 11,
+   "adj": 3.22,
+   "seed": 2,
+   "field": 6,
+   "final": true,
+   "title": true,
+   "wb_rating": 5,
+   "elo": 1979,
+   "cum_diff": 795,
+   "cum_adj": 3.56,
+   "cum_adj_rank": 1,
+   "wr20": 0.75,
+   "cum_rank": 1
+  },
+  {
    "key": "Jothi Sai|0",
    "player": "Jothi Sai",
    "day_index": 0,
@@ -4076,7 +4114,7 @@
    "W": 4,
    "L": 2,
    "diff": -1,
-   "adj": 1.27,
+   "adj": 1.26,
    "seed": 4,
    "field": 6,
    "final": true,
@@ -4124,7 +4162,7 @@
    "W": 4,
    "L": 2,
    "diff": 7,
-   "adj": 2.57,
+   "adj": 2.6,
    "seed": 3,
    "field": 7,
    "final": true,
@@ -4148,7 +4186,7 @@
    "W": 4,
    "L": 1,
    "diff": 22,
-   "adj": 5.3,
+   "adj": 5.25,
    "seed": 1,
    "field": 6,
    "final": true,
@@ -4172,7 +4210,7 @@
    "W": 2,
    "L": 4,
    "diff": -19,
-   "adj": 0.12,
+   "adj": 0.07,
    "seed": 6,
    "field": 7,
    "final": true,
@@ -4196,7 +4234,7 @@
    "W": 1,
    "L": 4,
    "diff": -12,
-   "adj": 0.64,
+   "adj": 0.68,
    "seed": 4,
    "field": 6,
    "final": false,
@@ -4220,7 +4258,7 @@
    "W": 3,
    "L": 3,
    "diff": -13,
-   "adj": -3.02,
+   "adj": -2.99,
    "seed": 6,
    "field": 6,
    "final": true,
@@ -4244,7 +4282,7 @@
    "W": 4,
    "L": 1,
    "diff": 24,
-   "adj": 5.09,
+   "adj": 5.16,
    "seed": 2,
    "field": 7,
    "final": true,
@@ -4268,7 +4306,7 @@
    "W": 3,
    "L": 3,
    "diff": 5,
-   "adj": 2.13,
+   "adj": 2.14,
    "seed": 5,
    "field": 6,
    "final": true,
@@ -4292,7 +4330,7 @@
    "W": 4,
    "L": 3,
    "diff": 9,
-   "adj": 4.21,
+   "adj": 4.19,
    "seed": 4,
    "field": 7,
    "final": true,
@@ -4316,7 +4354,7 @@
    "W": 3,
    "L": 2,
    "diff": 8,
-   "adj": 3.63,
+   "adj": 3.65,
    "seed": 1,
    "field": 6,
    "final": true,
@@ -4436,7 +4474,7 @@
    "W": 2,
    "L": 3,
    "diff": 2,
-   "adj": 0.26,
+   "adj": 0.27,
    "seed": 2,
    "field": 6,
    "final": true,
@@ -4460,7 +4498,7 @@
    "W": 4,
    "L": 2,
    "diff": 14,
-   "adj": 2.41,
+   "adj": 2.36,
    "seed": 4,
    "field": 6,
    "final": true,
@@ -4484,7 +4522,7 @@
    "W": 4,
    "L": 1,
    "diff": 17,
-   "adj": 3.49,
+   "adj": 3.45,
    "seed": 2,
    "field": 7,
    "final": true,
@@ -4508,7 +4546,7 @@
    "W": 3,
    "L": 2,
    "diff": 1,
-   "adj": 1.6,
+   "adj": 1.61,
    "seed": 2,
    "field": 7,
    "final": true,
@@ -4580,7 +4618,7 @@
    "W": 3,
    "L": 2,
    "diff": 11,
-   "adj": 4.31,
+   "adj": 4.33,
    "seed": 2,
    "field": 6,
    "final": true,
@@ -4604,7 +4642,7 @@
    "W": 3,
    "L": 3,
    "diff": 3,
-   "adj": 0.6,
+   "adj": 0.62,
    "seed": 3,
    "field": 7,
    "final": true,
@@ -4628,7 +4666,7 @@
    "W": 4,
    "L": 1,
    "diff": 24,
-   "adj": 4.42,
+   "adj": 4.46,
    "seed": 1,
    "field": 6,
    "final": true,
@@ -4652,7 +4690,7 @@
    "W": 4,
    "L": 2,
    "diff": 10,
-   "adj": 1.66,
+   "adj": 1.64,
    "seed": 2,
    "field": 5,
    "final": true,
@@ -4676,7 +4714,7 @@
    "W": 2,
    "L": 3,
    "diff": -2,
-   "adj": 1.88,
+   "adj": 1.89,
    "seed": 5,
    "field": 6,
    "final": false,
@@ -4700,7 +4738,7 @@
    "W": 5,
    "L": 2,
    "diff": 23,
-   "adj": 2.95,
+   "adj": 2.91,
    "seed": 3,
    "field": 7,
    "final": true,
@@ -4724,7 +4762,7 @@
    "W": 2,
    "L": 3,
    "diff": 14,
-   "adj": 4.58,
+   "adj": 4.53,
    "seed": 1,
    "field": 6,
    "final": true,
@@ -4748,7 +4786,7 @@
    "W": 4,
    "L": 1,
    "diff": 26,
-   "adj": 7.1,
+   "adj": 7.09,
    "seed": 1,
    "field": 6,
    "final": true,
@@ -4772,7 +4810,7 @@
    "W": 0,
    "L": 4,
    "diff": -17,
-   "adj": -0.43,
+   "adj": -0.47,
    "seed": 7,
    "field": 7,
    "final": false,
@@ -4820,7 +4858,7 @@
    "W": 1,
    "L": 2,
    "diff": -19,
-   "adj": -2.7,
+   "adj": -2.72,
    "seed": 3,
    "field": 7,
    "final": false,
@@ -4892,7 +4930,7 @@
    "W": 4,
    "L": 1,
    "diff": 32,
-   "adj": 6.32,
+   "adj": 6.29,
    "seed": 1,
    "field": 7,
    "final": true,
@@ -4916,7 +4954,7 @@
    "W": 1,
    "L": 3,
    "diff": -19,
-   "adj": -1.2,
+   "adj": -1.19,
    "seed": 5,
    "field": 6,
    "final": false,
@@ -4940,7 +4978,7 @@
    "W": 4,
    "L": 1,
    "diff": 32,
-   "adj": 6.7,
+   "adj": 6.68,
    "seed": 1,
    "field": 7,
    "final": true,
@@ -4964,7 +5002,7 @@
    "W": 4,
    "L": 3,
    "diff": 8,
-   "adj": 2.1,
+   "adj": 2.09,
    "seed": 2,
    "field": 6,
    "final": true,
@@ -5036,7 +5074,7 @@
    "W": 3,
    "L": 3,
    "diff": -4,
-   "adj": 0.21,
+   "adj": 0.24,
    "seed": 4,
    "field": 6,
    "final": true,
@@ -5060,7 +5098,7 @@
    "W": 0,
    "L": 5,
    "diff": -21,
-   "adj": -1.57,
+   "adj": -1.6,
    "seed": 5,
    "field": 6,
    "final": false,
@@ -5084,7 +5122,7 @@
    "W": 4,
    "L": 2,
    "diff": 11,
-   "adj": 0.93,
+   "adj": 0.99,
    "seed": 4,
    "field": 5,
    "final": true,
@@ -5108,7 +5146,7 @@
    "W": 2,
    "L": 4,
    "diff": -11,
-   "adj": 1.02,
+   "adj": 1.01,
    "seed": 4,
    "field": 6,
    "final": true,
@@ -5146,6 +5184,30 @@
    "cum_rank": 3
   },
   {
+   "key": "Jothi Sai|45",
+   "player": "Jothi Sai",
+   "day_index": 45,
+   "day": "W13 D3",
+   "week": 13,
+   "played": true,
+   "P": 6,
+   "W": 4,
+   "L": 2,
+   "diff": 23,
+   "adj": 3.73,
+   "seed": 3,
+   "field": 6,
+   "final": true,
+   "title": true,
+   "wb_rating": 4,
+   "elo": 1718,
+   "cum_diff": 196,
+   "cum_adj": 2.18,
+   "cum_adj_rank": 2,
+   "wr20": 0.55,
+   "cum_rank": 2
+  },
+  {
    "key": "John|0",
    "player": "John",
    "day_index": 0,
@@ -5156,7 +5218,7 @@
    "W": 2,
    "L": 3,
    "diff": -5,
-   "adj": -1.75,
+   "adj": -1.71,
    "seed": 3,
    "field": 6,
    "final": false,
@@ -5180,7 +5242,7 @@
    "W": 4,
    "L": 2,
    "diff": 7,
-   "adj": 2.74,
+   "adj": 2.78,
    "seed": 4,
    "field": 6,
    "final": true,
@@ -5204,7 +5266,7 @@
    "W": 4,
    "L": 1,
    "diff": 15,
-   "adj": 2.63,
+   "adj": 2.61,
    "seed": 1,
    "field": 7,
    "final": true,
@@ -5228,7 +5290,7 @@
    "W": 3,
    "L": 3,
    "diff": -6,
-   "adj": -0.27,
+   "adj": -0.25,
    "seed": 6,
    "field": 6,
    "final": true,
@@ -5252,7 +5314,7 @@
    "W": 2,
    "L": 3,
    "diff": -8,
-   "adj": -0.19,
+   "adj": -0.17,
    "seed": 5,
    "field": 7,
    "final": false,
@@ -5276,7 +5338,7 @@
    "W": 5,
    "L": 0,
    "diff": 22,
-   "adj": 4.66,
+   "adj": 4.62,
    "seed": 1,
    "field": 6,
    "final": true,
@@ -5300,7 +5362,7 @@
    "W": 2,
    "L": 4,
    "diff": -5,
-   "adj": 0.99,
+   "adj": 1.02,
    "seed": 3,
    "field": 6,
    "final": true,
@@ -5324,7 +5386,7 @@
    "W": 1,
    "L": 3,
    "diff": -22,
-   "adj": -2.47,
+   "adj": -2.51,
    "seed": 7,
    "field": 7,
    "final": false,
@@ -5348,7 +5410,7 @@
    "W": 2,
    "L": 3,
    "diff": -14,
-   "adj": -1.43,
+   "adj": -1.42,
    "seed": 4,
    "field": 6,
    "final": false,
@@ -5372,7 +5434,7 @@
    "W": 3,
    "L": 3,
    "diff": -4,
-   "adj": 0.68,
+   "adj": 0.66,
    "seed": 2,
    "field": 7,
    "final": false,
@@ -5444,7 +5506,7 @@
    "W": 3,
    "L": 3,
    "diff": 0,
-   "adj": 0.25,
+   "adj": 0.2,
    "seed": 3,
    "field": 6,
    "final": true,
@@ -5468,7 +5530,7 @@
    "W": 4,
    "L": 2,
    "diff": 14,
-   "adj": 0.31,
+   "adj": 0.38,
    "seed": 5,
    "field": 6,
    "final": true,
@@ -5492,7 +5554,7 @@
    "W": 4,
    "L": 2,
    "diff": 10,
-   "adj": 0.03,
+   "adj": 0.08,
    "seed": 4,
    "field": 6,
    "final": true,
@@ -5540,7 +5602,7 @@
    "W": 3,
    "L": 3,
    "diff": 4,
-   "adj": 0.57,
+   "adj": 0.58,
    "seed": 5,
    "field": 6,
    "final": true,
@@ -5564,7 +5626,7 @@
    "W": 4,
    "L": 2,
    "diff": 13,
-   "adj": 2.6,
+   "adj": 2.63,
    "seed": 4,
    "field": 7,
    "final": true,
@@ -5588,7 +5650,7 @@
    "W": 3,
    "L": 3,
    "diff": 8,
-   "adj": 0.44,
+   "adj": 0.47,
    "seed": 4,
    "field": 7,
    "final": true,
@@ -5636,7 +5698,7 @@
    "W": 4,
    "L": 1,
    "diff": 34,
-   "adj": 7.17,
+   "adj": 7.26,
    "seed": 1,
    "field": 6,
    "final": true,
@@ -5660,7 +5722,7 @@
    "W": 3,
    "L": 3,
    "diff": 4,
-   "adj": 1.21,
+   "adj": 1.23,
    "seed": 3,
    "field": 6,
    "final": true,
@@ -5684,7 +5746,7 @@
    "W": 3,
    "L": 2,
    "diff": 9,
-   "adj": 1.71,
+   "adj": 1.66,
    "seed": 2,
    "field": 7,
    "final": true,
@@ -5756,7 +5818,7 @@
    "W": 4,
    "L": 1,
    "diff": 20,
-   "adj": 3.25,
+   "adj": 3.19,
    "seed": 1,
    "field": 6,
    "final": true,
@@ -5780,7 +5842,7 @@
    "W": 3,
    "L": 4,
    "diff": -2,
-   "adj": 0.95,
+   "adj": 0.99,
    "seed": 4,
    "field": 7,
    "final": true,
@@ -5804,7 +5866,7 @@
    "W": 2,
    "L": 3,
    "diff": -13,
-   "adj": -1.7,
+   "adj": -1.74,
    "seed": 5,
    "field": 6,
    "final": false,
@@ -5828,7 +5890,7 @@
    "W": 2,
    "L": 3,
    "diff": -9,
-   "adj": -1.29,
+   "adj": -1.26,
    "seed": 5,
    "field": 6,
    "final": false,
@@ -5876,7 +5938,7 @@
    "W": 2,
    "L": 4,
    "diff": -11,
-   "adj": -2.1,
+   "adj": -2.11,
    "seed": 5,
    "field": 7,
    "final": false,
@@ -5900,7 +5962,7 @@
    "W": 2,
    "L": 1,
    "diff": 8,
-   "adj": 1.42,
+   "adj": 1.43,
    "seed": 2,
    "field": 7,
    "final": true,
@@ -5924,7 +5986,7 @@
    "W": 3,
    "L": 3,
    "diff": 5,
-   "adj": 0.33,
+   "adj": 0.32,
    "seed": 3,
    "field": 5,
    "final": true,
@@ -5948,7 +6010,7 @@
    "W": 2,
    "L": 4,
    "diff": -6,
-   "adj": -2.66,
+   "adj": -2.7,
    "seed": 4,
    "field": 5,
    "final": true,
@@ -5972,7 +6034,7 @@
    "W": 4,
    "L": 1,
    "diff": 26,
-   "adj": 4.48,
+   "adj": 4.45,
    "seed": 2,
    "field": 7,
    "final": true,
@@ -6020,7 +6082,7 @@
    "W": 3,
    "L": 3,
    "diff": 3,
-   "adj": 1.26,
+   "adj": 1.25,
    "seed": 4,
    "field": 7,
    "final": true,
@@ -6044,7 +6106,7 @@
    "W": 3,
    "L": 5,
    "diff": -1,
-   "adj": -0.01,
+   "adj": -0.04,
    "seed": 4,
    "field": 6,
    "final": true,
@@ -6068,7 +6130,7 @@
    "W": 4,
    "L": 2,
    "diff": 3,
-   "adj": 0.53,
+   "adj": 0.52,
    "seed": 3,
    "field": 5,
    "final": true,
@@ -6092,7 +6154,7 @@
    "W": 3,
    "L": 4,
    "diff": -9,
-   "adj": -1.0,
+   "adj": -0.96,
    "seed": 4,
    "field": 4,
    "final": true,
@@ -6116,7 +6178,7 @@
    "W": 1,
    "L": 4,
    "diff": -9,
-   "adj": -1.03,
+   "adj": -1.0,
    "seed": 5,
    "field": 6,
    "final": false,
@@ -6140,7 +6202,7 @@
    "W": 4,
    "L": 1,
    "diff": 31,
-   "adj": 4.73,
+   "adj": 4.76,
    "seed": 1,
    "field": 6,
    "final": true,
@@ -6164,7 +6226,7 @@
    "W": 3,
    "L": 3,
    "diff": 12,
-   "adj": 0.88,
+   "adj": 0.92,
    "seed": 3,
    "field": 5,
    "final": true,
@@ -6188,7 +6250,7 @@
    "W": 4,
    "L": 1,
    "diff": 12,
-   "adj": 2.28,
+   "adj": 2.33,
    "seed": 2,
    "field": 6,
    "final": true,
@@ -6212,7 +6274,7 @@
    "W": 3,
    "L": 3,
    "diff": 13,
-   "adj": -0.26,
+   "adj": -0.21,
    "seed": 5,
    "field": 5,
    "final": true,
@@ -6226,6 +6288,30 @@
    "cum_rank": 2
   },
   {
+   "key": "John|45",
+   "player": "John",
+   "day_index": 45,
+   "day": "W13 D3",
+   "week": 13,
+   "played": true,
+   "P": 6,
+   "W": 2,
+   "L": 4,
+   "diff": -7,
+   "adj": -1.4,
+   "seed": 6,
+   "field": 6,
+   "final": true,
+   "title": false,
+   "wb_rating": 4,
+   "elo": 1549,
+   "cum_diff": 168,
+   "cum_adj": 0.77,
+   "cum_adj_rank": 3,
+   "wr20": 0.5,
+   "cum_rank": 3
+  },
+  {
    "key": "Pawan|0",
    "player": "Pawan",
    "day_index": 0,
@@ -6236,7 +6322,7 @@
    "W": 2,
    "L": 4,
    "diff": -6,
-   "adj": -0.46,
+   "adj": -0.43,
    "seed": 5,
    "field": 6,
    "final": true,
@@ -6260,7 +6346,7 @@
    "W": 3,
    "L": 2,
    "diff": 6,
-   "adj": -2.95,
+   "adj": -2.96,
    "seed": 3,
    "field": 6,
    "final": false,
@@ -6284,7 +6370,7 @@
    "W": 5,
    "L": 0,
    "diff": 16,
-   "adj": 1.79,
+   "adj": 1.75,
    "seed": 2,
    "field": 7,
    "final": true,
@@ -6308,7 +6394,7 @@
    "W": 1,
    "L": 4,
    "diff": -10,
-   "adj": -0.13,
+   "adj": -0.19,
    "seed": 5,
    "field": 6,
    "final": false,
@@ -6332,7 +6418,7 @@
    "W": 2,
    "L": 3,
    "diff": -7,
-   "adj": -1.17,
+   "adj": -1.21,
    "seed": 4,
    "field": 7,
    "final": false,
@@ -6356,7 +6442,7 @@
    "W": 3,
    "L": 3,
    "diff": 6,
-   "adj": 0.24,
+   "adj": 0.22,
    "seed": 3,
    "field": 6,
    "final": true,
@@ -6404,7 +6490,7 @@
    "W": 4,
    "L": 1,
    "diff": 19,
-   "adj": 2.23,
+   "adj": 2.24,
    "seed": 1,
    "field": 7,
    "final": true,
@@ -6428,7 +6514,7 @@
    "W": 2,
    "L": 4,
    "diff": -7,
-   "adj": 1.29,
+   "adj": 1.27,
    "seed": 3,
    "field": 6,
    "final": true,
@@ -6452,7 +6538,7 @@
    "W": 5,
    "L": 2,
    "diff": 23,
-   "adj": 1.9,
+   "adj": 1.89,
    "seed": 3,
    "field": 7,
    "final": true,
@@ -6476,7 +6562,7 @@
    "W": 3,
    "L": 2,
    "diff": 23,
-   "adj": 3.35,
+   "adj": 3.34,
    "seed": 2,
    "field": 6,
    "final": true,
@@ -6500,7 +6586,7 @@
    "W": 3,
    "L": 3,
    "diff": 2,
-   "adj": -0.24,
+   "adj": -0.2,
    "seed": 6,
    "field": 6,
    "final": true,
@@ -6524,7 +6610,7 @@
    "W": 2,
    "L": 3,
    "diff": -10,
-   "adj": 0.41,
+   "adj": 0.43,
    "seed": 5,
    "field": 6,
    "final": false,
@@ -6548,7 +6634,7 @@
    "W": 2,
    "L": 3,
    "diff": -2,
-   "adj": 0.4,
+   "adj": 0.42,
    "seed": 2,
    "field": 6,
    "final": true,
@@ -6572,7 +6658,7 @@
    "W": 4,
    "L": 1,
    "diff": 30,
-   "adj": 5.84,
+   "adj": 5.75,
    "seed": 1,
    "field": 6,
    "final": true,
@@ -6596,7 +6682,7 @@
    "W": 2,
    "L": 3,
    "diff": -11,
-   "adj": -0.78,
+   "adj": -0.85,
    "seed": 4,
    "field": 6,
    "final": false,
@@ -6620,7 +6706,7 @@
    "W": 4,
    "L": 1,
    "diff": 16,
-   "adj": 3.27,
+   "adj": 3.26,
    "seed": 2,
    "field": 6,
    "final": true,
@@ -6644,7 +6730,7 @@
    "W": 3,
    "L": 3,
    "diff": 3,
-   "adj": 0.32,
+   "adj": 0.27,
    "seed": 3,
    "field": 7,
    "final": true,
@@ -6668,7 +6754,7 @@
    "W": 3,
    "L": 3,
    "diff": 1,
-   "adj": 0.95,
+   "adj": 0.94,
    "seed": 3,
    "field": 7,
    "final": true,
@@ -6716,7 +6802,7 @@
    "W": 2,
    "L": 3,
    "diff": 2,
-   "adj": -0.83,
+   "adj": -0.85,
    "seed": 2,
    "field": 6,
    "final": true,
@@ -6740,7 +6826,7 @@
    "W": 3,
    "L": 2,
    "diff": -2,
-   "adj": -0.3,
+   "adj": -0.36,
    "seed": 5,
    "field": 6,
    "final": false,
@@ -6764,7 +6850,7 @@
    "W": 1,
    "L": 4,
    "diff": -20,
-   "adj": -4.25,
+   "adj": -4.26,
    "seed": 6,
    "field": 7,
    "final": false,
@@ -6788,7 +6874,7 @@
    "W": 3,
    "L": 3,
    "diff": -4,
-   "adj": -0.65,
+   "adj": -0.67,
    "seed": 3,
    "field": 6,
    "final": true,
@@ -6812,7 +6898,7 @@
    "W": 3,
    "L": 3,
    "diff": -12,
-   "adj": -4.39,
+   "adj": -4.41,
    "seed": 5,
    "field": 5,
    "final": true,
@@ -6836,7 +6922,7 @@
    "W": 3,
    "L": 3,
    "diff": 6,
-   "adj": -0.05,
+   "adj": 0.02,
    "seed": 4,
    "field": 6,
    "final": true,
@@ -6860,7 +6946,7 @@
    "W": 3,
    "L": 2,
    "diff": 19,
-   "adj": 4.89,
+   "adj": 4.9,
    "seed": 1,
    "field": 7,
    "final": true,
@@ -6884,7 +6970,7 @@
    "W": 4,
    "L": 1,
    "diff": 20,
-   "adj": 4.2,
+   "adj": 4.18,
    "seed": 2,
    "field": 6,
    "final": true,
@@ -6908,7 +6994,7 @@
    "W": 3,
    "L": 3,
    "diff": 2,
-   "adj": 0.43,
+   "adj": 0.35,
    "seed": 3,
    "field": 6,
    "final": true,
@@ -6932,7 +7018,7 @@
    "W": 3,
    "L": 2,
    "diff": -7,
-   "adj": -0.39,
+   "adj": -0.38,
    "seed": 3,
    "field": 7,
    "final": false,
@@ -6956,7 +7042,7 @@
    "W": 5,
    "L": 2,
    "diff": 9,
-   "adj": 0.27,
+   "adj": 0.25,
    "seed": 2,
    "field": 7,
    "final": true,
@@ -6980,7 +7066,7 @@
    "W": 1,
    "L": 2,
    "diff": -8,
-   "adj": -1.83,
+   "adj": -1.77,
    "seed": 7,
    "field": 7,
    "final": false,
@@ -7004,7 +7090,7 @@
    "W": 2,
    "L": 4,
    "diff": -2,
-   "adj": 0.23,
+   "adj": 0.18,
    "seed": 2,
    "field": 5,
    "final": true,
@@ -7052,7 +7138,7 @@
    "W": 2,
    "L": 4,
    "diff": -4,
-   "adj": -0.39,
+   "adj": -0.37,
    "seed": 4,
    "field": 7,
    "final": true,
@@ -7076,7 +7162,7 @@
    "W": 4,
    "L": 1,
    "diff": 25,
-   "adj": 1.66,
+   "adj": 1.69,
    "seed": 3,
    "field": 6,
    "final": true,
@@ -7100,7 +7186,7 @@
    "W": 0,
    "L": 4,
    "diff": -27,
-   "adj": -4.66,
+   "adj": -4.63,
    "seed": 7,
    "field": 7,
    "final": false,
@@ -7124,7 +7210,7 @@
    "W": 5,
    "L": 3,
    "diff": 10,
-   "adj": 2.49,
+   "adj": 2.5,
    "seed": 3,
    "field": 6,
    "final": true,
@@ -7148,7 +7234,7 @@
    "W": 3,
    "L": 3,
    "diff": 6,
-   "adj": 0.96,
+   "adj": 0.98,
    "seed": 2,
    "field": 5,
    "final": true,
@@ -7196,7 +7282,7 @@
    "W": 3,
    "L": 2,
    "diff": 19,
-   "adj": 3.24,
+   "adj": 3.27,
    "seed": 1,
    "field": 6,
    "final": true,
@@ -7220,7 +7306,7 @@
    "W": 3,
    "L": 3,
    "diff": -3,
-   "adj": -0.7,
+   "adj": -0.66,
    "seed": 3,
    "field": 6,
    "final": true,
@@ -7306,6 +7392,30 @@
    "cum_rank": 4
   },
   {
+   "key": "Pawan|45",
+   "player": "Pawan",
+   "day_index": 45,
+   "day": "W13 D3",
+   "week": 13,
+   "played": false,
+   "P": 0,
+   "W": 0,
+   "L": 0,
+   "diff": null,
+   "adj": null,
+   "seed": null,
+   "field": null,
+   "final": false,
+   "title": false,
+   "wb_rating": null,
+   "elo": 1551,
+   "cum_diff": 101,
+   "cum_adj": 0.38,
+   "cum_adj_rank": 4,
+   "wr20": 0.55,
+   "cum_rank": 4
+  },
+  {
    "key": "Dinesh|0",
    "player": "Dinesh",
    "day_index": 0,
@@ -7364,7 +7474,7 @@
    "W": 0,
    "L": 4,
    "diff": -23,
-   "adj": -5.15,
+   "adj": -5.17,
    "seed": 7,
    "field": 7,
    "final": false,
@@ -7388,7 +7498,7 @@
    "W": 4,
    "L": 1,
    "diff": 4,
-   "adj": 0.48,
+   "adj": 0.51,
    "seed": 2,
    "field": 6,
    "final": true,
@@ -7460,7 +7570,7 @@
    "W": 1,
    "L": 4,
    "diff": -16,
-   "adj": -6.02,
+   "adj": -6.03,
    "seed": 5,
    "field": 6,
    "final": false,
@@ -7484,7 +7594,7 @@
    "W": 4,
    "L": 2,
    "diff": 12,
-   "adj": -1.01,
+   "adj": -1.03,
    "seed": 4,
    "field": 7,
    "final": true,
@@ -7532,7 +7642,7 @@
    "W": 4,
    "L": 1,
    "diff": 22,
-   "adj": 1.65,
+   "adj": 1.68,
    "seed": 1,
    "field": 7,
    "final": true,
@@ -7556,7 +7666,7 @@
    "W": 2,
    "L": 3,
    "diff": -24,
-   "adj": -6.62,
+   "adj": -6.6,
    "seed": 6,
    "field": 6,
    "final": false,
@@ -7580,7 +7690,7 @@
    "W": 4,
    "L": 2,
    "diff": 8,
-   "adj": -0.62,
+   "adj": -0.58,
    "seed": 3,
    "field": 6,
    "final": true,
@@ -7604,7 +7714,7 @@
    "W": 4,
    "L": 2,
    "diff": 18,
-   "adj": 0.5,
+   "adj": 0.49,
    "seed": 4,
    "field": 6,
    "final": true,
@@ -7628,7 +7738,7 @@
    "W": 2,
    "L": 4,
    "diff": -4,
-   "adj": -1.35,
+   "adj": -1.32,
    "seed": 4,
    "field": 6,
    "final": true,
@@ -7652,7 +7762,7 @@
    "W": 2,
    "L": 3,
    "diff": -11,
-   "adj": -3.13,
+   "adj": -3.11,
    "seed": 5,
    "field": 6,
    "final": false,
@@ -7676,7 +7786,7 @@
    "W": 3,
    "L": 3,
    "diff": -1,
-   "adj": -1.4,
+   "adj": -1.38,
    "seed": 6,
    "field": 6,
    "final": true,
@@ -7700,7 +7810,7 @@
    "W": 2,
    "L": 3,
    "diff": -6,
-   "adj": -0.09,
+   "adj": -0.08,
    "seed": 3,
    "field": 6,
    "final": false,
@@ -7724,7 +7834,7 @@
    "W": 2,
    "L": 3,
    "diff": -2,
-   "adj": -0.17,
+   "adj": -0.09,
    "seed": 5,
    "field": 7,
    "final": false,
@@ -7748,7 +7858,7 @@
    "W": 2,
    "L": 3,
    "diff": -4,
-   "adj": -1.99,
+   "adj": -1.97,
    "seed": 5,
    "field": 7,
    "final": false,
@@ -7796,7 +7906,7 @@
    "W": 3,
    "L": 3,
    "diff": 10,
-   "adj": 1.86,
+   "adj": 1.87,
    "seed": 3,
    "field": 6,
    "final": true,
@@ -7844,7 +7954,7 @@
    "W": 4,
    "L": 2,
    "diff": 10,
-   "adj": 1.73,
+   "adj": 1.7,
    "seed": 4,
    "field": 7,
    "final": true,
@@ -7892,7 +8002,7 @@
    "W": 1,
    "L": 4,
    "diff": -21,
-   "adj": -2.48,
+   "adj": -2.46,
    "seed": 4,
    "field": 5,
    "final": false,
@@ -7916,7 +8026,7 @@
    "W": 1,
    "L": 4,
    "diff": -19,
-   "adj": -2.46,
+   "adj": -2.51,
    "seed": 6,
    "field": 6,
    "final": false,
@@ -7964,7 +8074,7 @@
    "W": 1,
    "L": 4,
    "diff": -25,
-   "adj": -5.22,
+   "adj": -5.17,
    "seed": 6,
    "field": 6,
    "final": false,
@@ -7988,7 +8098,7 @@
    "W": 3,
    "L": 3,
    "diff": 0,
-   "adj": 0.49,
+   "adj": 0.55,
    "seed": 4,
    "field": 6,
    "final": true,
@@ -8012,7 +8122,7 @@
    "W": 3,
    "L": 3,
    "diff": 13,
-   "adj": 1.0,
+   "adj": 1.01,
    "seed": 5,
    "field": 7,
    "final": true,
@@ -8036,7 +8146,7 @@
    "W": 3,
    "L": 4,
    "diff": -6,
-   "adj": -0.79,
+   "adj": -0.77,
    "seed": 4,
    "field": 7,
    "final": true,
@@ -8060,7 +8170,7 @@
    "W": 3,
    "L": 1,
    "diff": 16,
-   "adj": 4.5,
+   "adj": 4.51,
    "seed": 1,
    "field": 7,
    "final": true,
@@ -8084,7 +8194,7 @@
    "W": 3,
    "L": 3,
    "diff": -5,
-   "adj": -2.0,
+   "adj": -2.01,
    "seed": 4,
    "field": 5,
    "final": true,
@@ -8108,7 +8218,7 @@
    "W": 4,
    "L": 2,
    "diff": 3,
-   "adj": 1.2,
+   "adj": 1.21,
    "seed": 2,
    "field": 5,
    "final": true,
@@ -8156,7 +8266,7 @@
    "W": 1,
    "L": 4,
    "diff": -26,
-   "adj": -6.39,
+   "adj": -6.37,
    "seed": 4,
    "field": 6,
    "final": true,
@@ -8180,7 +8290,7 @@
    "W": 3,
    "L": 2,
    "diff": 9,
-   "adj": -0.47,
+   "adj": -0.44,
    "seed": 2,
    "field": 7,
    "final": true,
@@ -8348,7 +8458,7 @@
    "W": 1,
    "L": 4,
    "diff": -15,
-   "adj": -7.05,
+   "adj": -7.02,
    "seed": 6,
    "field": 6,
    "final": false,
@@ -8386,6 +8496,30 @@
    "cum_rank": 5
   },
   {
+   "key": "Dinesh|45",
+   "player": "Dinesh",
+   "day_index": 45,
+   "day": "W13 D3",
+   "week": 13,
+   "played": true,
+   "P": 5,
+   "W": 1,
+   "L": 4,
+   "diff": -23,
+   "adj": -5.64,
+   "seed": 5,
+   "field": 6,
+   "final": false,
+   "title": false,
+   "wb_rating": 1,
+   "elo": 1213,
+   "cum_diff": -180,
+   "cum_adj": -1.6,
+   "cum_adj_rank": 6,
+   "wr20": 0.35,
+   "cum_rank": 5
+  },
+  {
    "key": "Pratap|0",
    "player": "Pratap",
    "day_index": 0,
@@ -8396,7 +8530,7 @@
    "W": 4,
    "L": 1,
    "diff": 21,
-   "adj": 3.09,
+   "adj": 3.07,
    "seed": 2,
    "field": 6,
    "final": true,
@@ -8420,7 +8554,7 @@
    "W": 0,
    "L": 5,
    "diff": -33,
-   "adj": -5.14,
+   "adj": -5.12,
    "seed": 6,
    "field": 6,
    "final": false,
@@ -8444,7 +8578,7 @@
    "W": 2,
    "L": 3,
    "diff": -2,
-   "adj": -0.91,
+   "adj": -0.88,
    "seed": 4,
    "field": 7,
    "final": false,
@@ -8468,7 +8602,7 @@
    "W": 1,
    "L": 4,
    "diff": -8,
-   "adj": 0.01,
+   "adj": -0.03,
    "seed": 4,
    "field": 6,
    "final": false,
@@ -8492,7 +8626,7 @@
    "W": 4,
    "L": 1,
    "diff": 22,
-   "adj": 2.39,
+   "adj": 2.38,
    "seed": 1,
    "field": 7,
    "final": true,
@@ -8516,7 +8650,7 @@
    "W": 3,
    "L": 3,
    "diff": -3,
-   "adj": 0.07,
+   "adj": 0.05,
    "seed": 6,
    "field": 6,
    "final": true,
@@ -8540,7 +8674,7 @@
    "W": 2,
    "L": 3,
    "diff": -14,
-   "adj": -0.72,
+   "adj": -0.71,
    "seed": 4,
    "field": 6,
    "final": false,
@@ -8564,7 +8698,7 @@
    "W": 2,
    "L": 4,
    "diff": -12,
-   "adj": -1.02,
+   "adj": -1.0,
    "seed": 5,
    "field": 7,
    "final": true,
@@ -8588,7 +8722,7 @@
    "W": 4,
    "L": 1,
    "diff": 17,
-   "adj": 0.87,
+   "adj": 0.89,
    "seed": 1,
    "field": 6,
    "final": true,
@@ -8612,7 +8746,7 @@
    "W": 2,
    "L": 4,
    "diff": -20,
-   "adj": -3.61,
+   "adj": -3.57,
    "seed": 5,
    "field": 7,
    "final": false,
@@ -8660,7 +8794,7 @@
    "W": 1,
    "L": 4,
    "diff": -22,
-   "adj": -3.51,
+   "adj": -3.54,
    "seed": 5,
    "field": 6,
    "final": false,
@@ -8684,7 +8818,7 @@
    "W": 2,
    "L": 3,
    "diff": 8,
-   "adj": 0.37,
+   "adj": 0.35,
    "seed": 1,
    "field": 6,
    "final": true,
@@ -8708,7 +8842,7 @@
    "W": 2,
    "L": 3,
    "diff": -4,
-   "adj": 0.62,
+   "adj": 0.55,
    "seed": 3,
    "field": 6,
    "final": false,
@@ -8732,7 +8866,7 @@
    "W": 4,
    "L": 2,
    "diff": 2,
-   "adj": 1.32,
+   "adj": 1.29,
    "seed": 3,
    "field": 6,
    "final": true,
@@ -8804,7 +8938,7 @@
    "W": 2,
    "L": 3,
    "diff": -14,
-   "adj": -3.53,
+   "adj": -3.59,
    "seed": 6,
    "field": 7,
    "final": false,
@@ -8828,7 +8962,7 @@
    "W": 0,
    "L": 4,
    "diff": -24,
-   "adj": -6.0,
+   "adj": -6.01,
    "seed": 7,
    "field": 7,
    "final": false,
@@ -8876,7 +9010,7 @@
    "W": 1,
    "L": 4,
    "diff": -32,
-   "adj": -5.63,
+   "adj": -5.65,
    "seed": 6,
    "field": 6,
    "final": false,
@@ -8900,7 +9034,7 @@
    "W": 3,
    "L": 3,
    "diff": 2,
-   "adj": -0.76,
+   "adj": -0.75,
    "seed": 4,
    "field": 6,
    "final": true,
@@ -8924,7 +9058,7 @@
    "W": 3,
    "L": 2,
    "diff": 3,
-   "adj": 0.9,
+   "adj": 0.93,
    "seed": 5,
    "field": 7,
    "final": false,
@@ -8948,7 +9082,7 @@
    "W": 2,
    "L": 3,
    "diff": -6,
-   "adj": -0.01,
+   "adj": 0.05,
    "seed": 5,
    "field": 6,
    "final": false,
@@ -8996,7 +9130,7 @@
    "W": 3,
    "L": 3,
    "diff": -6,
-   "adj": -0.46,
+   "adj": -0.45,
    "seed": 3,
    "field": 6,
    "final": true,
@@ -9020,7 +9154,7 @@
    "W": 3,
    "L": 3,
    "diff": -15,
-   "adj": -3.13,
+   "adj": -3.15,
    "seed": 5,
    "field": 7,
    "final": false,
@@ -9044,7 +9178,7 @@
    "W": 3,
    "L": 3,
    "diff": -3,
-   "adj": 0.68,
+   "adj": 0.64,
    "seed": 4,
    "field": 6,
    "final": true,
@@ -9068,7 +9202,7 @@
    "W": 1,
    "L": 4,
    "diff": -30,
-   "adj": -5.4,
+   "adj": -5.46,
    "seed": 6,
    "field": 6,
    "final": false,
@@ -9092,7 +9226,7 @@
    "W": 4,
    "L": 2,
    "diff": 19,
-   "adj": 0.61,
+   "adj": 0.6,
    "seed": 4,
    "field": 7,
    "final": true,
@@ -9116,7 +9250,7 @@
    "W": 4,
    "L": 1,
    "diff": 23,
-   "adj": 1.4,
+   "adj": 1.39,
    "seed": 1,
    "field": 7,
    "final": true,
@@ -9140,7 +9274,7 @@
    "W": 1,
    "L": 3,
    "diff": 4,
-   "adj": -0.51,
+   "adj": -0.5,
    "seed": 5,
    "field": 7,
    "final": true,
@@ -9188,7 +9322,7 @@
    "W": 3,
    "L": 2,
    "diff": 13,
-   "adj": 2.52,
+   "adj": 2.49,
    "seed": 1,
    "field": 5,
    "final": true,
@@ -9236,7 +9370,7 @@
    "W": 2,
    "L": 3,
    "diff": 9,
-   "adj": 2.44,
+   "adj": 2.42,
    "seed": 1,
    "field": 6,
    "final": true,
@@ -9260,7 +9394,7 @@
    "W": 1,
    "L": 4,
    "diff": -21,
-   "adj": -5.98,
+   "adj": -6.0,
    "seed": 5,
    "field": 7,
    "final": false,
@@ -9284,7 +9418,7 @@
    "W": 2,
    "L": 5,
    "diff": -19,
-   "adj": -1.72,
+   "adj": -1.74,
    "seed": 5,
    "field": 6,
    "final": false,
@@ -9308,7 +9442,7 @@
    "W": 3,
    "L": 3,
    "diff": 2,
-   "adj": 0.07,
+   "adj": 0.09,
    "seed": 4,
    "field": 5,
    "final": true,
@@ -9332,7 +9466,7 @@
    "W": 2,
    "L": 5,
    "diff": -15,
-   "adj": -0.21,
+   "adj": -0.23,
    "seed": 3,
    "field": 4,
    "final": true,
@@ -9356,7 +9490,7 @@
    "W": 3,
    "L": 3,
    "diff": 4,
-   "adj": 1.19,
+   "adj": 1.2,
    "seed": 2,
    "field": 6,
    "final": true,
@@ -9380,7 +9514,7 @@
    "W": 3,
    "L": 3,
    "diff": 9,
-   "adj": 2.43,
+   "adj": 2.42,
    "seed": 2,
    "field": 6,
    "final": true,
@@ -9428,7 +9562,7 @@
    "W": 1,
    "L": 4,
    "diff": -20,
-   "adj": -2.84,
+   "adj": -2.86,
    "seed": 5,
    "field": 6,
    "final": false,
@@ -9452,7 +9586,7 @@
    "W": 1,
    "L": 4,
    "diff": -20,
-   "adj": -1.82,
+   "adj": -1.83,
    "seed": 4,
    "field": 5,
    "final": false,
@@ -9461,6 +9595,30 @@
    "elo": 1354,
    "cum_diff": -225,
    "cum_adj": -0.89,
+   "cum_adj_rank": 5,
+   "wr20": 0.35,
+   "cum_rank": 6
+  },
+  {
+   "key": "Pratap|45",
+   "player": "Pratap",
+   "day_index": 45,
+   "day": "W13 D3",
+   "week": 13,
+   "played": true,
+   "P": 5,
+   "W": 3,
+   "L": 2,
+   "diff": 11,
+   "adj": 3.04,
+   "seed": 1,
+   "field": 6,
+   "final": true,
+   "title": false,
+   "wb_rating": 3,
+   "elo": 1402,
+   "cum_diff": -214,
+   "cum_adj": -0.81,
    "cum_adj_rank": 5,
    "wr20": 0.35,
    "cum_rank": 6
@@ -9476,7 +9634,7 @@
    "W": 1,
    "L": 4,
    "diff": -28,
-   "adj": -5.29,
+   "adj": -5.26,
    "seed": 6,
    "field": 6,
    "final": false,
@@ -9500,7 +9658,7 @@
    "W": 2,
    "L": 4,
    "diff": -8,
-   "adj": -0.93,
+   "adj": -0.92,
    "seed": 5,
    "field": 6,
    "final": true,
@@ -9524,7 +9682,7 @@
    "W": 1,
    "L": 4,
    "diff": -6,
-   "adj": -1.24,
+   "adj": -1.22,
    "seed": 5,
    "field": 7,
    "final": false,
@@ -9620,7 +9778,7 @@
    "W": 3,
    "L": 2,
    "diff": 7,
-   "adj": 1.17,
+   "adj": 1.11,
    "seed": 2,
    "field": 6,
    "final": true,
@@ -9644,7 +9802,7 @@
    "W": 1,
    "L": 4,
    "diff": -19,
-   "adj": -6.19,
+   "adj": -6.24,
    "seed": 6,
    "field": 7,
    "final": false,
@@ -9668,7 +9826,7 @@
    "W": 0,
    "L": 4,
    "diff": -22,
-   "adj": -6.39,
+   "adj": -6.31,
    "seed": 6,
    "field": 6,
    "final": false,
@@ -9692,7 +9850,7 @@
    "W": 1,
    "L": 5,
    "diff": -29,
-   "adj": -5.81,
+   "adj": -5.85,
    "seed": 7,
    "field": 7,
    "final": false,
@@ -9716,7 +9874,7 @@
    "W": 2,
    "L": 4,
    "diff": -20,
-   "adj": -2.74,
+   "adj": -2.75,
    "seed": 4,
    "field": 6,
    "final": true,
@@ -9740,7 +9898,7 @@
    "W": 1,
    "L": 4,
    "diff": -21,
-   "adj": -4.95,
+   "adj": -5.01,
    "seed": 4,
    "field": 6,
    "final": false,
@@ -9764,7 +9922,7 @@
    "W": 1,
    "L": 4,
    "diff": -35,
-   "adj": -8.35,
+   "adj": -8.37,
    "seed": 6,
    "field": 6,
    "final": false,
@@ -9788,7 +9946,7 @@
    "W": 1,
    "L": 4,
    "diff": -26,
-   "adj": -5.61,
+   "adj": -5.69,
    "seed": 6,
    "field": 6,
    "final": false,
@@ -9812,7 +9970,7 @@
    "W": 0,
    "L": 5,
    "diff": -42,
-   "adj": -8.39,
+   "adj": -8.42,
    "seed": 6,
    "field": 6,
    "final": false,
@@ -9836,7 +9994,7 @@
    "W": 1,
    "L": 4,
    "diff": -22,
-   "adj": -4.36,
+   "adj": -4.41,
    "seed": 5,
    "field": 6,
    "final": false,
@@ -9860,7 +10018,7 @@
    "W": 0,
    "L": 5,
    "diff": -37,
-   "adj": -6.96,
+   "adj": -6.98,
    "seed": 6,
    "field": 6,
    "final": false,
@@ -9884,7 +10042,7 @@
    "W": 0,
    "L": 4,
    "diff": -29,
-   "adj": -6.64,
+   "adj": -6.62,
    "seed": 7,
    "field": 7,
    "final": false,
@@ -9908,7 +10066,7 @@
    "W": 3,
    "L": 2,
    "diff": -4,
-   "adj": -0.37,
+   "adj": -0.42,
    "seed": 6,
    "field": 7,
    "final": false,
@@ -9932,7 +10090,7 @@
    "W": 2,
    "L": 4,
    "diff": -3,
-   "adj": 0.59,
+   "adj": 0.61,
    "seed": 3,
    "field": 5,
    "final": true,
@@ -9956,7 +10114,7 @@
    "W": 2,
    "L": 3,
    "diff": -14,
-   "adj": -4.44,
+   "adj": -4.49,
    "seed": 5,
    "field": 6,
    "final": false,
@@ -9980,7 +10138,7 @@
    "W": 0,
    "L": 5,
    "diff": -31,
-   "adj": -5.4,
+   "adj": -5.34,
    "seed": 6,
    "field": 6,
    "final": false,
@@ -10028,7 +10186,7 @@
    "W": 1,
    "L": 4,
    "diff": -44,
-   "adj": -9.81,
+   "adj": -9.85,
    "seed": 6,
    "field": 6,
    "final": false,
@@ -10052,7 +10210,7 @@
    "W": 2,
    "L": 4,
    "diff": -5,
-   "adj": 0.9,
+   "adj": 0.91,
    "seed": 3,
    "field": 5,
    "final": true,
@@ -10100,7 +10258,7 @@
    "W": 1,
    "L": 5,
    "diff": -36,
-   "adj": -5.4,
+   "adj": -5.38,
    "seed": 7,
    "field": 7,
    "final": false,
@@ -10220,7 +10378,7 @@
    "W": 1,
    "L": 2,
    "diff": -25,
-   "adj": -10.46,
+   "adj": -10.48,
    "seed": 6,
    "field": 7,
    "final": false,
@@ -10244,7 +10402,7 @@
    "W": 1,
    "L": 4,
    "diff": -25,
-   "adj": -4.57,
+   "adj": -4.62,
    "seed": 5,
    "field": 5,
    "final": false,
@@ -10292,7 +10450,7 @@
    "W": 2,
    "L": 3,
    "diff": -17,
-   "adj": -3.09,
+   "adj": -3.06,
    "seed": 5,
    "field": 7,
    "final": false,
@@ -10316,7 +10474,7 @@
    "W": 2,
    "L": 2,
    "diff": -19,
-   "adj": -5.31,
+   "adj": -5.36,
    "seed": 6,
    "field": 6,
    "final": false,
@@ -10340,7 +10498,7 @@
    "W": 3,
    "L": 2,
    "diff": -5,
-   "adj": -2.62,
+   "adj": -2.64,
    "seed": 6,
    "field": 7,
    "final": false,
@@ -10388,7 +10546,7 @@
    "W": 0,
    "L": 5,
    "diff": -41,
-   "adj": -7.52,
+   "adj": -7.51,
    "seed": 5,
    "field": 5,
    "final": false,
@@ -10508,7 +10666,7 @@
    "W": 4,
    "L": 1,
    "diff": 18,
-   "adj": 2.84,
+   "adj": 2.75,
    "seed": 1,
    "field": 6,
    "final": true,
@@ -10532,7 +10690,7 @@
    "W": 3,
    "L": 3,
    "diff": -30,
-   "adj": -2.82,
+   "adj": -2.83,
    "seed": 3,
    "field": 5,
    "final": true,
@@ -10544,6 +10702,30 @@
    "cum_adj_rank": 7,
    "wr20": 0.4,
    "cum_rank": 7
+  },
+  {
+   "key": "Bhanu|45",
+   "player": "Bhanu",
+   "day_index": 45,
+   "day": "W13 D3",
+   "week": 13,
+   "played": true,
+   "P": 5,
+   "W": 2,
+   "L": 3,
+   "diff": -15,
+   "adj": -3.21,
+   "seed": 4,
+   "field": 6,
+   "final": false,
+   "title": false,
+   "wb_rating": 1,
+   "elo": 1088,
+   "cum_diff": -866,
+   "cum_adj": -4.48,
+   "cum_adj_rank": 7,
+   "wr20": 0.45,
+   "cum_rank": 7
   }
  ],
  "partners": [
@@ -10551,31 +10733,31 @@
    "key": "Anto|Jothi Sai",
    "player": "Anto",
    "partner": "Jothi Sai",
-   "P": 20,
-   "W": 20,
+   "P": 21,
+   "W": 21,
    "L": 0,
-   "record": "20\u20130",
+   "record": "21\u20130",
    "win_pct": 1.0,
-   "dpm": 6.65,
-   "exp_dpm": 6.87,
-   "vs_exp": -0.22,
-   "partner_without_dpm": 0.23,
-   "uplift": 6.42
+   "dpm": 6.57,
+   "exp_dpm": 6.9,
+   "vs_exp": -0.32,
+   "partner_without_dpm": 0.32,
+   "uplift": 6.25
   },
   {
    "key": "Anto|John",
    "player": "Anto",
    "partner": "John",
-   "P": 51,
-   "W": 43,
+   "P": 52,
+   "W": 44,
    "L": 8,
-   "record": "43\u20138",
-   "win_pct": 0.843,
-   "dpm": 5.0,
-   "exp_dpm": 5.21,
-   "vs_exp": -0.21,
-   "partner_without_dpm": -0.46,
-   "uplift": 5.46
+   "record": "44\u20138",
+   "win_pct": 0.846,
+   "dpm": 4.98,
+   "exp_dpm": 5.11,
+   "vs_exp": -0.13,
+   "partner_without_dpm": -0.51,
+   "uplift": 5.49
   },
   {
    "key": "Anto|Pawan",
@@ -10587,8 +10769,8 @@
    "record": "37\u20137",
    "win_pct": 0.841,
    "dpm": 5.11,
-   "exp_dpm": 4.29,
-   "vs_exp": 0.82,
+   "exp_dpm": 4.28,
+   "vs_exp": 0.83,
    "partner_without_dpm": -0.7,
    "uplift": 5.81
   },
@@ -10596,76 +10778,76 @@
    "key": "Anto|Dinesh",
    "player": "Anto",
    "partner": "Dinesh",
-   "P": 47,
-   "W": 30,
+   "P": 48,
+   "W": 31,
    "L": 17,
-   "record": "30\u201317",
-   "win_pct": 0.638,
-   "dpm": 1.89,
-   "exp_dpm": 2.38,
-   "vs_exp": -0.49,
-   "partner_without_dpm": -1.78,
-   "uplift": 3.68
+   "record": "31\u201317",
+   "win_pct": 0.646,
+   "dpm": 2.0,
+   "exp_dpm": 2.34,
+   "vs_exp": -0.34,
+   "partner_without_dpm": -1.94,
+   "uplift": 3.94
   },
   {
    "key": "Anto|Pratap",
    "player": "Anto",
    "partner": "Pratap",
-   "P": 43,
-   "W": 27,
+   "P": 44,
+   "W": 28,
    "L": 16,
-   "record": "27\u201316",
-   "win_pct": 0.628,
-   "dpm": 2.3,
-   "exp_dpm": 2.83,
-   "vs_exp": -0.53,
-   "partner_without_dpm": -1.83,
-   "uplift": 4.13
+   "record": "28\u201316",
+   "win_pct": 0.636,
+   "dpm": 2.32,
+   "exp_dpm": 2.87,
+   "vs_exp": -0.55,
+   "partner_without_dpm": -1.75,
+   "uplift": 4.06
   },
   {
    "key": "Anto|Bhanu",
    "player": "Anto",
    "partner": "Bhanu",
-   "P": 42,
+   "P": 43,
    "W": 20,
-   "L": 22,
-   "record": "20\u201322",
-   "win_pct": 0.476,
-   "dpm": -0.4,
-   "exp_dpm": -1.33,
-   "vs_exp": 0.93,
-   "partner_without_dpm": -5.67,
-   "uplift": 5.27
+   "L": 23,
+   "record": "20\u201323",
+   "win_pct": 0.465,
+   "dpm": -0.58,
+   "exp_dpm": -1.32,
+   "vs_exp": 0.74,
+   "partner_without_dpm": -5.57,
+   "uplift": 4.99
   },
   {
    "key": "Jothi Sai|Anto",
    "player": "Jothi Sai",
    "partner": "Anto",
-   "P": 20,
-   "W": 20,
+   "P": 21,
+   "W": 21,
    "L": 0,
-   "record": "20\u20130",
+   "record": "21\u20130",
    "win_pct": 1.0,
-   "dpm": 6.65,
-   "exp_dpm": 6.87,
-   "vs_exp": -0.22,
-   "partner_without_dpm": 2.87,
-   "uplift": 3.78
+   "dpm": 6.57,
+   "exp_dpm": 6.9,
+   "vs_exp": -0.32,
+   "partner_without_dpm": 2.84,
+   "uplift": 3.73
   },
   {
    "key": "Jothi Sai|John",
    "player": "Jothi Sai",
    "partner": "John",
-   "P": 36,
-   "W": 22,
-   "L": 14,
-   "record": "22\u201314",
-   "win_pct": 0.611,
-   "dpm": 2.17,
-   "exp_dpm": 2.04,
-   "vs_exp": 0.13,
-   "partner_without_dpm": 0.52,
-   "uplift": 1.65
+   "P": 38,
+   "W": 23,
+   "L": 15,
+   "record": "23\u201315",
+   "win_pct": 0.605,
+   "dpm": 2.32,
+   "exp_dpm": 2.17,
+   "vs_exp": 0.14,
+   "partner_without_dpm": 0.42,
+   "uplift": 1.9
   },
   {
    "key": "Jothi Sai|Pawan",
@@ -10677,8 +10859,8 @@
    "record": "25\u201316",
    "win_pct": 0.61,
    "dpm": 2.27,
-   "exp_dpm": 2.1,
-   "vs_exp": 0.17,
+   "exp_dpm": 2.14,
+   "vs_exp": 0.13,
    "partner_without_dpm": 0.04,
    "uplift": 2.22
   },
@@ -10686,76 +10868,76 @@
    "key": "Jothi Sai|Dinesh",
    "player": "Jothi Sai",
    "partner": "Dinesh",
-   "P": 29,
+   "P": 30,
    "W": 13,
-   "L": 16,
-   "record": "13\u201316",
-   "win_pct": 0.448,
-   "dpm": 0.1,
-   "exp_dpm": -0.13,
-   "vs_exp": 0.24,
-   "partner_without_dpm": -1.03,
-   "uplift": 1.13
+   "L": 17,
+   "record": "13\u201317",
+   "win_pct": 0.433,
+   "dpm": -0.03,
+   "exp_dpm": -0.32,
+   "vs_exp": 0.29,
+   "partner_without_dpm": -1.12,
+   "uplift": 1.09
   },
   {
    "key": "Jothi Sai|Pratap",
    "player": "Jothi Sai",
    "partner": "Pratap",
-   "P": 32,
-   "W": 13,
+   "P": 33,
+   "W": 14,
    "L": 19,
-   "record": "13\u201319",
-   "win_pct": 0.406,
-   "dpm": -0.06,
-   "exp_dpm": 0.09,
-   "vs_exp": -0.15,
-   "partner_without_dpm": -1.19,
-   "uplift": 1.12
+   "record": "14\u201319",
+   "win_pct": 0.424,
+   "dpm": 0.18,
+   "exp_dpm": 0.31,
+   "vs_exp": -0.13,
+   "partner_without_dpm": -1.15,
+   "uplift": 1.33
   },
   {
    "key": "Jothi Sai|Bhanu",
    "player": "Jothi Sai",
    "partner": "Bhanu",
-   "P": 36,
-   "W": 12,
+   "P": 37,
+   "W": 13,
    "L": 24,
-   "record": "12\u201324",
-   "win_pct": 0.333,
-   "dpm": -3.67,
-   "exp_dpm": -3.64,
-   "vs_exp": -0.02,
+   "record": "13\u201324",
+   "win_pct": 0.351,
+   "dpm": -3.46,
+   "exp_dpm": -3.48,
+   "vs_exp": 0.02,
    "partner_without_dpm": -4.7,
-   "uplift": 1.03
+   "uplift": 1.24
   },
   {
    "key": "John|Anto",
    "player": "John",
    "partner": "Anto",
-   "P": 51,
-   "W": 43,
+   "P": 52,
+   "W": 44,
    "L": 8,
-   "record": "43\u20138",
-   "win_pct": 0.843,
-   "dpm": 5.0,
-   "exp_dpm": 5.21,
-   "vs_exp": -0.21,
-   "partner_without_dpm": 2.7,
+   "record": "44\u20138",
+   "win_pct": 0.846,
+   "dpm": 4.98,
+   "exp_dpm": 5.11,
+   "vs_exp": -0.13,
+   "partner_without_dpm": 2.68,
    "uplift": 2.3
   },
   {
    "key": "John|Jothi Sai",
    "player": "John",
    "partner": "Jothi Sai",
-   "P": 36,
-   "W": 22,
-   "L": 14,
-   "record": "22\u201314",
-   "win_pct": 0.611,
-   "dpm": 2.17,
-   "exp_dpm": 2.04,
-   "vs_exp": 0.13,
-   "partner_without_dpm": 0.6,
-   "uplift": 1.57
+   "P": 38,
+   "W": 23,
+   "L": 15,
+   "record": "23\u201315",
+   "win_pct": 0.605,
+   "dpm": 2.32,
+   "exp_dpm": 2.17,
+   "vs_exp": 0.14,
+   "partner_without_dpm": 0.67,
+   "uplift": 1.65
   },
   {
    "key": "John|Pawan",
@@ -10767,8 +10949,8 @@
    "record": "19\u201312",
    "win_pct": 0.613,
    "dpm": 1.94,
-   "exp_dpm": 1.99,
-   "vs_exp": -0.06,
+   "exp_dpm": 1.92,
+   "vs_exp": 0.01,
    "partner_without_dpm": 0.22,
    "uplift": 1.72
   },
@@ -10776,46 +10958,46 @@
    "key": "John|Dinesh",
    "player": "John",
    "partner": "Dinesh",
-   "P": 31,
+   "P": 32,
    "W": 13,
-   "L": 18,
-   "record": "13\u201318",
-   "win_pct": 0.419,
-   "dpm": -0.03,
-   "exp_dpm": -0.87,
-   "vs_exp": 0.84,
-   "partner_without_dpm": -1.01,
-   "uplift": 0.98
+   "L": 19,
+   "record": "13\u201319",
+   "win_pct": 0.406,
+   "dpm": -0.31,
+   "exp_dpm": -0.9,
+   "vs_exp": 0.58,
+   "partner_without_dpm": -1.08,
+   "uplift": 0.76
   },
   {
    "key": "John|Pratap",
    "player": "John",
    "partner": "Pratap",
-   "P": 41,
+   "P": 42,
    "W": 18,
-   "L": 23,
-   "record": "18\u201323",
-   "win_pct": 0.439,
-   "dpm": -0.9,
-   "exp_dpm": -0.71,
+   "L": 24,
+   "record": "18\u201324",
+   "win_pct": 0.429,
+   "dpm": -1.0,
+   "exp_dpm": -0.81,
    "vs_exp": -0.19,
-   "partner_without_dpm": -1.05,
-   "uplift": 0.15
+   "partner_without_dpm": -0.94,
+   "uplift": -0.06
   },
   {
    "key": "John|Bhanu",
    "player": "John",
    "partner": "Bhanu",
-   "P": 34,
+   "P": 35,
    "W": 6,
-   "L": 28,
-   "record": "6\u201328",
-   "win_pct": 0.176,
-   "dpm": -5.29,
-   "exp_dpm": -5.08,
-   "vs_exp": -0.21,
-   "partner_without_dpm": -4.33,
-   "uplift": -0.97
+   "L": 29,
+   "record": "6\u201329",
+   "win_pct": 0.171,
+   "dpm": -5.34,
+   "exp_dpm": -5.16,
+   "vs_exp": -0.18,
+   "partner_without_dpm": -4.27,
+   "uplift": -1.07
   },
   {
    "key": "Pawan|Anto",
@@ -10827,10 +11009,10 @@
    "record": "37\u20137",
    "win_pct": 0.841,
    "dpm": 5.11,
-   "exp_dpm": 4.29,
-   "vs_exp": 0.82,
-   "partner_without_dpm": 2.75,
-   "uplift": 2.36
+   "exp_dpm": 4.28,
+   "vs_exp": 0.83,
+   "partner_without_dpm": 2.74,
+   "uplift": 2.37
   },
   {
    "key": "Pawan|Jothi Sai",
@@ -10842,10 +11024,10 @@
    "record": "25\u201316",
    "win_pct": 0.61,
    "dpm": 2.27,
-   "exp_dpm": 2.1,
-   "vs_exp": 0.17,
-   "partner_without_dpm": 0.52,
-   "uplift": 1.75
+   "exp_dpm": 2.14,
+   "vs_exp": 0.13,
+   "partner_without_dpm": 0.65,
+   "uplift": 1.62
   },
   {
    "key": "Pawan|John",
@@ -10857,10 +11039,10 @@
    "record": "19\u201312",
    "win_pct": 0.613,
    "dpm": 1.94,
-   "exp_dpm": 1.99,
-   "vs_exp": -0.06,
-   "partner_without_dpm": 0.6,
-   "uplift": 1.34
+   "exp_dpm": 1.92,
+   "vs_exp": 0.01,
+   "partner_without_dpm": 0.54,
+   "uplift": 1.39
   },
   {
    "key": "Pawan|Dinesh",
@@ -10872,10 +11054,10 @@
    "record": "13\u201318",
    "win_pct": 0.419,
    "dpm": -2.06,
-   "exp_dpm": -1.55,
-   "vs_exp": -0.52,
-   "partner_without_dpm": -0.6,
-   "uplift": -1.46
+   "exp_dpm": -1.69,
+   "vs_exp": -0.38,
+   "partner_without_dpm": -0.73,
+   "uplift": -1.33
   },
   {
    "key": "Pawan|Pratap",
@@ -10887,10 +11069,10 @@
    "record": "18\u201323",
    "win_pct": 0.439,
    "dpm": -0.07,
-   "exp_dpm": -0.77,
-   "vs_exp": 0.69,
-   "partner_without_dpm": -1.24,
-   "uplift": 1.17
+   "exp_dpm": -0.67,
+   "vs_exp": 0.6,
+   "partner_without_dpm": -1.15,
+   "uplift": 1.07
   },
   {
    "key": "Pawan|Bhanu",
@@ -10902,55 +11084,55 @@
    "record": "3\u201330",
    "win_pct": 0.091,
    "dpm": -6.36,
-   "exp_dpm": -4.78,
-   "vs_exp": -1.58,
-   "partner_without_dpm": -4.11,
-   "uplift": -2.25
+   "exp_dpm": -4.74,
+   "vs_exp": -1.62,
+   "partner_without_dpm": -4.07,
+   "uplift": -2.29
   },
   {
    "key": "Dinesh|Anto",
    "player": "Dinesh",
    "partner": "Anto",
-   "P": 47,
-   "W": 30,
+   "P": 48,
+   "W": 31,
    "L": 17,
-   "record": "30\u201317",
-   "win_pct": 0.638,
-   "dpm": 1.89,
-   "exp_dpm": 2.38,
-   "vs_exp": -0.49,
-   "partner_without_dpm": 3.48,
-   "uplift": -1.58
+   "record": "31\u201317",
+   "win_pct": 0.646,
+   "dpm": 2.0,
+   "exp_dpm": 2.34,
+   "vs_exp": -0.34,
+   "partner_without_dpm": 3.43,
+   "uplift": -1.43
   },
   {
    "key": "Dinesh|Jothi Sai",
    "player": "Dinesh",
    "partner": "Jothi Sai",
-   "P": 29,
+   "P": 30,
    "W": 13,
-   "L": 16,
-   "record": "13\u201316",
-   "win_pct": 0.448,
-   "dpm": 0.1,
-   "exp_dpm": -0.13,
-   "vs_exp": 0.24,
-   "partner_without_dpm": 1.03,
-   "uplift": -0.93
+   "L": 17,
+   "record": "13\u201317",
+   "win_pct": 0.433,
+   "dpm": -0.03,
+   "exp_dpm": -0.32,
+   "vs_exp": 0.29,
+   "partner_without_dpm": 1.16,
+   "uplift": -1.19
   },
   {
    "key": "Dinesh|John",
    "player": "Dinesh",
    "partner": "John",
-   "P": 31,
+   "P": 32,
    "W": 13,
-   "L": 18,
-   "record": "13\u201318",
-   "win_pct": 0.419,
-   "dpm": -0.03,
-   "exp_dpm": -0.87,
-   "vs_exp": 0.84,
-   "partner_without_dpm": 0.91,
-   "uplift": -0.94
+   "L": 19,
+   "record": "13\u201319",
+   "win_pct": 0.406,
+   "dpm": -0.31,
+   "exp_dpm": -0.9,
+   "vs_exp": 0.58,
+   "partner_without_dpm": 0.9,
+   "uplift": -1.21
   },
   {
    "key": "Dinesh|Pawan",
@@ -10962,8 +11144,8 @@
    "record": "13\u201318",
    "win_pct": 0.419,
    "dpm": -2.06,
-   "exp_dpm": -1.55,
-   "vs_exp": -0.52,
+   "exp_dpm": -1.69,
+   "vs_exp": -0.38,
    "partner_without_dpm": 0.87,
    "uplift": -2.93
   },
@@ -10971,76 +11153,76 @@
    "key": "Dinesh|Pratap",
    "player": "Dinesh",
    "partner": "Pratap",
-   "P": 33,
+   "P": 34,
    "W": 12,
-   "L": 21,
-   "record": "12\u201321",
-   "win_pct": 0.364,
-   "dpm": -2.33,
-   "exp_dpm": -2.34,
-   "vs_exp": 0.0,
-   "partner_without_dpm": -0.79,
-   "uplift": -1.54
+   "L": 22,
+   "record": "12\u201322",
+   "win_pct": 0.353,
+   "dpm": -2.38,
+   "exp_dpm": -2.29,
+   "vs_exp": -0.1,
+   "partner_without_dpm": -0.7,
+   "uplift": -1.69
   },
   {
    "key": "Dinesh|Bhanu",
    "player": "Dinesh",
    "partner": "Bhanu",
-   "P": 14,
+   "P": 15,
    "W": 1,
-   "L": 13,
-   "record": "1\u201313",
-   "win_pct": 0.071,
-   "dpm": -7.64,
-   "exp_dpm": -7.66,
-   "vs_exp": 0.01,
-   "partner_without_dpm": -4.25,
-   "uplift": -3.39
+   "L": 14,
+   "record": "1\u201314",
+   "win_pct": 0.067,
+   "dpm": -8.0,
+   "exp_dpm": -7.83,
+   "vs_exp": -0.17,
+   "partner_without_dpm": -4.17,
+   "uplift": -3.83
   },
   {
    "key": "Pratap|Anto",
    "player": "Pratap",
    "partner": "Anto",
-   "P": 43,
-   "W": 27,
+   "P": 44,
+   "W": 28,
    "L": 16,
-   "record": "27\u201316",
-   "win_pct": 0.628,
-   "dpm": 2.3,
-   "exp_dpm": 2.83,
-   "vs_exp": -0.53,
-   "partner_without_dpm": 3.36,
-   "uplift": -1.06
+   "record": "28\u201316",
+   "win_pct": 0.636,
+   "dpm": 2.32,
+   "exp_dpm": 2.87,
+   "vs_exp": -0.55,
+   "partner_without_dpm": 3.33,
+   "uplift": -1.01
   },
   {
    "key": "Pratap|Jothi Sai",
    "player": "Pratap",
    "partner": "Jothi Sai",
-   "P": 32,
-   "W": 13,
+   "P": 33,
+   "W": 14,
    "L": 19,
-   "record": "13\u201319",
-   "win_pct": 0.406,
-   "dpm": -0.06,
-   "exp_dpm": 0.09,
-   "vs_exp": -0.15,
-   "partner_without_dpm": 1.08,
-   "uplift": -1.14
+   "record": "14\u201319",
+   "win_pct": 0.424,
+   "dpm": 0.18,
+   "exp_dpm": 0.31,
+   "vs_exp": -0.13,
+   "partner_without_dpm": 1.14,
+   "uplift": -0.96
   },
   {
    "key": "Pratap|John",
    "player": "Pratap",
    "partner": "John",
-   "P": 41,
+   "P": 42,
    "W": 18,
-   "L": 23,
-   "record": "18\u201323",
-   "win_pct": 0.439,
-   "dpm": -0.9,
-   "exp_dpm": -0.71,
+   "L": 24,
+   "record": "18\u201324",
+   "win_pct": 0.429,
+   "dpm": -1.0,
+   "exp_dpm": -0.81,
    "vs_exp": -0.19,
-   "partner_without_dpm": 1.16,
-   "uplift": -2.06
+   "partner_without_dpm": 1.12,
+   "uplift": -2.12
   },
   {
    "key": "Pratap|Pawan",
@@ -11052,8 +11234,8 @@
    "record": "18\u201323",
    "win_pct": 0.439,
    "dpm": -0.07,
-   "exp_dpm": -0.77,
-   "vs_exp": 0.69,
+   "exp_dpm": -0.67,
+   "vs_exp": 0.6,
    "partner_without_dpm": 0.58,
    "uplift": -0.65
   },
@@ -11061,75 +11243,75 @@
    "key": "Pratap|Dinesh",
    "player": "Pratap",
    "partner": "Dinesh",
-   "P": 33,
+   "P": 34,
    "W": 12,
-   "L": 21,
-   "record": "12\u201321",
-   "win_pct": 0.364,
-   "dpm": -2.33,
-   "exp_dpm": -2.34,
-   "vs_exp": 0.0,
-   "partner_without_dpm": -0.53,
-   "uplift": -1.81
+   "L": 22,
+   "record": "12\u201322",
+   "win_pct": 0.353,
+   "dpm": -2.38,
+   "exp_dpm": -2.29,
+   "vs_exp": -0.1,
+   "partner_without_dpm": -0.63,
+   "uplift": -1.75
   },
   {
    "key": "Pratap|Bhanu",
    "player": "Pratap",
    "partner": "Bhanu",
-   "P": 30,
-   "W": 5,
+   "P": 31,
+   "W": 6,
    "L": 25,
-   "record": "5\u201325",
-   "win_pct": 0.167,
-   "dpm": -6.83,
-   "exp_dpm": -6.94,
-   "vs_exp": 0.1,
-   "partner_without_dpm": -4.06,
-   "uplift": -2.77
+   "record": "6\u201325",
+   "win_pct": 0.194,
+   "dpm": -6.32,
+   "exp_dpm": -6.71,
+   "vs_exp": 0.39,
+   "partner_without_dpm": -4.11,
+   "uplift": -2.21
   },
   {
    "key": "Bhanu|Anto",
    "player": "Bhanu",
    "partner": "Anto",
-   "P": 42,
+   "P": 43,
    "W": 20,
-   "L": 22,
-   "record": "20\u201322",
-   "win_pct": 0.476,
-   "dpm": -0.4,
-   "exp_dpm": -1.33,
-   "vs_exp": 0.93,
-   "partner_without_dpm": 3.91,
-   "uplift": -4.31
+   "L": 23,
+   "record": "20\u201323",
+   "win_pct": 0.465,
+   "dpm": -0.58,
+   "exp_dpm": -1.32,
+   "vs_exp": 0.74,
+   "partner_without_dpm": 3.92,
+   "uplift": -4.5
   },
   {
    "key": "Bhanu|Jothi Sai",
    "player": "Bhanu",
    "partner": "Jothi Sai",
-   "P": 36,
-   "W": 12,
+   "P": 37,
+   "W": 13,
    "L": 24,
-   "record": "12\u201324",
-   "win_pct": 0.333,
-   "dpm": -3.67,
-   "exp_dpm": -3.64,
-   "vs_exp": -0.02,
-   "partner_without_dpm": 1.93,
-   "uplift": -5.6
+   "record": "13\u201324",
+   "win_pct": 0.351,
+   "dpm": -3.46,
+   "exp_dpm": -3.48,
+   "vs_exp": 0.02,
+   "partner_without_dpm": 1.99,
+   "uplift": -5.45
   },
   {
    "key": "Bhanu|John",
    "player": "Bhanu",
    "partner": "John",
-   "P": 34,
+   "P": 35,
    "W": 6,
-   "L": 28,
-   "record": "6\u201328",
-   "win_pct": 0.176,
-   "dpm": -5.29,
-   "exp_dpm": -5.08,
-   "vs_exp": -0.21,
-   "partner_without_dpm": 1.87,
+   "L": 29,
+   "record": "6\u201329",
+   "win_pct": 0.171,
+   "dpm": -5.34,
+   "exp_dpm": -5.16,
+   "vs_exp": -0.18,
+   "partner_without_dpm": 1.82,
    "uplift": -7.16
   },
   {
@@ -11142,8 +11324,8 @@
    "record": "3\u201330",
    "win_pct": 0.091,
    "dpm": -6.36,
-   "exp_dpm": -4.78,
-   "vs_exp": -1.58,
+   "exp_dpm": -4.74,
+   "vs_exp": -1.62,
    "partner_without_dpm": 1.65,
    "uplift": -8.02
   },
@@ -11151,31 +11333,31 @@
    "key": "Bhanu|Dinesh",
    "player": "Bhanu",
    "partner": "Dinesh",
-   "P": 14,
+   "P": 15,
    "W": 1,
-   "L": 13,
-   "record": "1\u201313",
-   "win_pct": 0.071,
-   "dpm": -7.64,
-   "exp_dpm": -7.66,
-   "vs_exp": 0.01,
-   "partner_without_dpm": -0.29,
-   "uplift": -7.35
+   "L": 14,
+   "record": "1\u201314",
+   "win_pct": 0.067,
+   "dpm": -8.0,
+   "exp_dpm": -7.83,
+   "vs_exp": -0.17,
+   "partner_without_dpm": -0.34,
+   "uplift": -7.66
   },
   {
    "key": "Bhanu|Pratap",
    "player": "Bhanu",
    "partner": "Pratap",
-   "P": 30,
-   "W": 5,
+   "P": 31,
+   "W": 6,
    "L": 25,
-   "record": "5\u201325",
-   "win_pct": 0.167,
-   "dpm": -6.83,
-   "exp_dpm": -6.94,
-   "vs_exp": 0.1,
-   "partner_without_dpm": -0.11,
-   "uplift": -6.73
+   "record": "6\u201325",
+   "win_pct": 0.194,
+   "dpm": -6.32,
+   "exp_dpm": -6.71,
+   "vs_exp": 0.39,
+   "partner_without_dpm": -0.09,
+   "uplift": -6.23
   }
  ],
  "pairs": [
@@ -11183,38 +11365,38 @@
    "key": "Anto + Jothi Sai",
    "a": "Anto",
    "b": "Jothi Sai",
-   "P": 20,
-   "W": 20,
+   "P": 21,
+   "W": 21,
    "L": 0,
-   "record": "20\u20130",
+   "record": "21\u20130",
    "win_pct": 1.0,
-   "ci_lo": 0.881,
+   "ci_lo": 0.886,
    "ci_hi": 1.0,
-   "diff": 133,
-   "dpm": 6.65,
-   "exp_dpm": 6.87,
-   "vs_exp": -0.22,
-   "vs_exp_se": 1.33,
-   "z": -0.16,
+   "diff": 138,
+   "dpm": 6.57,
+   "exp_dpm": 6.9,
+   "vs_exp": -0.32,
+   "vs_exp_se": 1.3,
+   "z": -0.25,
    "sample": "usable"
   },
   {
    "key": "Anto + John",
    "a": "Anto",
    "b": "John",
-   "P": 51,
-   "W": 43,
+   "P": 52,
+   "W": 44,
    "L": 8,
-   "record": "43\u20138",
-   "win_pct": 0.843,
-   "ci_lo": 0.742,
-   "ci_hi": 0.909,
-   "diff": 255,
-   "dpm": 5.0,
-   "exp_dpm": 5.21,
-   "vs_exp": -0.21,
-   "vs_exp_se": 0.83,
-   "z": -0.25,
+   "record": "44\u20138",
+   "win_pct": 0.846,
+   "ci_lo": 0.747,
+   "ci_hi": 0.911,
+   "diff": 259,
+   "dpm": 4.98,
+   "exp_dpm": 5.11,
+   "vs_exp": -0.13,
+   "vs_exp_se": 0.82,
+   "z": -0.16,
    "sample": "usable"
   },
   {
@@ -11230,86 +11412,86 @@
    "ci_hi": 0.911,
    "diff": 225,
    "dpm": 5.11,
-   "exp_dpm": 4.29,
-   "vs_exp": 0.82,
+   "exp_dpm": 4.28,
+   "vs_exp": 0.83,
    "vs_exp_se": 0.9,
-   "z": 0.92,
+   "z": 0.93,
    "sample": "usable"
   },
   {
    "key": "Anto + Dinesh",
    "a": "Anto",
    "b": "Dinesh",
-   "P": 47,
-   "W": 30,
+   "P": 48,
+   "W": 31,
    "L": 17,
-   "record": "30\u201317",
-   "win_pct": 0.638,
-   "ci_lo": 0.518,
-   "ci_hi": 0.743,
-   "diff": 89,
-   "dpm": 1.89,
-   "exp_dpm": 2.38,
-   "vs_exp": -0.49,
-   "vs_exp_se": 0.87,
-   "z": -0.57,
+   "record": "31\u201317",
+   "win_pct": 0.646,
+   "ci_lo": 0.527,
+   "ci_hi": 0.749,
+   "diff": 96,
+   "dpm": 2.0,
+   "exp_dpm": 2.34,
+   "vs_exp": -0.34,
+   "vs_exp_se": 0.86,
+   "z": -0.4,
    "sample": "usable"
   },
   {
    "key": "Anto + Pratap",
    "a": "Anto",
    "b": "Pratap",
-   "P": 43,
-   "W": 27,
+   "P": 44,
+   "W": 28,
    "L": 16,
-   "record": "27\u201316",
-   "win_pct": 0.628,
-   "ci_lo": 0.502,
-   "ci_hi": 0.738,
-   "diff": 99,
-   "dpm": 2.3,
-   "exp_dpm": 2.83,
-   "vs_exp": -0.53,
-   "vs_exp_se": 0.91,
-   "z": -0.58,
+   "record": "28\u201316",
+   "win_pct": 0.636,
+   "ci_lo": 0.512,
+   "ci_hi": 0.745,
+   "diff": 102,
+   "dpm": 2.32,
+   "exp_dpm": 2.87,
+   "vs_exp": -0.55,
+   "vs_exp_se": 0.9,
+   "z": -0.61,
    "sample": "usable"
   },
   {
    "key": "Anto + Bhanu",
    "a": "Anto",
    "b": "Bhanu",
-   "P": 42,
+   "P": 43,
    "W": 20,
-   "L": 22,
-   "record": "20\u201322",
-   "win_pct": 0.476,
-   "ci_lo": 0.355,
-   "ci_hi": 0.601,
-   "diff": -17,
-   "dpm": -0.4,
-   "exp_dpm": -1.33,
-   "vs_exp": 0.93,
-   "vs_exp_se": 0.92,
-   "z": 1.01,
+   "L": 23,
+   "record": "20\u201323",
+   "win_pct": 0.465,
+   "ci_lo": 0.346,
+   "ci_hi": 0.589,
+   "diff": -25,
+   "dpm": -0.58,
+   "exp_dpm": -1.32,
+   "vs_exp": 0.74,
+   "vs_exp_se": 0.91,
+   "z": 0.82,
    "sample": "usable"
   },
   {
    "key": "Jothi Sai + John",
    "a": "Jothi Sai",
    "b": "John",
-   "P": 36,
-   "W": 22,
-   "L": 14,
-   "record": "22\u201314",
-   "win_pct": 0.611,
-   "ci_lo": 0.474,
-   "ci_hi": 0.732,
-   "diff": 78,
-   "dpm": 2.17,
-   "exp_dpm": 2.04,
-   "vs_exp": 0.13,
-   "vs_exp_se": 0.99,
-   "z": 0.13,
+   "P": 38,
+   "W": 23,
+   "L": 15,
+   "record": "23\u201315",
+   "win_pct": 0.605,
+   "ci_lo": 0.472,
+   "ci_hi": 0.724,
+   "diff": 88,
+   "dpm": 2.32,
+   "exp_dpm": 2.17,
+   "vs_exp": 0.14,
+   "vs_exp_se": 0.96,
+   "z": 0.15,
    "sample": "usable"
   },
   {
@@ -11325,67 +11507,67 @@
    "ci_hi": 0.725,
    "diff": 93,
    "dpm": 2.27,
-   "exp_dpm": 2.1,
-   "vs_exp": 0.17,
+   "exp_dpm": 2.14,
+   "vs_exp": 0.13,
    "vs_exp_se": 0.93,
-   "z": 0.19,
+   "z": 0.14,
    "sample": "usable"
   },
   {
    "key": "Jothi Sai + Dinesh",
    "a": "Jothi Sai",
    "b": "Dinesh",
-   "P": 29,
+   "P": 30,
    "W": 13,
-   "L": 16,
-   "record": "13\u201316",
-   "win_pct": 0.448,
-   "ci_lo": 0.307,
-   "ci_hi": 0.598,
-   "diff": 3,
-   "dpm": 0.1,
-   "exp_dpm": -0.13,
-   "vs_exp": 0.24,
-   "vs_exp_se": 1.1,
-   "z": 0.21,
+   "L": 17,
+   "record": "13\u201317",
+   "win_pct": 0.433,
+   "ci_lo": 0.296,
+   "ci_hi": 0.581,
+   "diff": -1,
+   "dpm": -0.03,
+   "exp_dpm": -0.32,
+   "vs_exp": 0.29,
+   "vs_exp_se": 1.08,
+   "z": 0.27,
    "sample": "usable"
   },
   {
    "key": "Jothi Sai + Pratap",
    "a": "Jothi Sai",
    "b": "Pratap",
-   "P": 32,
-   "W": 13,
+   "P": 33,
+   "W": 14,
    "L": 19,
-   "record": "13\u201319",
-   "win_pct": 0.406,
-   "ci_lo": 0.276,
-   "ci_hi": 0.551,
-   "diff": -2,
-   "dpm": -0.06,
-   "exp_dpm": 0.09,
-   "vs_exp": -0.15,
-   "vs_exp_se": 1.05,
-   "z": -0.15,
+   "record": "14\u201319",
+   "win_pct": 0.424,
+   "ci_lo": 0.294,
+   "ci_hi": 0.566,
+   "diff": 6,
+   "dpm": 0.18,
+   "exp_dpm": 0.31,
+   "vs_exp": -0.13,
+   "vs_exp_se": 1.03,
+   "z": -0.13,
    "sample": "usable"
   },
   {
    "key": "Jothi Sai + Bhanu",
    "a": "Jothi Sai",
    "b": "Bhanu",
-   "P": 36,
-   "W": 12,
+   "P": 37,
+   "W": 13,
    "L": 24,
-   "record": "12\u201324",
-   "win_pct": 0.333,
-   "ci_lo": 0.22,
-   "ci_hi": 0.47,
-   "diff": -132,
-   "dpm": -3.67,
-   "exp_dpm": -3.64,
-   "vs_exp": -0.02,
-   "vs_exp_se": 0.99,
-   "z": -0.02,
+   "record": "13\u201324",
+   "win_pct": 0.351,
+   "ci_lo": 0.236,
+   "ci_hi": 0.487,
+   "diff": -128,
+   "dpm": -3.46,
+   "exp_dpm": -3.48,
+   "vs_exp": 0.02,
+   "vs_exp_se": 0.98,
+   "z": 0.02,
    "sample": "usable"
   },
   {
@@ -11401,67 +11583,67 @@
    "ci_hi": 0.742,
    "diff": 60,
    "dpm": 1.94,
-   "exp_dpm": 1.99,
-   "vs_exp": -0.06,
+   "exp_dpm": 1.92,
+   "vs_exp": 0.01,
    "vs_exp_se": 1.07,
-   "z": -0.06,
+   "z": 0.01,
    "sample": "usable"
   },
   {
    "key": "John + Dinesh",
    "a": "John",
    "b": "Dinesh",
-   "P": 31,
+   "P": 32,
    "W": 13,
-   "L": 18,
-   "record": "13\u201318",
-   "win_pct": 0.419,
-   "ci_lo": 0.286,
-   "ci_hi": 0.566,
-   "diff": -1,
-   "dpm": -0.03,
-   "exp_dpm": -0.87,
-   "vs_exp": 0.84,
-   "vs_exp_se": 1.07,
-   "z": 0.79,
+   "L": 19,
+   "record": "13\u201319",
+   "win_pct": 0.406,
+   "ci_lo": 0.276,
+   "ci_hi": 0.551,
+   "diff": -10,
+   "dpm": -0.31,
+   "exp_dpm": -0.9,
+   "vs_exp": 0.58,
+   "vs_exp_se": 1.05,
+   "z": 0.56,
    "sample": "usable"
   },
   {
    "key": "John + Pratap",
    "a": "John",
    "b": "Pratap",
-   "P": 41,
+   "P": 42,
    "W": 18,
-   "L": 23,
-   "record": "18\u201323",
-   "win_pct": 0.439,
-   "ci_lo": 0.319,
-   "ci_hi": 0.566,
-   "diff": -37,
-   "dpm": -0.9,
-   "exp_dpm": -0.71,
+   "L": 24,
+   "record": "18\u201324",
+   "win_pct": 0.429,
+   "ci_lo": 0.311,
+   "ci_hi": 0.555,
+   "diff": -42,
+   "dpm": -1.0,
+   "exp_dpm": -0.81,
    "vs_exp": -0.19,
-   "vs_exp_se": 0.93,
-   "z": -0.2,
+   "vs_exp_se": 0.92,
+   "z": -0.21,
    "sample": "usable"
   },
   {
    "key": "John + Bhanu",
    "a": "John",
    "b": "Bhanu",
-   "P": 34,
+   "P": 35,
    "W": 6,
-   "L": 28,
-   "record": "6\u201328",
-   "win_pct": 0.176,
-   "ci_lo": 0.094,
-   "ci_hi": 0.307,
-   "diff": -180,
-   "dpm": -5.29,
-   "exp_dpm": -5.08,
-   "vs_exp": -0.21,
-   "vs_exp_se": 1.02,
-   "z": -0.21,
+   "L": 29,
+   "record": "6\u201329",
+   "win_pct": 0.171,
+   "ci_lo": 0.091,
+   "ci_hi": 0.299,
+   "diff": -187,
+   "dpm": -5.34,
+   "exp_dpm": -5.16,
+   "vs_exp": -0.18,
+   "vs_exp_se": 1.0,
+   "z": -0.18,
    "sample": "usable"
   },
   {
@@ -11477,10 +11659,10 @@
    "ci_hi": 0.566,
    "diff": -64,
    "dpm": -2.06,
-   "exp_dpm": -1.55,
-   "vs_exp": -0.52,
+   "exp_dpm": -1.69,
+   "vs_exp": -0.38,
    "vs_exp_se": 1.07,
-   "z": -0.49,
+   "z": -0.35,
    "sample": "usable"
   },
   {
@@ -11496,10 +11678,10 @@
    "ci_hi": 0.566,
    "diff": -3,
    "dpm": -0.07,
-   "exp_dpm": -0.77,
-   "vs_exp": 0.69,
+   "exp_dpm": -0.67,
+   "vs_exp": 0.6,
    "vs_exp_se": 0.93,
-   "z": 0.75,
+   "z": 0.65,
    "sample": "usable"
   },
   {
@@ -11515,67 +11697,67 @@
    "ci_hi": 0.207,
    "diff": -210,
    "dpm": -6.36,
-   "exp_dpm": -4.78,
-   "vs_exp": -1.58,
+   "exp_dpm": -4.74,
+   "vs_exp": -1.62,
    "vs_exp_se": 1.03,
-   "z": -1.53,
+   "z": -1.57,
    "sample": "usable"
   },
   {
    "key": "Dinesh + Pratap",
    "a": "Dinesh",
    "b": "Pratap",
-   "P": 33,
+   "P": 34,
    "W": 12,
-   "L": 21,
-   "record": "12\u201321",
-   "win_pct": 0.364,
-   "ci_lo": 0.241,
-   "ci_hi": 0.507,
-   "diff": -77,
-   "dpm": -2.33,
-   "exp_dpm": -2.34,
-   "vs_exp": 0.0,
-   "vs_exp_se": 1.03,
-   "z": 0.0,
+   "L": 22,
+   "record": "12\u201322",
+   "win_pct": 0.353,
+   "ci_lo": 0.234,
+   "ci_hi": 0.494,
+   "diff": -81,
+   "dpm": -2.38,
+   "exp_dpm": -2.29,
+   "vs_exp": -0.1,
+   "vs_exp_se": 1.02,
+   "z": -0.09,
    "sample": "usable"
   },
   {
    "key": "Dinesh + Bhanu",
    "a": "Dinesh",
    "b": "Bhanu",
-   "P": 14,
+   "P": 15,
    "W": 1,
-   "L": 13,
-   "record": "1\u201313",
-   "win_pct": 0.071,
-   "ci_lo": 0.016,
-   "ci_hi": 0.266,
-   "diff": -107,
-   "dpm": -7.64,
-   "exp_dpm": -7.66,
-   "vs_exp": 0.01,
-   "vs_exp_se": 1.59,
-   "z": 0.01,
+   "L": 14,
+   "record": "1\u201314",
+   "win_pct": 0.067,
+   "ci_lo": 0.015,
+   "ci_hi": 0.251,
+   "diff": -120,
+   "dpm": -8.0,
+   "exp_dpm": -7.83,
+   "vs_exp": -0.17,
+   "vs_exp_se": 1.53,
+   "z": -0.11,
    "sample": "usable"
   },
   {
    "key": "Pratap + Bhanu",
    "a": "Pratap",
    "b": "Bhanu",
-   "P": 30,
-   "W": 5,
+   "P": 31,
+   "W": 6,
    "L": 25,
-   "record": "5\u201325",
-   "win_pct": 0.167,
-   "ci_lo": 0.084,
-   "ci_hi": 0.305,
-   "diff": -205,
-   "dpm": -6.83,
-   "exp_dpm": -6.94,
-   "vs_exp": 0.1,
-   "vs_exp_se": 1.08,
-   "z": 0.1,
+   "record": "6\u201325",
+   "win_pct": 0.194,
+   "ci_lo": 0.104,
+   "ci_hi": 0.333,
+   "diff": -196,
+   "dpm": -6.32,
+   "exp_dpm": -6.71,
+   "vs_exp": 0.39,
+   "vs_exp_se": 1.07,
+   "z": 0.37,
    "sample": "usable"
   }
  ],
@@ -11584,29 +11766,29 @@
    "key": "Anto|Jothi Sai",
    "player": "Anto",
    "opponent": "Jothi Sai",
-   "P": 109,
-   "W": 73,
-   "L": 36,
-   "record": "73\u201336",
+   "P": 112,
+   "W": 75,
+   "L": 37,
+   "record": "75\u201337",
    "win_pct": 0.67,
-   "dpm": 2.09,
-   "exp_W": 64.0,
-   "vs_exp": 9.0,
+   "dpm": 2.03,
+   "exp_W": 65.3,
+   "vs_exp": 9.7,
    "adj": 0.59
   },
   {
    "key": "Anto|John",
    "player": "Anto",
    "opponent": "John",
-   "P": 93,
-   "W": 58,
+   "P": 96,
+   "W": 61,
    "L": 35,
-   "record": "58\u201335",
-   "win_pct": 0.624,
-   "dpm": 1.81,
-   "exp_W": 57.8,
-   "vs_exp": 0.2,
-   "adj": -0.4
+   "record": "61\u201335",
+   "win_pct": 0.635,
+   "dpm": 1.91,
+   "exp_W": 60.1,
+   "vs_exp": 0.9,
+   "adj": -0.39
   },
   {
    "key": "Anto|Pawan",
@@ -11620,77 +11802,77 @@
    "dpm": 2.48,
    "exp_W": 56.5,
    "vs_exp": 1.5,
-   "adj": -0.3
+   "adj": -0.29
   },
   {
    "key": "Anto|Dinesh",
    "player": "Anto",
    "opponent": "Dinesh",
-   "P": 59,
-   "W": 47,
+   "P": 60,
+   "W": 48,
    "L": 12,
-   "record": "47\u201312",
-   "win_pct": 0.797,
+   "record": "48\u201312",
+   "win_pct": 0.8,
    "dpm": 4.32,
-   "exp_W": 42.4,
+   "exp_W": 43.4,
    "vs_exp": 4.6,
-   "adj": 0.42
+   "adj": 0.32
   },
   {
    "key": "Anto|Pratap",
    "player": "Anto",
    "opponent": "Pratap",
-   "P": 88,
-   "W": 67,
-   "L": 21,
-   "record": "67\u201321",
-   "win_pct": 0.761,
-   "dpm": 3.69,
-   "exp_W": 61.3,
-   "vs_exp": 5.7,
+   "P": 90,
+   "W": 68,
+   "L": 22,
+   "record": "68\u201322",
+   "win_pct": 0.756,
+   "dpm": 3.58,
+   "exp_W": 62.1,
+   "vs_exp": 5.9,
    "adj": 0.15
   },
   {
    "key": "Anto|Bhanu",
    "player": "Anto",
    "opponent": "Bhanu",
-   "P": 59,
-   "W": 51,
+   "P": 60,
+   "W": 52,
    "L": 8,
-   "record": "51\u20138",
-   "win_pct": 0.864,
-   "dpm": 6.42,
-   "exp_W": 51.5,
-   "vs_exp": -0.5,
-   "adj": -0.66
+   "record": "52\u20138",
+   "win_pct": 0.867,
+   "dpm": 6.43,
+   "exp_W": 52.2,
+   "vs_exp": -0.2,
+   "adj": -0.6
   },
   {
    "key": "Jothi Sai|Anto",
    "player": "Jothi Sai",
    "opponent": "Anto",
-   "P": 109,
-   "W": 36,
-   "L": 73,
-   "record": "36\u201373",
+   "P": 112,
+   "W": 37,
+   "L": 75,
+   "record": "37\u201375",
    "win_pct": 0.33,
-   "dpm": -2.09,
-   "exp_W": 45.0,
-   "vs_exp": -9.0,
+   "dpm": -2.03,
+   "exp_W": 46.7,
+   "vs_exp": -9.7,
    "adj": -0.69
   },
   {
    "key": "Jothi Sai|John",
    "player": "Jothi Sai",
    "opponent": "John",
-   "P": 61,
-   "W": 36,
-   "L": 25,
-   "record": "36\u201325",
-   "win_pct": 0.59,
-   "dpm": 1.26,
-   "exp_W": 32.7,
-   "vs_exp": 3.3,
-   "adj": 0.45
+   "P": 63,
+   "W": 37,
+   "L": 26,
+   "record": "37\u201326",
+   "win_pct": 0.587,
+   "dpm": 1.24,
+   "exp_W": 34.1,
+   "vs_exp": 2.9,
+   "adj": 0.33
   },
   {
    "key": "Jothi Sai|Pawan",
@@ -11702,79 +11884,79 @@
    "record": "30\u201327",
    "win_pct": 0.526,
    "dpm": 0.77,
-   "exp_W": 28.4,
-   "vs_exp": 1.6,
-   "adj": 0.64
+   "exp_W": 28.5,
+   "vs_exp": 1.5,
+   "adj": 0.59
   },
   {
    "key": "Jothi Sai|Dinesh",
    "player": "Jothi Sai",
    "opponent": "Dinesh",
-   "P": 56,
-   "W": 34,
+   "P": 58,
+   "W": 36,
    "L": 22,
-   "record": "34\u201322",
-   "win_pct": 0.607,
-   "dpm": 2.36,
-   "exp_W": 34.1,
-   "vs_exp": -0.1,
-   "adj": 0.34
+   "record": "36\u201322",
+   "win_pct": 0.621,
+   "dpm": 2.57,
+   "exp_W": 36.0,
+   "vs_exp": 0.0,
+   "adj": 0.33
   },
   {
    "key": "Jothi Sai|Pratap",
    "player": "Jothi Sai",
    "opponent": "Pratap",
-   "P": 64,
-   "W": 42,
-   "L": 22,
-   "record": "42\u201322",
-   "win_pct": 0.656,
+   "P": 67,
+   "W": 44,
+   "L": 23,
+   "record": "44\u201323",
+   "win_pct": 0.657,
    "dpm": 1.94,
-   "exp_W": 37.0,
-   "vs_exp": 5.0,
-   "adj": 0.38
+   "exp_W": 38.7,
+   "vs_exp": 5.3,
+   "adj": 0.39
   },
   {
    "key": "Jothi Sai|Bhanu",
    "player": "Jothi Sai",
    "opponent": "Bhanu",
-   "P": 41,
-   "W": 32,
+   "P": 43,
+   "W": 34,
    "L": 9,
-   "record": "32\u20139",
-   "win_pct": 0.78,
-   "dpm": 4.8,
-   "exp_W": 33.0,
-   "vs_exp": -1.0,
-   "adj": -0.76
+   "record": "34\u20139",
+   "win_pct": 0.791,
+   "dpm": 5.07,
+   "exp_W": 34.6,
+   "vs_exp": -0.6,
+   "adj": -0.52
   },
   {
    "key": "John|Anto",
    "player": "John",
    "opponent": "Anto",
-   "P": 93,
+   "P": 96,
    "W": 35,
-   "L": 58,
-   "record": "35\u201358",
-   "win_pct": 0.376,
-   "dpm": -1.81,
-   "exp_W": 35.2,
-   "vs_exp": -0.2,
-   "adj": 0.33
+   "L": 61,
+   "record": "35\u201361",
+   "win_pct": 0.365,
+   "dpm": -1.91,
+   "exp_W": 35.9,
+   "vs_exp": -0.9,
+   "adj": 0.32
   },
   {
    "key": "John|Jothi Sai",
    "player": "John",
    "opponent": "Jothi Sai",
-   "P": 61,
-   "W": 25,
-   "L": 36,
-   "record": "25\u201336",
-   "win_pct": 0.41,
-   "dpm": -1.26,
-   "exp_W": 28.3,
-   "vs_exp": -3.3,
-   "adj": -0.51
+   "P": 63,
+   "W": 26,
+   "L": 37,
+   "record": "26\u201337",
+   "win_pct": 0.413,
+   "dpm": -1.24,
+   "exp_W": 28.9,
+   "vs_exp": -2.9,
+   "adj": -0.39
   },
   {
    "key": "John|Pawan",
@@ -11786,51 +11968,51 @@
    "record": "44\u201345",
    "win_pct": 0.494,
    "dpm": 0.09,
-   "exp_W": 45.7,
-   "vs_exp": -1.7,
-   "adj": -0.13
+   "exp_W": 45.4,
+   "vs_exp": -1.4,
+   "adj": -0.08
   },
   {
    "key": "John|Dinesh",
    "player": "John",
    "opponent": "Dinesh",
-   "P": 63,
-   "W": 41,
-   "L": 22,
-   "record": "41\u201322",
-   "win_pct": 0.651,
-   "dpm": 2.24,
-   "exp_W": 39.4,
+   "P": 66,
+   "W": 43,
+   "L": 23,
+   "record": "43\u201323",
+   "win_pct": 0.652,
+   "dpm": 2.29,
+   "exp_W": 41.4,
    "vs_exp": 1.6,
-   "adj": -0.05
+   "adj": -0.04
   },
   {
    "key": "John|Pratap",
    "player": "John",
    "opponent": "Pratap",
-   "P": 79,
+   "P": 81,
    "W": 47,
-   "L": 32,
-   "record": "47\u201332",
-   "win_pct": 0.595,
-   "dpm": 1.76,
-   "exp_W": 46.5,
-   "vs_exp": 0.5,
-   "adj": 0.07
+   "L": 34,
+   "record": "47\u201334",
+   "win_pct": 0.58,
+   "dpm": 1.57,
+   "exp_W": 47.3,
+   "vs_exp": -0.3,
+   "adj": -0.02
   },
   {
    "key": "John|Bhanu",
    "player": "John",
    "opponent": "Bhanu",
-   "P": 63,
-   "W": 50,
-   "L": 13,
-   "record": "50\u201313",
-   "win_pct": 0.794,
-   "dpm": 4.87,
-   "exp_W": 47.8,
-   "vs_exp": 2.2,
-   "adj": 0.15
+   "P": 65,
+   "W": 51,
+   "L": 14,
+   "record": "51\u201314",
+   "win_pct": 0.785,
+   "dpm": 4.78,
+   "exp_W": 49.3,
+   "vs_exp": 1.7,
+   "adj": 0.07
   },
   {
    "key": "Pawan|Anto",
@@ -11856,9 +12038,9 @@
    "record": "27\u201330",
    "win_pct": 0.474,
    "dpm": -0.77,
-   "exp_W": 28.6,
-   "vs_exp": -1.6,
-   "adj": -0.69
+   "exp_W": 28.5,
+   "vs_exp": -1.5,
+   "adj": -0.64
   },
   {
    "key": "Pawan|John",
@@ -11870,9 +12052,9 @@
    "record": "45\u201344",
    "win_pct": 0.506,
    "dpm": -0.09,
-   "exp_W": 43.3,
-   "vs_exp": 1.7,
-   "adj": 0.11
+   "exp_W": 43.6,
+   "vs_exp": 1.4,
+   "adj": 0.06
   },
   {
    "key": "Pawan|Dinesh",
@@ -11884,9 +12066,9 @@
    "record": "33\u201333",
    "win_pct": 0.5,
    "dpm": 0.32,
-   "exp_W": 35.5,
-   "vs_exp": -2.5,
-   "adj": -0.4
+   "exp_W": 35.8,
+   "vs_exp": -2.8,
+   "adj": -0.48
   },
   {
    "key": "Pawan|Pratap",
@@ -11898,9 +12080,9 @@
    "record": "46\u201329",
    "win_pct": 0.613,
    "dpm": 1.96,
-   "exp_W": 43.9,
-   "vs_exp": 2.1,
-   "adj": 0.44
+   "exp_W": 43.6,
+   "vs_exp": 2.4,
+   "adj": 0.52
   },
   {
    "key": "Pawan|Bhanu",
@@ -11912,51 +12094,51 @@
    "record": "51\u201318",
    "win_pct": 0.739,
    "dpm": 4.33,
-   "exp_W": 51.2,
-   "vs_exp": -0.2,
-   "adj": 0.04
+   "exp_W": 51.1,
+   "vs_exp": -0.1,
+   "adj": 0.07
   },
   {
    "key": "Dinesh|Anto",
    "player": "Dinesh",
    "opponent": "Anto",
-   "P": 59,
+   "P": 60,
    "W": 12,
-   "L": 47,
-   "record": "12\u201347",
-   "win_pct": 0.203,
+   "L": 48,
+   "record": "12\u201348",
+   "win_pct": 0.2,
    "dpm": -4.32,
    "exp_W": 16.6,
    "vs_exp": -4.6,
-   "adj": -0.45
+   "adj": -0.34
   },
   {
    "key": "Dinesh|Jothi Sai",
    "player": "Dinesh",
    "opponent": "Jothi Sai",
-   "P": 56,
+   "P": 58,
    "W": 22,
-   "L": 34,
-   "record": "22\u201334",
-   "win_pct": 0.393,
-   "dpm": -2.36,
-   "exp_W": 21.9,
-   "vs_exp": 0.1,
-   "adj": -0.35
+   "L": 36,
+   "record": "22\u201336",
+   "win_pct": 0.379,
+   "dpm": -2.57,
+   "exp_W": 22.0,
+   "vs_exp": -0.0,
+   "adj": -0.34
   },
   {
    "key": "Dinesh|John",
    "player": "Dinesh",
    "opponent": "John",
-   "P": 63,
-   "W": 22,
-   "L": 41,
-   "record": "22\u201341",
-   "win_pct": 0.349,
-   "dpm": -2.24,
-   "exp_W": 23.6,
+   "P": 66,
+   "W": 23,
+   "L": 43,
+   "record": "23\u201343",
+   "win_pct": 0.348,
+   "dpm": -2.29,
+   "exp_W": 24.6,
    "vs_exp": -1.6,
-   "adj": 0.07
+   "adj": 0.06
   },
   {
    "key": "Dinesh|Pawan",
@@ -11968,79 +12150,79 @@
    "record": "33\u201333",
    "win_pct": 0.5,
    "dpm": -0.32,
-   "exp_W": 30.5,
-   "vs_exp": 2.5,
-   "adj": 0.43
+   "exp_W": 30.2,
+   "vs_exp": 2.8,
+   "adj": 0.51
   },
   {
    "key": "Dinesh|Pratap",
    "player": "Dinesh",
    "opponent": "Pratap",
-   "P": 57,
+   "P": 58,
    "W": 30,
-   "L": 27,
-   "record": "30\u201327",
-   "win_pct": 0.526,
-   "dpm": 0.18,
-   "exp_W": 29.5,
-   "vs_exp": 0.5,
-   "adj": -0.1
+   "L": 28,
+   "record": "30\u201328",
+   "win_pct": 0.517,
+   "dpm": 0.02,
+   "exp_W": 29.7,
+   "vs_exp": 0.3,
+   "adj": -0.16
   },
   {
    "key": "Dinesh|Bhanu",
    "player": "Dinesh",
    "opponent": "Bhanu",
-   "P": 69,
-   "W": 45,
-   "L": 24,
-   "record": "45\u201324",
-   "win_pct": 0.652,
-   "dpm": 3.26,
-   "exp_W": 46.9,
-   "vs_exp": -1.9,
-   "adj": 0.29
+   "P": 72,
+   "W": 46,
+   "L": 26,
+   "record": "46\u201326",
+   "win_pct": 0.639,
+   "dpm": 3.04,
+   "exp_W": 48.6,
+   "vs_exp": -2.6,
+   "adj": 0.16
   },
   {
    "key": "Pratap|Anto",
    "player": "Pratap",
    "opponent": "Anto",
-   "P": 88,
-   "W": 21,
-   "L": 67,
-   "record": "21\u201367",
-   "win_pct": 0.239,
-   "dpm": -3.69,
-   "exp_W": 26.7,
-   "vs_exp": -5.7,
+   "P": 90,
+   "W": 22,
+   "L": 68,
+   "record": "22\u201368",
+   "win_pct": 0.244,
+   "dpm": -3.58,
+   "exp_W": 27.9,
+   "vs_exp": -5.9,
    "adj": -0.19
   },
   {
    "key": "Pratap|Jothi Sai",
    "player": "Pratap",
    "opponent": "Jothi Sai",
-   "P": 64,
-   "W": 22,
-   "L": 42,
-   "record": "22\u201342",
-   "win_pct": 0.344,
+   "P": 67,
+   "W": 23,
+   "L": 44,
+   "record": "23\u201344",
+   "win_pct": 0.343,
    "dpm": -1.94,
-   "exp_W": 27.0,
-   "vs_exp": -5.0,
-   "adj": -0.4
+   "exp_W": 28.3,
+   "vs_exp": -5.3,
+   "adj": -0.42
   },
   {
    "key": "Pratap|John",
    "player": "Pratap",
    "opponent": "John",
-   "P": 79,
-   "W": 32,
+   "P": 81,
+   "W": 34,
    "L": 47,
-   "record": "32\u201347",
-   "win_pct": 0.405,
-   "dpm": -1.76,
-   "exp_W": 32.5,
-   "vs_exp": -0.5,
-   "adj": -0.07
+   "record": "34\u201347",
+   "win_pct": 0.42,
+   "dpm": -1.57,
+   "exp_W": 33.7,
+   "vs_exp": 0.3,
+   "adj": 0.02
   },
   {
    "key": "Pratap|Pawan",
@@ -12052,79 +12234,79 @@
    "record": "29\u201346",
    "win_pct": 0.387,
    "dpm": -1.96,
-   "exp_W": 31.1,
-   "vs_exp": -2.1,
-   "adj": -0.43
+   "exp_W": 31.4,
+   "vs_exp": -2.4,
+   "adj": -0.51
   },
   {
    "key": "Pratap|Dinesh",
    "player": "Pratap",
    "opponent": "Dinesh",
-   "P": 57,
-   "W": 27,
+   "P": 58,
+   "W": 28,
    "L": 30,
-   "record": "27\u201330",
-   "win_pct": 0.474,
-   "dpm": -0.18,
-   "exp_W": 27.5,
-   "vs_exp": -0.5,
-   "adj": 0.15
+   "record": "28\u201330",
+   "win_pct": 0.483,
+   "dpm": -0.02,
+   "exp_W": 28.3,
+   "vs_exp": -0.3,
+   "adj": 0.21
   },
   {
    "key": "Pratap|Bhanu",
    "player": "Pratap",
    "opponent": "Bhanu",
-   "P": 77,
-   "W": 55,
-   "L": 22,
-   "record": "55\u201322",
-   "win_pct": 0.714,
-   "dpm": 3.83,
-   "exp_W": 52.0,
-   "vs_exp": 3.0,
-   "adj": 0.93
+   "P": 79,
+   "W": 56,
+   "L": 23,
+   "record": "56\u201323",
+   "win_pct": 0.709,
+   "dpm": 3.78,
+   "exp_W": 53.3,
+   "vs_exp": 2.7,
+   "adj": 0.89
   },
   {
    "key": "Bhanu|Anto",
    "player": "Bhanu",
    "opponent": "Anto",
-   "P": 59,
+   "P": 60,
    "W": 8,
-   "L": 51,
-   "record": "8\u201351",
-   "win_pct": 0.136,
-   "dpm": -6.42,
-   "exp_W": 7.5,
-   "vs_exp": 0.5,
-   "adj": 0.7
+   "L": 52,
+   "record": "8\u201352",
+   "win_pct": 0.133,
+   "dpm": -6.43,
+   "exp_W": 7.8,
+   "vs_exp": 0.2,
+   "adj": 0.63
   },
   {
    "key": "Bhanu|Jothi Sai",
    "player": "Bhanu",
    "opponent": "Jothi Sai",
-   "P": 41,
+   "P": 43,
    "W": 9,
-   "L": 32,
-   "record": "9\u201332",
-   "win_pct": 0.22,
-   "dpm": -4.8,
-   "exp_W": 8.0,
-   "vs_exp": 1.0,
-   "adj": 0.81
+   "L": 34,
+   "record": "9\u201334",
+   "win_pct": 0.209,
+   "dpm": -5.07,
+   "exp_W": 8.4,
+   "vs_exp": 0.6,
+   "adj": 0.56
   },
   {
    "key": "Bhanu|John",
    "player": "Bhanu",
    "opponent": "John",
-   "P": 63,
-   "W": 13,
-   "L": 50,
-   "record": "13\u201350",
-   "win_pct": 0.206,
-   "dpm": -4.87,
-   "exp_W": 15.2,
-   "vs_exp": -2.2,
-   "adj": -0.07
+   "P": 65,
+   "W": 14,
+   "L": 51,
+   "record": "14\u201351",
+   "win_pct": 0.215,
+   "dpm": -4.78,
+   "exp_W": 15.7,
+   "vs_exp": -1.7,
+   "adj": 0.01
   },
   {
    "key": "Bhanu|Pawan",
@@ -12136,37 +12318,37 @@
    "record": "18\u201351",
    "win_pct": 0.261,
    "dpm": -4.33,
-   "exp_W": 17.8,
-   "vs_exp": 0.2,
-   "adj": 0.05
+   "exp_W": 17.9,
+   "vs_exp": 0.1,
+   "adj": 0.02
   },
   {
    "key": "Bhanu|Dinesh",
    "player": "Bhanu",
    "opponent": "Dinesh",
-   "P": 69,
-   "W": 24,
-   "L": 45,
-   "record": "24\u201345",
-   "win_pct": 0.348,
-   "dpm": -3.26,
-   "exp_W": 22.1,
-   "vs_exp": 1.9,
-   "adj": -0.16
+   "P": 72,
+   "W": 26,
+   "L": 46,
+   "record": "26\u201346",
+   "win_pct": 0.361,
+   "dpm": -3.04,
+   "exp_W": 23.4,
+   "vs_exp": 2.6,
+   "adj": -0.04
   },
   {
    "key": "Bhanu|Pratap",
    "player": "Bhanu",
    "opponent": "Pratap",
-   "P": 77,
-   "W": 22,
-   "L": 55,
-   "record": "22\u201355",
-   "win_pct": 0.286,
-   "dpm": -3.83,
-   "exp_W": 25.0,
-   "vs_exp": -3.0,
-   "adj": -0.82
+   "P": 79,
+   "W": 23,
+   "L": 56,
+   "record": "23\u201356",
+   "win_pct": 0.291,
+   "dpm": -3.78,
+   "exp_W": 25.7,
+   "vs_exp": -2.7,
+   "adj": -0.78
   }
  ],
  "bands": [
@@ -12174,118 +12356,118 @@
    "key": "Anto|strong",
    "player": "Anto",
    "band": "strong",
-   "P": 50,
-   "W": 25,
+   "P": 51,
+   "W": 26,
    "L": 25,
-   "record": "25\u201325",
-   "win_pct": 0.5,
-   "dpm": -0.1,
-   "exp_W": 24.1,
-   "vs_exp": 0.9
+   "record": "26\u201325",
+   "win_pct": 0.51,
+   "dpm": -0.04,
+   "exp_W": 24.5,
+   "vs_exp": 1.5
   },
   {
    "key": "Anto|middle",
    "player": "Anto",
    "band": "middle",
-   "P": 127,
-   "W": 91,
-   "L": 36,
-   "record": "91\u201336",
-   "win_pct": 0.717,
-   "dpm": 2.47,
-   "exp_W": 82.1,
+   "P": 130,
+   "W": 93,
+   "L": 37,
+   "record": "93\u201337",
+   "win_pct": 0.715,
+   "dpm": 2.42,
+   "exp_W": 84.1,
    "vs_exp": 8.9
   },
   {
    "key": "Anto|weak",
    "player": "Anto",
    "band": "weak",
-   "P": 70,
-   "W": 61,
+   "P": 71,
+   "W": 62,
    "L": 9,
-   "record": "61\u20139",
-   "win_pct": 0.871,
+   "record": "62\u20139",
+   "win_pct": 0.873,
    "dpm": 6.79,
-   "exp_W": 60.5,
-   "vs_exp": 0.5
+   "exp_W": 61.3,
+   "vs_exp": 0.7
   },
   {
    "key": "Jothi Sai|strong",
    "player": "Jothi Sai",
    "band": "strong",
-   "P": 94,
+   "P": 96,
    "W": 28,
-   "L": 66,
-   "record": "28\u201366",
-   "win_pct": 0.298,
-   "dpm": -2.37,
-   "exp_W": 34.7,
-   "vs_exp": -6.7
+   "L": 68,
+   "record": "28\u201368",
+   "win_pct": 0.292,
+   "dpm": -2.4,
+   "exp_W": 35.8,
+   "vs_exp": -7.8
   },
   {
    "key": "Jothi Sai|middle",
    "player": "Jothi Sai",
    "band": "middle",
-   "P": 66,
-   "W": 47,
+   "P": 68,
+   "W": 49,
    "L": 19,
-   "record": "47\u201319",
-   "win_pct": 0.712,
-   "dpm": 2.45,
-   "exp_W": 42.0,
-   "vs_exp": 5.0
+   "record": "49\u201319",
+   "win_pct": 0.721,
+   "dpm": 2.57,
+   "exp_W": 43.7,
+   "vs_exp": 5.3
   },
   {
    "key": "Jothi Sai|weak",
    "player": "Jothi Sai",
    "band": "weak",
-   "P": 34,
-   "W": 30,
+   "P": 36,
+   "W": 32,
    "L": 4,
-   "record": "30\u20134",
-   "win_pct": 0.882,
-   "dpm": 6.88,
-   "exp_W": 28.3,
-   "vs_exp": 1.7
+   "record": "32\u20134",
+   "win_pct": 0.889,
+   "dpm": 6.97,
+   "exp_W": 29.8,
+   "vs_exp": 2.2
   },
   {
    "key": "John|strong",
    "player": "John",
    "band": "strong",
-   "P": 94,
+   "P": 97,
    "W": 32,
-   "L": 62,
-   "record": "32\u201362",
-   "win_pct": 0.34,
-   "dpm": -2.41,
-   "exp_W": 32.6,
-   "vs_exp": -0.6
+   "L": 65,
+   "record": "32\u201365",
+   "win_pct": 0.33,
+   "dpm": -2.49,
+   "exp_W": 33.2,
+   "vs_exp": -1.2
   },
   {
    "key": "John|middle",
    "player": "John",
    "band": "middle",
-   "P": 71,
-   "W": 38,
+   "P": 72,
+   "W": 39,
    "L": 33,
-   "record": "38\u201333",
-   "win_pct": 0.535,
-   "dpm": 0.73,
-   "exp_W": 42.3,
-   "vs_exp": -4.3
+   "record": "39\u201333",
+   "win_pct": 0.542,
+   "dpm": 0.78,
+   "exp_W": 42.7,
+   "vs_exp": -3.7
   },
   {
    "key": "John|weak",
    "player": "John",
    "band": "weak",
-   "P": 59,
-   "W": 51,
-   "L": 8,
-   "record": "51\u20138",
-   "win_pct": 0.864,
-   "dpm": 5.93,
-   "exp_W": 46.6,
-   "vs_exp": 4.4
+   "P": 61,
+   "W": 52,
+   "L": 9,
+   "record": "52\u20139",
+   "win_pct": 0.852,
+   "dpm": 5.8,
+   "exp_W": 48.1,
+   "vs_exp": 3.9
   },
   {
    "key": "Pawan|strong",
@@ -12297,8 +12479,8 @@
    "record": "26\u201356",
    "win_pct": 0.317,
    "dpm": -3.02,
-   "exp_W": 25.0,
-   "vs_exp": 1.0
+   "exp_W": 25.1,
+   "vs_exp": 0.9
   },
   {
    "key": "Pawan|middle",
@@ -12330,14 +12512,14 @@
    "key": "Dinesh|strong",
    "player": "Dinesh",
    "band": "strong",
-   "P": 71,
+   "P": 73,
    "W": 15,
-   "L": 56,
-   "record": "15\u201356",
-   "win_pct": 0.211,
-   "dpm": -4.49,
-   "exp_W": 17.9,
-   "vs_exp": -2.9
+   "L": 58,
+   "record": "15\u201358",
+   "win_pct": 0.205,
+   "dpm": -4.6,
+   "exp_W": 17.8,
+   "vs_exp": -2.8
   },
   {
    "key": "Dinesh|middle",
@@ -12349,99 +12531,99 @@
    "record": "27\u201332",
    "win_pct": 0.458,
    "dpm": -1.46,
-   "exp_W": 27.0,
-   "vs_exp": 0.0
+   "exp_W": 26.5,
+   "vs_exp": 0.5
   },
   {
    "key": "Dinesh|weak",
    "player": "Dinesh",
    "band": "weak",
-   "P": 55,
-   "W": 40,
-   "L": 15,
-   "record": "40\u201315",
-   "win_pct": 0.727,
-   "dpm": 4.51,
-   "exp_W": 39.7,
-   "vs_exp": 0.3
+   "P": 58,
+   "W": 41,
+   "L": 17,
+   "record": "41\u201317",
+   "win_pct": 0.707,
+   "dpm": 4.17,
+   "exp_W": 41.5,
+   "vs_exp": -0.5
   },
   {
    "key": "Pratap|strong",
    "player": "Pratap",
    "band": "strong",
-   "P": 95,
-   "W": 18,
-   "L": 77,
-   "record": "18\u201377",
-   "win_pct": 0.189,
-   "dpm": -4.65,
-   "exp_W": 25.1,
-   "vs_exp": -7.1
+   "P": 97,
+   "W": 19,
+   "L": 78,
+   "record": "19\u201378",
+   "win_pct": 0.196,
+   "dpm": -4.58,
+   "exp_W": 26.2,
+   "vs_exp": -7.2
   },
   {
    "key": "Pratap|middle",
    "player": "Pratap",
    "band": "middle",
-   "P": 67,
-   "W": 31,
+   "P": 69,
+   "W": 33,
    "L": 36,
-   "record": "31\u201336",
-   "win_pct": 0.463,
-   "dpm": -0.75,
-   "exp_W": 31.7,
-   "vs_exp": -0.7
+   "record": "33\u201336",
+   "win_pct": 0.478,
+   "dpm": -0.48,
+   "exp_W": 33.0,
+   "vs_exp": -0.0
   },
   {
    "key": "Pratap|weak",
    "player": "Pratap",
    "band": "weak",
-   "P": 58,
+   "P": 59,
    "W": 44,
-   "L": 14,
-   "record": "44\u201314",
-   "win_pct": 0.759,
-   "dpm": 4.6,
-   "exp_W": 41.6,
-   "vs_exp": 2.4
+   "L": 15,
+   "record": "44\u201315",
+   "win_pct": 0.746,
+   "dpm": 4.46,
+   "exp_W": 42.2,
+   "vs_exp": 1.8
   },
   {
    "key": "Bhanu|strong",
    "player": "Bhanu",
    "band": "strong",
-   "P": 78,
+   "P": 80,
    "W": 12,
-   "L": 66,
-   "record": "12\u201366",
-   "win_pct": 0.154,
-   "dpm": -6.15,
-   "exp_W": 10.8,
-   "vs_exp": 1.2
+   "L": 68,
+   "record": "12\u201368",
+   "win_pct": 0.15,
+   "dpm": -6.25,
+   "exp_W": 11.1,
+   "vs_exp": 0.9
   },
   {
    "key": "Bhanu|middle",
    "player": "Bhanu",
    "band": "middle",
-   "P": 94,
-   "W": 28,
-   "L": 66,
-   "record": "28\u201366",
-   "win_pct": 0.298,
-   "dpm": -3.52,
-   "exp_W": 29.5,
-   "vs_exp": -1.5
+   "P": 96,
+   "W": 29,
+   "L": 67,
+   "record": "29\u201367",
+   "win_pct": 0.302,
+   "dpm": -3.44,
+   "exp_W": 30.3,
+   "vs_exp": -1.3
   },
   {
    "key": "Bhanu|weak",
    "player": "Bhanu",
    "band": "weak",
-   "P": 17,
-   "W": 7,
+   "P": 18,
+   "W": 8,
    "L": 10,
-   "record": "7\u201310",
-   "win_pct": 0.412,
-   "dpm": -2.35,
-   "exp_W": 7.5,
-   "vs_exp": -0.5
+   "record": "8\u201310",
+   "win_pct": 0.444,
+   "dpm": -2.0,
+   "exp_W": 8.1,
+   "vs_exp": -0.1
   }
  ],
  "matches": [
@@ -12458,7 +12640,7 @@
    "score_b": 21,
    "winner": "Jothi Sai + John",
    "margin": 6,
-   "pred_margin": -3.6
+   "pred_margin": -3.5
   },
   {
    "n": 2,
@@ -12473,7 +12655,7 @@
    "score_b": 21,
    "winner": "Anto + Pratap",
    "margin": 9,
-   "pred_margin": -6.6
+   "pred_margin": -6.7
   },
   {
    "n": 3,
@@ -12488,7 +12670,7 @@
    "score_b": 21,
    "winner": "Anto + Bhanu",
    "margin": 10,
-   "pred_margin": 4.0
+   "pred_margin": 3.9
   },
   {
    "n": 4,
@@ -12503,7 +12685,7 @@
    "score_b": 21,
    "winner": "Jothi Sai + Pratap",
    "margin": 6,
-   "pred_margin": 0.1
+   "pred_margin": -0.1
   },
   {
    "n": 5,
@@ -12533,7 +12715,7 @@
    "score_b": 21,
    "winner": "Anto + John",
    "margin": 12,
-   "pred_margin": -6.7
+   "pred_margin": -6.6
   },
   {
    "n": 7,
@@ -12563,7 +12745,7 @@
    "score_b": 21,
    "winner": "Pratap + Jothi Sai",
    "margin": 2,
-   "pred_margin": 2.8
+   "pred_margin": 2.6
   },
   {
    "n": 9,
@@ -12578,7 +12760,7 @@
    "score_b": 11,
    "winner": "Jothi Sai + Pawan",
    "margin": 10,
-   "pred_margin": 8.0
+   "pred_margin": 7.9
   },
   {
    "n": 10,
@@ -12593,7 +12775,7 @@
    "score_b": 18,
    "winner": "John + Pawan",
    "margin": 3,
-   "pred_margin": 2.3
+   "pred_margin": 2.2
   },
   {
    "n": 11,
@@ -12608,7 +12790,7 @@
    "score_b": 21,
    "winner": "Anto + John",
    "margin": 8,
-   "pred_margin": -3.1
+   "pred_margin": -2.9
   },
   {
    "n": 12,
@@ -12638,7 +12820,7 @@
    "score_b": 18,
    "winner": "Anto + Pawan",
    "margin": 3,
-   "pred_margin": 7.8
+   "pred_margin": 7.9
   },
   {
    "n": 14,
@@ -12668,7 +12850,7 @@
    "score_b": 23,
    "winner": "John + Bhanu",
    "margin": 2,
-   "pred_margin": 3.4
+   "pred_margin": 3.5
   },
   {
    "n": 16,
@@ -12683,7 +12865,7 @@
    "score_b": 21,
    "winner": "Anto + John",
    "margin": 2,
-   "pred_margin": -6.8
+   "pred_margin": -6.7
   },
   {
    "n": 17,
@@ -12698,7 +12880,7 @@
    "score_b": 21,
    "winner": "John + Pawan",
    "margin": 2,
-   "pred_margin": 2.1
+   "pred_margin": 2.0
   },
   {
    "n": 18,
@@ -12728,7 +12910,7 @@
    "score_b": 21,
    "winner": "Jothi Sai + Pawan",
    "margin": 2,
-   "pred_margin": -0.2
+   "pred_margin": -0.3
   },
   {
    "n": 20,
@@ -12743,7 +12925,7 @@
    "score_b": 13,
    "winner": "John + Jothi Sai",
    "margin": 8,
-   "pred_margin": 0.8
+   "pred_margin": 0.9
   },
   {
    "n": 21,
@@ -12758,7 +12940,7 @@
    "score_b": 16,
    "winner": "Pawan + Pratap",
    "margin": 5,
-   "pred_margin": 5.5
+   "pred_margin": 5.6
   },
   {
    "n": 22,
@@ -12818,7 +13000,7 @@
    "score_b": 21,
    "winner": "Pawan + Jothi Sai",
    "margin": 2,
-   "pred_margin": 1.9
+   "pred_margin": 1.8
   },
   {
    "n": 26,
@@ -12833,7 +13015,7 @@
    "score_b": 14,
    "winner": "Jothi Sai + Pratap",
    "margin": 7,
-   "pred_margin": -3.3
+   "pred_margin": -3.1
   },
   {
    "n": 27,
@@ -12848,7 +13030,7 @@
    "score_b": 19,
    "winner": "Dinesh + Pawan",
    "margin": 2,
-   "pred_margin": -3.9
+   "pred_margin": -4.1
   },
   {
    "n": 28,
@@ -12893,7 +13075,7 @@
    "score_b": 20,
    "winner": "Anto + Dinesh",
    "margin": 2,
-   "pred_margin": 2.6
+   "pred_margin": 2.4
   },
   {
    "n": 31,
@@ -12908,7 +13090,7 @@
    "score_b": 19,
    "winner": "Dinesh + John",
    "margin": 2,
-   "pred_margin": -3.2
+   "pred_margin": -3.4
   },
   {
    "n": 32,
@@ -12923,7 +13105,7 @@
    "score_b": 17,
    "winner": "Anto + John",
    "margin": 4,
-   "pred_margin": 5.0
+   "pred_margin": 4.9
   },
   {
    "n": 33,
@@ -12938,7 +13120,7 @@
    "score_b": 15,
    "winner": "Jothi Sai + John",
    "margin": 6,
-   "pred_margin": 0.9
+   "pred_margin": 1.0
   },
   {
    "n": 34,
@@ -12953,7 +13135,7 @@
    "score_b": 21,
    "winner": "Anto + John",
    "margin": 8,
-   "pred_margin": -1.8
+   "pred_margin": -1.7
   },
   {
    "n": 35,
@@ -12983,7 +13165,7 @@
    "score_b": 21,
    "winner": "Pawan + Pratap",
    "margin": 10,
-   "pred_margin": -0.3
+   "pred_margin": -0.4
   },
   {
    "n": 37,
@@ -13013,7 +13195,7 @@
    "score_b": 19,
    "winner": "Jothi Sai + Pratap",
    "margin": 2,
-   "pred_margin": 2.0
+   "pred_margin": 2.3
   },
   {
    "n": 39,
@@ -13073,7 +13255,7 @@
    "score_b": 21,
    "winner": "Anto + Dinesh",
    "margin": 6,
-   "pred_margin": -0.7
+   "pred_margin": -0.5
   },
   {
    "n": 43,
@@ -13088,7 +13270,7 @@
    "score_b": 16,
    "winner": "Anto + John",
    "margin": 5,
-   "pred_margin": 1.8
+   "pred_margin": 1.7
   },
   {
    "n": 44,
@@ -13103,7 +13285,7 @@
    "score_b": 21,
    "winner": "John + Jothi Sai",
    "margin": 9,
-   "pred_margin": -0.3
+   "pred_margin": -0.2
   },
   {
    "n": 45,
@@ -13133,7 +13315,7 @@
    "score_b": 15,
    "winner": "Anto + Pawan",
    "margin": 6,
-   "pred_margin": 3.2
+   "pred_margin": 3.3
   },
   {
    "n": 47,
@@ -13148,7 +13330,7 @@
    "score_b": 18,
    "winner": "Anto + Dinesh",
    "margin": 3,
-   "pred_margin": 0.8
+   "pred_margin": 0.6
   },
   {
    "n": 48,
@@ -13163,7 +13345,7 @@
    "score_b": 18,
    "winner": "John + Pratap",
    "margin": 3,
-   "pred_margin": 0.9
+   "pred_margin": 1.0
   },
   {
    "n": 49,
@@ -13178,7 +13360,7 @@
    "score_b": 14,
    "winner": "Pawan + Pratap",
    "margin": 7,
-   "pred_margin": -1.3
+   "pred_margin": -1.1
   },
   {
    "n": 50,
@@ -13208,7 +13390,7 @@
    "score_b": 27,
    "winner": "Bhanu + Pratap",
    "margin": 2,
-   "pred_margin": 4.9
+   "pred_margin": 4.7
   },
   {
    "n": 52,
@@ -13223,7 +13405,7 @@
    "score_b": 9,
    "winner": "Anto + Bhanu",
    "margin": 12,
-   "pred_margin": -2.0
+   "pred_margin": -1.9
   },
   {
    "n": 53,
@@ -13268,7 +13450,7 @@
    "score_b": 9,
    "winner": "Anto + Dinesh",
    "margin": 12,
-   "pred_margin": 4.4
+   "pred_margin": 4.3
   },
   {
    "n": 56,
@@ -13283,7 +13465,7 @@
    "score_b": 17,
    "winner": "Anto + Pratap",
    "margin": 4,
-   "pred_margin": -0.5
+   "pred_margin": -0.4
   },
   {
    "n": 57,
@@ -13313,7 +13495,7 @@
    "score_b": 14,
    "winner": "Anto + Jothi Sai",
    "margin": 7,
-   "pred_margin": 9.6
+   "pred_margin": 9.7
   },
   {
    "n": 59,
@@ -13328,7 +13510,7 @@
    "score_b": 8,
    "winner": "Anto + Pratap",
    "margin": 13,
-   "pred_margin": -0.3
+   "pred_margin": -0.2
   },
   {
    "n": 60,
@@ -13358,7 +13540,7 @@
    "score_b": 10,
    "winner": "Bhanu + Jothi Sai",
    "margin": 11,
-   "pred_margin": 0.0
+   "pred_margin": 0.1
   },
   {
    "n": 62,
@@ -13418,7 +13600,7 @@
    "score_b": 21,
    "winner": "Dinesh + Pawan",
    "margin": 6,
-   "pred_margin": -4.2
+   "pred_margin": -4.0
   },
   {
    "n": 66,
@@ -13433,7 +13615,7 @@
    "score_b": 21,
    "winner": "Dinesh + Pratap",
    "margin": 6,
-   "pred_margin": 1.5
+   "pred_margin": 1.6
   },
   {
    "n": 67,
@@ -13448,7 +13630,7 @@
    "score_b": 21,
    "winner": "Jothi Sai + Dinesh",
    "margin": 8,
-   "pred_margin": -1.1
+   "pred_margin": -1.0
   },
   {
    "n": 68,
@@ -13463,7 +13645,7 @@
    "score_b": 17,
    "winner": "Pawan + Pratap",
    "margin": 4,
-   "pred_margin": 3.0
+   "pred_margin": 3.1
   },
   {
    "n": 69,
@@ -13478,7 +13660,7 @@
    "score_b": 14,
    "winner": "Anto + Pratap",
    "margin": 7,
-   "pred_margin": 4.9
+   "pred_margin": 5.0
   },
   {
    "n": 70,
@@ -13523,7 +13705,7 @@
    "score_b": 21,
    "winner": "Jothi Sai + Pratap",
    "margin": 8,
-   "pred_margin": -2.1
+   "pred_margin": -2.2
   },
   {
    "n": 73,
@@ -13538,7 +13720,7 @@
    "score_b": 21,
    "winner": "Anto + John",
    "margin": 2,
-   "pred_margin": 1.9
+   "pred_margin": 1.8
   },
   {
    "n": 74,
@@ -13553,7 +13735,7 @@
    "score_b": 13,
    "winner": "Anto + Jothi Sai",
    "margin": 8,
-   "pred_margin": 4.4
+   "pred_margin": 4.5
   },
   {
    "n": 75,
@@ -13583,7 +13765,7 @@
    "score_b": 21,
    "winner": "Jothi Sai + Pawan",
    "margin": 7,
-   "pred_margin": 2.0
+   "pred_margin": 1.9
   },
   {
    "n": 77,
@@ -13613,7 +13795,7 @@
    "score_b": 16,
    "winner": "Dinesh + Pawan",
    "margin": 5,
-   "pred_margin": 4.0
+   "pred_margin": 3.8
   },
   {
    "n": 79,
@@ -13628,7 +13810,7 @@
    "score_b": 21,
    "winner": "John + Jothi Sai",
    "margin": 4,
-   "pred_margin": -0.9
+   "pred_margin": -1.0
   },
   {
    "n": 80,
@@ -13643,7 +13825,7 @@
    "score_b": 12,
    "winner": "Anto + Pawan",
    "margin": 9,
-   "pred_margin": 2.7
+   "pred_margin": 2.6
   },
   {
    "n": 81,
@@ -13658,7 +13840,7 @@
    "score_b": 8,
    "winner": "Dinesh + John",
    "margin": 13,
-   "pred_margin": 3.4
+   "pred_margin": 3.2
   },
   {
    "n": 82,
@@ -13673,7 +13855,7 @@
    "score_b": 21,
    "winner": "Dinesh + Pratap",
    "margin": 6,
-   "pred_margin": 0.0
+   "pred_margin": 0.1
   },
   {
    "n": 83,
@@ -13733,7 +13915,7 @@
    "score_b": 19,
    "winner": "Dinesh + Anto",
    "margin": 2,
-   "pred_margin": -0.4
+   "pred_margin": -0.5
   },
   {
    "n": 87,
@@ -13763,7 +13945,7 @@
    "score_b": 18,
    "winner": "Anto + Pratap",
    "margin": 3,
-   "pred_margin": 0.2
+   "pred_margin": 0.3
   },
   {
    "n": 89,
@@ -13778,7 +13960,7 @@
    "score_b": 21,
    "winner": "Pawan + Bhanu",
    "margin": 4,
-   "pred_margin": 6.3
+   "pred_margin": 6.2
   },
   {
    "n": 90,
@@ -13793,7 +13975,7 @@
    "score_b": 10,
    "winner": "Jothi Sai + Pratap",
    "margin": 11,
-   "pred_margin": 7.2
+   "pred_margin": 7.4
   },
   {
    "n": 91,
@@ -13823,7 +14005,7 @@
    "score_b": 21,
    "winner": "Jothi Sai + Dinesh",
    "margin": 4,
-   "pred_margin": -1.7
+   "pred_margin": -1.6
   },
   {
    "n": 93,
@@ -13838,7 +14020,7 @@
    "score_b": 16,
    "winner": "Anto + Dinesh",
    "margin": 5,
-   "pred_margin": 7.5
+   "pred_margin": 7.3
   },
   {
    "n": 94,
@@ -13853,7 +14035,7 @@
    "score_b": 21,
    "winner": "Pawan + Anto",
    "margin": 8,
-   "pred_margin": -6.3
+   "pred_margin": -6.2
   },
   {
    "n": 95,
@@ -13868,7 +14050,7 @@
    "score_b": 16,
    "winner": "Anto + Bhanu",
    "margin": 5,
-   "pred_margin": -0.5
+   "pred_margin": -0.6
   },
   {
    "n": 96,
@@ -13883,7 +14065,7 @@
    "score_b": 9,
    "winner": "Anto + Jothi Sai",
    "margin": 12,
-   "pred_margin": 6.8
+   "pred_margin": 6.9
   },
   {
    "n": 97,
@@ -13898,7 +14080,7 @@
    "score_b": 17,
    "winner": "Jothi Sai + Dinesh",
    "margin": 4,
-   "pred_margin": 5.9
+   "pred_margin": 5.8
   },
   {
    "n": 98,
@@ -13928,7 +14110,7 @@
    "score_b": 16,
    "winner": "Anto + Dinesh",
    "margin": 5,
-   "pred_margin": 0.7
+   "pred_margin": 0.5
   },
   {
    "n": 100,
@@ -13958,7 +14140,7 @@
    "score_b": 10,
    "winner": "Dinesh + Pawan",
    "margin": 11,
-   "pred_margin": 4.2
+   "pred_margin": 4.0
   },
   {
    "n": 102,
@@ -13988,7 +14170,7 @@
    "score_b": 21,
    "winner": "John + Pawan",
    "margin": 5,
-   "pred_margin": 1.4
+   "pred_margin": 1.5
   },
   {
    "n": 104,
@@ -14003,7 +14185,7 @@
    "score_b": 11,
    "winner": "Anto + Dinesh",
    "margin": 10,
-   "pred_margin": 6.0
+   "pred_margin": 5.9
   },
   {
    "n": 105,
@@ -14018,7 +14200,7 @@
    "score_b": 9,
    "winner": "John + Pratap",
    "margin": 12,
-   "pred_margin": 5.9
+   "pred_margin": 6.0
   },
   {
    "n": 106,
@@ -14033,7 +14215,7 @@
    "score_b": 16,
    "winner": "Anto + John",
    "margin": 5,
-   "pred_margin": 4.9
+   "pred_margin": 4.8
   },
   {
    "n": 107,
@@ -14048,7 +14230,7 @@
    "score_b": 19,
    "winner": "Anto + Bhanu",
    "margin": 2,
-   "pred_margin": 0.3
+   "pred_margin": 0.4
   },
   {
    "n": 108,
@@ -14078,7 +14260,7 @@
    "score_b": 23,
    "winner": "Dinesh + Pawan",
    "margin": 2,
-   "pred_margin": -2.4
+   "pred_margin": -2.3
   },
   {
    "n": 110,
@@ -14093,7 +14275,7 @@
    "score_b": 21,
    "winner": "Anto + Dinesh",
    "margin": 7,
-   "pred_margin": -2.1
+   "pred_margin": -1.9
   },
   {
    "n": 111,
@@ -14108,7 +14290,7 @@
    "score_b": 18,
    "winner": "Pawan + John",
    "margin": 3,
-   "pred_margin": 6.6
+   "pred_margin": 6.4
   },
   {
    "n": 112,
@@ -14138,7 +14320,7 @@
    "score_b": 17,
    "winner": "Anto + Dinesh",
    "margin": 4,
-   "pred_margin": 6.1
+   "pred_margin": 6.0
   },
   {
    "n": 114,
@@ -14153,7 +14335,7 @@
    "score_b": 10,
    "winner": "Pawan + Pratap",
    "margin": 11,
-   "pred_margin": 3.1
+   "pred_margin": 3.2
   },
   {
    "n": 115,
@@ -14168,7 +14350,7 @@
    "score_b": 19,
    "winner": "Anto + Pratap",
    "margin": 2,
-   "pred_margin": 3.3
+   "pred_margin": 3.5
   },
   {
    "n": 116,
@@ -14183,7 +14365,7 @@
    "score_b": 19,
    "winner": "Anto + Bhanu",
    "margin": 2,
-   "pred_margin": 0.2
+   "pred_margin": 0.3
   },
   {
    "n": 117,
@@ -14198,7 +14380,7 @@
    "score_b": 21,
    "winner": "Dinesh + John",
    "margin": 10,
-   "pred_margin": -4.7
+   "pred_margin": -4.5
   },
   {
    "n": 118,
@@ -14213,7 +14395,7 @@
    "score_b": 11,
    "winner": "Anto + John",
    "margin": 10,
-   "pred_margin": 5.5
+   "pred_margin": 5.6
   },
   {
    "n": 119,
@@ -14228,7 +14410,7 @@
    "score_b": 8,
    "winner": "Anto + Pratap",
    "margin": 13,
-   "pred_margin": 6.2
+   "pred_margin": 6.3
   },
   {
    "n": 120,
@@ -14243,7 +14425,7 @@
    "score_b": 9,
    "winner": "Anto + Pawan",
    "margin": 12,
-   "pred_margin": 6.2
+   "pred_margin": 6.3
   },
   {
    "n": 121,
@@ -14288,7 +14470,7 @@
    "score_b": 21,
    "winner": "Pawan + Pratap",
    "margin": 5,
-   "pred_margin": 2.8
+   "pred_margin": 2.6
   },
   {
    "n": 124,
@@ -14303,7 +14485,7 @@
    "score_b": 21,
    "winner": "John + Dinesh",
    "margin": 3,
-   "pred_margin": -3.5
+   "pred_margin": -3.3
   },
   {
    "n": 125,
@@ -14318,7 +14500,7 @@
    "score_b": 21,
    "winner": "John + Dinesh",
    "margin": 13,
-   "pred_margin": -4.7
+   "pred_margin": -4.5
   },
   {
    "n": 126,
@@ -14333,7 +14515,7 @@
    "score_b": 15,
    "winner": "Pawan + Pratap",
    "margin": 6,
-   "pred_margin": -5.1
+   "pred_margin": -4.9
   },
   {
    "n": 127,
@@ -14363,7 +14545,7 @@
    "score_b": 18,
    "winner": "Anto + Pawan",
    "margin": 3,
-   "pred_margin": 4.6
+   "pred_margin": 4.8
   },
   {
    "n": 129,
@@ -14378,7 +14560,7 @@
    "score_b": 18,
    "winner": "Anto + Dinesh",
    "margin": 3,
-   "pred_margin": 4.3
+   "pred_margin": 4.2
   },
   {
    "n": 130,
@@ -14408,7 +14590,7 @@
    "score_b": 17,
    "winner": "Anto + John",
    "margin": 4,
-   "pred_margin": 5.4
+   "pred_margin": 5.5
   },
   {
    "n": 132,
@@ -14423,7 +14605,7 @@
    "score_b": 10,
    "winner": "Anto + Bhanu",
    "margin": 11,
-   "pred_margin": -1.7
+   "pred_margin": -1.6
   },
   {
    "n": 133,
@@ -14438,7 +14620,7 @@
    "score_b": 11,
    "winner": "John + Dinesh",
    "margin": 10,
-   "pred_margin": 3.4
+   "pred_margin": 3.2
   },
   {
    "n": 134,
@@ -14453,7 +14635,7 @@
    "score_b": 17,
    "winner": "Anto + Dinesh",
    "margin": 4,
-   "pred_margin": -1.0
+   "pred_margin": -1.1
   },
   {
    "n": 135,
@@ -14468,7 +14650,7 @@
    "score_b": 12,
    "winner": "Jothi Sai + Pawan",
    "margin": 9,
-   "pred_margin": 6.1
+   "pred_margin": 6.2
   },
   {
    "n": 136,
@@ -14483,7 +14665,7 @@
    "score_b": 13,
    "winner": "Anto + Dinesh",
    "margin": 8,
-   "pred_margin": 6.2
+   "pred_margin": 6.1
   },
   {
    "n": 137,
@@ -14498,7 +14680,7 @@
    "score_b": 17,
    "winner": "Anto + Jothi Sai",
    "margin": 4,
-   "pred_margin": 6.4
+   "pred_margin": 6.6
   },
   {
    "n": 138,
@@ -14513,7 +14695,7 @@
    "score_b": 21,
    "winner": "Pawan + John",
    "margin": 8,
-   "pred_margin": -3.5
+   "pred_margin": -3.3
   },
   {
    "n": 139,
@@ -14528,7 +14710,7 @@
    "score_b": 21,
    "winner": "Pawan + Dinesh",
    "margin": 3,
-   "pred_margin": 0.3
+   "pred_margin": 0.5
   },
   {
    "n": 140,
@@ -14558,7 +14740,7 @@
    "score_b": 21,
    "winner": "Jothi Sai + John",
    "margin": 9,
-   "pred_margin": -8.9
+   "pred_margin": -9.0
   },
   {
    "n": 142,
@@ -14588,7 +14770,7 @@
    "score_b": 13,
    "winner": "Anto + Pawan",
    "margin": 8,
-   "pred_margin": 2.7
+   "pred_margin": 2.5
   },
   {
    "n": 144,
@@ -14618,7 +14800,7 @@
    "score_b": 17,
    "winner": "John + Pratap",
    "margin": 4,
-   "pred_margin": 5.9
+   "pred_margin": 6.0
   },
   {
    "n": 146,
@@ -14633,7 +14815,7 @@
    "score_b": 14,
    "winner": "Anto + Jothi Sai",
    "margin": 7,
-   "pred_margin": 6.8
+   "pred_margin": 7.0
   },
   {
    "n": 147,
@@ -14648,7 +14830,7 @@
    "score_b": 20,
    "winner": "Pawan + Pratap",
    "margin": 3,
-   "pred_margin": 3.2
+   "pred_margin": 3.3
   },
   {
    "n": 148,
@@ -14663,7 +14845,7 @@
    "score_b": 10,
    "winner": "Anto + Dinesh",
    "margin": 11,
-   "pred_margin": 7.3
+   "pred_margin": 7.1
   },
   {
    "n": 149,
@@ -14678,7 +14860,7 @@
    "score_b": 17,
    "winner": "Pawan + Jothi Sai",
    "margin": 4,
-   "pred_margin": 3.3
+   "pred_margin": 3.4
   },
   {
    "n": 150,
@@ -14693,7 +14875,7 @@
    "score_b": 21,
    "winner": "John + Dinesh",
    "margin": 2,
-   "pred_margin": 0.3
+   "pred_margin": 0.5
   },
   {
    "n": 151,
@@ -14708,7 +14890,7 @@
    "score_b": 23,
    "winner": "Jothi Sai + John",
    "margin": 3,
-   "pred_margin": 1.0
+   "pred_margin": 1.1
   },
   {
    "n": 152,
@@ -14738,7 +14920,7 @@
    "score_b": 13,
    "winner": "Anto + Jothi Sai",
    "margin": 8,
-   "pred_margin": 6.4
+   "pred_margin": 6.6
   },
   {
    "n": 154,
@@ -14783,7 +14965,7 @@
    "score_b": 17,
    "winner": "Anto + John",
    "margin": 4,
-   "pred_margin": 8.6
+   "pred_margin": 8.5
   },
   {
    "n": 157,
@@ -14813,7 +14995,7 @@
    "score_b": 11,
    "winner": "Pawan + Dinesh",
    "margin": 10,
-   "pred_margin": 4.3
+   "pred_margin": 4.1
   },
   {
    "n": 159,
@@ -14828,7 +15010,7 @@
    "score_b": 23,
    "winner": "Pawan + Bhanu",
    "margin": 2,
-   "pred_margin": -3.5
+   "pred_margin": -3.4
   },
   {
    "n": 160,
@@ -14858,7 +15040,7 @@
    "score_b": 11,
    "winner": "Anto + Bhanu",
    "margin": 10,
-   "pred_margin": -0.7
+   "pred_margin": -0.8
   },
   {
    "n": 162,
@@ -14888,7 +15070,7 @@
    "score_b": 23,
    "winner": "John + Pawan",
    "margin": 2,
-   "pred_margin": 6.7
+   "pred_margin": 6.6
   },
   {
    "n": 164,
@@ -14918,7 +15100,7 @@
    "score_b": 19,
    "winner": "Anto + Pratap",
    "margin": 2,
-   "pred_margin": 6.6
+   "pred_margin": 6.7
   },
   {
    "n": 166,
@@ -14963,7 +15145,7 @@
    "score_b": 5,
    "winner": "John + Pawan",
    "margin": 16,
-   "pred_margin": 6.4
+   "pred_margin": 6.2
   },
   {
    "n": 169,
@@ -14978,7 +15160,7 @@
    "score_b": 16,
    "winner": "Anto + Dinesh",
    "margin": 5,
-   "pred_margin": 6.1
+   "pred_margin": 6.0
   },
   {
    "n": 170,
@@ -14993,7 +15175,7 @@
    "score_b": 18,
    "winner": "Anto + John",
    "margin": 3,
-   "pred_margin": 6.8
+   "pred_margin": 6.7
   },
   {
    "n": 171,
@@ -15008,7 +15190,7 @@
    "score_b": 21,
    "winner": "Pawan + Pratap",
    "margin": 2,
-   "pred_margin": -3.4
+   "pred_margin": -3.5
   },
   {
    "n": 172,
@@ -15023,7 +15205,7 @@
    "score_b": 18,
    "winner": "Anto + Bhanu",
    "margin": 3,
-   "pred_margin": 0.4
+   "pred_margin": 0.5
   },
   {
    "n": 173,
@@ -15038,7 +15220,7 @@
    "score_b": 21,
    "winner": "John + Dinesh",
    "margin": 9,
-   "pred_margin": 3.8
+   "pred_margin": 4.0
   },
   {
    "n": 174,
@@ -15068,7 +15250,7 @@
    "score_b": 13,
    "winner": "John + Dinesh",
    "margin": 8,
-   "pred_margin": -5.0
+   "pred_margin": -5.1
   },
   {
    "n": 176,
@@ -15083,7 +15265,7 @@
    "score_b": 12,
    "winner": "Jothi Sai + John",
    "margin": 9,
-   "pred_margin": 3.4
+   "pred_margin": 3.3
   },
   {
    "n": 177,
@@ -15113,7 +15295,7 @@
    "score_b": 21,
    "winner": "Jothi Sai + Pratap",
    "margin": 4,
-   "pred_margin": -2.1
+   "pred_margin": -2.2
   },
   {
    "n": 179,
@@ -15143,7 +15325,7 @@
    "score_b": 16,
    "winner": "Anto + Pawan",
    "margin": 5,
-   "pred_margin": 7.6
+   "pred_margin": 7.7
   },
   {
    "n": 181,
@@ -15158,7 +15340,7 @@
    "score_b": 18,
    "winner": "Anto + Pratap",
    "margin": 3,
-   "pred_margin": 5.0
+   "pred_margin": 5.1
   },
   {
    "n": 182,
@@ -15173,7 +15355,7 @@
    "score_b": 21,
    "winner": "Pratap + Pawan",
    "margin": 9,
-   "pred_margin": -3.2
+   "pred_margin": -3.3
   },
   {
    "n": 183,
@@ -15188,7 +15370,7 @@
    "score_b": 23,
    "winner": "Anto + John",
    "margin": 2,
-   "pred_margin": 3.2
+   "pred_margin": 3.0
   },
   {
    "n": 184,
@@ -15233,7 +15415,7 @@
    "score_b": 21,
    "winner": "Dinesh + Pratap",
    "margin": 6,
-   "pred_margin": -1.5
+   "pred_margin": -1.4
   },
   {
    "n": 187,
@@ -15248,7 +15430,7 @@
    "score_b": 12,
    "winner": "Anto + John",
    "margin": 9,
-   "pred_margin": 5.4
+   "pred_margin": 5.5
   },
   {
    "n": 188,
@@ -15263,7 +15445,7 @@
    "score_b": 13,
    "winner": "Jothi Sai + Anto",
    "margin": 8,
-   "pred_margin": 9.3
+   "pred_margin": 9.4
   },
   {
    "n": 189,
@@ -15278,7 +15460,7 @@
    "score_b": 11,
    "winner": "Jothi Sai + Dinesh",
    "margin": 10,
-   "pred_margin": 1.0
+   "pred_margin": 0.9
   },
   {
    "n": 190,
@@ -15293,7 +15475,7 @@
    "score_b": 13,
    "winner": "John + Pawan",
    "margin": 8,
-   "pred_margin": 6.7
+   "pred_margin": 6.5
   },
   {
    "n": 191,
@@ -15338,7 +15520,7 @@
    "score_b": 7,
    "winner": "Jothi Sai + Pawan",
    "margin": 14,
-   "pred_margin": 7.8
+   "pred_margin": 7.7
   },
   {
    "n": 194,
@@ -15353,7 +15535,7 @@
    "score_b": 10,
    "winner": "Anto + Jothi Sai",
    "margin": 11,
-   "pred_margin": 8.1
+   "pred_margin": 8.2
   },
   {
    "n": 195,
@@ -15368,7 +15550,7 @@
    "score_b": 12,
    "winner": "Anto + Dinesh",
    "margin": 9,
-   "pred_margin": 5.9
+   "pred_margin": 5.8
   },
   {
    "n": 196,
@@ -15398,7 +15580,7 @@
    "score_b": 16,
    "winner": "Anto + Pratap",
    "margin": 5,
-   "pred_margin": 2.1
+   "pred_margin": 2.3
   },
   {
    "n": 198,
@@ -15413,7 +15595,7 @@
    "score_b": 21,
    "winner": "Dinesh + Pawan",
    "margin": 7,
-   "pred_margin": 0.3
+   "pred_margin": 0.4
   },
   {
    "n": 199,
@@ -15443,7 +15625,7 @@
    "score_b": 19,
    "winner": "Jothi Sai + Pawan",
    "margin": 2,
-   "pred_margin": 0.5
+   "pred_margin": 0.7
   },
   {
    "n": 201,
@@ -15458,7 +15640,7 @@
    "score_b": 17,
    "winner": "Jothi Sai + Dinesh",
    "margin": 4,
-   "pred_margin": 4.8
+   "pred_margin": 4.7
   },
   {
    "n": 202,
@@ -15473,7 +15655,7 @@
    "score_b": 18,
    "winner": "Anto + Pawan",
    "margin": 3,
-   "pred_margin": 10.2
+   "pred_margin": 10.3
   },
   {
    "n": 203,
@@ -15503,7 +15685,7 @@
    "score_b": 21,
    "winner": "Jothi Sai + Bhanu",
    "margin": 3,
-   "pred_margin": 4.5
+   "pred_margin": 4.4
   },
   {
    "n": 205,
@@ -15518,7 +15700,7 @@
    "score_b": 9,
    "winner": "Anto + Jothi Sai",
    "margin": 12,
-   "pred_margin": 6.7
+   "pred_margin": 6.9
   },
   {
    "n": 206,
@@ -15533,7 +15715,7 @@
    "score_b": 14,
    "winner": "Jothi Sai + Pawan",
    "margin": 7,
-   "pred_margin": 8.8
+   "pred_margin": 8.9
   },
   {
    "n": 207,
@@ -15563,7 +15745,7 @@
    "score_b": 16,
    "winner": "Anto + Pawan",
    "margin": 5,
-   "pred_margin": 2.7
+   "pred_margin": 2.6
   },
   {
    "n": 209,
@@ -15593,7 +15775,7 @@
    "score_b": 23,
    "winner": "Dinesh + Pratap",
    "margin": 2,
-   "pred_margin": 3.6
+   "pred_margin": 3.5
   },
   {
    "n": 211,
@@ -15608,7 +15790,7 @@
    "score_b": 19,
    "winner": "Anto + Pratap",
    "margin": 2,
-   "pred_margin": 0.1
+   "pred_margin": 0.2
   },
   {
    "n": 212,
@@ -15623,7 +15805,7 @@
    "score_b": 21,
    "winner": "Jothi Sai + John",
    "margin": 3,
-   "pred_margin": -0.8
+   "pred_margin": -0.9
   },
   {
    "n": 213,
@@ -15638,7 +15820,7 @@
    "score_b": 13,
    "winner": "John + Pratap",
    "margin": 8,
-   "pred_margin": 1.0
+   "pred_margin": 1.1
   },
   {
    "n": 214,
@@ -15653,7 +15835,7 @@
    "score_b": 21,
    "winner": "Pawan + Jothi Sai",
    "margin": 6,
-   "pred_margin": -4.9
+   "pred_margin": -5.0
   },
   {
    "n": 215,
@@ -15668,7 +15850,7 @@
    "score_b": 14,
    "winner": "John + Pawan",
    "margin": 7,
-   "pred_margin": -1.5
+   "pred_margin": -1.6
   },
   {
    "n": 216,
@@ -15698,7 +15880,7 @@
    "score_b": 2,
    "winner": "Anto + Pawan",
    "margin": 19,
-   "pred_margin": 9.1
+   "pred_margin": 9.0
   },
   {
    "n": 218,
@@ -15713,7 +15895,7 @@
    "score_b": 21,
    "winner": "Jothi Sai + Pratap",
    "margin": 2,
-   "pred_margin": -4.9
+   "pred_margin": -5.1
   },
   {
    "n": 219,
@@ -15728,7 +15910,7 @@
    "score_b": 13,
    "winner": "Anto + Jothi Sai",
    "margin": 8,
-   "pred_margin": 6.8
+   "pred_margin": 6.9
   },
   {
    "n": 220,
@@ -15743,7 +15925,7 @@
    "score_b": 21,
    "winner": "Pawan + Pratap",
    "margin": 8,
-   "pred_margin": -0.1
+   "pred_margin": -0.3
   },
   {
    "n": 221,
@@ -15758,7 +15940,7 @@
    "score_b": 21,
    "winner": "John + Jothi Sai",
    "margin": 8,
-   "pred_margin": -3.9
+   "pred_margin": -3.8
   },
   {
    "n": 222,
@@ -15803,7 +15985,7 @@
    "score_b": 15,
    "winner": "Anto + Pratap",
    "margin": 6,
-   "pred_margin": 6.3
+   "pred_margin": 6.4
   },
   {
    "n": 225,
@@ -15818,7 +16000,7 @@
    "score_b": 16,
    "winner": "Anto + Dinesh",
    "margin": 5,
-   "pred_margin": 4.4
+   "pred_margin": 4.3
   },
   {
    "n": 226,
@@ -15833,7 +16015,7 @@
    "score_b": 21,
    "winner": "Anto + Jothi Sai",
    "margin": 4,
-   "pred_margin": -4.5
+   "pred_margin": -4.6
   },
   {
    "n": 227,
@@ -15848,7 +16030,7 @@
    "score_b": 14,
    "winner": "Anto + John",
    "margin": 7,
-   "pred_margin": 5.0
+   "pred_margin": 4.9
   },
   {
    "n": 228,
@@ -15863,7 +16045,7 @@
    "score_b": 19,
    "winner": "Anto + Pratap",
    "margin": 2,
-   "pred_margin": 2.0
+   "pred_margin": 2.1
   },
   {
    "n": 229,
@@ -15878,7 +16060,7 @@
    "score_b": 21,
    "winner": "Pawan + Dinesh",
    "margin": 3,
-   "pred_margin": 4.1
+   "pred_margin": 4.2
   },
   {
    "n": 230,
@@ -15908,7 +16090,7 @@
    "score_b": 21,
    "winner": "Jothi Sai + Pratap",
    "margin": 14,
-   "pred_margin": 1.0
+   "pred_margin": 0.8
   },
   {
    "n": 232,
@@ -15923,7 +16105,7 @@
    "score_b": 13,
    "winner": "Jothi Sai + Pawan",
    "margin": 8,
-   "pred_margin": 3.0
+   "pred_margin": 3.2
   },
   {
    "n": 233,
@@ -15938,7 +16120,7 @@
    "score_b": 21,
    "winner": "Pratap + John",
    "margin": 4,
-   "pred_margin": 2.2
+   "pred_margin": 2.1
   },
   {
    "n": 234,
@@ -15953,7 +16135,7 @@
    "score_b": 21,
    "winner": "Pawan + Anto",
    "margin": 3,
-   "pred_margin": -2.7
+   "pred_margin": -2.6
   },
   {
    "n": 235,
@@ -15968,7 +16150,7 @@
    "score_b": 21,
    "winner": "Jothi Sai + Dinesh",
    "margin": 7,
-   "pred_margin": 2.3
+   "pred_margin": 2.4
   },
   {
    "n": 236,
@@ -15998,7 +16180,7 @@
    "score_b": 12,
    "winner": "Jothi Sai + Pawan",
    "margin": 9,
-   "pred_margin": 3.1
+   "pred_margin": 3.3
   },
   {
    "n": 238,
@@ -16013,7 +16195,7 @@
    "score_b": 15,
    "winner": "Anto + Dinesh",
    "margin": 6,
-   "pred_margin": 0.8
+   "pred_margin": 0.5
   },
   {
    "n": 239,
@@ -16028,7 +16210,7 @@
    "score_b": 15,
    "winner": "Anto + John",
    "margin": 6,
-   "pred_margin": 4.8
+   "pred_margin": 4.7
   },
   {
    "n": 240,
@@ -16043,7 +16225,7 @@
    "score_b": 12,
    "winner": "Jothi Sai + John",
    "margin": 9,
-   "pred_margin": 4.1
+   "pred_margin": 4.2
   },
   {
    "n": 241,
@@ -16058,7 +16240,7 @@
    "score_b": 19,
    "winner": "Pawan + Pratap",
    "margin": 2,
-   "pred_margin": 0.3
+   "pred_margin": 0.5
   },
   {
    "n": 242,
@@ -16118,7 +16300,7 @@
    "score_b": 21,
    "winner": "Anto + Dinesh",
    "margin": 4,
-   "pred_margin": -0.7
+   "pred_margin": -0.5
   },
   {
    "n": 246,
@@ -16133,7 +16315,7 @@
    "score_b": 21,
    "winner": "Pawan + Dinesh",
    "margin": 5,
-   "pred_margin": -1.1
+   "pred_margin": -0.9
   },
   {
    "n": 247,
@@ -16163,7 +16345,7 @@
    "score_b": 21,
    "winner": "Anto + John",
    "margin": 4,
-   "pred_margin": -3.7
+   "pred_margin": -3.8
   },
   {
    "n": 249,
@@ -16178,7 +16360,7 @@
    "score_b": 18,
    "winner": "John + Bhanu",
    "margin": 3,
-   "pred_margin": -1.1
+   "pred_margin": -1.2
   },
   {
    "n": 250,
@@ -16208,7 +16390,7 @@
    "score_b": 25,
    "winner": "Anto + Pratap",
    "margin": 2,
-   "pred_margin": -3.4
+   "pred_margin": -3.6
   },
   {
    "n": 252,
@@ -16238,7 +16420,7 @@
    "score_b": 21,
    "winner": "Pawan + Pratap",
    "margin": 5,
-   "pred_margin": -3.0
+   "pred_margin": -3.1
   },
   {
    "n": 254,
@@ -16253,7 +16435,7 @@
    "score_b": 16,
    "winner": "Anto + Pratap",
    "margin": 5,
-   "pred_margin": 1.9
+   "pred_margin": 2.1
   },
   {
    "n": 255,
@@ -16268,7 +16450,7 @@
    "score_b": 21,
    "winner": "John + Dinesh",
    "margin": 7,
-   "pred_margin": -1.7
+   "pred_margin": -1.5
   },
   {
    "n": 256,
@@ -16298,7 +16480,7 @@
    "score_b": 21,
    "winner": "Jothi Sai + Pawan",
    "margin": 8,
-   "pred_margin": -0.6
+   "pred_margin": -0.7
   },
   {
    "n": 258,
@@ -16373,7 +16555,7 @@
    "score_b": 9,
    "winner": "Pratap + Anto",
    "margin": 12,
-   "pred_margin": 3.7
+   "pred_margin": 3.9
   },
   {
    "n": 263,
@@ -16403,7 +16585,7 @@
    "score_b": 18,
    "winner": "Jothi Sai + Bhanu",
    "margin": 3,
-   "pred_margin": -1.7
+   "pred_margin": -1.8
   },
   {
    "n": 265,
@@ -16418,7 +16600,7 @@
    "score_b": 21,
    "winner": "John + Dinesh",
    "margin": 10,
-   "pred_margin": -0.1
+   "pred_margin": 0.1
   },
   {
    "n": 266,
@@ -16433,7 +16615,7 @@
    "score_b": 21,
    "winner": "Pawan + Dinesh",
    "margin": 4,
-   "pred_margin": 2.5
+   "pred_margin": 2.7
   },
   {
    "n": 267,
@@ -16493,7 +16675,7 @@
    "score_b": 19,
    "winner": "Anto + Dinesh",
    "margin": 2,
-   "pred_margin": 6.1
+   "pred_margin": 6.0
   },
   {
    "n": 271,
@@ -16508,7 +16690,7 @@
    "score_b": 22,
    "winner": "Anto + Bhanu",
    "margin": 3,
-   "pred_margin": -0.3
+   "pred_margin": -0.1
   },
   {
    "n": 272,
@@ -16553,7 +16735,7 @@
    "score_b": 21,
    "winner": "John + Dinesh",
    "margin": 7,
-   "pred_margin": -3.4
+   "pred_margin": -3.3
   },
   {
    "n": 275,
@@ -16598,7 +16780,7 @@
    "score_b": 21,
    "winner": "Dinesh + Anto",
    "margin": 6,
-   "pred_margin": -7.5
+   "pred_margin": -7.4
   },
   {
    "n": 278,
@@ -16643,7 +16825,7 @@
    "score_b": 12,
    "winner": "Pratap + Anto",
    "margin": 9,
-   "pred_margin": 3.4
+   "pred_margin": 3.6
   },
   {
    "n": 281,
@@ -16673,7 +16855,7 @@
    "score_b": 21,
    "winner": "Anto + Dinesh",
    "margin": 4,
-   "pred_margin": -2.1
+   "pred_margin": -2.0
   },
   {
    "n": 283,
@@ -16718,7 +16900,7 @@
    "score_b": 18,
    "winner": "Jothi Sai + Bhanu",
    "margin": 3,
-   "pred_margin": -1.5
+   "pred_margin": -1.3
   },
   {
    "n": 286,
@@ -16778,7 +16960,7 @@
    "score_b": 6,
    "winner": "Jothi Sai + Pratap",
    "margin": 15,
-   "pred_margin": 7.0
+   "pred_margin": 7.3
   },
   {
    "n": 290,
@@ -16823,7 +17005,7 @@
    "score_b": 19,
    "winner": "Jothi Sai + Pawan",
    "margin": 2,
-   "pred_margin": 0.0
+   "pred_margin": -0.0
   },
   {
    "n": 293,
@@ -16838,7 +17020,7 @@
    "score_b": 21,
    "winner": "Anto + Bhanu",
    "margin": 4,
-   "pred_margin": 1.8
+   "pred_margin": 1.7
   },
   {
    "n": 294,
@@ -16853,7 +17035,7 @@
    "score_b": 4,
    "winner": "Pawan + Pratap",
    "margin": 17,
-   "pred_margin": 5.2
+   "pred_margin": 5.4
   },
   {
    "n": 295,
@@ -16868,7 +17050,7 @@
    "score_b": 21,
    "winner": "Anto + Pawan",
    "margin": 3,
-   "pred_margin": -2.6
+   "pred_margin": -2.5
   },
   {
    "n": 296,
@@ -16883,7 +17065,7 @@
    "score_b": 21,
    "winner": "Anto + Dinesh",
    "margin": 14,
-   "pred_margin": -4.4
+   "pred_margin": -4.2
   },
   {
    "n": 297,
@@ -16898,7 +17080,7 @@
    "score_b": 21,
    "winner": "Pratap + Bhanu",
    "margin": 8,
-   "pred_margin": 4.4
+   "pred_margin": 4.2
   },
   {
    "n": 298,
@@ -16958,7 +17140,7 @@
    "score_b": 14,
    "winner": "Jothi Sai + Bhanu",
    "margin": 7,
-   "pred_margin": -1.4
+   "pred_margin": -1.3
   },
   {
    "n": 302,
@@ -16973,7 +17155,7 @@
    "score_b": 21,
    "winner": "John + Dinesh",
    "margin": 5,
-   "pred_margin": 3.4
+   "pred_margin": 3.7
   },
   {
    "n": 303,
@@ -16988,7 +17170,7 @@
    "score_b": 21,
    "winner": "Jothi Sai + Pratap",
    "margin": 9,
-   "pred_margin": -5.3
+   "pred_margin": -5.4
   },
   {
    "n": 304,
@@ -17018,7 +17200,7 @@
    "score_b": 7,
    "winner": "Jothi Sai + Dinesh",
    "margin": 14,
-   "pred_margin": 5.8
+   "pred_margin": 5.7
   },
   {
    "n": 306,
@@ -17048,7 +17230,7 @@
    "score_b": 13,
    "winner": "Jothi Sai + John",
    "margin": 8,
-   "pred_margin": 0.9
+   "pred_margin": 1.0
   },
   {
    "n": 308,
@@ -17063,7 +17245,7 @@
    "score_b": 21,
    "winner": "Anto + Pawan",
    "margin": 4,
-   "pred_margin": -2.6
+   "pred_margin": -2.4
   },
   {
    "n": 309,
@@ -17093,7 +17275,7 @@
    "score_b": 19,
    "winner": "Pratap + John",
    "margin": 2,
-   "pred_margin": -2.1
+   "pred_margin": -2.0
   },
   {
    "n": 311,
@@ -17123,7 +17305,7 @@
    "score_b": 21,
    "winner": "Dinesh + Pawan",
    "margin": 2,
-   "pred_margin": 4.1
+   "pred_margin": 4.2
   },
   {
    "n": 313,
@@ -17168,7 +17350,7 @@
    "score_b": 21,
    "winner": "Jothi Sai + Pawan",
    "margin": 11,
-   "pred_margin": -3.0
+   "pred_margin": -3.2
   },
   {
    "n": 316,
@@ -17183,7 +17365,7 @@
    "score_b": 10,
    "winner": "Anto + Pratap",
    "margin": 11,
-   "pred_margin": 3.2
+   "pred_margin": 3.5
   },
   {
    "n": 317,
@@ -17198,7 +17380,7 @@
    "score_b": 21,
    "winner": "Pawan + Dinesh",
    "margin": 2,
-   "pred_margin": -1.1
+   "pred_margin": -1.2
   },
   {
    "n": 318,
@@ -17213,7 +17395,7 @@
    "score_b": 11,
    "winner": "Anto + John",
    "margin": 10,
-   "pred_margin": 1.9
+   "pred_margin": 1.8
   },
   {
    "n": 319,
@@ -17228,7 +17410,7 @@
    "score_b": 14,
    "winner": "Anto + John",
    "margin": 7,
-   "pred_margin": 4.9
+   "pred_margin": 4.8
   },
   {
    "n": 320,
@@ -17258,7 +17440,7 @@
    "score_b": 15,
    "winner": "John + Pawan",
    "margin": 6,
-   "pred_margin": 6.5
+   "pred_margin": 6.4
   },
   {
    "n": 322,
@@ -17273,7 +17455,7 @@
    "score_b": 14,
    "winner": "Anto + Pratap",
    "margin": 7,
-   "pred_margin": 6.6
+   "pred_margin": 6.7
   },
   {
    "n": 323,
@@ -17318,7 +17500,7 @@
    "score_b": 21,
    "winner": "Anto + Pawan",
    "margin": 2,
-   "pred_margin": 4.0
+   "pred_margin": 3.9
   },
   {
    "n": 326,
@@ -17333,7 +17515,7 @@
    "score_b": 21,
    "winner": "Pawan + John",
    "margin": 5,
-   "pred_margin": 1.4
+   "pred_margin": 1.6
   },
   {
    "n": 327,
@@ -17363,7 +17545,7 @@
    "score_b": 21,
    "winner": "Pawan + Pratap",
    "margin": 7,
-   "pred_margin": 5.0
+   "pred_margin": 4.9
   },
   {
    "n": 329,
@@ -17378,7 +17560,7 @@
    "score_b": 21,
    "winner": "Anto + Pratap",
    "margin": 10,
-   "pred_margin": -1.4
+   "pred_margin": -1.6
   },
   {
    "n": 330,
@@ -17408,7 +17590,7 @@
    "score_b": 21,
    "winner": "Anto + John",
    "margin": 8,
-   "pred_margin": -5.0
+   "pred_margin": -4.9
   },
   {
    "n": 332,
@@ -17423,7 +17605,7 @@
    "score_b": 14,
    "winner": "Anto + John",
    "margin": 7,
-   "pred_margin": 5.0
+   "pred_margin": 4.9
   },
   {
    "n": 333,
@@ -17438,7 +17620,7 @@
    "score_b": 21,
    "winner": "Jothi Sai + Pawan",
    "margin": 7,
-   "pred_margin": 0.1
+   "pred_margin": 0.2
   },
   {
    "n": 334,
@@ -17468,7 +17650,7 @@
    "score_b": 21,
    "winner": "Anto + John",
    "margin": 4,
-   "pred_margin": -9.9
+   "pred_margin": -9.7
   },
   {
    "n": 336,
@@ -17498,7 +17680,7 @@
    "score_b": 19,
    "winner": "Anto + Bhanu",
    "margin": 2,
-   "pred_margin": -2.1
+   "pred_margin": -2.0
   },
   {
    "n": 338,
@@ -17513,7 +17695,7 @@
    "score_b": 17,
    "winner": "Jothi Sai + Pratap",
    "margin": 4,
-   "pred_margin": 4.9
+   "pred_margin": 5.1
   },
   {
    "n": 339,
@@ -17543,7 +17725,7 @@
    "score_b": 21,
    "winner": "Anto + Pratap",
    "margin": 2,
-   "pred_margin": -0.1
+   "pred_margin": -0.2
   },
   {
    "n": 341,
@@ -17573,7 +17755,7 @@
    "score_b": 17,
    "winner": "Anto + John",
    "margin": 4,
-   "pred_margin": 3.1
+   "pred_margin": 2.9
   },
   {
    "n": 343,
@@ -17588,7 +17770,7 @@
    "score_b": 14,
    "winner": "Anto + Pratap",
    "margin": 7,
-   "pred_margin": 6.7
+   "pred_margin": 6.8
   },
   {
    "n": 344,
@@ -17603,7 +17785,7 @@
    "score_b": 12,
    "winner": "Pawan + John",
    "margin": 9,
-   "pred_margin": 3.4
+   "pred_margin": 3.3
   },
   {
    "n": 345,
@@ -17633,7 +17815,7 @@
    "score_b": 21,
    "winner": "Pratap + Bhanu",
    "margin": 3,
-   "pred_margin": 8.1
+   "pred_margin": 8.0
   },
   {
    "n": 347,
@@ -17648,7 +17830,7 @@
    "score_b": 21,
    "winner": "Pawan + Anto",
    "margin": 3,
-   "pred_margin": -2.7
+   "pred_margin": -2.6
   },
   {
    "n": 348,
@@ -17663,7 +17845,7 @@
    "score_b": 14,
    "winner": "John + Anto",
    "margin": 7,
-   "pred_margin": 4.9
+   "pred_margin": 4.8
   },
   {
    "n": 349,
@@ -17723,7 +17905,7 @@
    "score_b": 11,
    "winner": "Anto + John",
    "margin": 10,
-   "pred_margin": 9.7
+   "pred_margin": 9.6
   },
   {
    "n": 353,
@@ -17738,7 +17920,7 @@
    "score_b": 13,
    "winner": "Jothi Sai + Pratap",
    "margin": 8,
-   "pred_margin": 4.9
+   "pred_margin": 5.0
   },
   {
    "n": 354,
@@ -17753,7 +17935,7 @@
    "score_b": 21,
    "winner": "John + Jothi Sai",
    "margin": 12,
-   "pred_margin": -8.4
+   "pred_margin": -8.3
   },
   {
    "n": 355,
@@ -17768,7 +17950,7 @@
    "score_b": 19,
    "winner": "Anto + Pratap",
    "margin": 2,
-   "pred_margin": -0.4
+   "pred_margin": -0.3
   },
   {
    "n": 356,
@@ -17783,7 +17965,7 @@
    "score_b": 21,
    "winner": "John + Jothi Sai",
    "margin": 6,
-   "pred_margin": -0.3
+   "pred_margin": -0.2
   },
   {
    "n": 357,
@@ -17798,7 +17980,7 @@
    "score_b": 21,
    "winner": "Bhanu + Jothi Sai",
    "margin": 3,
-   "pred_margin": 0.2
+   "pred_margin": 0.1
   },
   {
    "n": 358,
@@ -17813,7 +17995,7 @@
    "score_b": 21,
    "winner": "Anto + Bhanu",
    "margin": 10,
-   "pred_margin": 0.5
+   "pred_margin": 0.3
   },
   {
    "n": 359,
@@ -17828,7 +18010,7 @@
    "score_b": 21,
    "winner": "John + Anto",
    "margin": 8,
-   "pred_margin": -3.0
+   "pred_margin": -2.9
   },
   {
    "n": 360,
@@ -17843,7 +18025,7 @@
    "score_b": 21,
    "winner": "Bhanu + Pratap",
    "margin": 3,
-   "pred_margin": 6.3
+   "pred_margin": 6.2
   },
   {
    "n": 361,
@@ -17873,7 +18055,7 @@
    "score_b": 15,
    "winner": "Anto + Dinesh",
    "margin": 6,
-   "pred_margin": 0.8
+   "pred_margin": 0.6
   },
   {
    "n": 363,
@@ -17888,7 +18070,7 @@
    "score_b": 21,
    "winner": "John + Anto",
    "margin": 3,
-   "pred_margin": -6.8
+   "pred_margin": -6.7
   },
   {
    "n": 364,
@@ -17903,7 +18085,7 @@
    "score_b": 21,
    "winner": "Anto + Bhanu",
    "margin": 3,
-   "pred_margin": 2.3
+   "pred_margin": 2.4
   },
   {
    "n": 365,
@@ -17918,7 +18100,7 @@
    "score_b": 21,
    "winner": "Jothi Sai + John",
    "margin": 2,
-   "pred_margin": 0.3
+   "pred_margin": 0.2
   },
   {
    "n": 366,
@@ -17933,7 +18115,7 @@
    "score_b": 29,
    "winner": "Jothi Sai + Bhanu",
    "margin": 2,
-   "pred_margin": 2.4
+   "pred_margin": 2.3
   },
   {
    "n": 367,
@@ -17948,7 +18130,7 @@
    "score_b": 10,
    "winner": "Anto + Jothi Sai",
    "margin": 11,
-   "pred_margin": 9.4
+   "pred_margin": 9.5
   },
   {
    "n": 368,
@@ -17963,7 +18145,7 @@
    "score_b": 21,
    "winner": "Pratap + Bhanu",
    "margin": 2,
-   "pred_margin": -9.8
+   "pred_margin": -9.7
   },
   {
    "n": 369,
@@ -17978,7 +18160,7 @@
    "score_b": 6,
    "winner": "Anto + John",
    "margin": 15,
-   "pred_margin": 9.8
+   "pred_margin": 9.7
   },
   {
    "n": 370,
@@ -17993,7 +18175,127 @@
    "score_b": 21,
    "winner": "Anto + John",
    "margin": 11,
-   "pred_margin": -6.8
+   "pred_margin": -6.7
+  },
+  {
+   "n": 371,
+   "day": "W13 D3",
+   "week": 13,
+   "stage": "Qualifier",
+   "label": "Round 1",
+   "team_a": "Anto + Pratap",
+   "team_b": "Jothi Sai + John",
+   "score": "21\u201318",
+   "score_a": 21,
+   "score_b": 18,
+   "winner": "Anto + Pratap",
+   "margin": 3,
+   "pred_margin": -0.3
+  },
+  {
+   "n": 372,
+   "day": "W13 D3",
+   "week": 13,
+   "stage": "Qualifier",
+   "label": "Round 2",
+   "team_a": "Anto + John",
+   "team_b": "Jothi Sai + Dinesh",
+   "score": "21\u201317",
+   "score_a": 21,
+   "score_b": 17,
+   "winner": "Anto + John",
+   "margin": 4,
+   "pred_margin": 3.7
+  },
+  {
+   "n": 373,
+   "day": "W13 D3",
+   "week": 13,
+   "stage": "Qualifier",
+   "label": "Round 3",
+   "team_a": "Pratap + Bhanu",
+   "team_b": "John + Dinesh",
+   "score": "21\u201312",
+   "score_a": 21,
+   "score_b": 12,
+   "winner": "Pratap + Bhanu",
+   "margin": 9,
+   "pred_margin": -4.7
+  },
+  {
+   "n": 374,
+   "day": "W13 D3",
+   "week": 13,
+   "stage": "Qualifier",
+   "label": "Round 4",
+   "team_a": "Anto + Bhanu",
+   "team_b": "Jothi Sai + Pratap",
+   "score": "13\u201321",
+   "score_a": 13,
+   "score_b": 21,
+   "winner": "Jothi Sai + Pratap",
+   "margin": 8,
+   "pred_margin": -2.2
+  },
+  {
+   "n": 375,
+   "day": "W13 D3",
+   "week": 13,
+   "stage": "Qualifier",
+   "label": "Round 5",
+   "team_a": "John + Bhanu",
+   "team_b": "Anto + Dinesh",
+   "score": "14\u201321",
+   "score_a": 14,
+   "score_b": 21,
+   "winner": "Anto + Dinesh",
+   "margin": 7,
+   "pred_margin": -5.7
+  },
+  {
+   "n": 376,
+   "day": "W13 D3",
+   "week": 13,
+   "stage": "Qualifier",
+   "label": "Round 6",
+   "team_a": "Pratap + Dinesh",
+   "team_b": "Jothi Sai + Bhanu",
+   "score": "17\u201321",
+   "score_a": 17,
+   "score_b": 21,
+   "winner": "Jothi Sai + Bhanu",
+   "margin": 4,
+   "pred_margin": -0.0
+  },
+  {
+   "n": 377,
+   "day": "W13 D3",
+   "week": 13,
+   "stage": "Eliminator",
+   "label": "Eliminator",
+   "team_a": "Jothi Sai + John",
+   "team_b": "Bhanu + Dinesh",
+   "score": "21\u20138",
+   "score_a": 21,
+   "score_b": 8,
+   "winner": "Jothi Sai + John",
+   "margin": 13,
+   "pred_margin": 9.0
+  },
+  {
+   "n": 378,
+   "day": "W13 D3",
+   "week": 13,
+   "stage": "Final",
+   "label": "Final",
+   "team_a": "Pratap + John",
+   "team_b": "Anto + Jothi Sai",
+   "score": "16\u201321",
+   "score_a": 16,
+   "score_b": 21,
+   "winner": "Anto + Jothi Sai",
+   "margin": 5,
+   "pred_margin": -5.8
   }
  ]
 }

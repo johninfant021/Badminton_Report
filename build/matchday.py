@@ -2820,7 +2820,10 @@ def matchday_html(photos, estimates, last_day, icon_svg):
         sigma = round(float(json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'model.json'), encoding='utf-8'))['sigma']), 2)
     except (OSError, KeyError, ValueError):
         sigma = 6.0
-    cfg = dict(weights=FX.PARTS, hist=FX.pair_history(_t['matches'], [p['n'] for p in players]), sigma=sigma, live=channel(), finals=finals_list(), pop0=popup_setting(), roster=list(photos), players=players, photos={p: photos[p]['avatar'] for p in photos}, cards=cards, last=last_day, next=_next_day(last_day), rateFrom=rate_note, preset=today_fixture(list(photos)))
+    # a fixture whose day is already in the workbook is finished with: the setup opens on the next day instead
+    _tf, _nx = today_fixture(list(photos)), _next_day(last_day)
+    _done = bool(_tf and _tf.get('week') and (_tf['week'], _tf['day']) < (_nx['week'], _nx['day']))
+    cfg = dict(weights=FX.PARTS, hist=FX.pair_history(_t['matches'], [p['n'] for p in players]), sigma=sigma, live=channel(), finals=finals_list(), pop0=popup_setting(), roster=list(photos), players=players, photos={p: photos[p]['avatar'] for p in photos}, cards=cards, last=last_day, next=_next_day(last_day), rateFrom=rate_note, preset=None if _done else _tf)
     data = json.dumps(cfg).replace('</', '<\\/')
     back = ('<svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" transform="translate(8 8)">'
             '<path d="M24 42a6 6 0 0 0 6-6H18a6 6 0 0 0 6 6z"/><path d="M18 36 10 8l14 6 14-6-8 28"/><path d="M24 14v22"/></g></svg>')

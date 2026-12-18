@@ -4535,6 +4535,114 @@
    "b1": "Anto",
    "b2": "Jothi Sai",
    "proj": null
+  },
+  {
+   "day": "W13 Day 4",
+   "row": 5,
+   "label": "Round 1",
+   "a1": "Jothi Sai",
+   "a2": "John",
+   "sa": 21,
+   "sb": 12,
+   "b1": "Anto",
+   "b2": "Pawan",
+   "proj": 2.83
+  },
+  {
+   "day": "W13 Day 4",
+   "row": 6,
+   "label": "Round 2",
+   "a1": "John",
+   "a2": "Pratap",
+   "sa": 21,
+   "sb": 19,
+   "b1": "Anto",
+   "b2": "Dinesh",
+   "proj": 1.93
+  },
+  {
+   "day": "W13 Day 4",
+   "row": 7,
+   "label": "Round 3",
+   "a1": "Pawan",
+   "a2": "Bhanu",
+   "sa": 21,
+   "sb": 14,
+   "b1": "Jothi Sai",
+   "b2": "Dinesh",
+   "proj": 0.63
+  },
+  {
+   "day": "W13 Day 4",
+   "row": 8,
+   "label": "Round 4",
+   "a1": "Anto",
+   "a2": "Bhanu",
+   "sa": 23,
+   "sb": 21,
+   "b1": "Pawan",
+   "b2": "Pratap",
+   "proj": 1.3
+  },
+  {
+   "day": "W13 Day 4",
+   "row": 9,
+   "label": "Round 5",
+   "a1": "John",
+   "a2": "Dinesh",
+   "sa": 3,
+   "sb": 21,
+   "b1": "Jothi Sai",
+   "b2": "Bhanu",
+   "proj": 3.27
+  },
+  {
+   "day": "W13 Day 4",
+   "row": 10,
+   "label": "Round 6",
+   "a1": "Anto",
+   "a2": "Pratap",
+   "sa": 21,
+   "sb": 13,
+   "b1": "Jothi Sai",
+   "b2": "Pawan",
+   "proj": 1.02
+  },
+  {
+   "day": "W13 Day 4",
+   "row": 11,
+   "label": "Round 7",
+   "a1": "Pratap",
+   "a2": "Dinesh",
+   "sa": 16,
+   "sb": 21,
+   "b1": "John",
+   "b2": "Bhanu",
+   "proj": 1.56
+  },
+  {
+   "day": "W13 Day 4",
+   "row": 34,
+   "label": "Eliminator",
+   "a1": "Pratap",
+   "a2": "Pawan",
+   "sa": 17,
+   "sb": 21,
+   "b1": "Anto",
+   "b2": "John",
+   "proj": null
+  },
+  {
+   "day": "W13 Day 4",
+   "row": 54,
+   "label": "Final",
+   "a1": "Bhanu",
+   "a2": "John",
+   "sa": 14,
+   "sb": 21,
+   "b1": "Jothi Sai",
+   "b2": "Anto",
+   "proj": null
   }
  ],
  "notes": {
@@ -4830,6 +4938,14 @@
    "r5: all four present  \u00b7  Dinesh and Bhanu not yet arrived",
    "r32: Standing format for six players. Seeds 1 and 2 go straight to the final on opposite sides and umpire the eliminator. Seeds 3-6 play one eliminator; its points are added to their qualifier totals, the four are re-ranked below, and the top two join the final \u2014 seed 1 takes the lower of the two, seed 2 the higher. The other two umpire.",
    "r56: Eight matches: six qualifier rounds, one eliminator, one final. Champions Anto + Jothi Sai, 21-16 over Pratap + John \u2014 Anto\u2019s 32nd title and Jothi Sai\u2019s 13th. Pratap topped the qualifier on +16, the clearest margin of the day, went straight to the final as seed 1 and lost it. That is the third day running the top seed has lost the final, which matches the longest such run of the season; across forty-six days the top seed has won only 52 per cent of them. Jothi Sai was third seed, won the eliminator 21-8, topped the recount on +18 and was taken by seed 2. John was last in the qualifier on -15 and still reached the final through the eliminator, for the second day running."
+  ],
+  "W13 Day 4": [
+   "r1: Week 13, Day 4 \u2014 all seven, Dinesh from round 2 and Bhanu from round 3, four matches each  \u00b7  played",
+   "r2: Fixture as played. Seven rounds, four matches each, three resting a round once everyone had arrived. Dinesh came in for round 2 and Bhanu for round 3, so round 1 ran with five on court and round 2 with six. Seeds 1 and 2 go straight to the final on opposite sides; seeds 3-6 play one eliminator, its points are added to their qualifier totals, the four are re-ranked, and the top two join them \u2014 seed 1 taking the lower of the two and seed 2 the higher. Seed 7 umpires. Bhanu topped the qualifier on +32 with four wins from four, his second time leading a table this week.",
+   "r5: resting: Pratap  \u00b7  Dinesh and Bhanu not yet arrived",
+   "r6: resting: Jothi Sai, Pawan  \u00b7  Bhanu not yet arrived",
+   "r32: Standing format for seven players. Seeds 1 and 2 go straight to the final on opposite sides and umpire the eliminator. Seeds 3-6 play one eliminator; its points are added to their qualifier totals, the four are re-ranked below, and the top two join the final \u2014 seed 1 takes the lower of the two, seed 2 the higher. Seed 7 umpires all evening, and the bottom two of the recount umpire the final.",
+   "r57: Nine matches: seven qualifier rounds, one eliminator, one final. Champions Jothi Sai + Anto, 21-14 over Bhanu + John \u2014 Anto\u2019s 33rd title, his tenth in a row, and Jothi Sai\u2019s 14th. Bhanu topped the qualifier on +32 with four wins from four, the second time in four days he has led a table and the two best qualifiers of his season. He took the lower of the two who came through and lost the final by seven \u2014 the fourth day running the top seed has lost it. Dinesh was the mirror: nought from four, last on -32, seed 7 and umpiring the knockout. The two of them finished sixty-four points apart on difference, the third widest gap between first and last on any day this season."
   ]
  },
  "ratings": {
@@ -5188,6 +5304,15 @@
    "Pratap": 3,
    "Dinesh": 1,
    "Bhanu": 1
+  },
+  "W13 Day 4": {
+   "Anto": 5,
+   "Jothi Sai": 4,
+   "Pawan": 4,
+   "John": 3,
+   "Pratap": 3,
+   "Dinesh": 1,
+   "Bhanu": 1
   }
  },
  "days": [
@@ -5236,7 +5361,8 @@
   "W12 Day 5",
   "W13 Day 1",
   "W13 Day 2",
-  "W13 Day 3"
+  "W13 Day 3",
+  "W13 Day 4"
  ],
  "extra_days": []
 }

@@ -1874,7 +1874,7 @@ function koPreview(seeds, KF) {
 function renderSetup() {
   setTimeout(popUI, 0);
   setTimeout(watchBanner, 0);
-  { const n = onCount(), k = evenPer(n, S.per); if (k !== S.per) { S.per = k; S.draft = null; save(); } }
+  { const n = onCount(); if (S.perFor !== n) { const k = evenPer(n, S.per); delete S.perFor; if (k !== S.per) { S.per = k; S.draft = null; save(); } } }
   const sh = shape();
   const N = sh.ps.length;
   const KF = koFormat(N);
@@ -1882,8 +1882,8 @@ function renderSetup() {
   const counts = sh.err ? '' : (() => {
     const more = sh.extra, late = sh.ps.filter((n) => sh.base[n] < sh.per);
     let t = `<b>${N} players</b> · <b>${R} rounds</b> · `;
-    t += more ? `${N - more} play <b>${sh.per}</b>, ${more} play <b>${sh.per + 1}</b> (the late starts leave ${4 * R} places, which don't split evenly)` : `everyone plays <b>${sh.per}</b>`;
-    if (N >= 4) t += ` (with ${N} players: ${evenChoices(N).slice(0, 5).join(', ')}${evenChoices(N).length > 5 ? '…' : ''}, so everyone plays the same)`;
+    t += more ? `${N - more} play <b>${sh.per}</b>, ${more} play${more > 1 ? '' : 's'} <b>${sh.per + 1}</b> (${late.length ? 'the late starts leave' : 'every match needs four, so ' + R + ' rounds make'} ${4 * R} places, which don't split evenly)` : `everyone plays <b>${sh.per}</b>`;
+    if (N >= 4 && evenChoices(N).length) t += ` (for everyone to play the same with ${N} players: ${evenChoices(N).slice(0, 5).join(', ')}${evenChoices(N).length > 5 ? '…' : ''})`;
     if (sh.forced) t += ` · <b>${sh.forced} partner repeat${sh.forced > 1 ? 's' : ''}</b> can't be avoided: ${N} players make only ${sh.pairs} different pairs, and the draw keeps it to that`;
     if (late.length) t += ` · late: ${late.map((n) => `${esc(n)} ${sh.base[n]}`).join(', ')}`;
     const ko = KF.E + 1;
@@ -2377,10 +2377,10 @@ app.addEventListener('click', (e) => {
     const n = b.dataset.gdel; if (!confirm(`Remove ${n} from today's players?`)) return;
     S.guests = (S.guests || []).filter((g) => g.n !== n); delete S.avail[n]; S.draft = null; save(); renderSetup(); toast(`${n} removed.`); return;
   }
-  if (b.dataset.per) {   // step to the next count that gives everyone the same number of matches
-    const n = onCount(), d = +b.dataset.per; let k = S.per + d;
-    while (k >= 1 && k <= 10 && !evenOk(n, k)) k += d;
-    if (k >= 1 && k <= 10) S.per = k;
+  if (b.dataset.per) {   // one match at a time (user, 2026-12-19); a count that doesn't fill whole rounds gives one or more players one extra
+    const k = S.per + +b.dataset.per;
+    if (k < 1 || k > 10) return;
+    S.per = k; S.perFor = onCount();
     S.draft = null; save(); renderSetup(); return;
   }
   if (b.dataset.el || b.dataset.dir || b.dataset.out) {

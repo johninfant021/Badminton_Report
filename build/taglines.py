@@ -212,7 +212,7 @@ def awards(DM, D, P, PL):
         lost_eli = any(g[0] == 'Eliminator' and not g[1] for g in G[p])
         if fin and lost_eli:
             give(p, 'Escape artist' if fin[1] else 'Second chance', 'exit',
-                 f'Lost the eliminator, still {"won the title" if fin[1] else "reached the final"} with {fin[2]} {_sc(fin[3], fin[4])}.',
+                 f'Lost {"an" if sum(g[0] == "Eliminator" for g in G[p]) > 1 else "the"} eliminator, still {"won the title" if fin[1] else "reached the final"} with {fin[2]} {_sc(fin[3], fin[4])}.',
                  'gold' if fin[1] else 'cyan')
     for p in played:
         fin = next((g for g in G[p] if g[0] == 'Final' and g[1]), None)
@@ -241,7 +241,7 @@ def awards(DM, D, P, PL):
     for p in played:
         if any(g[0] == 'Eliminator' and g[1] for g in G[p]) and not any(g[0] == 'Final' for g in G[p]):
             g = next(g for g in G[p] if g[0] == 'Eliminator')
-            give(p, 'Eliminator hero', 'bolt', f'Won the eliminator with {g[2]} {_sc(g[3], g[4])}, but did not reach the final.', 'lime')
+            give(p, 'Eliminator hero', 'bolt', f'Won {"an" if sum(g[0] == "Eliminator" for g in G[p]) > 1 else "the"} eliminator with {g[2]} {_sc(g[3], g[4])}, but did not reach the final.', 'lime')
     for p in played:
         g = next((g for g in G[p] if g[0] == 'Final' and not g[1]), None)
         if g:

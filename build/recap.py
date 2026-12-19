@@ -224,13 +224,17 @@ def recap_html(T, P, slug, col, icon):
                  for m in DM if m['stage'] == 'Qualifier' and seed1 in _team(m['team_a']) + _team(m['team_b']))
         story.append(f'<b>{escape(seed1)}</b> led the qualifier with a points difference of {_sg(qd) if qd else "0"}.')
     if fin:
+        _elim_word = 'eliminators' if sum(m['stage'] == 'Eliminator' for m in DM) > 1 else 'eliminator'
         el = [p for p in champs if any(m['stage'] == 'Eliminator' and p in _team(m['team_a']) + _team(m['team_b']) for m in DM)]
         if len(el) == 2:
-            story.append('Both champions had to play the eliminator first.')
+            story.append(f'Both champions had to play the {_elim_word} first.')
         elif el:
-            story.append(f'{escape(el[0])} had to play the eliminator first.')
+            story.append(f'{escape(el[0])} had to play the {_elim_word} first.')
         if best and best['player'] in champs:
-            story.append(f'<b>{escape(best["player"])}</b> won {best["W"]} of {best["W"] + best["L"]} games, the best record of the day.')
+            # a player level on wins and losses shares the best record; the points difference decides who is named (W13 D5: Anto and Pratap both 5-2)
+            _lvl = [r['player'] for r in D if r is not best and (r['W'], r['L']) == (best['W'], best['L'])]
+            story.append(f'<b>{escape(best["player"])}</b> won {best["W"]} of {best["W"] + best["L"]} games, '
+                         + (f'the best record of the day, level with {escape(" and ".join(_lvl))} but ahead on points difference ({_sg(best["diff"])}).' if _lvl else 'the best record of the day.'))
 
     def group(title, sub, body):
         """One block of the report: the same heading line and the same spacing every time."""

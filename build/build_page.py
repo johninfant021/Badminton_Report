@@ -471,6 +471,18 @@ LAST = days[-1]
 RATE = {q: PL[q]['wb_now'] for q in P}   # the Excel's last-day rating (Season tab "Rating now"), as on the site and Match Day (user, 2026-12-08)
 
 
+def _bhanu_rating_txt():
+    # Bhanu sat on the workbook's bottom rating (1) until W13 D5, when it was 2 for the first time (user's Excel, 2026-12-19)
+    _s0, _s1, _lo, _hi = wb_path('Bhanu')
+    if _hi == _lo:
+        return 'has held the bottom workbook rating all season'
+    h = md['wbrating']['Bhanu']
+    k = next(i for i, v in enumerate(h) if v not in (None, _lo))
+    first = re.sub(r'^W(\d+) Day (\d+)$', r'W\1 D\2', md['days'][k])
+    return (f'held the bottom workbook rating ({_lo}) on every day until {first}, when it went up to {h[k]} for the first time'
+            + (f'; it is {RATE["Bhanu"]} again now' if RATE['Bhanu'] == _lo else ''))
+
+
 def _rate_groups():
     """'Pratap, Pawan, Dinesh and John share 3 although their season estimates span 1.78 points per match'."""
     out = []
@@ -924,7 +936,7 @@ _bh_mate = [q for q in (_f13['A'] if _bh_a else _f13['B']) if q != 'Bhanu'][0]
 _BH13 = dict(day='W13 D1', res=f"{'won' if _bh_won else 'lost'} {_bh_s[0]}–{_bh_s[1]} with {_bh_mate}")
 x = PF_['Bhanu']
 VERDICT['Bhanu'] = (
-    f'The weakest results in the group by a distance. Bhanu is {x["rec"]} with {x["dpm"]} per match and has held the bottom workbook rating all season. '
+    f'The weakest results in the group by a distance. Bhanu is {x["rec"]} with {x["dpm"]} per match and {_bhanu_rating_txt()}. '
     f'The adjusted strength ({x["adj"]}) is what a team with Bhanu gives up per match against an average pairing. '
     f'Bright spots are few: one title (W6 D3 with John) and Week 6 ({week_fact("Bhanu", 6, "adj")}), the best full week of Bhanu’s season{" until Week " + str(_best_wk("Bhanu")) + " (" + week_fact("Bhanu", _best_wk("Bhanu"), "adj") + ")" if _best_wk("Bhanu") != 6 else ""}. {"Every full week since has been" if _best_wk("Bhanu") == 6 else "The full weeks from 7 to 12 were all"} worse, Weeks 9 and 10 ({week_fact("Bhanu", 9, "adj")}, {week_fact("Bhanu", 10, "adj")}) among the weakest of all — '
     f'until {_BH13["day"]}, when Bhanu won all four qualifier matches, was seeded first for the first time and reached the final ({_BH13["res"]}){"".join(f"; on {SH(d)} Bhanu {_dayline('Bhanu', d)}" for d in _days_after("Bhanu", "W13 D1"))}. '

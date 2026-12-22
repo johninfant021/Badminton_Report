@@ -4775,6 +4775,78 @@
    "b1": "Anto",
    "b2": "Pratap",
    "proj": null
+  },
+  {
+   "day": "W14 Day 1",
+   "row": 5,
+   "label": "Round 1",
+   "a1": "Pratap",
+   "a2": "Bhanu",
+   "sa": 14,
+   "sb": 21,
+   "b1": "John",
+   "b2": "Pawan",
+   "proj": 3.09
+  },
+  {
+   "day": "W14 Day 1",
+   "row": 6,
+   "label": "Round 2",
+   "a1": "Bhanu",
+   "a2": "Dinesh",
+   "sa": 15,
+   "sb": 21,
+   "b1": "Pratap",
+   "b2": "Pawan",
+   "proj": 11.46
+  },
+  {
+   "day": "W14 Day 1",
+   "row": 7,
+   "label": "Round 3",
+   "a1": "Pawan",
+   "a2": "Dinesh",
+   "sa": 21,
+   "sb": 14,
+   "b1": "Pratap",
+   "b2": "John",
+   "proj": 6.85
+  },
+  {
+   "day": "W14 Day 1",
+   "row": 8,
+   "label": "Round 4",
+   "a1": "Pratap",
+   "a2": "Dinesh",
+   "sa": 21,
+   "sb": 12,
+   "b1": "John",
+   "b2": "Bhanu",
+   "proj": 1.96
+  },
+  {
+   "day": "W14 Day 1",
+   "row": 9,
+   "label": "Round 5",
+   "a1": "John",
+   "a2": "Dinesh",
+   "sa": 21,
+   "sb": 18,
+   "b1": "Pawan",
+   "b2": "Bhanu",
+   "proj": 3.47
+  },
+  {
+   "day": "W14 Day 1",
+   "row": 34,
+   "label": "Final",
+   "a1": "Pawan",
+   "a2": "John",
+   "sa": 18,
+   "sb": 21,
+   "b1": "Dinesh",
+   "b2": "Pratap",
+   "proj": null
   }
  ],
  "notes": {
@@ -5085,6 +5157,13 @@
    "r5: resting: Pawan  \u00b7  Dinesh and Bhanu not yet arrived",
    "r32: Seed 1 goes straight to the final and umpires the eliminators. Seeds 2-7 play three eliminators with changing partners, two matches each; their points are added to the qualifier totals, the six are re-ranked, and the top three join the final \u2014 the first two pairing up and the third partnering seed 1.",
    "r59: Eleven matches: seven qualifier rounds, three eliminators and one final. Champions Anto + Pratap, 21-10 over Pawan + Bhanu \u2014 Anto\u2019s 34th title, his eleventh in a row, and Pratap\u2019s 8th. Pawan topped the qualifier on +11, went straight to the final as seed 1 and lost it by eleven: the fifth day running the top seed has lost the final, and the whole of week 13. The qualifier was unusually flat \u2014 six of the seven finished between +11 and -8, and Dinesh and Jothi Sai tied on -6, separated only by points scored, 73 to 68. Anto and Pratap then took the three-eliminator round apart, winning five of their six matches between them before the final."
+  ],
+  "W14 Day 1": [
+   "r1: Week 14, Day 1 \u2014 five players, no Anto or Jothi Sai, Dinesh from round 2, four matches each  \u00b7  played",
+   "r2: Fixture as played. Five rounds, four matches each; Dinesh arrived for round 2, so round 1 ran with four on court. All ten partnerships appear exactly once, so every player partners every other once. No eliminator: the qualifier table alone picks the final, seeds 1 to 4, seed 1 with seed 4 against seed 2 with seed 3.",
+   "r29: No eliminator today. The qualifier table alone decides the final: seeds 1 to 4 play it, seed 1 with seed 4 against seed 2 with seed 3. Seed 5 sits out.",
+   "r31: Seeds 1 to 4, straight from the qualifier table. Seed 5 sits out.",
+   "r37: Six matches: five qualifier rounds and one final, no eliminator. Champions Dinesh + Pratap, 21-18 over Pawan + John \u2014 Dinesh\u2019s 11th title and Pratap\u2019s 9th. Pawan topped the qualifier on +17 with three wins from four, lost the final as seed 1, and is the MVP of the day. Dinesh missed round 1, then won four of five and finished the day on +16. Bhanu lost all four."
   ]
  },
  "ratings": {
@@ -5461,6 +5540,13 @@
    "Pawan": 3,
    "Bhanu": 2,
    "Dinesh": 1
+  },
+  "W14 Day 1": {
+   "Pratap": 4,
+   "John": 3,
+   "Pawan": 3,
+   "Bhanu": 1,
+   "Dinesh": 1
   }
  },
  "days": [
@@ -5511,7 +5597,8 @@
   "W13 Day 2",
   "W13 Day 3",
   "W13 Day 4",
-  "W13 Day 5"
+  "W13 Day 5",
+  "W14 Day 1"
  ],
  "extra_days": []
 }

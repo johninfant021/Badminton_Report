@@ -697,6 +697,18 @@ main { max-width: 980px; margin: 0 auto; padding: 18px 16px 0; display: grid; gr
 .md-kop li { padding: 8px 12px; border-radius: 12px; background: rgba(255, 255, 255, .04); font-size: 14px; }
 .md-kop b { display: inline-block; min-width: 150px; color: var(--lime); font-weight: 800; }
 .md-korules { margin-top: 10px; }
+.md-kosh { margin: 18px 0 0; font: 800 12px/1.2 var(--b); letter-spacing: .08em; text-transform: uppercase; color: var(--mut); }
+.md-kow { margin: 8px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 6px; }
+.md-kow div { padding: 10px 12px; border-radius: 12px; background: rgba(190, 242, 100, .07); border: 1px solid rgba(190, 242, 100, .18); }
+.md-kow dt { font: 800 11px/1.2 var(--b); letter-spacing: .08em; text-transform: uppercase; color: var(--lime); }
+.md-kow dd { margin: 4px 0 0; font-size: 14px; line-height: 1.4; color: var(--fg); }
+.md-kow div.out { background: rgba(255, 255, 255, .04); border-color: var(--line); }
+.md-kow div.out dt { color: var(--mut); }
+.md-kos { margin: 8px 0 0; padding: 0; list-style: none; counter-reset: ks; display: grid; gap: 6px; }
+.md-kos li { counter-increment: ks; display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: 10px; align-items: start; padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, .04); font-size: 14px; line-height: 1.45; }
+.md-kos li::before { content: counter(ks); width: 22px; height: 22px; margin-top: 1px; border-radius: 50%; background: var(--lime); color: #080B12; font: 800 12px/22px var(--b); text-align: center; }
+.md-kos b { display: block; color: var(--lime); font-weight: 800; }
+.md-kos span { color: var(--fg); opacity: .85; }
 .md-mvp { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 14px; align-items: center; max-width: 360px; margin: 18px auto 4px; padding: 12px; border-radius: 16px; text-align: left;
   background: linear-gradient(90deg, rgba(198, 255, 0, .1), rgba(255, 226, 122, .05)); border: 1px solid rgba(198, 255, 0, .35); }
 .md-mvp .md-kick { color: var(--lime); }
@@ -1862,14 +1874,77 @@ function koControls(N, KF) {
     + seg('Out after the qualifier', 'out', Array.from({ length: Math.max(1, N - 3) }, (_, i) => i), KF.O, (o) => on && o >= lo && o <= hi, (o) => (o ? `The lowest ${o > 1 ? o + ' seeds are' : 'seed is'} out and umpire${o > 1 ? '' : 's'}` : 'Nobody is out'))
     + seg('Eliminator matches', 'el', [0, 1, 2, 3], KF.E, (e) => e <= maxE, (e) => (e ? `${e} eliminator match${e > 1 ? 'es with changing partners' : ''}` : 'No eliminator: seeds 1 and 4 take on seeds 2 and 3 in the final'));
 }
+// who plays the eliminator and final, by qualifier place only. No names before the qualifier is over: knowing
+// who is through while it is still being played takes the thrill out of it (user, 2026-12-19).
+function koWho(N, KF) {
+  if (N < 4) return '';
+  const L = Array.from({ length: N }, (_, i) => `seed ${i + 1}`);
+  const k = planOf(L, KF, true), D = k.direct.length, K = k.pool.length;
+  const out = k.E ? L.slice(D + K) : L.slice(4);
+  const ord = (n) => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+  const places = (a, b) => (a === b ? `${ord(a)} place` : b === a + 1 ? `${ord(a)} and ${ord(b)} places` : `${ord(a)} to ${ord(b)} places`);
+  const who = k.E
+    ? [['Eliminator', `Qualifier ${places(D + 1, D + K)}`],
+       ['Final', `${D ? `Qualifier ${places(1, D)}, plus ` : ''}the top ${['', 'one', 'two', 'three', 'four'][k.join]} after the recount`]]
+    : [['Eliminator', 'None today'], ['Final', `Qualifier ${places(1, 4)}`]];
+  const outW = (k.E ? [K > k.join ? (K - k.join > 1 ? `the other ${K - k.join} after the recount` : 'the last one after the recount') : '', out.length ? `qualifier ${places(N - out.length + 1, N)}` : '']
+    : [out.length ? `Qualifier ${places(5, N)}` : '']).filter(Boolean);
+  if (outW.length) who.push(['Umpire / out', outW.join('; ').replace(/^./, (c) => c.toUpperCase()), 'out']);
+  return `<dl class="md-kow">${who.map(([t, v, c]) => `<div${c ? ` class="${c}"` : ''}><dt>${esc(t)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
+}
+// how the eliminator and final are made, step by step, for the format picked in setup (user, 2026-12-19).
+// Seed numbers only: nobody is seeded until the qualifier is over. Follows koPlan/koGeneral, recount and finalTeams.
+function koSteps(N, KF) {
+  if (N < 4) return '';
+  const L = Array.from({ length: N }, (_, i) => `seed ${i + 1}`);
+  const k = planOf(L, KF, true), D = k.direct.length, K = k.pool.length;
+  const out = k.E ? L.slice(D + K) : L.slice(4);
+  const isAre = (n) => (n > 1 ? 'are' : 'is'), s3 = (n) => (n > 1 ? '' : 's');
+  const st = [['Seeding', 'When every qualifier score is in, players are ranked by points difference, then points scored, then wins. That order is the seeding.']];
+  if (!k.E) st.push(['Final', 'No eliminator: seeds 1 and 4 take on seeds 2 and 3.']);
+  else {
+    const ump = D ? `${SEEDS(0, D - 1)} ${D > 1 ? 'go' : 'goes'} straight to the final and umpire${s3(D)} the eliminator${k.E > 1 ? 's' : ''}.`
+      : 'Nobody goes straight to the final.';
+    st.push(['Straight to the final', ump]);
+    const per = Math.floor(4 * k.E / K), more = 4 * k.E - per * K;
+    st.push([k.E === 1 ? 'Eliminator' : `${k.E} eliminators`, k.E === 1
+      ? `${SEEDS(D, D + K - 1)} play one match, highest with lowest: ${k.pool[0]} + ${k.pool[3]} v ${k.pool[1]} + ${k.pool[2]}.`
+      : `${SEEDS(D, D + K - 1)} play ${k.E} matches with changing partners. ${more ? `Each plays ${per} or ${per + 1}` : `Each plays ${per}`}, `
+        + 'a new partner every match where possible; the teams are balanced on ratings, and the order lets the last qualifier round’s players rest first.']);
+    st.push(['Recount', `Eliminator points are added to each player’s qualifier totals, and the ${K} are ranked again: points difference, then points scored.`]);
+    st.push(['Final', k.join === 2 ? 'Seed 1 + 2nd in the recount v seed 2 + 1st in the recount (the top seed takes the lower of the two).'
+      : k.join === 3 ? '1st and 2nd in the recount pair up against seed 1 + 3rd in the recount.'
+      : '1st and 4th in the recount take on 2nd and 3rd.']);
+    if (K > k.join) st.push(['Out after the recount', (K - k.join > 1 ? `The other ${K - k.join} of the recount are out and umpire the final.` : 'The last one in the recount is out and umpires the final.')]);
+  }
+  if (out.length) st.push(['Out after the qualifier', `${SEEDS(N - out.length, N - 1)} ${isAre(out.length)} out${!D && k.E ? ` and umpire${s3(out.length)} the eliminator${k.E > 1 ? 's' : ''}` : ''}.`]);
+  return `<h3 class="md-kosh">Who plays the eliminator and final</h3>${koWho(N, KF)}`
+    + `<h3 class="md-kosh">How the eliminator and final are made</h3><ol class="md-kos">${st.map(([t, v]) => `<li><span><b>${esc(t)}</b>${esc(v)}</span></li>`).join('')}</ol>`
+    + '<p class="md-note">Who plays: nobody is seeded before the qualifier, so the names appear on the scoring page as soon as qualifier scores come in (as things stand), and are fixed when the qualifier ends.</p>';
+}
 // the knockout as it would be seeded now, with names: who goes straight through, who plays the eliminator, who is out
 function koPreview(seeds, KF) {
   const k = planOf(seeds, KF, true), out = k.E ? seeds.slice(k.direct.length + k.pool.length) : seeds.slice(4);
   const li = (t, v) => (v ? `<li><b>${t}</b> ${v}</li>` : '');
   if (!k.E) return `<ul class="md-kop">${li('Final', esc(`${tname(k.final.a)} v ${tname(k.final.b)}`))}${li('Out', esc(out.join(', ')))}</ul>`;
   return `<ul class="md-kop">${li('Straight to the final', esc(k.direct.join(', ')))}`
-    + li(k.E === 1 ? 'Eliminator' : `${k.E} eliminators`, esc(k.E === 1 ? `${tname(k.elim[0].a)} v ${tname(k.elim[0].b)}` : `${k.pool.join(', ')}, changing partners`))
-    + li('Out', esc(out.join(', '))) + `</ul>`;
+    + li(k.E === 1 ? 'Eliminator' : `${k.E} eliminators`, esc(k.E === 1 ? `${tname(k.elim[0].a)} v ${tname(k.elim[0].b)}` : `${k.pool.join(', ')}, changing partners (drawn when the knockout is seeded)`))
+    + li('Final', esc(finalRule(k))) + li('Out', esc(out.join(', '))) + `</ul>`;
+}
+// the final with the names known so far (user, 2026-12-19): the seeds straight through, and recount places for the rest
+function finalRule(k) {
+  const d = k.direct;
+  return k.join === 2 ? `${d[0]} + 2nd in the recount v ${d[1]} + 1st in the recount`
+    : k.join === 3 ? `${d[0]} + 3rd in the recount v 1st + 2nd in the recount`
+    : '1st + 4th v 2nd + 3rd in the recount';
+}
+// the final as the recount stands now, while the eliminators are still being played (null before any eliminator score)
+function finalNow(k) {
+  if (!k || !k.elim.length || !k.elim.some(scored)) return null;
+  const rc = recount().map((r) => r.n);
+  if (k.join === 2) return { a: [k.direct[0], rc[1]], b: [k.direct[1], rc[0]] };
+  if (k.join === 4) return { a: [rc[0], rc[3]], b: [rc[1], rc[2]] };
+  return { a: [k.direct[0], rc[2]], b: [rc[0], rc[1]] };
 }
 function renderSetup() {
   setTimeout(popUI, 0);
@@ -1889,7 +1964,7 @@ function renderSetup() {
     const ko = KF.E + 1;
     return t + ` · knockout <b>${ko}</b> match${ko > 1 ? 'es' : ''} · <b>${R + ko}</b> matches in all`;
   })();
-  const koText = sh.err || N < 4 ? '' : planOf(sh.ps.slice(), KF, true).text;
+  const koText = sh.err || N < 4 ? '' : koSteps(N, KF);
   const rounds = Math.max(R, 1);
   const hist = history();
   app.innerHTML = `
@@ -1929,7 +2004,7 @@ function renderSetup() {
       ${koControls(N, KF)}
     </div>
     ${sh.err ? `<div class="md-err">${esc(sh.err)}</div>` : `<div class="md-sum">${counts}</div>`}
-    ${koText ? `<p class="md-note"><b>Knockout.</b> ${esc(koText)}</p>` : ''}
+    ${koText}
   </section>
   ${renderFixtures(sh)}
   <section class="md-card" id="md-popcard"><h2>Winner popup on the site <small id="md-popnow">checking…</small></h2>
@@ -2136,14 +2211,20 @@ function refresh(force) {
   // knockout
   const ko = $('#md-ko');
   syncFinal();
-  const sigA = JSON.stringify([!!S.ko, S.ko && S.ko.elim.map((m) => [m.a, m.b]), qDone]);
-  const sigB = JSON.stringify([S.ko && S.ko.final && [S.ko.final.a, S.ko.final.b], S.ko && S.ko.finalStale, S.ko && S.ko.elim.every(scored), S.ko && S.ko.fGo]);
+  const sigA = JSON.stringify([!!S.ko, S.ko && S.ko.elim.map((m) => [m.a, m.b]), qDone, !S.ko && [q.map((r) => r.n), S.elims, S.direct, S.out]]);
+  const anyQ = S.qual.some(scored);
+  const who = ps.length < 4 ? '' : `<h3 class="md-kosh">${qDone ? 'Who plays, from the final standings' : 'Who plays the eliminator and final'}</h3>`
+    + (qDone ? koPreview(q.map((r) => r.n), koFormat(ps.length))
+      : koWho(ps.length, koFormat(ps.length)) + '<p class="md-note">The names are revealed when the last qualifier score is in.</p>');
+  const sigB = JSON.stringify([S.ko && S.ko.final && [S.ko.final.a, S.ko.final.b], S.ko && S.ko.finalStale, S.ko && S.ko.elim.every(scored), S.ko && S.ko.fGo,
+    S.ko && !S.ko.final && S.ko.elim.length && S.ko.elim.some(scored) && recount().map((r) => r.n)]);
   if (force || sigA !== koSig) {
     koSig = sigA; finSig = '';
     if (!S.ko) {
       ko.innerHTML = qDone
         ? (RO ? '<p class="md-note" style="margin-top:0">All qualifier scores are in. The knockout appears here once the scorer seeds it.</p>' : `<p class="md-note" style="margin-top:0">All qualifier scores are in. Choose the knockout rules for today, then lock the standings to seed it.</p><div class="md-row md-korules">${koControls(ps.length, koFormat(ps.length))}</div>${koPreview(q.map((r) => r.n), koFormat(ps.length))}<p class="md-note">${esc(planOf(q.map((r) => r.n), koFormat(ps.length), true).text)}</p><div class="md-btns"><button type="button" class="md-btn go" data-act="lock">Seed the knockout</button></div>`)
         : `<p class="md-note" style="margin-top:0">${esc(planOf(ps.slice(), koFormat(ps.length), true).text)} It is seeded once every qualifier score is in.</p>`;
+      if (!(qDone && !RO)) ko.innerHTML += who;   // the scorer's seeding panel already lists who plays
     } else {
       const k = S.ko;
       let h = `<p class="md-note" style="margin-top:0">${esc(k.text)}</p>`;
@@ -2162,7 +2243,9 @@ function refresh(force) {
     else fin.innerHTML = !k.elim.length ? '' : elimWaiting()
       ? (RO ? '<p class="md-note">The eliminator is over. The final appears once the scorer confirms it.</p>'
         : `<div class="md-step-cta"><p>${k.elim.length > 1 ? 'Every eliminator is' : 'The eliminator is'} scored. Check ${k.elim.length > 1 ? 'the scores' : 'the score'} and the recount above, then move on.</p><button type="button" class="md-btn go" data-act="tofinal">${ICON.play} Go to the final</button></div>`)
-      : `<p class="md-note">The final is paired once ${k.elim.length > 1 ? 'every eliminator score is' : 'the eliminator score is'} in.</p>`;
+      : (() => {
+        return `<p class="md-note">The final is paired once ${k.elim.length > 1 ? 'every eliminator score is' : 'the eliminator score is'} in.</p>`
+          + `<ul class="md-kop"><li><b>Final</b> ${esc(finalRule(k))}</li></ul>`; })();   // no names until it is paired: keeps the thrill (user, 2026-12-19)
   }
   const cr = $('#md-crown');
   if (cr) cr.innerHTML = finalWaiting() ? (RO ? '<p class="md-note">The final is over. The champions are revealed once the scorer confirms the score.</p>'

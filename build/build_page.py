@@ -402,6 +402,9 @@ SH = lambda d: ('W1 ' + d.replace('Day ', 'D')) if not d.startswith('W') else d.
 _ODD = [m for m in M if max(m['sa'], m['sb']) > 21 and abs(m['sa'] - m['sb']) != 2]
 ODDT = _and(f"{max(m['sa'], m['sb'])}–{min(m['sa'], m['sb'])} ({SH(m['day'])} {m['label'].lower()})" for m in _ODD)
 _AT = _title_run('Anto', 'W8 D2')
+# misses on days Anto did not play (W14 D1 and D2, 2026-12-23) are said to be days off, not lost finals
+_AT_MISS_OFF = [d for d in _AT[3] if not any(r['player'] == 'Anto' and r['played'] and SH(r['day']) == d for r in _DLY)]
+_AT_AWAY = f' (Anto did not play on {_and(_AT_MISS_OFF)})' if _AT_MISS_OFF else ''
 _cur3 = max(('John', 'Pawan'), key=lambda q: E[q]['recent_adj'])   # third on current level
 _SLUMP = max(P, key=lambda q: PL[q]['dpm'] - PL[q]['recent_dpm'])   # biggest drop of the last matches against the season
 _days_idx = lambda d: next(x['day_index'] for x in _DLY if SH(x['day']) == SH(d))
@@ -416,8 +419,11 @@ for _i, _r in enumerate(_rows):
 if _cur:
     _runs.append(_cur)
 _won_d = set(_fin_won('Dinesh'))   # the run told is the latest one of two or more finals with a title in it
-_run = next((x for x in reversed(_runs) if len(x) >= 2 and any(SH(_rows[i]['day']) in _won_d for i in x)),
-            next((x for x in reversed(_runs) if len(x) >= 2), _runs[-1] if _runs else []))
+# the text is written around the six-final run from W9 D2 (2026-12-23: W14 D1-D2 began a new two-final run, which then
+# took over and broke it); later finals are told after it as "back in the final on ..."
+_run = next((x for x in _runs if any(SH(_rows[i]['day']) == 'W9 D2' for i in x)), None) or \
+    next((x for x in reversed(_runs) if len(x) >= 2 and any(SH(_rows[i]['day']) in _won_d for i in x)),
+         next((x for x in reversed(_runs) if len(x) >= 2), _runs[-1] if _runs else []))
 _DS = [_rows[i]['day'] for i in _run]
 _DS_END = _rows[_run[-1] + 1] if _run and _run[-1] + 1 < len(_rows) else None
 _DS_BACK = [f for f in _finals('Dinesh') if _DS_END and _days_idx(f[0]) > _days_idx(_DS_END['day'])]
@@ -820,7 +826,7 @@ A('<div class="bx-prose">')
 A('<ol class="bx-findings">')
 A(f'<li><b>Anto is the best player in the group, and it is not close.</b> {a["rec"]} ({a["pct"]}), {a["dpm"]} points per match and {a["titles"]} titles from {a["days"]} days. '
   f'After allowing for partners and opponents, Anto adds about {a["adj"]} points per match ({a["adjci"]}) and ranks first in {a["pfirst"]} of simulated seasons. '
-  f'Anto has won {_NW.get(_AT[0], _AT[0])} of the last {_NW.get(_AT[1], _AT[1])} titles ({_AT[2]}); {"the miss was the " + _AT[3][0] + " final" if len(_AT[3]) == 1 else "the misses were " + _and(_AT[3])}. {_perfect_line("Anto")}{"The Excel’s last-day ratings have Jothi Sai level with Anto at " + str(RATE["Anto"]) + ", but" if RATE["Jothi Sai"] == RATE["Anto"] else "The Excel’s last-day ratings have Jothi Sai at " + str(RATE["Jothi Sai"]) + " to Anto’s " + str(RATE["Anto"]) + ", and"} every model in this report puts Anto '
+  f'Anto has won {_NW.get(_AT[0], _AT[0])} of the last {_NW.get(_AT[1], _AT[1])} titles ({_AT[2]}); {"the miss was the " + _AT[3][0] + " final" if len(_AT[3]) == 1 else "the misses were " + _and(_AT[3])}{_AT_AWAY}. {_perfect_line("Anto")}{"The Excel’s last-day ratings have Jothi Sai level with Anto at " + str(RATE["Anto"]) + ", but" if RATE["Jothi Sai"] == RATE["Anto"] else "The Excel’s last-day ratings have Jothi Sai at " + str(RATE["Jothi Sai"]) + " to Anto’s " + str(RATE["Anto"]) + ", and"} every model in this report puts Anto '
   f'{fe("m.ajgap", sg(E["Anto"]["adj"] - E["Jothi Sai"]["adj"]), "Anto season estimate minus Jothi Sai season estimate.")} points per match clear.</li>')
 A(f'<li><b>Jothi Sai is the clear second, and the raw record undersells that.</b> {j["rec"]} ({j["pct"]}) and {j["dpm"]} per match look ordinary, but Jothi Sai’s draws were the hardest in the group: '
   f'partners and opponents were worth {j["ctx"]} points per match against Jothi Sai, who faced Anto {opp_fact("Jothi Sai", "Anto", "n")} times. Adjusted, Jothi Sai is {j["adj"]}. '
@@ -921,7 +927,7 @@ x = PF_['Dinesh']
 VERDICT['Dinesh'] = (
     f'A below-average qualifier who becomes dangerous in knockouts. Dinesh’s {x["rec"]} and {x["dpm"]} per match flatter Dinesh slightly: the draw was the most favourable in the group — '
     f'strong partners (average {x["mate"]}) against weaker opponents, worth {x["ctx"]} per match — so the adjusted strength is {x["adj"]}. Against that, Dinesh is {x["ko"]} in knockouts and '
-    f'{x["fin"]} in finals, the level {_half_word("Dinesh", "rose between", "fell between", "barely moved between")} the two halves of the season, and Week {_best_wk("Dinesh")} is Dinesh’s best adjusted week. Week 8 ({week_fact("Dinesh", 8, "rec")}) was a sharp step back, with the longest losing run of Dinesh’s season; W9 D1 went 1–4, then Dinesh won the W9 D2 title with Jothi Sai (21–14 over Anto + Pawan), the eighth of the season, on a 3–3 day, and {"reached every final from there to " + _DS[-1] if _DS_END else "has been in every final since"}: {_NW.get(len(_DS), len(_DS))} in a row{"" if _DS_END else " to " + _DS[-1]}, with {_and(f"a {_ORDW.get(_fin_won('Dinesh').index(d) + 1, 'further')} title on {d}" for d in _DS_T[1:])}{" alongside " + _finals("Dinesh")[-1][2] if len({q for d0, w0, q, *_ in _finals("Dinesh") if d0 in _DS_T[1:]}) == 1 else ""}{_DS_STOP.replace(", a run that", "; the run")}{_DS_BACKT}.')
+    f'{x["fin"]} in finals, the level {_half_word("Dinesh", "rose between", "fell between", "barely moved between")} the two halves of the season, and Week {_best_wk("Dinesh")} is Dinesh’s best adjusted week. Week 8 ({week_fact("Dinesh", 8, "rec")}) was a sharp step back, with the longest losing run of Dinesh’s season; W9 D1 went 1–4, then Dinesh won the W9 D2 title with Jothi Sai (21–14 over Anto + Pawan), the eighth of the season, on a 3–3 day, and {"reached every final from there to " + _DS[-1] if _DS_END else "has been in every final since"}: {_NW.get(len(_DS), len(_DS))} in a row{"" if _DS_END else " to " + _DS[-1]}, with {_and(f"a {_ORDW.get(_fin_won('Dinesh').index(d) + 1, 'further')} title on {d}" for d in _DS_T[1:])}{" alongside " + next(q for d0, w0, q, *_ in _finals("Dinesh") if d0 == _DS_T[-1]) if len({q for d0, w0, q, *_ in _finals("Dinesh") if d0 in _DS_T[1:]}) == 1 else ""}{_DS_STOP.replace(", a run that", "; the run")}{_DS_BACKT}.')
 x = PF_['Pratap']
 VERDICT['Pratap'] = (
     f'{"The season’s biggest slide, now steadying" if E["Pratap"]["change"] == min(E[q]["change"] for q in P) else "A heavy Week 6 slide, since steadied"}. Pratap was level with the middle of the group early on — topping the qualifier on three of the first 13 days and winning the W4 D3 title — '
